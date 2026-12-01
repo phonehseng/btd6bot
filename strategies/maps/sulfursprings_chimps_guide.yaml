@@ -106,6 +106,17 @@
 # on this board than they say. The model rated round 63 1.53 live and lost it:
 # the rush round is over-rated here, with or without the change.
 #
+# Round 63, again (case 20261113_121551, played with the re-pinned wizard and
+# glue): the same loss a third time. From round 55 the plan's next step was
+# the $34,560 Archmage; the bot sat "idle with $2,868 ... $14,668" for nine
+# rounds while the damage model rated rounds 62-63 at 1.53 and the blimp check
+# read 0.8x, and plan_first kept reinforce off the bank (the bloons never got
+# past 94%, so the plan did not yield). The rush answer stopped at a 3-0-2
+# boomerang. Now the cash of rounds 55-63 buys the rush answer first: M.O.A.R
+# Glaives ($2,160) and the glue (placed early, 0-2-2: Glue Splatter slows a
+# crowd of ceramics) before the Archmage, about $3,700 - two rounds' income -
+# so the Archmage still comes in the late 60s-70s where the guide has it.
+#
 # Status: UNTESTED, never played. Untested guide build: base_success 0.5,
 # like the Beginner guide builds before their first games (under the 0.80
 # CHIMPS bar: it plays when the NEXT file names it with "!force").
@@ -117,8 +128,8 @@ starter: none         # the guide's own opening is the opener: no extra dart (20
 plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys (Executor.plan_first)
 modes: [chimps]
 planner:
-  towers: {wizard: [5, 0, 2], buccaneer: [5, 0, 2], glue: [0, 2, 5], sniper: [5, 1, 0], boomerang: [3, 0, 2], bomb: [0, 0, 0]}
-  revised: "2026-11-13T10:30"   # round 63 (see "Round 63")
+  towers: {wizard: [5, 0, 2], buccaneer: [5, 0, 2], glue: [0, 2, 5], sniper: [5, 1, 0], boomerang: [4, 0, 2], bomb: [0, 0, 0]}
+  revised: "2026-12-01T16:40"   # round 63 (see "Round 63, again")
   maps: [Sulfur Springs]
   # an untested guide build: the map builds' lowest rate, as the Beginner CHIMPS
   # guide builds had before their first games (tools/pin_spots.UNTESTED_SUCCESS)
@@ -150,9 +161,12 @@ plan:
   - {do: upgrade, id: s1, to: 4-1-0}                                            # added: Maim MOAB, before round 60's BFB
   - {do: place, id: r1, kind: boomerang, role: dps, at: [0.623, 0.555]}         # added: Glaive Ricochet for round 63 (back from 0.152, 0.521: passed over live, case 20261113_085155)
   - {do: upgrade, id: r1, to: 3-0-2}
+  # Round 63's ceramic rush before the Archmage (case 20261113_121551, see "Round 63, again"):
+  - {do: upgrade, id: r1, to: 4-0-2}                                            # M.O.A.R Glaives ($2,160)
+  - {do: place, id: g1, kind: glue, role: dps, at: [0.596, 0.692]}             # the east rim of the loop (was 0.206, 0.146: no track in reach for the executor, case 20261113_085155); now before round 63 to slow the rush
+  - {do: upgrade, id: g1, to: 0-2-2}                                            # Glue Splatter, Stronger Glue ($1,540 with the glue)
   - {do: upgrade, id: w1, to: 5-0-2}                                            # Archmage
   - {do: upgrade, id: b1, to: 5-0-2}                                            # Carrier Flagship
-  - {do: place, id: g1, kind: glue, role: dps, at: [0.596, 0.692]}             # the east rim of the loop (was 0.206, 0.146: no track in reach for the executor, case 20261113_085155)
   - {do: upgrade, id: g1, to: 0-2-5}                                            # Super Glue
   - {do: upgrade, id: s1, to: 5-1-0}                                            # added: Cripple MOAB, round 100's BAD
 answers:
@@ -161,7 +175,7 @@ answers:
   ceramic: [{do: upgrade, id: s1, to: 2-1-0}]
   moab: [{do: upgrade, id: s1, to: 3-1-0}]
   bfb: [{do: upgrade, id: s1, to: 4-1-0}]
-  rush: [{do: upgrade, id: r1, to: 3-0-2}]
+  rush: [{do: upgrade, id: r1, to: 4-0-2}]
   zomg: [{do: upgrade, id: s1, to: 4-1-0}]
   ddt: [{do: upgrade, id: s1, to: 4-1-0}]
   bad: [{do: upgrade, id: s1, to: 5-1-0}]

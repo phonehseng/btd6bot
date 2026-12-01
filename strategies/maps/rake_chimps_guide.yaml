@@ -94,6 +94,16 @@
 # rounds 8-10 higher but breaks the guide's opening (tools/opening_rule), and a
 # boomerang before Sauda left round 21 at 0.69; neither is used.
 #
+# Round 15 again, 2026-11-13 (case 20261113_114135, played with the order above):
+# the third desperado came at round 13 with $161 left, then the plan saved for
+# the spike factory: "idle with $420" while round 15 was rated 0.94 and a
+# crisis round, and plan_first kept the cash off reinforce (bloons 78-89% along
+# the route, under the yield depth). Round 15 leaked at the left exit again,
+# where the second tack (0.195, 0.589) stood bare. Its Long Range Tacks and
+# Super Range Tacks ($320) now come between the third desperado and the spike
+# factory: they spend the $420 that sat idle on the lane that leaked, and the
+# spike factory follows a round later.
+#
 # Status: UNTESTED, never played. Untested guide build: base_success 0.5,
 # like the Beginner guide builds before their first games (under the 0.80
 # CHIMPS bar: it plays when the NEXT file names it with "!force").
@@ -130,6 +140,8 @@ plan:
   # Round 15 (case 20261113_073656): a third desperado where the proven opening had one, and the
   # spike factory, before Sauda - she came at round 14 for $650 and added 0.02 to round 15.
   - {do: place, id: e3, kind: desperado, role: dps, at: [0.665, 0.802]}         # right of the bottom U: the proven opening's desperado (journal 20261107_212609, held to round 40)
+  - {do: upgrade, id: ta1, to: 0-0-1}                                           # round 15 again (case 20261113_114135): the left tack's 0-0-2 out of the $420 that sat idle for the spike factory
+  - {do: upgrade, id: ta1, to: 0-0-2}
   - {do: place, id: p1, kind: spike, role: dps, at: [0.505, 0.828]}             # top-left of the centre of the enclosed space: both exits
   - {do: place, id: hero, kind: hero, role: dps, near: [t1], at: [0.516, 0.555]}  # Sauda, by the tack (moved from 0.505, 0.572: hardening); after e3 and p1 (case 20261113_073656)
   - {do: upgrade, id: p1, to: 1-0-0}                                              # opening search 2026-11-12
