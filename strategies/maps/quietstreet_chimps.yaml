@@ -104,8 +104,32 @@
 #   either way). The step rounds and margins listed further up were measured
 #   before this change (tests/test_quietstreet_chimps_midgame_offline.py).
 #
-# Status: two games, lost at round 6 (two-dart opening) and at round 52 (the
-# guide's opening, before the spike factory and Ring of Fire moved up).
+# Third game (2026-11-13 11:14, with the spike factory and Ring of Fire
+# moved up): held two rounds longer and lost round 54 (35 ceramics and two
+# MOABs) on its one life (loss case 20261113_113301). From round 50 the
+# bloons came 84-96% along the route every round; $1,913 stood idle at
+# round 54 while the plan saved for Elite Sniper, but nothing the plan had
+# left was in reach of it. Re-rated with today's model the board rated round
+# 54 0.63 and rounds 61-64 0.42-0.61: ceramic rounds the snipers' single
+# shots cannot thin out. Searched with replay_plan (CHIMPS cash, live
+# sight): the village's Primary Training, the alchemist's Stronger Stimulant
+# and the sniper sc's Semi-Automatic before Elite Sniper each moved nothing;
+# the spike factory's Spiked Mines (4-2-0) moved rounds 58-100, and of six
+# positions, before the first village rated best. Before -> after: 50 1.01
+# -> 1.34, 52 1.08 -> 1.43, 54 0.63 -> 0.86, 58 0.66 -> 1.10, 61 0.49 ->
+# 0.83, 62 0.53 -> 0.82, 63 0.61 -> 1.22, 64 0.42 -> 1.08, 95 0.40 -> 0.49,
+# 100 1.10 -> 1.24; rounds under 1.0: 31-59 9 -> 7, 60-100 23 -> 17. The
+# price: round 49 0.81 -> 0.68, the round the village's tiers now come
+# after (tests/test_quietstreet_chimps_midgame_offline.py).
+#   The Mines' cost pushed Cripple MOAB past round 100, so the second
+#   alchemist (the guide's round 91, Berserker Brew for the tack) moves to
+#   the fill: of the late steps it was the one whose loss cost least (98
+#   0.75 -> 0.71, 95 0.49 -> 0.48) and Cripple MOAB comes by round 99 (100
+#   1.24 -> 2.00).
+#
+# Status: three games, lost at round 6 (two-dart opening), at round 52 (the
+# guide's opening, before the spike factory and Ring of Fire moved up) and
+# at round 54 (before Spiked Mines).
 # Untested guide build: base_success 0.5,
 # like the Beginner guide builds before their first games (under the 0.80
 # CHIMPS bar: it plays when the NEXT file names it with "!force").
@@ -117,8 +141,8 @@ starter: none         # the guide's own opening is the opener: no extra dart (20
 plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys (Executor.plan_first)
 modes: [chimps]
 planner:
-  towers: {dart: [0, 0, 0], sniper: [5, 5, 2], tack: [5, 0, 2], alchemist: [4, 2, 1], village: [4, 2, 2], spike: [3, 2, 0], glue: [0, 2, 3]}
-  revised: "2026-11-13T06:55"   # spike factory and Ring of Fire in the thirties and forties (see "Second game")
+  towers: {dart: [0, 0, 0], sniper: [5, 5, 2], tack: [5, 0, 2], alchemist: [4, 2, 1], village: [4, 2, 2], spike: [4, 2, 0], glue: [0, 2, 3]}
+  revised: "2026-12-01T18:50"   # Spiked Mines before the first village (see "Third game")
   maps: [Quiet Street]
   # an untested guide build: the map builds' lowest rate, as the Beginner CHIMPS
   # guide builds had before their first games (tools/pin_spots.UNTESTED_SUCCESS)
@@ -151,6 +175,7 @@ plan:
   - {do: upgrade, id: a1, to: 3-0-0}                                            # R38
   - {do: upgrade, id: sb, to: 2-2-0}                                            # R38
   - {do: upgrade, id: sc, to: 0-2-2}                                            # R40 on First
+  - {do: upgrade, id: p1, to: 4-2-0}                                            # added: Spiked Mines for rounds 50-64's ceramics (see "Third game")
   - {do: place, id: v1, kind: village, role: support, near: [sa, sb, sc], at: [0.59, 0.095]}  # moved from 0.783, 0.283 (hardening)
   - {do: upgrade, id: v1, to: 2-0-2}                                            # R43
   - {do: upgrade, id: sb, to: 3-2-0}                                            # R49 Deadly Precision
@@ -165,10 +190,10 @@ plan:
   - {do: upgrade, id: t1, to: 5-0-2}                                            # R85 Inferno Ring
   - {do: place, id: v2, kind: village, role: support, near: [t1, sb], at: [0.302, 0.266]}
   - {do: upgrade, id: v2, to: 4-2-0}                                            # R89 Radar, Primary Mentoring
-  - {do: place, id: a2, kind: alchemist, role: support, near: [t1], at: [0.772, 0.215]}  # moved from 0.248, 0.283 (hardening)
-  - {do: upgrade, id: a2, to: 4-2-0}                                            # R91
   - {do: upgrade, id: sb, to: 5-2-0}                                            # added: Cripple MOAB, round 100's BAD
 fill:
+  - {do: place, id: a2, kind: alchemist, role: support, near: [t1], at: [0.772, 0.215]}  # the guide's R91 alchemist: in the fill since Spiked Mines (see "Third game")
+  - {do: upgrade, id: a2, to: 4-2-0}
   - {do: place, id: a3, kind: alchemist, role: support, near: [sa], at: [0.783, 0.368]}  # the guide's R94 alchemist, if the cash comes
   - {do: upgrade, id: a3, to: 4-0-1}
   - {do: place, id: g1, kind: glue, role: dps, target: strong, at: [0.238, 0.675]}  # the guide's R97 glue, on Strong

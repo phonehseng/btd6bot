@@ -7,9 +7,14 @@ rounds of saving while the live forecast rated round 92 under 1.0, and
 plan_first buys nothing off the plan.
 
 The build now buys a Sticky Bomb ninja (2-0-4) by the right-hand exit
-before the bomb and a second one by the left-hand exit after the
-Eliminator; the wizard, the plan's last step, is left out so that Cripple
-MOAB stays affordable by round 100.
+before the bomb and a second one by the left-hand exit; the wizard, the
+plan's last step, is left out so that Cripple MOAB stays affordable by
+round 100.
+
+Since 2026-12-01 (loss case 20261113_110409_Haunted_chimps, round 94) the
+second ninja comes before the Eliminator's last tier, not after it: saving
+$28k for the Eliminator had kept the $10.6k ninja off the board until two
+seconds before the defeat.
 
 Checked here:
   * the order of those steps, one ninja on each side of the stairs, and
@@ -74,8 +79,11 @@ def test_a_sticky_bomb_ninja_stands_on_each_side_before_cripple_moab():
     d = _build()
     plan = d["plan"]
     assert _upgrade(plan, "s1", "4-1-0") < _place(plan, "n1") < _upgrade(plan, "n1", STICKY_BOMB) < _place(plan, "e1")
-    assert (_upgrade(plan, "e1", "0-5-0") < _place(plan, "n2") < _upgrade(plan, "n2", STICKY_BOMB)
-            < _upgrade(plan, "s1", "5-1-0"))
+    # the second ninja comes between MOAB Assassin and the Eliminator
+    # (loss case 20261113_110409: saving $28k for the Eliminator kept it
+    # off the board until round 94)
+    assert (_upgrade(plan, "e1", "0-4-0") < _place(plan, "n2") < _upgrade(plan, "n2", STICKY_BOMB)
+            < _upgrade(plan, "e1", "0-5-0") < _upgrade(plan, "s1", "5-1-0"))
     right, left = plan[_place(plan, "n1")], plan[_place(plan, "n2")]
     assert right["kind"] == left["kind"] == "ninja"
     assert left["at"][0] < STAIRS_X < right["at"][0]
@@ -92,6 +100,31 @@ def test_rounds_90_to_97_rate_above_the_lost_games_plan():
         assert new[rnd] > 1.0, (rnd, new[rnd])
     for rnd in BETTER:
         assert new[rnd] > old[rnd], (rnd, old[rnd], new[rnd])
+
+
+def _eliminator_first_plan(d):
+    """The order the round-94 game played: the second ninja after the
+    Eliminator's last tier."""
+    old = copy.deepcopy(d)
+    plan = old["plan"]
+    i = _place(plan, "n2")
+    ninja = plan[i:i + 2]
+    del plan[i:i + 2]
+    j = _upgrade(plan, "e1", "0-5-0") + 1
+    plan[j:j] = ninja
+    return old
+
+
+def test_ninja_before_eliminator_rates_no_late_round_lower():
+    """Rounds 84-100 rate at least as well as with the Eliminator first,
+    and round 93 (where the ninja is new on the board) clearly better."""
+    d = _build()
+    rounds = tuple(range(84, 101))
+    new = O.replay_plan(d, rounds=rounds, live_sight=True)
+    old = O.replay_plan(_eliminator_first_plan(d), rounds=rounds, live_sight=True)
+    for rnd in rounds:
+        assert new[rnd] >= old[rnd] - 1e-9, (rnd, old[rnd], new[rnd])
+    assert new[93] > old[93] + 0.2, (old[93], new[93])
 
 
 if __name__ == "__main__":

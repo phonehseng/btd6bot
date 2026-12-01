@@ -168,6 +168,19 @@
 # Rounds 95, 98 and 99 stay under 1.0, and Cripple MOAB now comes at round
 # 100 instead of 98 (tests/test_haunted_chimps_sticky_ninjas_offline.py).
 #
+# The second ninja before the Eliminator (2026-12-01, loss case
+# 20261113_110409_Haunted_chimps: round 94, 25 BFBs and 6 ZOMGs, lost nine
+# seconds in). The game held two rounds longer than the one before, but the
+# plan saved $28,080 for the Eliminator from round 84 to 91 (idle cash up to
+# $26,757 while the cheaper second ninja waited behind it), so the left-hand
+# Sticky Bomb was bought at round 94 two seconds before the defeat. The
+# second ninja (about $10.6k) now comes between MOAB Assassin and the
+# Eliminator. replay_plan (CHIMPS cash, live sight), before -> after: 89
+# 2.57 -> 2.83, 90 2.09 -> 2.54, 91 1.72 -> 1.83, 92 1.31 -> 1.45, 93 1.26
+# -> 1.66, 94 1.13 -> 1.14; rounds 84-100 none lower (95-100 unchanged:
+# the same towers stand by then). Placing it before MOAB Assassin or the
+# bomb rated the same from round 85 on and lower at round 84.
+#
 # Status: UNTESTED, never played. Untested guide build: base_success 0.5,
 # like the Beginner guide builds before their first games (under the 0.80
 # CHIMPS bar: it plays when the NEXT file names it with "!force").
@@ -220,9 +233,9 @@ plan:
   - {do: upgrade, id: n1, to: 2-0-4}                                              # Sticky Bomb
   - {do: place, id: e1, kind: bomb, role: dps, at: [0.558, 0.598]}                # added: the round 90-100 blimp answer, by the right-hand exit's branch (see "The Eliminator on the right-hand branch")
   - {do: upgrade, id: e1, to: 0-4-0}                                              # MOAB Assassin
-  - {do: upgrade, id: e1, to: 0-5-0}                                              # MOAB Eliminator (round 88)
-  - {do: place, id: n2, kind: ninja, role: dps, at: [0.174, 0.692]}               # added: the second Sticky Bomb, by the left-hand exit, in the Radar; spends the rounds that saved for Cripple MOAB
+  - {do: place, id: n2, kind: ninja, role: dps, at: [0.174, 0.692]}               # added: the second Sticky Bomb, by the left-hand exit, in the Radar; before the Eliminator since 2026-12-01 (see "The second ninja before the Eliminator")
   - {do: upgrade, id: n2, to: 2-0-4}                                              # Sticky Bomb
+  - {do: upgrade, id: e1, to: 0-5-0}                                              # MOAB Eliminator
   - {do: upgrade, id: s1, to: 5-1-0}                                            # added: Cripple MOAB, round 100's BAD
 answers:
   lead: [{do: upgrade, id: b1, to: 2-2-0}]

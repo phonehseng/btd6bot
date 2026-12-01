@@ -39,6 +39,11 @@ MIDGAME = tuple(range(31, 60))
 LOST_ROUND = 52
 # rounds 40-58 the lost game's order rated under 1.0
 WEAK_BEFORE = (40, 45, 50, 52, 53, 54, 57, 58)
+# Spiked Mines (2026-12-01, loss case 20261113_113301: round 54 lost on
+# 35 ceramics with the spike factory at Spiked Balls)
+SPIKED_MINES = "4-2-0"
+MINES_LOST_ROUND = 54
+MINES_RANGE = tuple(range(50, 65))
 
 
 def _build():
@@ -68,10 +73,18 @@ def _moved_after(plan, picked, anchor):
     return out
 
 
+def _without_spiked_mines(d):
+    """The build as the round-54 game played it (loss case
+    20261113_113301): the spike factory stopped at Spiked Balls."""
+    old = copy.deepcopy(d)
+    old["plan"] = [st for st in old["plan"] if not (st.get("id") == "p1" and st.get("to") == SPIKED_MINES)]
+    return old
+
+
 def _lost_games_plan(d):
     """The same build in the order the lost game played: the spike factory
     after Stronger Stimulant, Ring of Fire after the spike factory."""
-    old = copy.deepcopy(d)
+    old = _without_spiked_mines(d)
     plan = old["plan"]
     spikes = [_place(plan, "p1"), _upgrade(plan, "p1", "3-2-0")]
     plan = _moved_after(plan, spikes, _upgrade(plan, "a1", "4-0-1"))
@@ -102,6 +115,28 @@ def test_the_midgame_rates_above_the_lost_games_order():
     assert new[LOST_ROUND] > 1.0, new[LOST_ROUND]
     assert sum(new[r] < 1.0 for r in MIDGAME) < sum(old[r] < 1.0 for r in MIDGAME)
     assert min(new.values()) > min(old.values())
+
+
+def test_spiked_mines_come_before_the_first_village():
+    plan = _build()["plan"]
+    assert _upgrade(plan, "p1", "3-2-0") < _upgrade(plan, "p1", SPIKED_MINES) < _place(plan, "v1")
+    assert _build()["planner"]["towers"]["spike"] == [4, 2, 0]
+
+
+def test_spiked_mines_lift_the_ceramic_rounds_after_round_50():
+    """Every round of 50-64 that the round-54 game's build rated under 1.0
+    rates at least as high (the strong rounds may give a little: round 56
+    2.11 -> 2.04), the weakest round is stronger, and the lost round
+    clearly so."""
+    d = _build()
+    new = O.replay_plan(d, rounds=MINES_RANGE, live_sight=True)
+    old = O.replay_plan(_without_spiked_mines(d), rounds=MINES_RANGE, live_sight=True)
+    for rnd in MINES_RANGE:
+        if old[rnd] < 1.0:
+            assert new[rnd] >= old[rnd] - 1e-9, (rnd, old[rnd], new[rnd])
+    assert min(new.values()) > min(old.values())
+    assert new[MINES_LOST_ROUND] > old[MINES_LOST_ROUND] + 0.15, (old[MINES_LOST_ROUND], new[MINES_LOST_ROUND])
+    assert sum(new[r] < 1.0 for r in MINES_RANGE) < sum(old[r] < 1.0 for r in MINES_RANGE)
 
 
 if __name__ == "__main__":
