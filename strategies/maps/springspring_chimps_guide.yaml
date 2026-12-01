@@ -124,6 +124,21 @@
 # counted b1 on the refused cell; with the boat where it really stands most
 # rounds of 10-62 read 0.05-0.4 lower than they say.
 #
+# Round 31, 2026-11-13 (case 20261113_115153, lost round 31 with $1,568 in
+# hand): with Etienne moved after the Radar and the Destroyer (see "Round
+# 33"), nothing that pops was bought after b1's Hot Shot (round 25); the
+# village took $1,995 (place, Bigger Radius, Monkey Beacon) and the plan then
+# waited for the Radar while the bloons got 93-95% along the route every
+# round from 22 on, and a round-31 bloon slipped past the exit 8 s in. The
+# damage model rated round 31 at 1.34, so neither the reinforce look nor the
+# plan's yield (match._plan_lets_reinforce) could see it. ta1, the tack on the
+# island by the exit, now gets More Tacks + Even More Tacks (0-0-2) before the
+# village's tiers. optimize_builds.replay_plan, live sight, before -> after:
+# round 27 1.03 -> 1.03, 31 1.26 -> 1.28, 33 4.51 -> 4.51, 37 2.95 -> 2.95 (the
+# Radar and the Destroyer keep their rounds). Moving Etienne back before the
+# village rated the same at 31 but put the Destroyer late (37: 2.95 -> 0.70),
+# so the cheaper tack upgrade was taken instead.
+#
 # Status: UNTESTED, never played. Untested guide build: base_success 0.5,
 # like the Beginner guide builds before their first games (under the 0.80
 # CHIMPS bar: it plays when the NEXT file names it with "!force").
@@ -154,6 +169,7 @@ plan:
   - {do: upgrade, id: b1, to: 2-1-0}                                              # opening search 2026-11-12
   - {do: place, id: v1, kind: village, role: support, near: [b1, sb1], at: [0.676, 0.726]}  # added early: Radar for the camo (see above)
   - {do: upgrade, id: b1, to: 2-2-0}                                            # Hot Shot: lead
+  - {do: upgrade, id: ta1, to: 0-0-2}                                           # More Tacks by the exit before the village's tiers (case 20261113_115153, see "Round 31")
   - {do: upgrade, id: v1, to: 1-0-0}                                            # Bigger Radius BEFORE the Radar: at 40 units the Radar misses b1 (case 20261113_074838)
   - {do: upgrade, id: v1, to: 1-2-0}                                            # Radar Scanner, reaching b1 and sb1 at 48 units (see above)
   - {do: upgrade, id: b1, to: 3-2-0}                                            # Destroyer
