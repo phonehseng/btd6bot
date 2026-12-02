@@ -1619,3 +1619,9 @@
 - One more start from the .exe at 21:18: exit code 1 again, Crash_2026-12-01_21-18-12.log (game 57.4). Steam's manifest for app 228980 still says StateFlags 6 (Update Required) and nothing has downloaded (BytesToDownload 0) - Steam has not begun the update on its own.
 - OWNER ACTION STILL NEEDED: open Steam and update Bloons TD6. The bot resumes by itself once the game runs.
 - No code work this run: the waiting work is landing the nine branches (ct-1113-1417 ... ct-1201-1917), and each needs a full check of about 80 min, longer than one unattended run. Landing order unchanged.
+
+## 2026-12-01 22:20
+- Bot status: unchanged - task BTD6Bot Running, bot.py run and recorder alive since 19:47, paused "BTD6 is not open". 0 wins, 0 losses since the last entry; safe mode on (trips 4, streak 0). No open loss cases.
+- Started BTD6 from the .exe once more at 22:18: exit code 1, Crash_2026-12-01_22-18-07.log (SteamClient.Init failed). Steam's manifest for app 228980 still StateFlags 6 (Update Required), nothing downloaded.
+- OWNER ACTION STILL NEEDED: open Steam and update Bloons TD6; the bot resumes by itself once the game runs.
+- No code work: branch landing (ct-1113-1417 ... ct-1201-1917) still needs full ~80 min checks; order unchanged.
