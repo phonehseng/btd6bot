@@ -1652,3 +1652,8 @@
 - Bot status: playing (Bloody Puddles ABR, round 27 at 04:17); BTD6Bot Running, bot + recorder + BTD6 up, no STOP/PAUSE, no developer active. Safe mode on (trips 4). Since the last entry 0 wins, 3 losses: Chutes Impoppable r78, Last Resort Impoppable r23, Balance Impoppable r94 (48 min, 1 life).
 - Last Resort -> handled (227cfb9, ct-1202-0117, not on main). Chutes r78: plan step 16 ($24,000) unaffordable for minutes, then no valid spot for another super (all refused/invalid) and idle $4k - same family as Balance and Encrypted; left in-progress. No code edit this run (the 80 min full check cannot fit).
 - Impoppable ninja_sun now reaches r78-98 on 3 maps with 1 life: the two fixes needed are skipping unaffordable plan steps and finding more super spots. Branch landing is still the top blocker.
+
+## 2026-12-02 05:20
+- Bot status: playing (Chutes Impoppable, round ~7 at 05:17); BTD6Bot Running, bot + recorder + BTD6 up, no STOP/PAUSE, no developer active. Safe mode on. Since the last entry 1 win (Encrypted Impoppable, 39.9 min, +660 MM), 6 losses: Balance Impoppable r94, Bloody Puddles ABR r27 and Apopalypse r45, Dark Dungeons Apopalypse r46, #Ouch Half Cash r40, Ravine Half Cash r26.
+- Closed 5 repeat losses by naming fixes still not on main: Bloody Puddles ABR/Apopalypse and Dark Dungeons Apopalypse -> 227cfb9 (ct-1202-0117); #Ouch and Ravine Half Cash -> 5437a26 (ct-1113-2117). Balance Impoppable r94 stays in-progress with Chutes (same unaffordable-plan-step family).
+- No code edit this run (80 min full check cannot fit in a caretaker run). Top blocker unchanged: land the unmerged ct-* branches on main in a long-lived session.
