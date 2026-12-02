@@ -1625,3 +1625,8 @@
 - Started BTD6 from the .exe once more at 22:18: exit code 1, Crash_2026-12-01_22-18-07.log (SteamClient.Init failed). Steam's manifest for app 228980 still StateFlags 6 (Update Required), nothing downloaded.
 - OWNER ACTION STILL NEEDED: open Steam and update Bloons TD6; the bot resumes by itself once the game runs.
 - No code work: branch landing (ct-1113-1417 ... ct-1201-1917) still needs full ~80 min checks; order unchanged.
+
+## 2026-12-02 00:20
+- Bot status: PLAYING AGAIN. Steam's manifest for app 228980 now says StateFlags 4 (installed); BTD6 had briefly run at 22:58 and closed by 23:18. The caretaker started it from the .exe at 00:13: the bot kept the local save at the "Choose which save" dialog, scanned achievements and opened Last Resort / Deflation (solo_mortar, last-resort pick, p=0.55). Task BTD6Bot Running, bot + recorder since 19:47. 0 wins, 0 losses since the last entry; safe mode on (trips 4, streak 0). No open loss cases.
+- Diagnosed the 22:58-23:18 errors: every SetCursorPos raised pywintypes.error (another desktop had the input after the update), the runner counted it as the same game error and slept 10 min twice. Fix on new branch ct-1202-0013 (8f353bb, pushed): Input.move pauses until Windows lets the cursor move, then recomputes the position; tests/test_cursor_pause_offline.py passes, imports OK; full check not run.
+- NEXT RUN: check the game version against the data copies in .btd6bot_cache (the update may have changed it). Landing order: ct-1113-1417, -1517, -1617, -2117, -1114-0218 (gen_builds alone first), ct-1201-1617, -1717, -1817, -1917, ct-1202-0013 - each merge main in, full check (~80 min) in a session that stays alive, merge.
