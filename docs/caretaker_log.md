@@ -1662,3 +1662,8 @@
 - Bot status: playing (Balance Impoppable, round 68, 1 life at 06:17); BTD6Bot Running, bot + recorder + BTD6 up, no STOP/PAUSE, no developer active. Safe mode on. Since the last entry 0 wins, 4 losses: #Ouch Half Cash r40, Ravine Half Cash r26, Chutes Impoppable r92 (1 life, 32 min), Last Resort Impoppable r23.
 - Closed 3 repeat losses against fixes still not on main: #Ouch/Ravine Half Cash -> 5437a26 (ct-1113-2117); Last Resort Impoppable -> 227cfb9 (ct-1202-0117). Chutes r92 left in-progress: $10k idle behind unaffordable plan step 16 (s1 3-0-2), same family as Balance/Encrypted.
 - No code edit (full check cannot fit a caretaker run). Top blocker unchanged: 31 unmerged branches; the live bot repeats losses their commits already fix.
+
+## 2026-12-02 07:20
+- Bot status: playing (Chutes Impoppable, round 45, 1 life at 07:17); BTD6Bot Running, bot + recorder + BTD6 up, no STOP/PAUSE, no developer active. Safe mode on. Since the last entry 0 wins, 6 losses: Balance Impoppable r94, Bloody Puddles ABR r40 and Apopalypse r58, Dark Dungeons Apopalypse r36, #Ouch Half Cash r40, Ravine Half Cash r26.
+- Closed 5 repeats against fixes still not on main (227cfb9 ct-1202-0117; 5437a26 ct-1113-2117). Balance r94 left in-progress: $19k idle behind unaffordable plan steps 18/24, same family as Chutes/Encrypted.
+- No code edit (80 min full check cannot fit a caretaker run). Top blocker unchanged: unmerged ct-* branches; the live bot keeps repeating losses their commits already fix.
