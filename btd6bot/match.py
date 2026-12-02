@@ -561,6 +561,9 @@ class Match:
         if late:
             max_seconds = 150
             log.info("game starts at round %d (Fast Track?) - building the full defence first", rnd)
+            if self.ex.rules.get("continuous") and self.ex.drop_opener():
+                # the bloons already run (Apopalypse): the plan's first tower now
+                log.info("late start under continuous sends - no opener dart, the plan's first tower now")
         if self.ex.rules.get("buy_all_upfront"):
             # no income (Deflation): the round waits for Play and the cash
             # never grows, so the build may take as long as it needs

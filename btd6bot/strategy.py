@@ -1402,6 +1402,22 @@ class Executor:
         return [{"do": "place", "id": "opener", "kind": "dart", "role": "dps",
                  "segment": [0.05, 0.45]}] + plan
 
+    def drop_opener(self):
+        """Take the $200 opener dart (_with_opener) out of a plan not yet
+        started. Match.setup calls this when the game turns out to start late
+        (Fast Track) under continuous sends: _with_opener only knows the
+        mode's own first round, but an Apopalypse game with Fast Track opens
+        at round 15 with the bloons already running, and the dart only costs
+        the seconds the first real tower needs. Dark Dungeons Apopalypse
+        (2026-12-02 00:55, case 20261202_005614): the dart took 00:55:39-43,
+        h1 stood at :46 and reached 3-2-0 at :55, and 150 lives were gone by
+        00:56:05 (stills end_014: bloons on all three lanes before any tower).
+        Returns True when the dart was removed."""
+        if self.idx != 0 or not self.plan or self.plan[0].get("id") != "opener":
+            return False
+        self.plan.pop(0)
+        return True
+
     def kind_allowed(self, kind):
         """May a tower of this kind be placed at all in this game?"""
         if kind == "hero":
@@ -7674,6 +7690,48 @@ class Executor:
     # while the bot is idle (Match._park_cursor).
     HELI_PURSUIT_TIER = 2
 
+    # On maps where the bloons come down many lanes at once, Pursuit helis
+    # bunch up: Pursuit chases the bloon nearest the exit, and all helis pick
+    # the same one. Bloody Puddles (seven bloon paths in its geometry) lost
+    # that way three times: Apopalypse 2026-11-12 16:49 (two helis over the
+    # left lanes, the right lanes leaking), and on 2026-12-02 ABR at round 37
+    # (stills end_012/end_026: a1-a3 together over the left and middle lanes,
+    # 59 lives down the right ones) and Apopalypse at round 53 (end_018 to
+    # end_030: all four helis by the jeep while a MOAB walked down the
+    # rightmost lane with nothing near it). So on such a map only the first
+    # HELI_PURSUIT_MAX helis chase; every later heli keeps Lock in Place on
+    # the spot placement chose for its own coverage. MULTI_LANE_PATHS is the
+    # bloon-path count (mapgeom.bloon_paths) from which a map counts as one:
+    # Bloody Puddles, Dark Castle, Erosion, Sanctuary and Tricky Tracks have
+    # seven, X Factor, Workshop, Balance and Castle Revenge more. Maps with
+    # two to six paths (Ravine's two branches, Dark Dungeons' three rooms)
+    # keep Pursuit on every heli: their builds were tuned with it.
+    HELI_PURSUIT_MAX = 2
+    MULTI_LANE_PATHS = 7
+
+    def _bloon_path_count(self):
+        """How many paths the bloons of this map can take (mapgeom.bloon_paths);
+        0 when the map has no geometry file. Read once per game."""
+        if not hasattr(self, "_n_bloon_paths"):
+            from . import mapgeom
+            try:
+                geom = mapgeom.load(getattr(self.m, "name", None) or "")
+                self._n_bloon_paths = len(mapgeom.bloon_paths(geom)) if geom else 0
+            except Exception:
+                log.exception("counting the map's bloon paths failed - helis keep Pursuit")
+                self._n_bloon_paths = 0
+        return self._n_bloon_paths
+
+    def _pursuit_crowded(self, p):
+        """Should heli p stay locked although it could chase (Pursuit)?
+        True on a many-lane map (MULTI_LANE_PATHS) once HELI_PURSUIT_MAX other
+        helis already chase - see the comment above HELI_PURSUIT_MAX."""
+        if self._bloon_path_count() < self.MULTI_LANE_PATHS:
+            return False
+        chasing = [q for q in self.g.towers.values()
+                   if q is not p and q.kind == "heli" and getattr(q, "aim", None) == "pursuit"]
+        return len(chasing) >= self.HELI_PURSUIT_MAX
+
     # Fixed aim points for the towers that shoot at a spot rather than at
     # bloons (docs/model_fix_plan.md item 14): a Mortar's reticle, and a
     # Dartling set to Locked. Both go to the densest track point, the one
@@ -7738,6 +7796,8 @@ class Executor:
         if p.kind != "heli":
             return
         want = "pursuit" if p.tiers[0] >= self.HELI_PURSUIT_TIER else "lock"
+        if want == "pursuit" and getattr(p, "aim", None) != "pursuit" and self._pursuit_crowded(p):
+            want = "lock"      # many lanes and enough helis chasing: this one guards its spot
         if getattr(p, "aim", None) in (want, "failed " + want):
             return
         try:
