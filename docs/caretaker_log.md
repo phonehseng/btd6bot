@@ -1613,3 +1613,9 @@
 - BTD6 cannot be started from its .exe: it exits with code 1 and writes Crash_*.log "SteamApi_Init failed ... ConnectToGlobalUser failed" (three tries, 20:18-20:22). Steam itself is signed in (connection_log 18:16 'OK'), but its manifest for app 228980 says StateFlags 6 = Update Required (content_log: "Update delayed"), so Steam will not hand the game a session until the game update is installed.
 - OWNER ACTION NEEDED: open Steam and let Bloons TD6 update (the caretaker does not drive Steam). Once the game runs, the bot resumes by itself. After the update, check that the version matches the data copies in .btd6bot_cache (the game was 57.4, build of 2026-11-13).
 - No open loss cases. Branch landing order unchanged from the 19:17 entry.
+
+## 2026-12-01 21:20
+- Bot status: unchanged since 20:25 - task BTD6Bot Running, bot.py run and recorder alive since 19:47, paused "BTD6 is not open". 0 wins, 0 losses since the last entry; safe mode on (trips 4, streak 0). No open loss cases.
+- One more start from the .exe at 21:18: exit code 1 again, Crash_2026-12-01_21-18-12.log (game 57.4). Steam's manifest for app 228980 still says StateFlags 6 (Update Required) and nothing has downloaded (BytesToDownload 0) - Steam has not begun the update on its own.
+- OWNER ACTION STILL NEEDED: open Steam and update Bloons TD6. The bot resumes by itself once the game runs.
+- No code work this run: the waiting work is landing the nine branches (ct-1113-1417 ... ct-1201-1917), and each needs a full check of about 80 min, longer than one unattended run. Landing order unchanged.
