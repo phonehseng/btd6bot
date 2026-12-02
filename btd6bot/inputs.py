@@ -108,14 +108,52 @@ class Input:
         self._held_keys.clear()
 
     # -- mouse -----------------------------------------------------------
+    @staticmethod
+    def _cursor_movable():
+        """Can this program move the mouse right now?
+
+        Windows refuses SetCursorPos while another desktop has the input: the
+        lock screen, a UAC prompt, or Steam's elevated updater. Moving the
+        cursor to where it already is changes nothing on screen, so it is a
+        harmless way to ask.
+        """
+        try:
+            win32api.SetCursorPos(win32api.GetCursorPos())
+            return True
+        except win32api.error:
+            return False
+
+    def _set_cursor(self, x, y):
+        """SetCursorPos that pauses instead of failing.
+
+        On 2026-12-01 at 22:58 the game came back while Windows still had
+        another desktop in front (after a Steam update): every SetCursorPos
+        raised, the runner counted that as the same game error three times
+        and then waited ten minutes "for a code fix" each time. The input
+        not being ours is a pause, like the game not being in front.
+
+        Returns False when it had to pause: the window may have moved
+        meanwhile, so the caller works the pixel position out again.
+        """
+        try:
+            win32api.SetCursorPos((x, y))
+            return True
+        except win32api.error:
+            self._wait_for(self._cursor_movable,
+                           "Windows is not taking mouse input (locked screen or a system prompt)")
+            return False
+
     def move(self, fx, fy, fast=False):
         """fast: for hover probes - no settling pause for UI clicks."""
-        self.guard()
-        x, y = self.screen.to_px(fx, fy)
-        # Unity only registers hover/click if the cursor actually travels.
-        win32api.SetCursorPos((x - 3, y - 3))
-        time.sleep(0.012 if fast else 0.03)
-        win32api.SetCursorPos((x, y))
+        while True:
+            self.guard()
+            x, y = self.screen.to_px(fx, fy)
+            # Unity only registers hover/click if the cursor actually travels.
+            if not self._set_cursor(x - 3, y - 3):
+                continue
+            time.sleep(0.012 if fast else 0.03)
+            if self._set_cursor(x, y):
+                break
         if not fast:
             time.sleep(self.delay)
 
