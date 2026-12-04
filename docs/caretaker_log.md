@@ -1714,3 +1714,8 @@
 - Bot status: running (BTD6Bot task Running, bot.py run + recorder alive, BTD6 open, state.txt fresh: Bloody Puddles Apopalypse just started). No STOP/PAUSE, no developer active, no tracebacks in the last 400 log lines. Safe mode on (4 trips, 0/64 wins to leave); all open medals are under the bar, so the bot plays the surest one rather than idling.
 - Since the 06:20 entry: 0 wins, 1 defeat (Impoppable Balance r95 in 75 min, 1 life left: cause "placement", 1 step refused in the last 5 rounds; benched 12h).
 - No code edit this run: the loss backlog is still large (hundreds of case folders) and the open items (plan-claim stall fix, slow match loop) need a dedicated session with a 12 min check.py.
+
+## 2026-12-04 08:20
+- Bot status: running (BTD6Bot task Running, BTD6 open, state.txt fresh: Chutes Impoppable r95, 1 life, 16k cash). No STOP/PAUSE, no developer active. Safe mode on (4 trips). Auto Start not flagged.
+- Since the 07:20 entry: 0 wins, 4 defeats (Bloody Puddles + Dark Dungeons Apopalypse r36/r15 with 150 lives lost, #Ouch + Ravine Half Cash r52/r22). Dark Dungeons Apopalypse: journal says idle_cash (round 15 began with $408), then 19 and 11 lives leaked at once on rounds 20-21 while the model rated them 0.93 - and 'could not select tack6' at the end; worth a dedicated look. Chutes r95: the model's 6 s look budget ran out rating purchases (0-6 of 20 rated), so it fell back to the dearest upgrade.
+- No code edit this run: loss backlog (hundreds of 'status: new' folders) and the plan-claim / look-budget fixes still need a dedicated session with a 12 min check.py.
