@@ -1719,3 +1719,8 @@
 - Bot status: running (BTD6Bot task Running, BTD6 open, state.txt fresh: Chutes Impoppable r95, 1 life, 16k cash). No STOP/PAUSE, no developer active. Safe mode on (4 trips). Auto Start not flagged.
 - Since the 07:20 entry: 0 wins, 4 defeats (Bloody Puddles + Dark Dungeons Apopalypse r36/r15 with 150 lives lost, #Ouch + Ravine Half Cash r52/r22). Dark Dungeons Apopalypse: journal says idle_cash (round 15 began with $408), then 19 and 11 lives leaked at once on rounds 20-21 while the model rated them 0.93 - and 'could not select tack6' at the end; worth a dedicated look. Chutes r95: the model's 6 s look budget ran out rating purchases (0-6 of 20 rated), so it fell back to the dearest upgrade.
 - No code edit this run: loss backlog (hundreds of 'status: new' folders) and the plan-claim / look-budget fixes still need a dedicated session with a 12 min check.py.
+
+## 2026-12-04 09:20
+- Bot status: running (BTD6Bot task Running, bot.py run + recorder alive, BTD6 open, state.txt fresh: Balance Impoppable r45, 1 life, $2436). No STOP/PAUSE, no developer active (no dev_active.txt). Safe mode on (4 trips, streak 0). Auto Start not flagged.
+- Since the 08:20 entry: 0 wins, 4 defeats, all Impoppable with 1 life lost: Chutes r98 (37 min), Last Resort r23, Cargo r92 (27 min), Bloody Puddles r37. Chutes and Cargo got close; the live log still shows the 6 s look budget running out while rating purchases (8 of 20 rated) and "idle with cash: plan step 4-0-2 wait" while the plan's $3300 step could not be paid before the danger round.
+- No code edit this run: the 'status: new' loss folders (about 130) still need a dedicated session, together with the look-budget and plan-claim fixes and a 12 min check.py. Not handled here, so no folder was marked handled.
