@@ -815,7 +815,7 @@ class Bot:
         for _ in range(2):
             if seen.get("fast_track") == want:
                 return
-            fx, fy = boosts.TOGGLES["fast_track"]
+            fx, fy = boosts.toggle_point(self.s.grab(), "fast_track")
             self.inp.click(fx, fy)
             time.sleep(0.6)
             seen = boosts.read(self.s.grab())

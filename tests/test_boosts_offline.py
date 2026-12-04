@@ -31,6 +31,31 @@ def test_read_toggles():
     assert B.read(_screen("double_cash", "fast_track")) == {"double_cash": True, "fast_track": True}
 
 
+def _stack(layout, *on):
+    """A frame like the game's: an orange coin at the Double Cash row of
+    `layout` and green checks on the toggles named in `on`."""
+    img = _screen()
+    fx, fy = layout["double_cash"]
+    cx, cy = int(0.13 * W), int(fy * H)
+    img[cy - 20:cy + 20, cx - 20:cx + 20] = (0, 160, 255)   # orange (BGR)
+    for name in on:
+        x, y = int(layout[name][0] * W), int(layout[name][1] * H)
+        img[y - 8:y + 8, x - 8:x + 8] = CHECK_BGR
+    return img
+
+
+def test_toggle_layouts():
+    """The 2026-12-04 update added a third row and moved both boosts up: the
+    bot's Fast Track click landed on that row. Either stack must read right."""
+    for lay in B.LAYOUTS:
+        img = _stack(lay, "double_cash")
+        assert B.layout(img) is lay
+        assert B.read(img) == {"double_cash": True, "fast_track": False}
+        assert B.toggle_point(img, "fast_track") == lay["fast_track"]
+        assert B.read(_stack(lay, "fast_track"))["fast_track"] is True
+    assert B.toggle_point(None, "fast_track") == B.TOGGLES["fast_track"]
+
+
 def test_where_double_cash_pays():
     on = {"double_cash": True}
     assert B.double_cash_applies(on, "hard") and B.double_cash_applies(on, "impoppable")
