@@ -1744,3 +1744,8 @@
 - Bot status: running (BTD6Bot task Running, bot.py run + recorder alive, BTD6 open, state.txt fresh: Chutes Impoppable r70, 1 life). No STOP/PAUSE, no developer active. Safe mode on (4 trips, streak 0). Auto Start not flagged.
 - Since the 12:20 entry: 0 wins, 5 defeats: Balance Impoppable r95 (77 min, 1 life), Bloody Puddles + Dark Dungeons Apopalypse (r52/r13, 150 lives lost), #Ouch + Ravine Half Cash (r40/r22, 100 lives lost). Chutes Impoppable now at r70 with 1 life; reinforce passes there still hold the match loop 17-21 s ("stuck in reinforce" stall files in logs/stalls).
 - No code edit this run: the plan-claim stall (Executor.plan_first_yields / Match._plan_lets_reinforce) and the slow reinforce pass remain the top items for a dedicated session with a 12 min check.py, which cannot be run here without a background command. Loss folders remain 'status: new'; none marked handled.
+
+## 2026-12-04 14:20
+- Bot status: running (BTD6Bot task Running, bot.py run + recorder alive, BTD6 open, state.txt fresh: Bloody Puddles Impoppable r23, 1 life). No STOP/PAUSE, no developer active. Safe mode on (4 trips, streak 0). Auto Start not flagged.
+- Since the 13:20 entry: 0 wins, 2 defeats: Last Resort Impoppable r23 (4.6 min, 1 life) and Cargo Impoppable r98 (35 min, 1 life); Chutes Impoppable ended r95 before that (29 min). Long Impoppable games keep ending a few rounds short of r100.
+- No code edit this run: the plan-claim stall (Executor.plan_first_yields / Match._plan_lets_reinforce) and the slow reinforce pass still need a dedicated session with a 12 min check.py, which cannot be run here without a background command. Loss folders remain 'status: new'; none marked handled.
