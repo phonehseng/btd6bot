@@ -1672,3 +1672,8 @@
 - Bot status: OFF. Owner ran bot_off.ps1 at 23:51 (STOP file present, supervisor exited with code 3), so I did not start it. BTD6 is open; BTD6Bot task Ready; no developer active. Safe mode on (4 trips).
 - Since the last entry: 0 wins, 8+ defeats on 2026-12-03 (Impoppable Balance r76, Chutes r98, Bloody Puddles r37, Last Resort r8; Apopalypse Bloody Puddles r49 and Dark Dungeons r45; Half Cash #Ouch r40 and Ravine r26). 12 loss folders still say "status: new".
 - No code edit or loss review this run: the bot is off by owner choice and a full check does not fit in a caretaker run. The unmerged ct-* branch backlog is still the top blocker.
+
+## 2026-12-04 00:17
+- Bot status: OFF. STOP file present (owner stop at 00:10, supervisor exited); I did not start it. BTD6BOT task Ready, the bot's last log lines say it was paused because BTD6 was not open; a BloonsTD6 process is running now.
+- Since the last entry: no new games finished. Safe mode on (4 trips). Loss folders still say "status: new".
+- A developer session was active (logs\dev_active.txt touched 00:03), so this run made no code edits and no loss reviews. Only this log entry was committed.
