@@ -1682,3 +1682,8 @@
 - Bot status: running (BTD6Bot task Running, bot.py run + recorder alive, BTD6 open, state.txt fresh: Balance impoppable r32, 1 life). The STOP file is gone, so the owner turned the bot back on after 00:10. No loops or tracebacks seen. Safe mode on (4 trips). Auto Start not flagged.
 - Since the last entry: 0 wins, 2 defeats, both Impoppable: Cargo r98 (chimps_sub_druid_water, 29 min) and Bloody Puddles r37 (chimps_sub_druid_water, same r37 as the 20:15 loss). Bloody Puddles r37 repeating means the live build is still missing the fix sitting on an unmerged ct-* branch.
 - No code edit or loss review this run: a full check.py (about 12 min with the bot playing) plus the 14 loss folders with status new, and a merge of the ct-* backlog, do not fit a caretaker run. Top blocker unchanged: merge the ct-* branches in a dedicated session.
+
+## 2026-12-04 02:20
+- Bot status: running (BTD6Bot task Running, bot.py run + recorder alive, BTD6 open, state.txt fresh: Half Cash #Ouch-family game at r27, 100 lives). No STOP/PAUSE file, no tracebacks or loops seen. Safe mode on (4 trips). Auto Start not flagged.
+- Since the last entry: 0 wins, 3 defeats: Impoppable Balance r78 (chimps_ninja_sun, 52 min), Apopalypse Bloody Puddles r42 and Apopalypse Dark Dungeons r15 (2 min, 150 lives gone; the match HUD vanished at r15 and a tack placement was refused; benched 12h).
+- No code edit or loss review this run: loss folders (about 14) still say "status: new" and the ct-* worktree backlog is unmerged; a check.py run (about 12 min) plus the review does not fit a caretaker run. Top blocker unchanged: a dedicated session must merge the ct-* branches and work through the loss folders (Dark Dungeons Apopalypse r15 is the quickest to diagnose).
