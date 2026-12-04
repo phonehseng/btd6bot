@@ -1709,3 +1709,8 @@
 - Bot status: running (BTD6Bot task Running, bot.py run + recorder alive, BTD6 open, state.txt fresh: Balance Impoppable r51, 1 life). No STOP/PAUSE, no developer active, no tracebacks. Safe mode on (4 trips). Auto Start not flagged.
 - Since the 05:20 entry: 0 wins, 2 defeats (Impoppable Cargo r93 in 33 min with chimps_sub_druid_water, close; Bloody Puddles r37). Stall warnings ("match loop stuck 15-34 s in plan tick / round change") appear on every round of the current game - the loop is slow, worth profiling in a dedicated session (stacks in logs\stalls).
 - No code edit this run: same blockers as the earlier entries (31 unmerged branches, ~125 "status: new" folders, plan-claim stall fix needs a dedicated session and a 12 min check.py).
+
+## 2026-12-04 07:20
+- Bot status: running (BTD6Bot task Running, bot.py run + recorder alive, BTD6 open, state.txt fresh: Bloody Puddles Apopalypse just started). No STOP/PAUSE, no developer active, no tracebacks in the last 400 log lines. Safe mode on (4 trips, 0/64 wins to leave); all open medals are under the bar, so the bot plays the surest one rather than idling.
+- Since the 06:20 entry: 0 wins, 1 defeat (Impoppable Balance r95 in 75 min, 1 life left: cause "placement", 1 step refused in the last 5 rounds; benched 12h).
+- No code edit this run: the loss backlog is still large (hundreds of case folders) and the open items (plan-claim stall fix, slow match loop) need a dedicated session with a 12 min check.py.
