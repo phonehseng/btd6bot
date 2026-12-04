@@ -1667,3 +1667,8 @@
 - Bot status: playing (Chutes Impoppable, round 45, 1 life at 07:17); BTD6Bot Running, bot + recorder + BTD6 up, no STOP/PAUSE, no developer active. Safe mode on. Since the last entry 0 wins, 6 losses: Balance Impoppable r94, Bloody Puddles ABR r40 and Apopalypse r58, Dark Dungeons Apopalypse r36, #Ouch Half Cash r40, Ravine Half Cash r26.
 - Closed 5 repeats against fixes still not on main (227cfb9 ct-1202-0117; 5437a26 ct-1113-2117). Balance r94 left in-progress: $19k idle behind unaffordable plan steps 18/24, same family as Chutes/Encrypted.
 - No code edit (80 min full check cannot fit a caretaker run). Top blocker unchanged: unmerged ct-* branches; the live bot keeps repeating losses their commits already fix.
+
+## 2026-12-03 23:59
+- Bot status: OFF. Owner ran bot_off.ps1 at 23:51 (STOP file present, supervisor exited with code 3), so I did not start it. BTD6 is open; BTD6Bot task Ready; no developer active. Safe mode on (4 trips).
+- Since the last entry: 0 wins, 8+ defeats on 2026-12-03 (Impoppable Balance r76, Chutes r98, Bloody Puddles r37, Last Resort r8; Apopalypse Bloody Puddles r49 and Dark Dungeons r45; Half Cash #Ouch r40 and Ravine r26). 12 loss folders still say "status: new".
+- No code edit or loss review this run: the bot is off by owner choice and a full check does not fit in a caretaker run. The unmerged ct-* branch backlog is still the top blocker.
