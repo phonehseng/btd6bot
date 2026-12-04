@@ -1677,3 +1677,8 @@
 - Bot status: OFF. STOP file present (owner stop at 00:10, supervisor exited); I did not start it. BTD6BOT task Ready, the bot's last log lines say it was paused because BTD6 was not open; a BloonsTD6 process is running now.
 - Since the last entry: no new games finished. Safe mode on (4 trips). Loss folders still say "status: new".
 - A developer session was active (logs\dev_active.txt touched 00:03), so this run made no code edits and no loss reviews. Only this log entry was committed.
+
+## 2026-12-04 01:20
+- Bot status: running (BTD6Bot task Running, bot.py run + recorder alive, BTD6 open, state.txt fresh: Balance impoppable r32, 1 life). The STOP file is gone, so the owner turned the bot back on after 00:10. No loops or tracebacks seen. Safe mode on (4 trips). Auto Start not flagged.
+- Since the last entry: 0 wins, 2 defeats, both Impoppable: Cargo r98 (chimps_sub_druid_water, 29 min) and Bloody Puddles r37 (chimps_sub_druid_water, same r37 as the 20:15 loss). Bloody Puddles r37 repeating means the live build is still missing the fix sitting on an unmerged ct-* branch.
+- No code edit or loss review this run: a full check.py (about 12 min with the bot playing) plus the 14 loss folders with status new, and a merge of the ct-* backlog, do not fit a caretaker run. Top blocker unchanged: merge the ct-* branches in a dedicated session.
