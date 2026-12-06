@@ -219,6 +219,12 @@ GUIDE = {
     "Cornfield": ("hero", "dart", "dart 3-0-1"),
     # the written order of https://www.youtube.com/watch?v=xIq0cgJh4nk (read 2026-12-06)
     "Chutes": ("dart", "sniper", "sniper", "druid", "hero", "dart 0-0-2"),
+    # BTD6 Fenix, Quincy subs -> Apache Prime (https://www.youtube.com/watch?v=hV74wqAusLI):
+    # R6 dart + sub, R8 sub 0-0-1, R11 Quincy (docs/chimps_map_guides.md)
+    "Off The Coast": ("dart", "sub", "sub 0-0-1", "hero"),
+    # retrogaming fun, Churchill (https://www.youtube.com/watch?v=eXTI3EzbFgc): R6 two
+    # desperados, R9 dart 0-2-0, R11 0-3-0, R13 sniper (docs/chimps_map_guides.md)
+    "Underground": ("desperado", "desperado", "dart", "dart 0-2-0", "dart 0-3-0", "sniper"),
 }
 # maps whose guide opening has lost live in its own rounds: the guide is no
 # warrant there (journals)

@@ -1,0 +1,105 @@
+"""The Advanced CHIMPS map builds of 2026-12-06: Off The Coast, Underground, Another Brick.
+
+Why
+---
+These maps had no CHIMPS build (docs/medal_coverage.md, 2026-12-06: only the
+general chimps_ninja_sun at p=0.03-0.06, unplayed). Each build follows a
+written guide (docs/chimps_map_guides.md) step by step with plan_first, its
+spots pinned legal and never refused on the live map (tools/pin_spots.py).
+One-life openings must meet tools/opening_rule: Off The Coast and Underground
+open with their guide's own first purchases; Another Brick's guide opens with
+Sauda alone (a lone hero lost round 6 twice on Lost Crevasse), so it opens
+with skywardens the corrected model rates as holding.
+
+What is tested
+--------------
+  * each build is a plan_first, untested (base_success 0.5) map build for
+    its one map, with no starter added;
+  * its opening meets tools/opening_rule from the expected source and has no
+    aimed-pierce boat;
+  * every threat the bot checks has an answer listed;
+  * the replay (optimize_builds.replay_plan, live sight, status effects on)
+    has no more rounds of 6-100 under 1.0 than when the build was written
+    (MAX_WEAK), so a later change cannot quietly make it worse.
+
+Run: python tests/test_advanced_chimps_builds_offline.py (no game).
+"""
+import logging
+import sys
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tools"))
+
+import opening_rule as OR  # noqa: E402
+import optimize_builds as O  # noqa: E402
+import pin_spots  # noqa: E402
+from btd6bot import dps_model as D  # noqa: E402
+
+logging.getLogger().setLevel(logging.ERROR)
+
+MAPS = ROOT / "strategies" / "maps"
+# build id -> (map, the opening's tools/opening_rule source, rounds of 6-100 under 1.0 when written)
+BUILDS = {
+    "offthecoast_chimps": ("Off The Coast", "guide", 18),
+    "underground_chimps": ("Underground", "guide", 18),
+    "anotherbrick_chimps": ("Another Brick", "model", 22),
+}
+THREATS = ("camo", "lead", "ceramic", "moab", "bfb", "zomg", "ddt", "bad")
+
+
+def _load(sid):
+    return yaml.safe_load((MAPS / f"{sid}.yaml").read_text(encoding="utf-8"))
+
+
+def test_each_build_is_an_untested_plan_first_map_build():
+    for sid, (name, _, _) in BUILDS.items():
+        d = _load(sid)
+        assert d["map"] == name and d["planner"]["maps"] == [name], sid
+        assert d["plan_first"] is True and d["modes"] == ["chimps"], sid
+        assert d.get("starter") == "none", sid
+        assert d["planner"]["base_success"] == {"chimps": pin_spots.UNTESTED_SUCCESS}, sid
+
+
+def test_each_opening_meets_the_opening_rule():
+    for sid, (_, source, _) in BUILDS.items():
+        d = _load(sid)
+        src, why = OR.opening_source(d)
+        assert src == source, (sid, src, why)
+        assert not OR.aimed_pierce_opening(d), sid
+
+
+def test_every_threat_has_an_answer():
+    for sid in BUILDS:
+        answers = _load(sid).get("answers") or {}
+        missing = [t for t in THREATS if not answers.get(t)]
+        assert not missing, (sid, missing)
+
+
+def test_no_more_weak_rounds_than_when_written():
+    saved, D.STATUS_RATING = D.STATUS_RATING, True     # CHIMPS rates with status effects live
+    try:
+        for sid, (_, _, max_weak) in BUILDS.items():
+            m = O.replay_plan(_load(sid), range(6, 101), live_sight=True)
+            weak = {r: round(v, 2) for r, v in m.items() if v < 1.0}
+            assert len(weak) <= max_weak, (sid, len(weak), weak)
+    finally:
+        D.STATUS_RATING = saved
+
+
+if __name__ == "__main__":
+    import inspect
+    fails = 0
+    for fname, fn in list(globals().items()):
+        if fname.startswith("test_") and inspect.isfunction(fn):
+            try:
+                fn()
+                print("ok  ", fname)
+            except Exception as e:  # noqa: BLE001 - report every failure, then fail the run
+                fails += 1
+                print("FAIL", fname, repr(e)[:1500])
+    print("all passed" if not fails else f"{fails} failed")
+    sys.exit(1 if fails else 0)
