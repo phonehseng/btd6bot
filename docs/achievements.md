@@ -199,6 +199,36 @@ says when a flow is confirmed. Nothing irreversible happens before that.
 | Hook, Line, and Sinker / Sapper | passive (8 % / 36 %) | unchanged: ~2,760 hooks is ~50 Hard games of a 0-5-0 Buccaneer; Sapper accrues in every R80+ game | none |
 | Invigoration, Apotheosis, Big Spender, Our Powers Combined | - | COMPLETE in the 12-05 scan | - |
 
+**Calibrating a capture** (the bot reloads when one of these files
+changes: `runner.CALIBRATION_FILES`):
+- Golden Ticket: `python tools/golden_ticket_points.py show <png>`, `set
+  <name> <px> <py> --capture <png>` for each spot that is off, then
+  `confirm --capture <png>` (`data/golden_ticket.json`).
+- Mortar / Dartling target point: look at the `panel`, `armed`, `after`,
+  `check` frames, then `"confirmed": true` for the kind in
+  `data/target_point_calibration.json` (and `panel_hides_when_armed` if the
+  panel slid away). A Cave Monkey build stops after its first capture
+  until then (`targetpoint.captured`).
+- Paragon: `python tools/capture_paragon.py <name>` with the bot stopped
+  (looks only), then fill `data/paragon_ui.json` stage by stage (panel ->
+  dialog -> slider -> buy); `allow_capture_games: true` lets a normal Logs
+  Easy win save the Victory screen.
+- Insta: after the first `unseen_insta_hold_*.png`, delete the
+  `layout_insta_hold` flag in `logs/achievement_tasks.json` if the picture
+  is not a held tower with the red X.
+
+**Order of achievement games** (planner tier ACH: only when no first-time
+medal clears its bar, before the last-resort games; surest first; each
+bounded by its wins): on the 2026-12-05 data the bot is in the LAST phase,
+so they come next: `ach_golden_ticket_capture` (Candy Falls Easy, p 0.90,
+~6 min, one game), `ach_cave_monkey` (Frozen Over Medium, p 0.88, ~9 min:
+one capture game, then waits for the confirmation, then up to 8),
+`ach_kali_maaaaaaaa` (Logs Hard, p 0.87, ~14 min, one win). After the next
+daily scan: `ach_not_lacking_critical_information` (3 games, if the walk
+reached the end without reading the card), the Golden Ticket clicking game
+once confirmed, Heavy Investment once calibrated. Powers and Instas ride
+along in ordinary games and cost no game of their own.
+
 ## Priority plan: the gap list (2026-11-09)
 
 Every single-player achievement that is not COMPLETE in the 2026-11-08 scan
@@ -375,7 +405,7 @@ no recording shows yet to `logs/achievement_captures/`.
 
 | Module | Achievement | What it does | Calibrated from |
 |---|---|---|---|
-| `powers.py` | You've Got the Power, Power User, Empowered, Insta Century, Instant Gratification | An Easy/Medium/Reverse (Powers also Primary/Military Only) game with p >= 0.85, never an `ach_*` build, never CHIMPS. Before round 1: Instas. Powers (2026-11-09): once, in the second round the game plays, 2-8 s after it began, no lives just lost, no crisis (Match._in_round_powers_due) - instant Powers are greyed before round 1; the Insta tab's placed Powers (Totem) stay the fallback. Powers button -> up to 2 owned Powers (track ones dropped late on the track) and up to 2 Instas (lowest tier; one tier 5 while Instant Gratification is wanted) | Button position and lit/crossed-out look: recordings. Panel (live 2026-11-08 00:26): hexagon icons with no names; owned = a GOLD hexagon with an orange count badge (the shop's Powers page, 00:57, shows the same icons: purple/blue = not owned, gold + count = owned: 22, 15, 5, 12, 19, 24 ...; the in-game "22" above the INSTA MONKEYS divider is an owned Power); Insta tab = tower icons with count badges. Powers are used only from a gold badged hexagon that is NOT greyed out (2026-11-09: the visible one is Super Monkey Storm, 22, drawn washed out before round 1 in every capture - click, map click and drag never moved its count; "INSTA MONKEYS" under it is a sticky jump button over the next row (Monkey Boost 15, Thrive 5), not an entry. The Insta tab jumps to the end of the Powers list, where placed Powers - Portable Lake, Tech Bot, Energizing Totem 9 - are in full colour: that view is used when the top one has none); an Insta only when the tower's list shows tier labels (that step not seen yet: captured, nothing placed). Open/closed is told by the button (bolt vs monkey face), not by the panel's blue |
+| `powers.py` | You've Got the Power, Power User, Empowered, Insta Century, Instant Gratification | (Since 2026-12-06: every mode whose rules allow Powers, any p - from 11-12 the bot played no Easy/Medium game at p >= 0.85, so nothing was used; Instas only in multi-life modes, not in one-category modes, builds with `allowed_towers` or exact `at:` spots.) Never an `ach_*` build, never CHIMPS. Before round 1: Instas. Powers (2026-11-09): once, in the second round the game plays, 2-8 s after it began, no lives just lost, no crisis (Match._in_round_powers_due) - instant Powers are greyed before round 1; the Insta tab's placed Powers (Totem) stay the fallback. Powers button -> up to 2 owned Powers (track ones dropped late on the track) and up to 2 Instas (lowest tier; one tier 5 while Instant Gratification is wanted) | Button position and lit/crossed-out look: recordings. Panel (live 2026-11-08 00:26): hexagon icons with no names; owned = a GOLD hexagon with an orange count badge (the shop's Powers page, 00:57, shows the same icons: purple/blue = not owned, gold + count = owned: 22, 15, 5, 12, 19, 24 ...; the in-game "22" above the INSTA MONKEYS divider is an owned Power); Insta tab = tower icons with count badges. Powers are used only from a gold badged hexagon that is NOT greyed out (2026-11-09: the visible one is Super Monkey Storm, 22, drawn washed out before round 1 in every capture - click, map click and drag never moved its count; "INSTA MONKEYS" under it is a sticky jump button over the next row (Monkey Boost 15, Thrive 5), not an entry. The Insta tab jumps to the end of the Powers list, where placed Powers - Portable Lake, Tech Bot, Energizing Totem 9 - are in full colour: that view is used when the top one has none); an Insta only when the tower's list shows tier labels (that step not seen yet: captured, nothing placed). Open/closed is told by the button (bolt vs monkey face), not by the panel's blue |
 | `powershop.py` | Power User, Empowered | Main menu -> INSTAS + POWERS -> a cheap Power -> its MM price (10-500, no cents) -> one confirmation; only when the last game found no owned Power; real MM difference checked | Button position: recording. Shop screens: NOT seen |
 | `heroskin.py` | Lookin fab | HEROES -> Obyn, then Quincy -> each skin icon with no price under it opens the skin's own page; its bottom button decides: UNLOCK FOR / a price = not owned (back arrow), SELECT / EQUIP / USE = clicked until SELECTED. A capture at every step; heroes found with no owned skin are not opened again | Live run 2026-11-07 18:06: Quincy's 2 skins priced; Obyn's 3 "New" skins also cost 2,500 MM each (the ribbon hides the price). So neither hero has an owned skin. The owner then allowed ONE skin bought with Monkey Money (2026-11-07 ~18:37): after both heroes are checked, Quincy's first skin is bought (UNLOCK FOR, whole MM price <= 3,000 within the daily cap, the total must drop by exactly that price, flag `skin_bought` written before the click: once ever), then selected until SELECTED is read |
 | `quests.py` | First Steps | Look only: quest giver -> TUTORIALS tab -> logs every quest card (title, progress, GO button) and whether First Time Tutorial is listed; GO! never clicked | Live run 18:07 (capture `quests_20261107_180710.png`): the scroll monkey opens QUESTS with tabs ALL / TALES / CHALLENGES / TUTORIALS / EXPERIMENTS |
