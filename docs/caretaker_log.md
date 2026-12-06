@@ -1813,3 +1813,8 @@
 
 ## 2026-12-06 09:45
 Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, streak 0). Since last entry: Scrapyard Derby 6 wins in a row (all modes), Bloody Puddles Impoppable lost round 63. Cause: plan_first banked 4.6k-11.8k for two sniper upgrades (9120, 14400) rounds 43-62 while blimps leaked; moved them behind cheaper Maim MOAB snipers. tools/check.py still unfinished after 26 min (slow); only tests/test_impoppable_lr_bp_offline.py ran OK - rerun check.py next run. Working tree has other uncommitted data/map files (not mine, left alone).
+
+## 2026-12-06 10:25
+- Bot Running, recorder alive, BTD6 open, state.txt fresh (Polyphemus CHIMPS r60, 1 life). No STOP/PAUSE, no developer active; safe mode on (4 trips). Auto Start not flagged.
+- Since 09:45: defeats Chutes Impoppable (r94) and Haunted CHIMPS (r63). Both: one expensive plan step (60k wizard 0-5-2; boomerang 5-2-0) blocked while 15-35k cash idled; diagnosis notes written in the case folders (status in-progress). Needs a developer session: bank-toward-blocked-step rule in the executor.
+- No code edit: check.py (~12 min) does not fit the foreground limit.
