@@ -28,7 +28,11 @@ What is tested
   * the model openings stand two damage towers at round 6 and hold no boat;
   * the guide opening is bought in the guide's order;
   * rounds 90 and 93 on Bloonarius Prime rate over the 0.21 / 0.13 of the
-    board without MIB.
+    board without MIB;
+  * Covered Garden's ace sees camo itself (Spy Plane) and holds rounds 67,
+    70, 95, 99 and 100, with 78 near 1.0 (second pass, 2026-12-06);
+  * Balance's boat + boomerang mid-game keeps rounds 60-75 at 0.5 or more
+    (the tack-centred one: 0.19-0.41).
 
 Run: python tests/test_chimps_intermediate_openings_offline.py (no game).
 """
@@ -91,6 +95,37 @@ def test_bloonarius_prime_answers_the_camo_ddts():
         D.STATUS_RATING = saved
     worst = {r: min(lane[r] for lane in m.values()) for r in (90, 93)}
     assert worst[90] >= 1.0 and worst[93] >= 0.6, worst
+
+
+def test_covered_garden_ace_sees_camo_itself():
+    """2026-12-06: every late Covered Garden round carries camo and no legal
+    village cell reaches the ace's strip, so the ace takes Spy Plane (middle
+    path 2) for its Spectre and Flying Fortress. Before: 78 0.22, 95 0.06,
+    99 0.06, 100 0.10 (and 67 0.65, 70 0.52)."""
+    d = _load("coveredgarden_chimps")
+    tiers = [st["to"] for st in d["plan"] if st.get("id") == "ac1" and st["do"] == "upgrade"]
+    assert tiers[-1] == "0-2-5", tiers
+    saved, D.STATUS_RATING = D.STATUS_RATING, True
+    try:
+        m = O.replay_plan(d, (67, 70, 78, 95, 99, 100), live_sight=True)
+    finally:
+        D.STATUS_RATING = saved
+    assert m[78] >= 0.85 and all(m[r] >= 1.0 for r in (67, 70, 95, 99, 100)), m
+
+
+def test_balance_mid_game_holds_rounds_60_to_75_better():
+    """2026-12-06: the tack-centred mid-game rated rounds 60-75 at 0.19-0.41
+    (54 rounds of 6-100 under 1.0); the boat (5-0-2, Crow's Nest camo) and
+    the Glaive Lord boomerang reach every route."""
+    d = _load("balance_chimps")
+    assert any(st.get("id") == "b1" and st.get("to") == "5-0-2" for st in d["plan"])
+    saved, D.STATUS_RATING = D.STATUS_RATING, True
+    try:
+        m = O.replay_plan(d, range(60, 76), live_sight=True)
+    finally:
+        D.STATUS_RATING = saved
+    assert min(m.values()) >= 0.5, m          # round 63 (0.51, 122 ceramics and 75 leads) is the weakest
+    assert sum(1 for v in m.values() if v < 1.0) <= 8, m
 
 
 if __name__ == "__main__":

@@ -69,6 +69,27 @@
 # tried and lift none of them over 0.3: this map needs a different late core
 # (a camo DDT answer that stands where the panes allow) before it can be won.
 #
+# Late game, 2026-12-06 (second pass): why nothing lifted 78 and 90-100.
+# Every one of those rounds carries camo (78: 72 camo ceramics; 90, 93, 95,
+# 99: camo DDTs; 95: 500 camo purples, 250 camo fortified leads), and the
+# ace, the only late damage, never saw camo: no legal village cell reaches
+# its strip, and with the plan's towers standing the map has 26 legal cells
+# left for a medium tower, none of them reaching the track (a wizard's
+# Shimmer, an Embrittlement ice or a second sniper find no ground that
+# matters). The ace now takes Spy Plane (middle path 2) instead of the top
+# path's 2: 0-2-3, Spectre 0-2-4, Flying Fortress 0-2-5 - the ace sees camo
+# itself. The village and the alchemist (bought for the Radar and the brew,
+# neither reaching the ace) are gone; their $11k bring the Fortress from
+# round 95 to 92. Replayed, live sight and status effects on: rounds 30-100
+# under 1.0 24 -> 16; 67 0.65 -> 3.44, 70 0.52 -> 2.40, 78 0.22 -> 0.91,
+# 92-94 0.16-0.55 -> 2.28-5.30, 95 0.06 -> 2.02, 99 0.06 -> 2.28, 100 0.10 ->
+# 1.24. Still under: 90 (0.06: three camo DDTs two rounds before the
+# Fortress; the Spectre's darts and bombs cannot hurt a DDT, and no legal
+# tower that can reaches the track) and 83-89 at 0.47-0.81.
+# tools/simulate_threats: plan 18/18, no threat gaps; its blimp check buys
+# extra aces only at round 100 (min ratio 0.03: it has no Flying Fortress
+# figure). tests/test_chimps_intermediate_openings_offline.py.
+#
 # Status: UNTESTED, never played. Untested guide build: base_success 0.5,
 # like the Beginner guide builds before their first games (under the 0.80
 # CHIMPS bar: it plays when the NEXT file names it with "!force").
@@ -80,7 +101,7 @@ starter: none         # the guide's own opening is the opener: no extra dart (20
 plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys (Executor.plan_first)
 modes: [chimps]
 planner:
-  towers: {desperado: [0, 0, 0], druid: [1, 3, 0], sniper: [0, 2, 2], village: [2, 2, 0], ace: [2, 0, 5], alchemist: [3, 2, 0], spike: [2, 0, 5]}
+  towers: {desperado: [0, 0, 0], druid: [1, 3, 0], sniper: [0, 2, 2], ace: [0, 2, 5], spike: [2, 0, 5]}
   revised: "2026-11-12T12:00"
   maps: [Covered Garden]
   # an untested guide build: the map builds' lowest rate, as the Beginner CHIMPS
@@ -98,18 +119,12 @@ plan:
   - {do: upgrade, id: s1, to: 0-2-1}                                            # R26
   - {do: upgrade, id: d1, to: 1-3-0}                                            # R27 Hard Thorns: lead
   - {do: upgrade, id: s1, to: 0-2-2}                                            # R30
-  - {do: place, id: v1, kind: village, role: support, near: [hero], at: [0.045, 0.419]}  # R32 below Rosalia, toward the ace (2026-12-06: its Radar and Drums reach more of the board)
-  - {do: place, id: ac1, kind: ace, role: dps, at: [0.045, 0.828]}              # R33 above the village (pinned first: the open strips hold one ace)
+  - {do: place, id: ac1, kind: ace, role: dps, at: [0.045, 0.828]}              # R30 (pinned first: the open strips hold one ace)
   - {do: upgrade, id: ac1, to: 0-0-2}                                           # R34-35
   - {do: upgrade, id: ac1, to: 0-0-3}                                           # R37
-  - {do: upgrade, id: ac1, to: 2-0-3}                                           # R38
-  - {do: place, id: a1, kind: alchemist, role: support, near: [ac1], at: [0.056, 0.504]}  # R40 above the ace
-  - {do: upgrade, id: a1, to: 3-0-0}                                            # R40
-  - {do: upgrade, id: v1, to: 0-2-0}                                            # R42 Radar Scanner
-  - {do: upgrade, id: a1, to: 3-2-0}                                            # R43
-  - {do: upgrade, id: v1, to: 2-2-0}                                            # R44 Jungle Drums
-  - {do: upgrade, id: ac1, to: 2-0-4}                                           # R56 Spectre
-  - {do: upgrade, id: ac1, to: 2-0-5}                                           # R88 Flying Fortress
+  - {do: upgrade, id: ac1, to: 0-2-3}                                           # R37 Spy Plane: camo for the ace itself (2026-12-06; was 2-0-3)
+  - {do: upgrade, id: ac1, to: 0-2-4}                                           # R51 Spectre, with Spy Plane's camo
+  - {do: upgrade, id: ac1, to: 0-2-5}                                           # R92 Flying Fortress, with Spy Plane's camo
   - {do: place, id: p1, kind: spike, role: dps, segment: [0.85, 1.0], at: [0.035, 0.164]}  # added: a spike factory at the exit; its Perma-Spike is a fill step (see above)
 fill:
   - {do: upgrade, id: p1, to: 2-0-4}                                            # Deadly Spikes, if the cash comes
@@ -117,12 +132,10 @@ fill:
 answers:
   camo: [{do: upgrade, id: s1, to: 0-1-0}]
   lead: [{do: upgrade, id: d1, to: 1-3-0}]
-  ceramic: [{do: upgrade, id: ac1, to: 2-0-3}]
-  moab: [{do: upgrade, id: ac1, to: 2-0-3}]
-  camo_ceramic: [{do: upgrade, id: v1, to: 0-2-0}]
-  camo_lead: [{do: upgrade, id: v1, to: 0-2-0}]
-  bfb: [{do: upgrade, id: ac1, to: 2-0-4}]
+  ceramic: [{do: upgrade, id: ac1, to: 0-2-3}]
+  moab: [{do: upgrade, id: ac1, to: 0-2-3}]
+  bfb: [{do: upgrade, id: ac1, to: 0-2-4}]
   rush: [{do: upgrade, id: d1, to: 1-3-0}]
-  zomg: [{do: upgrade, id: ac1, to: 2-0-5}]
-  ddt: [{do: upgrade, id: ac1, to: 2-0-5}]
-  bad: [{do: upgrade, id: ac1, to: 2-0-5}]
+  zomg: [{do: upgrade, id: ac1, to: 0-2-5}]
+  ddt: [{do: upgrade, id: ac1, to: 0-2-5}]
+  bad: [{do: upgrade, id: ac1, to: 0-2-5}]

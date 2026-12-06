@@ -87,6 +87,27 @@
 # best legal tack cells are at the left edge); this build needs a different
 # core, or the centre's placement data fixed, before its late game can hold.
 #
+# Mid-game, 2026-12-06. Replayed with live sight and status effects on, the
+# tack-centred plan (Ring of Fire, Embrittlement, Inferno Ring, Super
+# Brittle, an alchemist) had 54 rounds of 6-100 under 1.0, rounds 60-75 at
+# 0.19-0.41: the guides put the tack in the loop's centre, which the live
+# map refuses, and on the left edge (0.067, 0.47) it reaches 40 units of
+# each of the 8 routes. With the opening (rounds 6-10, tools/opening_rule)
+# and the tack's 3-0-2 kept, the late core is now BeatbloonsBob's (guide
+# strategy 3): a boomerang at (0.355, 0.504), which reaches 56-158 units of
+# every route, to Glaive Lord (5-0-2), and a boat in the pond at (0.419,
+# 0.76), 66-153 units of every route, to Carrier Flagship - on the bottom
+# path (5-0-2), whose Crow's Nest gives the boat and its planes camo: the
+# camo rounds 45-78 (camo pinks, ceramics, rainbows, leads) sat at
+# 0.06-0.44 with Hot Shot (5-2-0) and a Radar village that no legal cell
+# put within reach of both towers. The sniper keeps its path to Cripple
+# MOAB. Rounds 6-100 under 1.0: 54 -> 33; 60-75 0.19-0.41 -> 0.51-1.96 (65
+# 0.20 -> 1.15, 70 0.19 -> 0.96, 75 0.19 -> 0.88). Still weak: 59 (0.06,
+# 50 camo leads before the Flagship), 63 (0.51), 78 (0.53), 83 (0.55) and
+# 90-100 (0.25-0.57); an Inferno Ring, a Super Brittle ice, a Radar or MIB
+# village and an earlier Maim MOAB were each tried there and move none of
+# them by more than 0.07. tests/test_chimps_intermediate_openings_offline.py.
+#
 # Status: UNTESTED, never played. Untested guide build: base_success 0.5,
 # like the Beginner guide builds before their first games (under the 0.80
 # CHIMPS bar: it plays when the NEXT file names it with "!force").
@@ -97,8 +118,8 @@ starter: none         # the plan's own druid and skywarden open (2026-12-06, see
 plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys (Executor.plan_first)
 modes: [chimps]
 planner:
-  towers: {tack: [5, 0, 2], village: [2, 2, 0], druid: [0, 0, 0], skywarden: [0, 0, 0], spike: [0, 0, 0], ice: [5, 2, 0], alchemist: [4, 2, 0], sniper: [5, 1, 0]}
-  revised: "2026-11-13T04:00"   # hardened (see "Hardened")
+  towers: {druid: [0, 0, 0], skywarden: [0, 0, 0], tack: [3, 0, 2], spike: [0, 0, 0], boomerang: [5, 0, 2], buccaneer: [5, 0, 2], sniper: [5, 1, 0]}
+  revised: "2026-12-06T18:00"   # the boat + boomerang mid-game (see "Mid-game, 2026-12-06")
   maps: [Balance]
   # an untested guide build: the map builds' lowest rate, as the Beginner CHIMPS
   # guide builds had before their first games (tools/pin_spots.UNTESTED_SUCCESS)
@@ -115,30 +136,33 @@ plan:
   - {do: upgrade, id: t1, to: 3-0-0}                                              # opening search 2026-11-12
   - {do: upgrade, id: t1, to: 3-0-1}                                              # opening search 2026-11-12
   - {do: upgrade, id: t1, to: 3-0-2}                                            # by R15 Hot Shots: lead
-  - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.345, 0.504]}  # added: the Cripple MOAB sniper (see above)
-  - {do: upgrade, id: s1, to: 0-1-0}                                            # Night Vision: round 24's camo
-  - {do: upgrade, id: s1, to: 2-1-0}                                            # Large Calibre
-  - {do: upgrade, id: t1, to: 4-0-2}                                            # by R37 Ring of Fire
-  - {do: place, id: i1, kind: ice, role: dps, near: [t1], at: [0.067, 0.589]}   # by R37, by the tack (the middle is refused) (moved from 0.751, 0.385: hardening)
-  - {do: upgrade, id: i1, to: 4-2-0}                                            # by R37 Embrittlement
-  - {do: upgrade, id: s1, to: 4-1-0}                                            # added: Maim MOAB
-  - {do: place, id: v1, kind: village, role: support, near: [t1, dr1], at: [0.067, 0.283]}  # added: a Radar for the tack and the druid (camo from round 51 on; see "Hardened")
-  - {do: upgrade, id: v1, to: 0-2-0}                                              # Radar Scanner
-  - {do: upgrade, id: v1, to: 2-2-0}                                              # Jungle Drums
-  - {do: upgrade, id: t1, to: 5-0-2}                                            # by R66 Inferno Ring
-  - {do: upgrade, id: i1, to: 5-2-0}                                            # by R90 Super Brittle
-  - {do: place, id: a1, kind: alchemist, role: support, near: [t1], at: [0.024, 0.658]}  # by R90, next to the tack (moved from 0.729, 0.283: hardening)
-  - {do: upgrade, id: a1, to: 4-2-0}                                            # by R90 Stronger Stimulant
-  - {do: upgrade, id: s1, to: 5-1-0}                                            # added: Cripple MOAB, round 100's BAD
+  - {do: place, id: r1, kind: boomerang, role: dps, at: [0.355, 0.504]}           # R24 the loop's left, toward the middle: every one of the 8 routes in reach (2026-12-06, "Mid-game, 2026-12-06")
+  - {do: upgrade, id: r1, to: 2-0-0}
+  - {do: upgrade, id: r1, to: 3-0-0}
+  - {do: upgrade, id: r1, to: 3-0-2}                                              # Glaive Ricochet + Red Hot Rangs: lead
+  - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.045, 0.589]}  # the Cripple MOAB sniper (global)
+  - {do: upgrade, id: s1, to: 0-1-0}                                              # Night Vision
+  - {do: place, id: b1, kind: buccaneer, role: dps, at: [0.419, 0.76]}            # R31 the pond: every route in reach
+  - {do: upgrade, id: b1, to: 2-0-0}
+  - {do: upgrade, id: b1, to: 2-0-1}                                              # Long Range
+  - {do: upgrade, id: b1, to: 2-0-2}                                              # Crow's Nest: camo for the boat and its planes
+  - {do: upgrade, id: b1, to: 3-0-2}                                              # Destroyer
+  - {do: upgrade, id: r1, to: 4-0-2}                                              # R40 M.O.A.R. Glaives
+  - {do: upgrade, id: b1, to: 4-0-2}                                              # Aircraft Carrier
+  - {do: upgrade, id: b1, to: 5-0-2}                                              # R60 Carrier Flagship
+  - {do: upgrade, id: r1, to: 5-0-2}                                              # R79 Glaive Lord
+  - {do: upgrade, id: s1, to: 2-1-0}                                              # Large Calibre
+  - {do: upgrade, id: s1, to: 4-1-0}                                              # Maim MOAB
+  - {do: upgrade, id: s1, to: 5-1-0}                                              # R92 Cripple MOAB, round 100's BAD
 answers:
-  camo: [{do: upgrade, id: s1, to: 0-1-0}]
+  camo: [{do: upgrade, id: s1, to: 0-1-0}, {do: upgrade, id: b1, to: 2-0-2}]
   lead: [{do: upgrade, id: t1, to: 3-0-2}]
-  ceramic: [{do: upgrade, id: t1, to: 3-0-2}]
-  moab: [{do: upgrade, id: t1, to: 4-0-2}]
-  camo_ceramic: [{do: upgrade, id: s1, to: 2-1-0}]
+  ceramic: [{do: upgrade, id: r1, to: 3-0-2}]
+  moab: [{do: upgrade, id: b1, to: 3-0-2}]
+  camo_ceramic: [{do: upgrade, id: b1, to: 2-0-2}]
   camo_lead: [{do: upgrade, id: s1, to: 2-1-0}]
-  bfb: [{do: upgrade, id: s1, to: 4-1-0}]
-  rush: [{do: upgrade, id: t1, to: 4-0-2}]
-  zomg: [{do: upgrade, id: t1, to: 5-0-2}]
+  bfb: [{do: upgrade, id: b1, to: 4-0-2}]
+  rush: [{do: upgrade, id: r1, to: 4-0-2}]
+  zomg: [{do: upgrade, id: b1, to: 5-0-2}]
   ddt: [{do: upgrade, id: s1, to: 4-1-0}]
   bad: [{do: upgrade, id: s1, to: 5-1-0}]
