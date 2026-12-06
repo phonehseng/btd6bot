@@ -1810,3 +1810,6 @@
 - Bot status: BTD6Bot Running, bot.py run + recorder alive, BTD6 open, state.txt fresh (Scrapyard Derby Half Cash r79, 100 lives). No STOP/PAUSE, no developer active; safe mode on (4 trips). Auto Start not flagged.
 - Since 07:20: wins Scrapyard Derby Double HP and ABR (r80, 0 lives lost); no new defeats. Last 3 h: 11 wins, 3 defeats (the already-handled CHIMPS cases).
 - No code edit: check.py (~12 min) cannot finish inside the foreground limit. Still 'new': Party Parade Impoppable (20261206_034013) and a large stale batch from 2026-12-02/03 (Chutes, Last Resort, Cargo, Balance, Bloody Puddles, Dark Dungeons, Ouch, Ravine) that needs a dedicated developer session.
+
+## 2026-12-06 09:45
+Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, streak 0). Since last entry: Scrapyard Derby 6 wins in a row (all modes), Bloody Puddles Impoppable lost round 63. Cause: plan_first banked 4.6k-11.8k for two sniper upgrades (9120, 14400) rounds 43-62 while blimps leaked; moved them behind cheaper Maim MOAB snipers. tools/check.py still unfinished after 26 min (slow); only tests/test_impoppable_lr_bp_offline.py ran OK - rerun check.py next run. Working tree has other uncommitted data/map files (not mine, left alone).
