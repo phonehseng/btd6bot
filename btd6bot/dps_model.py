@@ -4334,6 +4334,10 @@ def _buffed_sources(p, buffs_here):
             nxt.append(Source(**{**buffed.__dict__, "name": buffed.name + tag, "shots": buffed.shots * share,
                                  "shots_single": buffed.shots_single * share, "timed": on}))
         out = nxt
+    credit = KIND_CREDIT.get(p.kind, 1.0)
+    if credit != 1.0:
+        out = [Source(**{**s.__dict__, "shots": s.shots * credit, "shots_single": s.shots_single * credit})
+               for s in out]
     return out
 
 
@@ -4709,6 +4713,10 @@ DARTLING_AIM_SHARE = 0.35
 # their margins (every scenario then searched in full). Calibration setting
 # (tools/late_calibration.py).
 SCENARIO_QUANTILE = 0.0
+# {tower kind: factor on its own sources' shots} - a calibration setting
+# (tools/late_calibration.py --set "dps_model.KIND_CREDIT={'super': 1.3}");
+# empty: every kind as modelled.
+KIND_CREDIT = {}
 
 
 def _mortar_deviation(tiers):
