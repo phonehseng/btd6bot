@@ -8,7 +8,14 @@ through round 70 on its own spots and spends the late game on Maim / Cripple
 MOAB snipers and the tier 5s the
 damage model rates best per dollar on that game's round-80 board (two of its late reinforce darts are snipers).
 
-Checked: the build loads as a plan_first map build, strategy.coverage passes, no
+Party Parade: chimps_ninja_sun lost rounds 63, 63, 75 and 78 (cases 20261105_172234,
+20261111_125146, 20261110_214932, 20261206_034013). The build keeps the round-78
+game's purchases through round 55 and then buys, near s1, what the damage model
+rates best per dollar for the ceramic rounds 63/76/78 on that game's round-55
+board: Jungle's Bounty, a Summon Phoenix wizard, Sticky Bomb ninjas, Sharp
+Shooter darts; later Wizard Lord Phoenix and a Cripple MOAB sniper.
+
+Checked: each build loads as a plan_first map build, strategy.coverage passes, no
 blimp-check ids and no id placed twice, every pin is legal in plan order (the
 clears applied as the executor buys them) and never refused in the live map file,
 and the late rounds replay (Double Cash, status effects on,
@@ -30,11 +37,13 @@ import pin_spots as P           # noqa: E402
 from btd6bot import dps_model as D       # noqa: E402
 from btd6bot import strategy as S        # noqa: E402
 
-BUILDS = {"mushroomgrotto_impoppable": "Mushroom Grotto"}
+BUILDS = {"mushroomgrotto_impoppable": "Mushroom Grotto", "partyparade_impoppable": "Party Parade"}
 # Replayed margins (status effects on), a little under what the build replays at.
 # Case 20261111_111519's own game replays at r92 0.91, r93 0.61, r95 0.39, r98 0.61,
 # r99 0.83, r100 0.32.
 FLOORS = {
+    # case 20261206_034013's own game: r63 0.53, r76 0.71, r78 0.44, r92 0.51, r93 0.13, r95 0.07, r98 0.21
+    "partyparade_impoppable": {63: 1.3, 76: 1.5, 78: 0.65, 92: 1.25, 93: 0.65, 95: 0.42, 98: 0.62},  # 1.46 1.68 0.72 1.41 0.73 0.48 0.71
     "mushroomgrotto_impoppable": {78: 1.1, 92: 1.15, 93: 1.0, 95: 0.55, 98: 1.0, 99: 1.0, 100: 0.8},  # 1.24 1.26 1.09 0.62 1.07 1.06 0.87
 }
 
