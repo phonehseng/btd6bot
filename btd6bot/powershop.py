@@ -106,7 +106,7 @@ SHOP_WORDS = ("store", "bundle", "offer", "getnow", "dlc", "bestvalue", "special
 def is_due(budget, statuses, now=None):
     """(due, why) for the log."""
     now = time.time() if now is None else now
-    if not A.wanted(A.POWER_CARDS, statuses):
+    if not A.power_cards_wanted(statuses):
         return False, "no power card wanted"
     seen = budget.flag("powers_seen")
     if not seen or now - seen.get("at", 0) > SEEN_FRESH:

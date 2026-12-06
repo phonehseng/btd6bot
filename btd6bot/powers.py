@@ -3,22 +3,34 @@ the achievements You've Got the Power / Power User / Empowered (power uses)
 and Insta Century / Instant Gratification (insta placements).
 
 When (plan_extras decides, the match runs it once per game)
-  * only while one of those achievement cards is wanted (achtasks.wanted);
-  * only in a game the bot is sure of: Easy or Medium (ALLOWED_MODES), the
-    planner's p >= MIN_P, never an achievement build (its constraints may
-    forbid extra towers), never CHIMPS (the game forbids powers there and
-    crosses out the button), Instas never in Primary/Military Only;
-  * Instas: once, before the first round starts (Match.play, after setup
-    and before Play): no bloon is on the track, nothing is lost by taking a
+  * only while one of those achievement cards is wanted
+    (achtasks.power_cards_wanted: Empowered counts while Power User is in
+    progress or Empowered was not read; achtasks.wanted for the Instas);
+  * in every mode whose rules allow Powers (strategy.MODE_RULES: not CHIMPS,
+    whose "no_powers" the game enforces by crossing out the button), never
+    an achievement build or a build with a "no_powers" constraint, Instas
+    never in the one-category modes (Primary/Military/Magic Only).
+    Until 2026-12-06 only Easy/Medium/Reverse games with p >= 0.85 took
+    part: from 2026-11-12 on the bot played no such game (it replays no
+    beaten map; 434 games in logs/bot.log*, all Hard-family, Apopalypse,
+    CHIMPS or Logs Medium achievement builds), so no Power or Insta was
+    used for weeks. A Power or an Insta only adds to the defence, the
+    in-round run waits for a calm early round, and the button itself tells
+    where the game forbids them (button_lit) - so no win chance is needed;
+  * Instas: before the first round starts (Match.play, after setup and
+    before Play): no bloon is on the track, nothing is lost by taking a
     few seconds;
-  * Powers: once, IN a round (Match._in_round_powers_due: the second round
-    the game plays, a few seconds after it started, lives steady, no
-    crisis) - the instant Powers (Super Monkey Storm, Monkey Boost, Cash
-    Drop ...) are greyed out before round 1 (see "Greyed-out Powers"). The
-    run is phase="round": Powers only, the top view's un-greyed ones first,
-    else the Insta tab's view (the placed Powers such as Energizing Totem,
-    the old pre-round path). With powers_in_round=False the pre-round run
-    uses Powers as before;
+  * Powers: once, IN a round (Match._in_round_powers_due: a round after the
+    first one this game plays, a few seconds after it started, lives
+    steady, no crisis) - the instant Powers (Super Monkey Storm, Monkey
+    Boost, Cash Drop ...) are greyed out before round 1 (see "Greyed-out
+    Powers"). The run is phase="round": Powers only, the top view's
+    un-greyed ones first, else the Insta tab's view (the placed Powers such
+    as Energizing Totem, the old pre-round path). A run that clicked
+    nothing (the button not lit: an upgrade panel over it, a popup) does not
+    use up the game's turn: it is tried again in a later round, at most
+    IN_ROUND_TRIES times. With powers_in_round=False the pre-round run uses
+    Powers as before;
   * within the daily caps of achtasks (power uses, insta uses, clicks).
 
 The Powers button (recordings, 1280x800, 2026-11-07)
@@ -90,16 +102,32 @@ purchase - and never a greyed one)
 
 Placing an Insta Monkey
   Insta tab, the tower with the most Instas (a badge), then its list of
-  tiers. That list has not been seen yet: when it shows tier labels
-  ("2-0-0") the lowest is placed like a tower (one tier 5 while Instant
-  Gratification is wanted); otherwise it is captured, logged, and the
-  routine closes the panel without placing anything.
+  tiers. That list WAS seen (insta_tower_20261108_200708.png, Bomb Shooter;
+  insta_tower_20261111_073658.png, Dart Monkey): a 3-column grid of tier
+  tiles LEFT of the side panel (TIER_GRID, x 0.64-0.83), each a tower icon
+  with a small blue count badge at its top left and its tier label
+  ("0-2-4") under it. The first version read OCR in the side panel only,
+  never saw a label and placed nothing - the reason Insta Century stayed
+  at 0 %. Now TIER_GRID is read: the lowest tier is picked (one tier 5
+  while Instant Gratification is wanted, the Dart's 1-5-0 on that account)
+  and its tile (TIER_LABEL_TO_TILE above the label) clicked.
+  Capture first: what comes after that click has never been seen. The
+  first time an Insta comes onto the cursor (Game.is_holding: the red
+  cancel X a held tower shows) the screen and its OCR words are saved, the
+  layout is recorded in the flag LAYOUT_FLAG % "insta_hold", the Insta is
+  put back (the red X, never a key) and nothing is placed; later games
+  place it. Any other screen there (nothing held, an unknown panel) is
+  saved and left the same way, without the flag. A screen with no tier
+  label after the tower click is saved too and left. The Insta goes on a
+  spare spot (spare_spots: covering some track, but not one of the spots
+  the plan would pick first); Match blocks it for the plan.
 
 Every step saves a capture (a few a day) under logs/achievement_captures/
 and logs what was read. Never: a key press (Esc ends the operator's
 session), a purchase, a click outside the panel's badged icons, its tabs,
 the target points and the Cancel/No of a question.
 """
+import json
 import logging
 import re
 import time
@@ -150,20 +178,43 @@ GREY_HALF = (0.018, 0.026)
 GREY_ART_HUE = (12, 40)                   # the gold/olive tint a greyed icon is washed into
 ART_MIN_SHARE = 0.06
 
+# The Insta tower's list of tiers (insta_tower_20261108_200708.png and
+# insta_tower_20261111_073658.png, 1920x1200): labels read at x 0.667 /
+# 0.737 / 0.808 and y 0.168, 0.287, 0.404, 0.522, 0.639 (five rows of
+# three), each under its tile; the tile's middle lies 0.048 above it (icon
+# 0.06-0.17 for the first row's label at 0.168). The region reaches a row
+# further down for towers with more tiers.
+TIER_GRID = (0.62, 0.04, 0.855, 0.80)
+TIER_LABEL_TO_TILE = (0.0, -0.048)
+TIER_LABEL_HALF = (0.030, 0.018)          # a label's box for the re-read before its click
+
+# Screens a live run has shown (their layout is what the code expects).
+# Anything else is captured-first: saved with its OCR words, left without
+# placing, and recorded in the account's flag LAYOUT_FLAG % name once the
+# reading shows the expected state (see "Placing an Insta Monkey").
+CONFIRMED_LAYOUTS = {
+    "insta_tiers": ("insta_tower_20261108_200708.png", "insta_tower_20261111_073658.png"),
+}
+LAYOUT_FLAG = "layout_%s"
+UNSEEN_LOOKS_PER_DAY = 6                  # capture-first screenshots (+ OCR words) a day
+
 # -- when ---------------------------------------------------------------------------
-# mode -> what may be used there ("both" = powers and instas)
-ALLOWED_MODES = {"easy": "both", "medium": "both", "reverse": "both",
-                 "primary_only": "powers", "military_only": "powers"}
-MIN_P = 0.85                              # planner.CONFIDENT_P: only sure games
+# Modes where Instas would break the mode's tower rule (an Insta is a tower
+# of any category): Powers only there.
+ONE_CATEGORY_MODES = ("primary_only", "military_only", "magic_only")
 POWERS_PER_GAME = 2
-INSTAS_PER_GAME = 1
+INSTAS_PER_GAME = 2
+IN_ROUND_TRIES = 3                        # in-round runs per game while none clicked anything
 TARGET_TRIES = 3                          # target clicks for a held Power or Insta
 SETTLE = 0.8                              # seconds for the panel to draw after a click
 
 INSTA_TABS = ("instamonkeys", "instas")
 PANEL_WORDS = ("powers", "instamonkeys")
 DECLINE = ("cancel", "no", "close", "nothanks", "back")
-TIER = re.compile(r"^([0-5])-([0-5])-([0-5])$")
+# A tier label as OCR reads it: "0-2-4", "O-2-4", "0-2-41" (the tile's edge
+# read as a trailing 1, insta_tower_20261111_073658.png). parse_tier checks
+# the result is a tier the game can have.
+TIER = re.compile(r"^\s*([0-5Oo])\s*[-~–]\s*([0-5Oo])\s*[-~–]\s*([0-5Oo])\S?\s*$")
 
 
 # -- reading -----------------------------------------------------------------------
@@ -325,7 +376,7 @@ def classify_panel(words, frame=None):
     badges seen) or 'unknown'."""
     if page_forbidden(words) or any(A.real_money(w.text) for w in words):
         return "shop"
-    if any(TIER.match(w.text.strip()) for w in words):
+    if any(parse_tier(w.text) for w in words):
         return "tiers"
     norms = [norm(w.text) for w in words]
     if any(n in PANEL_WORDS for n in norms) or (frame is not None and find_badges(frame)):
@@ -333,14 +384,38 @@ def classify_panel(words, frame=None):
     return "unknown"
 
 
-def tier_words(words):
-    """[(word, (a, b, c))] for every Insta tier read."""
+def parse_tier(text):
+    """(a, b, c) for an Insta tier label as OCR reads it, or None.
+
+    Only a tier a tower can have: one path up to 5, a second up to 2, the
+    third 0 (BTD6's crosspath rule) - a misread such as "4-4-0" is no tier
+    and is never clicked."""
+    m = TIER.match(text or "")
+    if not m:
+        return None
+    tier = tuple(int(g.replace("O", "0").replace("o", "0")) for g in m.groups())
+    hi, mid, lo = sorted(tier, reverse=True)
+    if mid > 2 or lo > 0:
+        return None
+    return tier
+
+
+def tier_words(words, region=None):
+    """[(word, (a, b, c))] for every Insta tier read (inside region, window
+    fractions, when given)."""
     out = []
     for w in words:
-        m = TIER.match(w.text.strip())
-        if m:
-            out.append((w, tuple(int(g) for g in m.groups())))
+        if region and not (region[0] <= w.x <= region[2] and region[1] <= w.y <= region[3]):
+            continue
+        tier = parse_tier(w.text)
+        if tier:
+            out.append((w, tier))
     return out
+
+
+def tier_tile(word):
+    """Where to click for a tier: the middle of the tile above its label."""
+    return word.x + TIER_LABEL_TO_TILE[0], word.y + TIER_LABEL_TO_TILE[1]
 
 
 def pick_tier(tiers, want_t5):
@@ -390,6 +465,31 @@ def insta_spots(model, avoid, n=TARGET_TRIES):
         return []
 
 
+SPARE_POOL = 30                           # spots rated for spare_spots
+
+
+def spare_spots(model, avoid, n=TARGET_TRIES, taken=()):
+    """Free land spots for an Insta or a placed Power that the plan does not
+    need: the plan picks the spots covering the most track first
+    (Executor.pick_spots, same score_spots rating), so the better half of
+    the SPARE_POOL best is left to it and the Insta takes the next ones
+    (still near the track: an Insta helps a little). Falls back to the
+    weakest spots there are.
+
+    avoid: the plan's towers (cells, r) - they decide which spots the plan
+    wants. taken: cells (cx, cy, r) of Instas / Powers placed this game: not
+    offered again, but they do not shift the plan's half."""
+    try:
+        cover = model.score_spots(6, avoid=avoid)
+        spots = model.best_spots(cover, n=SPARE_POOL)
+        tail = spots[len(spots) // 2:] if len(spots) >= 2 * n else spots[-n:]
+        tail = [s for s in tail if all((s[0] - tx) ** 2 + (s[1] - ty) ** 2 > tr ** 2 for tx, ty, tr in taken)]
+        return [model.cell_to_frac(cx, cy) for cx, cy, _ in tail[:n]]
+    except Exception:
+        log.exception("achievement: no spare spots")
+        return []
+
+
 # -- the routine ---------------------------------------------------------------------
 class InGameExtras:
     """Use up to POWERS_PER_GAME owned Powers and place up to
@@ -409,18 +509,24 @@ class InGameExtras:
         self.want_t5 = want_t5 and self.want_instas
         self.sleep = sleep
         self.capture_dir = Path(capture_dir)
-        self.summary = {"powers": [], "instas": [], "result": None}
+        self.summary = {"powers": [], "instas": [], "placed_at": [], "result": None}
         self._dragged = set()             # Power hexagons already dragged this game (one try each)
         self._failure_counted = False     # powers_failures grows at most once per game
         self._view = "powers"             # which view of the list the Power in use sits in
         self.seen = None                  # {"owned", "usable"} for the "powers_seen" flag
+        self._powers_used = 0             # Powers used this game (all runs together)
+        self._instas_placed = 0           # Instas placed this game
+        self._round_tries = 0             # in-round runs started this game
+        self._round_done = False          # an in-round run got as far as the panel
+        self._taken = []                  # cells (cx, cy, r) of Instas / placed Powers this game
 
     # -- helpers ---------------------------------------------------------------------
-    def _look(self, what):
-        """Wait, grab, read the side panel, keep a capture. (frame, words)"""
+    def _look(self, what, region=SIDEBAR):
+        """Wait, grab, read `region` (the side panel by default), keep a
+        capture. (frame, words)"""
         self.sleep(SETTLE)
         frame = self.g.fresh()
-        words = list(self.menus.v.read(SIDEBAR))
+        words = list(self.menus.v.read(region))
         log.info("achievement: %s read: %s", what, A.screen_text(words) or "no words")
         if self.budget.used("looks_powers") < 12:
             self.budget.add("looks_powers")
@@ -429,6 +535,52 @@ class InGameExtras:
             except Exception:
                 pass
         return frame, words
+
+    def _capture_unseen(self, what, frame, words):
+        """A screen no live run has shown yet: keep the frame and the OCR
+        words (text and place) under capture_dir, for the layout to be
+        confirmed from them. At most UNSEEN_LOOKS_PER_DAY a day. Returns the
+        png path (or None)."""
+        log.warning("achievement: %s - a screen not seen before; captured, nothing placed. Read: %s",
+                    what, A.screen_text(words, limit=60) or "no words")
+        if self.budget.used("looks_unseen") >= UNSEEN_LOOKS_PER_DAY:
+            return None
+        self.budget.add("looks_unseen")
+        stem = self.capture_dir / f"unseen_{what}_{time.strftime('%Y%m%d_%H%M%S')}"
+        try:
+            if frame is not None:
+                save(frame, stem.with_suffix(".png"))
+            stem.parent.mkdir(parents=True, exist_ok=True)
+            stem.with_suffix(".json").write_text(json.dumps(
+                [{"text": w.text, "x": round(w.x, 4), "y": round(w.y, 4), "w": round(w.w, 4),
+                  "h": round(w.h, 4), "conf": round(w.conf, 3)} for w in words], indent=1), encoding="utf-8")
+        except Exception:
+            log.exception("achievement: saving the capture of %s failed", what)
+            return None
+        return str(stem.with_suffix(".png"))
+
+    def layout_confirmed(self, name):
+        """Has a live run shown this screen's layout? Checked in from the
+        captures (CONFIRMED_LAYOUTS) or recorded by a capture-first run
+        (the account's flag LAYOUT_FLAG % name)."""
+        return name in CONFIRMED_LAYOUTS or bool(self.budget.flag(LAYOUT_FLAG % name))
+
+    def _confirm_layout(self, name, **facts):
+        self.budget.set_flag(LAYOUT_FLAG % name, {"at": time.time(), **facts})
+        log.info("achievement: layout %r recorded (%s) - later games act on it", name, facts)
+
+    def _verify_power(self, icon, badge, slot):
+        """Right before a Power hexagon is clicked: a fresh frame must still
+        show a gold, badged, not greyed hexagon there (the panel may have
+        closed, scrolled or greyed meanwhile). Raises _Bail otherwise."""
+        frame = self.g.fresh()
+        now = badge_near(find_badges(frame), badge) if frame is not None else None
+        ok = now is not None and is_gold_tile(frame, icon_of(now)) and not power_greyed(frame, icon_of(now))
+        log.info("achievement: before the click on Power %d at %.3f,%.3f: %s", slot, icon[0], icon[1],
+                 "gold, badged, in colour" if ok else
+                 "badge gone" if now is None else "not gold or greyed")
+        if not ok:
+            raise _Bail(f"Power slot {slot} no longer usable right before its click", [])
 
     def _count(self, badge):
         return read_count(self.menus.v.read(badge_region(badge)))
@@ -456,14 +608,14 @@ class InGameExtras:
 
     def _drop(self, points, what):
         """Something (a Power or an Insta) is on the cursor: click target
-        points until it is gone. True when it was placed."""
+        points until it is gone. The point it was placed at, or None."""
         for pt in points[:TARGET_TRIES]:
             self.inp.click(*pt)
             self.sleep(0.4)
             if not self.g.is_holding():
                 log.info("achievement: %s placed at %.3f,%.3f", what, *pt)
-                return True
-        return False
+                return pt
+        return None
 
     def _count_failure(self):
         """One powers_failures per game at most, whatever gestures failed."""
@@ -483,11 +635,19 @@ class InGameExtras:
         before = self._count(badge)
         log.info("achievement: using the owned Power in slot %d at %.3f,%.3f (badge count %s)",
                  slot, icon[0], icon[1], before if before is not None else "unread")
+        self._verify_power(icon, badge, slot)
         self.inp.click(*icon)
         self.sleep(0.6)
         if self.g.is_holding():
-            placed = (self._drop(track_points(model), f"Power {slot} (track)")
-                      or self._drop(insta_spots(model, self.avoid), f"Power {slot} (ground)"))
+            placed = self._drop(track_points(model), f"Power {slot} (track)")
+            if not placed:
+                # a placed Power that stands on land (Energizing Totem ...):
+                # a spare spot, kept from the plan like an Insta
+                placed = self._drop(spare_spots(model, self.avoid, taken=self._taken),
+                                    f"Power {slot} (ground)")
+                if placed:
+                    self.summary["placed_at"].append(placed)
+                    self._avoid_point(placed)
             if not placed:
                 log.warning("achievement: Power %d could not be placed - putting it back", slot)
                 self.g.cancel_hold()
@@ -704,14 +864,15 @@ class InGameExtras:
                      "- nothing clicked")
             return 0
         n = 0
-        while owned and n < POWERS_PER_GAME and self.budget.allow("power_uses"):
+        while owned and self._powers_used < POWERS_PER_GAME and self.budget.allow("power_uses"):
             icon, badge = owned[0]          # the first usable hexagon, read afresh each time
             if not self._use_power(n + 1, icon, badge, model):
                 break
             n += 1
+            self._powers_used += 1
             self.budget.add("power_uses")
             self.summary["powers"].append("%.3f,%.3f" % icon)
-            if n >= POWERS_PER_GAME:
+            if self._powers_used >= POWERS_PER_GAME:
                 break
             # the panel may have closed after a use: open it again, re-read
             frame, words = self._look("powers_panel_again")
@@ -723,56 +884,139 @@ class InGameExtras:
         return n
 
     # -- instas ----------------------------------------------------------------------------
+    def _refused_tiles(self):
+        """Insta tower tiles (badge places) whose Insta found no spot today
+        (a water tower on a land map ...): skipped for the rest of the day."""
+        rec = self.budget.flag("insta_refused_tiles") or {}
+        return rec.get("tiles", []) if rec.get("day") == A.today(self.budget.clock()) else []
+
+    def _refuse_tile(self, badge):
+        tiles = self._refused_tiles() + [[round(badge[0], 3), round(badge[1], 3)]]
+        self.budget.set_flag("insta_refused_tiles", {"day": A.today(self.budget.clock()), "tiles": tiles})
+
+    def _verify_insta_tile(self, icon, badge):
+        """Right before an Insta tower is clicked: a fresh frame still shows a
+        badged tile there that is no gold Power hexagon. Raises _Bail."""
+        frame = self.g.fresh()
+        now = badge_near(find_badges(frame), badge) if frame is not None else None
+        if now is None or is_gold_tile(frame, icon_of(now)):
+            raise _Bail(f"the Insta tower at {icon[0]:.3f},{icon[1]:.3f} is gone right before its click", [])
+
+    def _verify_tier(self, word, tier):
+        """Right before a tier tile is clicked: its label, read again, still
+        says the same tier. Raises _Bail."""
+        hx, hy = TIER_LABEL_HALF
+        again = tier_words(self.menus.v.read((word.x - hx, word.y - hy, word.x + hx, word.y + hy)))
+        log.info("achievement: before the click on Insta %s: the label reads %s", "-".join(map(str, tier)),
+                 [w.text for w, _ in again] or "nothing")
+        if not again or again[0][1] != tier:
+            raise _Bail(f"the tier label {word.text!r} changed right before its click", [w for w, _ in again])
+
     def _place_insta(self, model, words):
+        """Place one Insta (module notes, "Placing an Insta Monkey"). True
+        when one was placed; False when this game places no more (nothing
+        to place, a screen not seen before, no spot)."""
         tab = A.find_allowed(words, INSTA_TABS)
         self.inp.click(*((tab.x, tab.y) if tab is not None else INSTA_TAB))
         frame, words = self._look("insta_panel")
         if classify_panel(words, frame) == "shop":
             self._decline(words)
             raise _Bail("a shop page on the Insta tab", words)
-        towers = insta_badges(frame)
+        refused = self._refused_tiles()
+        towers = [(icon, b) for icon, b in insta_badges(frame)
+                  if not any(abs(b[0] - x) <= 0.012 and abs(b[1] - y) <= 0.012 for x, y in refused)]
         if not towers:
-            log.info("achievement: no Insta tower with a count badge")
+            log.info("achievement: no Insta tower with a count badge%s",
+                     " (all left were refused a spot today)" if refused else "")
             return False
         counts = [(self._count(b), icon, b) for icon, b in towers]
         log.info("achievement: Insta towers by badge: %s", [c for c, _, _ in counts])
-        count, icon, _ = max(counts, key=lambda c: c[0] or 0)
+        count, icon, badge = max(counts, key=lambda c: c[0] or 0)
+        self._verify_insta_tile(icon, badge)
         self.inp.click(*icon)
-        frame, words = self._look("insta_tower")
+        frame, panel_words = self._look("insta_tower")
+        # the tier list is drawn LEFT of the side panel: read it there
+        grid_words = list(self.menus.v.read(TIER_GRID))
+        words = panel_words + grid_words
         if classify_panel(words, frame) == "shop":
             self._decline(words)
             raise _Bail("a shop page after an Insta tower", words)
-        pick = pick_tier(tier_words(words), self.want_t5)
-        if pick is None:
-            log.info("achievement: the Insta tower's list shows no tier labels - not placing anything "
-                     "(see the insta_tower capture)")
+        tiers = tier_words(grid_words, TIER_GRID)
+        log.info("achievement: Insta tiers read (count %s): %s", count,
+                 ", ".join(w.text for w, _ in tiers) or "none")
+        if not tiers:
+            self._capture_unseen("insta_tower_no_tiers", frame, words)
             return False
-        word, tier = pick
-        self.inp.click(word.x, word.y)
+        if not self.layout_confirmed("insta_tiers"):
+            self._capture_unseen("insta_tiers", frame, words)
+            return False
+        word, tier = pick_tier(tiers, self.want_t5)
+        label = "-".join(map(str, tier))
+        self._verify_tier(word, tier)
+        tile = tier_tile(word)
+        log.info("achievement: picking Insta %s (tile at %.3f,%.3f)", label, *tile)
+        self.inp.click(*tile)
         self.sleep(0.6)
         if not self.g.is_holding():
-            frame, words = self._look("insta_tier_after")
+            frame, words = self._look("insta_tier_after", region=(0.0, 0.0, 1.0, 1.0))
             if classify_panel(words, frame) == "shop":
                 self._decline(words)
                 raise _Bail("a purchase question after an Insta tier", words)
-            log.warning("achievement: Insta %s did not come onto the cursor", word.text)
+            # never seen: left alone (the panel is closed by its own button)
+            self._capture_unseen("insta_tier_after", frame, words)
+            log.warning("achievement: Insta %s did not come onto the cursor - nothing placed", label)
             return False
-        if not self._drop(insta_spots(model, self.avoid), "Insta " + word.text):
-            log.warning("achievement: Insta %s could not be placed - putting it back", word.text)
+        if not self.layout_confirmed("insta_hold"):
+            # capture first: the held Insta is shown, saved and put back
+            frame = self.g.fresh()
+            words = list(self.menus.v.read((0.0, 0.0, 1.0, 1.0)))
+            path = self._capture_unseen("insta_hold", frame, words)
             self.g.cancel_hold()
+            if self.g.is_holding():
+                raise _Bail(f"the Insta {label} stayed on the cursor after the cancel", words)
+            self._confirm_layout("insta_hold", tier=label, capture=path)
+            log.info("achievement: the first held Insta (%s) was captured and put back - "
+                     "the next game places one", label)
             return False
+        pt = self._drop(spare_spots(model, self.avoid, taken=self._taken), "Insta " + label)
+        if not pt:
+            log.warning("achievement: Insta %s found no spot - putting it back, its tower is skipped "
+                        "for today", label)
+            self.g.cancel_hold()
+            self._refuse_tile(badge)
+            return False
+        self._instas_placed += 1
         self.budget.add("insta_uses")
-        self.summary["instas"].append("-".join(map(str, tier)))
+        self.summary["instas"].append(label)
+        self.summary["placed_at"].append(pt)
+        self._avoid_point(pt)
         if 5 in tier:
             self.want_t5 = False
-            log.info("achievement: Instant Gratification - a tier-5 Insta (%s) placed", word.text)
+            log.info("achievement: Instant Gratification - a tier-5 Insta (%s) placed", label)
         return True
+
+    def _avoid_point(self, pt):
+        """Keep the next Insta's (or placed Power's) spot away from the one
+        just placed (self._taken, for spare_spots)."""
+        to_cell = getattr(self.model, "frac_to_cell", None)
+        if to_cell is not None:
+            cx, cy = to_cell(*pt)
+            self._taken.append((cx, cy, 3))
 
     # -- open --------------------------------------------------------------------------------
     def _open(self):
         """Click the Powers button and read the panel. True when it shows."""
-        if not button_lit(self.g.fresh()):
-            log.info("achievement: the Powers button is not lit - nothing to do")
+        frame = self.g.fresh()
+        if not button_lit(frame) and self.phase == "round":
+            # mid-round a tower's upgrade panel may cover the side panel and
+            # the button with it: closed by its own close button, then looked at again
+            if self.g.close_panels():
+                self.sleep(0.3)
+                frame = self.g.fresh()
+        if not button_lit(frame):
+            log.info("achievement: the Powers button is not lit (yellow share %.2f, needs %.2f) - "
+                     "nothing to do", _share(frame, POWERS_BUTTON_BOX, LIT_HUE, 150, 200) if frame is not None
+                     else 0.0, LIT_MIN_SHARE)
             return False
         self.inp.click(*POWERS_BUTTON)
         self._clicked = True
@@ -791,8 +1035,13 @@ class InGameExtras:
         return self.want_instas or (self.want_powers and not self.powers_in_round)
 
     def wants_in_round(self):
-        """Powers wait for a running round and that run has not happened yet."""
-        return self.want_powers and self.powers_in_round and not getattr(self, "_round_run", False)
+        """Powers wait for a running round, and no in-round run got as far as
+        the panel yet (at most IN_ROUND_TRIES runs a game)."""
+        return (self.want_powers and self.powers_in_round and not self._round_done
+                and self._round_tries < IN_ROUND_TRIES and self._powers_used < POWERS_PER_GAME)
+
+    # results of an in-round run that clicked nothing: worth another round
+    RETRY_RESULTS = ("button not lit",)
 
     def run(self, game, menus, model, avoid=(), phase="pre"):
         """Open the panel, use Powers, place Instas, close it. Returns a
@@ -800,13 +1049,20 @@ class InGameExtras:
 
         phase "pre": before round 1 - Instas, and Powers only when
         powers_in_round is False. phase "round": during a round - Powers
-        only, once per game."""
+        only, once per game; a run that found the button unlit (an upgrade
+        panel or a popup over it) leaves the turn for a later round."""
         self.phase = phase
-        if phase == "round":
-            self._round_run = True
-        self.summary = {"powers": [], "instas": [], "result": None, "phase": phase}
+        self.summary = {"powers": [], "instas": [], "placed_at": [], "result": None, "phase": phase}
         self.seen = None
-        return self._run(game, menus, model, avoid)
+        if phase == "round":
+            self._round_tries += 1
+        res = self._run(game, menus, model, avoid)
+        if phase == "round":
+            self._round_done = res.get("result") not in self.RETRY_RESULTS
+            log.info("achievement: in-round powers run %d of at most %d: %s%s", self._round_tries,
+                     IN_ROUND_TRIES, res.get("result"),
+                     "" if self._round_done or not self.wants_in_round() else " - trying again next round")
+        return res
 
     def _powers_now(self):
         return self.want_powers and (self.phase == "round" or not self.powers_in_round)
@@ -815,8 +1071,12 @@ class InGameExtras:
         return self.want_instas and self.phase == "pre"
 
     def _run(self, game, menus, model, avoid=()):
-        self.g, self.menus, self.avoid = game, menus, list(avoid)
+        self.g, self.menus, self.model, self.avoid = game, menus, model, list(avoid)
         self.inp = A.CountingInput(game.inp, self.budget)
+        # this run's own click on the button, not an earlier run's: a run
+        # that finds the button unlit (an upgrade panel over it) must not
+        # "close" a panel by clicking where the button is not
+        self._clicked = False
         if self.budget.resting("powers"):
             log.info("achievement: powers panel resting until tomorrow (failed %d times today)",
                      A.FAILURES_PER_DAY)
@@ -840,8 +1100,17 @@ class InGameExtras:
                     if not self._open():
                         raise _Bail("the panel did not open again for the Instas", words)
                     frame, words = self._panel
-            for _ in range(INSTAS_PER_GAME if self._instas_now() else 0):
-                if not self.budget.allow("insta_uses") or not self._place_insta(model, words):
+            for i in range(INSTAS_PER_GAME - self._instas_placed if self._instas_now() else 0):
+                if not self.budget.allow("insta_uses"):
+                    break
+                if i:
+                    # after a placement: the panel as it is now (open again when it closed)
+                    frame, words = self._look("insta_panel_again")
+                    if panel_closed(frame):
+                        if not self._open():
+                            break
+                        frame, words = self._panel
+                if not self._place_insta(model, words):
                     break
             self.summary["result"] = "done"
             log.info("achievement: powers panel done - powers %s, instas %s",
@@ -879,23 +1148,28 @@ class _Bail(Exception):
 def plan_extras(plan, strat, account_key, statuses=None, budget=None):
     """An InGameExtras for this game, or None.
 
-    plan: planner.GamePlan (mode_key, p_win); strat: the strategy dict."""
-    allowed = ALLOWED_MODES.get(plan.mode_key)
-    if allowed is None:
+    plan: planner.GamePlan (mode_key, p_win); strat: the strategy dict.
+    Every mode whose rules allow Powers takes part, whatever the win chance
+    (module notes, "When"); a "no_powers" mode (CHIMPS) or build does not,
+    nor an achievement build (its constraints come first)."""
+    from .strategy import MODE_RULES
+    rules = MODE_RULES.get(plan.mode_key)
+    strat = strat or {}
+    if rules is None or rules.get("no_powers"):
         return None
-    if (strat or {}).get("achievement"):
-        return None                       # its constraints come first
-    if (plan.p_win or 0) < MIN_P:
+    if strat.get("achievement") or (strat.get("constraints") or {}).get("no_powers"):
         return None
+    allow_instas = plan.mode_key not in ONE_CATEGORY_MODES and not (strat.get("constraints") or {}).get(
+        "allowed_towers")
     statuses = A.card_statuses() if statuses is None else statuses
-    powers = A.wanted(A.POWER_CARDS, statuses)
-    instas = A.wanted(A.INSTA_CARDS, statuses)
+    powers = A.power_cards_wanted(statuses)
+    instas = A.wanted(A.INSTA_CARDS, statuses) if allow_instas else []
     if not powers and not instas:
         return None
     budget = budget or A.Budget(account_key)
     if not budget.allow("power_uses") and not budget.allow("insta_uses"):
         return None
     log.info("achievement: this game uses the powers panel (%s; mode %s, p=%.2f)",
-             ", ".join(powers + instas), plan.mode_key, plan.p_win)
+             ", ".join(powers + instas), plan.mode_key, plan.p_win or 0)
     return InGameExtras(budget, bool(powers), bool(instas), A.T5_INSTA_CARD in instas,
-                        allow_instas=allowed == "both")
+                        allow_instas=allow_instas)
