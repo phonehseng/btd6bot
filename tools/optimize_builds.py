@@ -690,6 +690,22 @@ def legal(tiers):
     return sum(t > 0 for t in tiers) <= 2 and sum(t > 2 for t in tiers) <= 1
 
 
+def tier5_taken(kind, tiers, spot, towers):
+    """Does another tower of `kind` already hold a tier 5 that `tiers` asks
+    for? The game allows one of each tier-5 upgrade on the map at a time
+    (one Apache Prime, one Cripple MOAB ...): the next tower's button reads
+    "MAX UPGRADES" and the click buys nothing (strategy.Executor._tier5_taken,
+    which skips such a step live). `spot`: where the tower being priced
+    stands, so it does not count against itself (spot_discount does the same).
+
+    legal() looks at one tower's crosspath only, so the optimizer used to
+    plan a second copy (Dark Path Impoppable cm2 and Glacial Trail ABR h2
+    asked for a 5-2-0 their cm1 / h1 already held)."""
+    return any(t.kind == kind and t.spot is not spot and t.tiers[path] >= 5
+               for path in range(3) if tiers[path] >= 5
+               for t in towers)
+
+
 def no_income_mode(mode):
     """Does the mode forbid income (CHIMPS: no Banana Farm, no income upgrades)?"""
     from btd6bot import strategy as S
@@ -948,9 +964,12 @@ class Optimizer:
 
     # -- candidate actions -------------------------------------------------------
     def allowed(self, kind, tiers, spot, towers):
-        """May the plan buy this crosspath at this spot? Not an income
+        """May the plan buy this crosspath at this spot? Not a tier 5
+        another tower of the kind already holds (tier5_taken), not an income
         upgrade where the mode forbids income, and (MODEL_DOUBT_MODES) not a
         tier the damage model is known to overrate (model_doubt)."""
+        if tier5_taken(kind, tiers, spot, towers):
+            return False
         if no_income_mode(self.mode) and income_tiers(kind, tiers):
             return False
         if self.mode in MODEL_DOUBT_MODES:
@@ -1685,6 +1704,20 @@ def write_summary():
 # Re-checking a written plan
 # ===========================================================================
 
+def reachable_target(tower, target, towers):
+    """The crosspath an upgrade step toward `target` really ends at: a
+    tier-5 path another tower of the kind already holds stops at tier 4
+    (tier5_taken; the executor buys the tiers below it and skips the step),
+    and a tier the tower already has is never sold back."""
+    out = []
+    for path, (have, want) in enumerate(zip(tower.tiers, target)):
+        one = tuple(5 if i == path else 0 for i in range(3))
+        if want >= 5 and tier5_taken(tower.kind, one, tower.spot, towers):
+            want = 4
+        out.append(max(have, want))
+    return tuple(out)
+
+
 def replay_plan(plan, rounds=None, account=None, lane=None, live_sight=False):
     """Play a plan's steps the way the executor does - in order, each as soon
     as the cash allows - on the economy recorded in its `optimizer.scenario`,
@@ -1754,7 +1787,8 @@ def replay_plan(plan, rounds=None, account=None, lane=None, live_sight=False):
                 cost = 0.0            # its tower stood on ice that has melted (Erosion): nothing to buy
             elif step["do"] == "upgrade":
                 t = towers[step["id"]]
-                cost = upgrade_cost(t.kind, t.tiers, tuple(int(c) for c in str(step["to"]).split("-")), econ.family,
+                target = reachable_target(t, parse_cross(step["to"]), list(towers.values()))
+                cost = upgrade_cost(t.kind, t.tiers, target, econ.family,
                                     spot_discount(t.spot, list(towers.values()), own=t))
             else:
                 cost = 0.0
@@ -1784,8 +1818,7 @@ def replay_plan(plan, rounds=None, account=None, lane=None, live_sight=False):
                                            hero_tiers_at(hero, plan["map"], mode, account, rnd, rnd), cost)
             elif step["do"] == "upgrade" and step["id"] in towers:
                 t = towers[step["id"]]
-                towers[step["id"]] = Tower(t.tid, t.kind, t.spot, tuple(int(c) for c in str(step["to"]).split("-")),
-                                           t.spent + cost)
+                towers[step["id"]] = Tower(t.tid, t.kind, t.spot, target, t.spent + cost)
             i += 1
         # the towers on ice that melted at a phase's end are gone (Erosion)
         towers = {tid: t for tid, t in towers.items() if t.spot.until is None or rnd <= t.spot.until}

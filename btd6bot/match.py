@@ -1973,14 +1973,50 @@ class Match:
         covered too. It ends early when the look-ahead is no longer weak,
         when the saved-for round has come (saving for it is over), when lives
         are falling, or when the round being played is itself a crisis round
-        (_in_crisis) - then the plan may spend as before."""
+        (_in_crisis) - then the plan may spend as before.
+
+        Nor does it hold the plan's step when that step answers a threat
+        due before the saved-for round (Executor.plan_step_due_round): the
+        saving is for a later round, and the step is the answer to the one
+        that comes first. Chutes Impoppable (2026-12-04, loss case
+        20261204_024513_Chutes_impoppable): reinforce saved for round 45
+        while the plan's Sticky Bomb (n2 -> 2-0-4, $6,000), the blimp
+        check's answer for round 40's MOAB, waited with up to $10,570 in
+        hand, and round 40's MOAB took the one life."""
         goal = getattr(self.ex, "save_goal", None)
         if not goal or rnd is None or dropped or self._in_crisis(rnd):
             return 0
         cost, worst = goal
         if self._weak_round != rnd or rnd >= worst:
             return 0
+        if self._plan_step_due_first(rnd, worst):
+            return 0
         return cost
+
+    def _plan_step_due_first(self, rnd, worst):
+        """Does the plan's waiting step answer a threat due before round
+        `worst`, the round reinforce is saving for? Asks the executor
+        (Executor.plan_step_due_round); False for an executor without it
+        (test fakes) and when asking fails. Said once per step and round."""
+        due_round = getattr(self.ex, "plan_step_due_round", None)
+        if not callable(due_round):
+            return False
+        try:
+            due = due_round(rnd)
+        except Exception:
+            log.exception("asking the plan step's round failed - the reinforce hold stands")
+            return False
+        if due is None or due >= worst:
+            return False
+        note = ("due-first", getattr(self.ex, "idx", None), worst)
+        said = self.__dict__.setdefault("_due_first_said", set())
+        if note not in said:
+            said.add(note)
+            idx, plan = getattr(self.ex, "idx", None), getattr(self.ex, "plan", None) or []
+            step = plan[idx] if idx is not None and idx < len(plan) else None
+            log.warning("reinforce saves for round %d, but plan step %s %s answers a threat due by "
+                        "round %d - the step is paid first", worst, idx, step, due)
+        return True
 
     def _plan_lets_reinforce(self, cash, rnd):
         """May reinforce spend this tick as far as the plan is concerned? A

@@ -102,8 +102,12 @@ def test_camo_agrees_with_capability_flags():
     for kind, entry in D.attacks()["towers"].items():
         for code, cp in entry["crosspaths"].items():
             words = set(towers[kind]["crosspaths"].get(code, []))
+            # extra_projectile: a second projectile of the same shot. The
+            # Bloonscrapper (new in the 2026-12-04 update) does all its damage
+            # with one; dps_model._flatten_attack counts it as well.
             camo = any(sees_camo(w.get("projectile"), a.get("camo", False)) or
-                       (w.get("alternate") and sees_camo(w["alternate"]["projectile"], a.get("camo", False)))
+                       (w.get("alternate") and sees_camo(w["alternate"]["projectile"], a.get("camo", False))) or
+                       sees_camo(w.get("extra_projectile"), a.get("camo", False))
                        for a in cp.get("attacks", []) for w in a.get("weapons", []))
             if camo != ("camo" in words):
                 bad.append(f"{kind} {code}")
@@ -113,7 +117,10 @@ def test_camo_agrees_with_capability_flags():
 def test_lead_agrees_with_capability_flags():
     """Lead popping from the attack tree vs the decoder's 'lead' word: the
     same except towers whose lead damage comes from parts the export does
-    not interpret (Beast Handler pets, Skywarden specials)."""
+    not interpret (Beast Handler pets, Skywarden specials, and the
+    Bloonscrapper of the 2026-12-04 update, whose suction removes bloons
+    through AddToScrapperModel rather than a DamageModel: Metal Muncher
+    2-x-x "pops" lead with a projectile that has no damage at all)."""
     towers = json.loads(TOWERS.read_text(encoding="utf-8"))
 
     def immunities(p, out):
@@ -133,7 +140,7 @@ def test_lead_agrees_with_capability_flags():
 
     bad = []
     for kind, entry in D.attacks()["towers"].items():
-        if kind in ("beast_handler", "skywarden"):
+        if kind in ("beast_handler", "skywarden", "bloonscrapper"):
             continue
         for code, cp in entry["crosspaths"].items():
             found = []

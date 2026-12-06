@@ -63,7 +63,8 @@
 # one before, the worse counts; hero not counted): ABR worst 2.35 (R31),
 # then R35 2.40, R58 2.57, R22 2.59, R65 2.71; R40 6.17, R80 3.87. No threat
 # gaps, every tower on its spot, nothing bought off the plan (h2 5-2-0, the
-# last step, is still saving at round 80). Test: tests/
+# last step, was still saving at round 80; it is gone since 2026-12-06 -
+# h1 holds the map's one Apache Prime, so the game refuses a second). Test: tests/
 # test_glacialtrail_builds_offline.py.
 #
 # Status: written 2026-11-10, not played yet.
@@ -95,8 +96,7 @@ plan:
   - {do: upgrade, id: h1, to: 4-2-0}                                                  # Apache Dartship
   - {do: upgrade, id: sp1, to: 4-2-0}
   - {do: upgrade, id: h1, to: 5-2-0}                                                  # Apache Prime: BFBs and ZOMGs
-  - {do: upgrade, id: h2, to: 4-2-0}
-  - {do: upgrade, id: h2, to: 5-2-0}
+  - {do: upgrade, id: h2, to: 4-2-0}                                                  # 5-2-0 is h1's: one Apache Prime per map
 answers:
   camo_lead: [{do: upgrade, id: h1, to: 3-2-0}]
   lead: [{do: upgrade, id: h1, to: 3-2-0}]
