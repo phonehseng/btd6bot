@@ -26,7 +26,16 @@
 # The late margins are relative evidence only: on 85 Impoppable journals the
 # model separates held late rounds from lost ones poorly (AUC ~0.64).
 # No upgrade whose price the 2026-12-04 update changed (branch data/game-model-1204).
-# UNTESTED in a live game; base_success is the map builds' lowest (0.5).
+# UNTESTED in a live game; base_success is the map builds' lowest (0.5).#
+# 2026-12-06 (round 95 still 0.48): the plan waited from round ~88 for ff1's
+# Flying Fortress ($108,000), which lifts round 95 not at all, while the two
+# Sticky ninjas ($10.9k each, the best per dollar on the round-90 board) waited
+# behind it. They now come first, then a Pre-emptive Strike sub (ps1 0-5-2,
+# $55,050, in the pool at 0.58,0.385: round 95 0.48 -> 1.51 on that board alone),
+# then the Fortress. Replayed (status on), before -> after: r94 0.81 -> 1.61,
+# r95 0.48 -> 1.74, r96 0.70 -> 1.70, r99 0.81 -> 1.27; lower: r98 1.46 -> 1.15,
+# r100 1.87 -> 1.24 (the Fortress comes later). Every round 80-100 now 1.15 or more.
+# The late margins are relative evidence only (AUC ~0.64 on 85 Impoppable journals).
 id: sunkencolumns_impoppable
 map: Sunken Columns
 hero: obyn
@@ -176,11 +185,13 @@ plan:
   # late game
   - {do: place, id: ff1, kind: ace, role: dps, at: [0.729, 0.112]}
   - {do: upgrade, id: ff1, to: 2-0-4}
-  - {do: upgrade, id: ff1, to: 2-0-5}
   - {do: place, id: sb1, kind: ninja, role: dps, at: [0.484, 0.862]}
   - {do: upgrade, id: sb1, to: 2-0-4}
   - {do: place, id: sb2, kind: ninja, role: dps, at: [0.12, 0.862]}
   - {do: upgrade, id: sb2, to: 2-0-4}
+  - {do: place, id: ps1, kind: sub, role: dps, at: [0.58, 0.385]}
+  - {do: upgrade, id: ps1, to: 0-5-2}
+  - {do: upgrade, id: ff1, to: 2-0-5}
 fill: []
 panic:
   - {do: place, kind: ninja, role: exit}
