@@ -297,6 +297,16 @@ def test_map_strategies_usable_and_covered():
 # game of 2026-11-13 11:06 (case 20261113_110931, game.log "placed x3 (dart)
 # at 0.430,0.496"); the boomerang has the same small footprint as a dart.
 GAME_ACCEPTED = {"ravine_magic_only": {"nM"}, "bazaar_chimps": {"r1"}}
+# Pins on moving ground that were legal only through float residue in
+# mapgeom.steady_spots (fixed 2026-12-06): Ezili "at the hub of the big gear"
+# (0.51, 0.845), a cell that drifts 133 units and reaches no track, and
+# Sanctuary's dr1 (0.414, 0.888). The game itself takes towers anywhere on a
+# gear or a platform; it is the bot's steady rule that now turns them down,
+# so the executor places these towers by role instead. Their medals are won
+# (Geared Easy, Medium and Military Only; Sanctuary Medium and Reverse)
+# except Geared Deflation, whose plan never counted the hero.
+STEADY_RESIDUE = {"geared_easy": {"hero"}, "geared_medium": {"hero"}, "geared_military_only": {"hero"},
+                  "geared_deflation": {"hero"}, "sanctuary_medium": {"dr1"}}
 
 
 def test_map_strategy_spots_are_legal():
@@ -308,7 +318,8 @@ def test_map_strategy_spots_are_legal():
         hero = s.get("hero")
         spots, where = [], {}
         proven = {tuple(st["at"]) for st in s.get("plan") or []
-                  if st.get("do") == "place" and st.get("id") in GAME_ACCEPTED.get(sid, ())}
+                  if st.get("do") == "place"
+                  and st.get("id") in GAME_ACCEPTED.get(sid, set()) | STEADY_RESIDUE.get(sid, set())}
         for st in (s.get("plan") or []) + (s.get("fill") or []):
             if st.get("do") == "clear":
                 spots.append(("clear", st.get("obstacle"), None))
