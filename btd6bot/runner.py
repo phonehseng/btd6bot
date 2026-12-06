@@ -472,6 +472,10 @@ def _code_stamp():
     # capture-first calibrations: a person confirming one makes its build
     # ready, which only a fresh load sees (planner_specs)
     files += [f for f in (root / "data" / name for name in CALIBRATION_FILES) if f.exists()]
+    # the game model's stamp: written only when a game update was extracted
+    # (gamemodel.refresh at start-up), so the bot then restarts with fresh
+    # tables instead of keeping numbers other modules derived from the old ones
+    files += [f for f in (root / "data" / "game_model" / "source.json",) if f.exists()]
     return max((f.stat().st_mtime for f in files), default=0)
 
 
@@ -1126,6 +1130,22 @@ class Bot:
             mapfit.refresh()     # which towers can reach each map's track
         except Exception:  # never let this stop the bot: learning still works
             log.exception("reading map geometry from the game files failed")
+        self._refresh_game_model()
+
+    def _refresh_game_model(self):
+        """Re-extract the tower / upgrade / bloon model (data/game_model and
+        what is derived from it: attacks.json, the bloon knowledge base) when
+        the game updated. Until 2026-12-06 nothing called this, and the bot
+        played the 2026-12-04 update with the 2026-10-22 prices and attack
+        stats. A fresh extraction changes data/game_model/source.json, which
+        _code_stamp watches: the bot then restarts before its next game, so
+        no module keeps numbers it derived from the old tables."""
+        try:
+            from . import gamemodel
+            if gamemodel.refresh():
+                log.warning("game model re-extracted for the updated game - restarting to use it")
+        except Exception:  # gamemodel.refresh never raises; this is only a guard
+            log.exception("refreshing the game model failed")
 
     def _use_geometry(self, model, map_name, reverse=False):
         """Fill the model from the game's own map files when they are available

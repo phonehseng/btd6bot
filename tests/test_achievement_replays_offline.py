@@ -503,7 +503,11 @@ def test_kali_build():
     scale = AB.HERO_XP_SCALE["adora"]
     worst = max((xp[lv + 10] - xp[lv]) * scale for lv in range(7, 11))
     assert sac["min_value"] * 4 >= worst > (sac["min_value"] - 1) * 4
-    assert T.total_cost("dartling", "0-5-0", "hard") >= sac["min_value"]
+    # the sacrifice is d1 at its last tiers: 2-5-0 since the 2026-12-04
+    # update made M.A.D. $10,000 cheaper (0-5-0 alone is $71,875 on Hard)
+    last = [st["to"] for st in k["plan"] if st.get("id") == "d1" and st.get("do") == "upgrade"][-1]
+    assert T.total_cost("dartling", last, "hard") >= sac["min_value"], last
+    assert bought[idx[("d1", last)]] <= 80
     when = sac["when"]
     assert (when["hero_level_min"], when["hero_level_max"]) == (7, 10)
     assert when["min_margin"] >= 1.0
