@@ -45,7 +45,10 @@ MAPS = ROOT / "strategies" / "maps"
 # build id -> (map, the opening's tools/opening_rule source, rounds of 6-100 under 1.0 when written)
 BUILDS = {
     "offthecoast_chimps": ("Off The Coast", "guide", 18),
-    "underground_chimps": ("Underground", "guide", 18),
+    # 19 since main's re-extract of the 2026-12-04 game model (3917f49): round 40
+    # went to 0.76; moving a sniper tier before the second village lifts it to
+    # 0.87 but drops round 78 to 0.31, so the plan is kept
+    "underground_chimps": ("Underground", "guide", 19),
     "anotherbrick_chimps": ("Another Brick", "model", 22),
 }
 THREATS = ("camo", "lead", "ceramic", "moab", "bfb", "zomg", "ddt", "bad")

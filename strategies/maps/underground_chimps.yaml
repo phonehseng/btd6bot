@@ -33,6 +33,11 @@
 #
 # Status: UNTESTED, never played. Untested guide build: base_success 0.5
 # (under the 0.80 CHIMPS bar: it plays when CHIMPS_WATCH or the NEXT file names it).
+#
+# 2026-12-06, after main's re-extract of the 2026-12-04 game model (3917f49):
+# round 40's MOAB rates 0.76 (rounds 6-100 under 1.0: 18 -> 19). A sniper tier
+# before the second village lifts it to 0.87 but drops round 78 to 0.31, so the
+# order stays; watch round 40 in the first game.
 id: underground_chimps
 map: Underground
 hero: churchill
