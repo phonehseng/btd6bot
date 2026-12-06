@@ -89,6 +89,12 @@
 # Status: UNTESTED with these spots. Untested guide build: base_success 0.5,
 # like the Beginner guide builds before their first games (under the 0.80
 # CHIMPS bar: it plays when the NEXT file names it with "!force").
+#
+# 2026-12-06, later: on main's re-extract of the 2026-12-04 game model
+# (3917f49) this opening rates 0.95 corrected on rounds 6 and 10 (it was
+# 1.03), and a new beam search (8 kinds, 3 cells each, 6 purchases) finds
+# nothing over 0.91. The board stays - the best there is - and the guide test
+# lists it in OPENING_KNOWN: its first game is a learning game.
 id: luminouscove_chimps
 map: Luminous Cove
 hero: admiral_brickell

@@ -77,6 +77,8 @@ BUILDS = {
     "quietstreet_chimps": "Quiet Street",
     "balance_chimps": "Balance",
     "chutes_chimps": "Chutes",
+    "luminouscove_chimps": "the skywarden + sub opening rated 1.03 corrected; since the 2026-12-04 game model "
+                           "re-extract (3917f49) 0.95, and a new search finds nothing over 0.91: a learning game",
     "encrypted_chimps": "Encrypted",
 }
 # parked build -> the build that replaces it: the generic builds the guide
