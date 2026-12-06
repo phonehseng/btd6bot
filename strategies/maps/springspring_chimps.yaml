@@ -472,19 +472,21 @@
 # spike factories, Glaive Lord and Bloon Sabotage left round 95's fortified
 # MOABs and camo DDTs to the boat, which sees 24% of the track, and they got
 # out down the left lane. From the Glaive Ricochet on, the plan now buys the
-# guide build's blimp core instead: Pre-emptive Strike (a missile at every
-# blimp as it comes on the map, whichever lane it takes), an Aircraft Carrier
-# on a second boat, Embrittlement, MOAR Glaives, MIB, Maim MOAB and, if the
-# cash comes, Crossbow Master.
+# guide build's blimp core instead: Maim MOAB (round 80's ZOMG; the blimp ramp
+# buys it then anyway), Pre-emptive Strike (a missile at every blimp as it
+# comes on the map, whichever lane it takes), an Aircraft Carrier on a second
+# boat, Embrittlement, MOAR Glaives, MIB and, if the cash comes, Crossbow
+# Master.
 # Gains on the round-63 board with unlimited cash (dps_model, status effects
 # on, live sight): Pre-emptive Strike ($47,980) R95 0.27 -> 1.45, R99 0.21 ->
 # 0.83; then the Aircraft Carrier ($14,580) R100 0.49 -> 0.87; the old
 # pieces added 0.00-0.05 each (Perma-Spike, Spiked Mines, MIB alone).
 # optimize_builds.replay_plan on the CHIMPS cash, old late game -> new:
 #   R94 1.08 -> 1.66, R95 0.64 -> 1.78, R96 0.86 -> 1.40, R97 1.59 -> 1.83,
-#   R98 0.75 -> 1.03, R99 0.88 -> 1.18, R100 1.03 -> 1.38; rounds 6-93 as
-#   before (no round under 1.0). Pre-emptive Strike R83, Carrier R85,
-#   Embrittlement R88, MIB R92, Maim R95, Crossbow Master R99.
+#   R98 0.75 -> 1.03, R99 0.88 -> 1.18, R100 1.03 -> 1.38; R83 1.08 -> 0.98
+#   (the cash saved for Pre-emptive Strike), rounds 6-82 as before. Maim R70,
+#   Pre-emptive Strike R85, Carrier R90, Embrittlement R92, MIB R95, Crossbow
+#   Master R99 (the threat simulation buys them in the same rounds).
 # tools/simulate_threats: plan 37/37, no threat gaps. The blimp check reads
 # 0.1-0.3x on rounds 85-100 for this build and the guide build alike (754
 # units of track, most of it off the boat's screen): it does not separate
@@ -535,6 +537,7 @@ plan:
   # Pre-emptive Strike hits every blimp as it comes on the map, wherever it runs - the fortified
   # MOABs and camo DDTs of round 95 got out down the left lane, which the boat does not see.
   - {do: place, id: sb1, kind: sub, role: dps, at: [0.772, 0.402]}        # exit water, above the boat (the best legal sub cell left)
+  - {do: upgrade, id: s1, to: 4-1-0}                                      # Maim MOAB: the zomg answer before round 80 (the blimp ramp buys it then anyway)
   - {do: upgrade, id: sb1, to: 0-5-0}                                     # Pre-emptive Strike: R95 0.64 -> 1.45 on its own
   - {do: place, id: b2, kind: buccaneer, role: dps, at: [0.772, 0.700]}   # exit water, 37.1 units from v1 (camo, drums)
   - {do: upgrade, id: b2, to: 4-2-0}                                      # Aircraft Carrier (one Flagship per game): round 100 0.49 -> 0.87
@@ -542,7 +545,6 @@ plan:
   - {do: upgrade, id: i1, to: 4-2-0}                                      # Embrittlement: blimps take more from every tower
   - {do: upgrade, id: r1, to: 4-0-2}                                      # MOAR Glaives
   - {do: upgrade, id: v1, to: 2-3-0}                                      # MIB: every damage type for the towers it reaches
-  - {do: upgrade, id: s1, to: 4-1-0}                                      # Maim MOAB
   - {do: upgrade, id: d1, to: 0-2-5}                                      # Crossbow Master, if the cash comes before round 100
 answers:
   camo: [{do: upgrade, id: d1, to: 0-2-2}]

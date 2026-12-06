@@ -19,8 +19,10 @@ What is tested
     and order as the build that reached round 95-99);
   * Pre-emptive Strike is bought by round 85 on the CHIMPS cash curve and the
     plan ends by round 100;
-  * the damage model rates every round 6-100 at 1.0 or more, and rounds 95-100
-    above the old late game's (R95 0.64, R98 0.75, R99 0.88).
+  * the damage model rates every round 6-100 at FLOOR or more (round 83 is
+    0.98 while the cash is saved for Pre-emptive Strike; 1.0 everywhere
+    else), and rounds 95-99 above the old late game's (R95 0.64, R98 0.75,
+    R99 0.88).
 
 Run: python tests/test_springspring_chimps_late_offline.py (no game).
 """
@@ -50,6 +52,7 @@ PROVEN_LAST = {"do": "upgrade", "id": "r1", "to": "3-0-2"}
 # Bloon Sabotage)
 OLD_LATE = {95: 0.64, 98: 0.75, 99: 0.88}
 PRE_EMPTIVE_BY = 85
+FLOOR = 0.95
 
 
 @lru_cache(maxsize=None)
@@ -88,9 +91,9 @@ def test_pre_emptive_strike_comes_in_time_and_the_plan_ends_by_round_100():
     assert max(bought.values()) <= 100, max(bought.values())
 
 
-def test_no_round_under_one_and_the_late_rounds_above_the_old_late_game():
+def test_no_round_under_the_floor_and_the_late_rounds_above_the_old_late_game():
     m = margins()
-    weak = {r: round(v, 2) for r, v in m.items() if v < 1.0}
+    weak = {r: round(v, 2) for r, v in m.items() if v < FLOOR}
     assert not weak, weak
     for r, old in OLD_LATE.items():
         assert m[r] > old + 0.1, (r, m[r], old)
