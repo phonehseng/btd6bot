@@ -40,6 +40,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -87,27 +88,65 @@ def journal_path(arg):
     return p / "journal.jsonl" if p.is_dir() else p
 
 
+# The executor's blimp check names the towers it places "ans_<need>_<kind>"
+# (Executor._answer_copy_ids) and counts any tower of that id as its own: a
+# plan tower carrying such an id would be taken over by the check (it places
+# its next copy under the id, and the plan's step then reads "done" at the
+# check's spot). Openings copied from a game rename them.
+ANSWER_PREFIX = "ans_"
+RENAMED_PREFIX = "bl_"
+# game.log, when a plan tower popped nothing for rounds: "n2 (ninja, $1575
+# spent) has not popped ... - it is ninja3 from now on, the plan places n2 anew".
+# The journal keeps no such event, so the old tower's later upgrades come
+# under its new name and the plan's id is placed a second time.
+RENAMED = re.compile(r"strategy: (\S+) \(\w+, \$\d+ spent\) .* it is (\S+) from now on")
+
+
+def plan_id(tid):
+    """The id a copied opening gives a tower (see ANSWER_PREFIX)."""
+    return RENAMED_PREFIX + tid[len(ANSWER_PREFIX):] if tid.startswith(ANSWER_PREFIX) else tid
+
+
 def opening(journal, until):
     """The plan steps of a played game: every placement and upgrade made
     before round `until`, in order, each placement at the spot the game
-    placed it. Returns (steps, game_start event)."""
-    events = [json.loads(line) for line in open(journal_path(journal), encoding="utf-8")]
+    placed it. Returns (steps, game_start event).
+
+    A tower the bot renamed (RENAMED, read from the case's game.log) keeps
+    the steps it had under its new name; blimp-check ids are renamed
+    (plan_id)."""
+    path = journal_path(journal)
+    events = [json.loads(line) for line in open(path, encoding="utf-8")]
+    renames = []
+    log_file = path.parent / "game.log"
+    if log_file.exists():
+        renames = [(m[1], m[2]) for m in RENAMED.finditer(log_file.read_text(encoding="utf-8", errors="replace"))]
     start = events[0]
     steps, kinds = [], {}
     for e in events:
         if e.get("rnd", 0) >= until:
             break
         if e["ev"] == "place":
+            if e["tid"] in kinds:
+                # placed again: the standing one was renamed (RENAMED)
+                new = next((n for old, n in renames if old == e["tid"]), None)
+                if new is None:
+                    raise SystemExit(f"{path}: {e['tid']} placed twice and no rename in game.log")
+                renames.remove((e["tid"], new))
+                for st in steps:
+                    if st.get("id") == plan_id(e["tid"]):
+                        st["id"] = plan_id(new)
+                kinds[new] = kinds[e["tid"]]
             kinds[e["tid"]] = e["kind"]
-            step = {"do": "place", "id": e["tid"], "kind": e["kind"]}
+            step = {"do": "place", "id": plan_id(e["tid"]), "kind": e["kind"]}
             if e["kind"] != "hero":
                 step["role"] = "dps"
             step["at"] = [round(e["x"], 3), round(e["y"], 3)]
             steps.append(step)
         elif e["ev"] == "upgrade" and e["tid"] in kinds:
-            steps.append({"do": "upgrade", "id": e["tid"], "to": e["cross_after"]})
+            steps.append({"do": "upgrade", "id": plan_id(e["tid"]), "to": e["cross_after"]})
         elif e["ev"] == "sell":
-            raise SystemExit(f"{journal}: the game sold {e.get('tid')} - an opening with sales is not replayed here")
+            raise SystemExit(f"{path}: the game sold {e.get('tid')} - an opening with sales is not replayed here")
     return steps, start
 
 
