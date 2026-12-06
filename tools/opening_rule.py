@@ -225,6 +225,9 @@ GUIDE = {
     # retrogaming fun, Churchill (https://www.youtube.com/watch?v=eXTI3EzbFgc): R6 two
     # desperados, R9 dart 0-2-0, R11 0-3-0, R13 sniper (docs/chimps_map_guides.md)
     "Underground": ("desperado", "desperado", "dart", "dart 0-2-0", "dart 0-3-0", "sniper"),
+    # OneEyedDeacon's X Factor guide (v54.1, IRdVGDWzArY): R6 two darts, R7 and R9
+    # the snipers, R12 Sauda (docs/chimps_map_guides.md, "X Factor")
+    "X Factor": ("dart", "dart", "sniper", "sniper", "hero"),
 }
 # maps whose guide opening has lost live in its own rounds: the guide is no
 # warrant there (journals)
