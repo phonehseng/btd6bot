@@ -100,7 +100,6 @@ OPENING_KNOWN = {
     "luminouscove_chimps": "the guide's dart + boat lost round 8 twice (rated 2.48, backlog 107): needs a "
                            "proven opening or 107 fixed",
     "bloonariusprime_chimps": "the search's druid and glue before the guide's second dart, sub and third dart",
-    "quietstreet_chimps": "the search's second dart before the guide's snipers",
     "balance_chimps": "the search's druid, dart and tack before the guide's Sauda",
     "waterpark_chimps": "nothing meets it yet: the guide's dart + boomerang lost twice, no opening is proven, "
                         "and no affordable one rates over 0.64 corrected; the guide's two towers and a desperado "

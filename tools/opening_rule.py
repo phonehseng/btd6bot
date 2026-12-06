@@ -180,6 +180,12 @@ PROVEN = (
         ProvenTower("sub", (0.687, 0.436), 6, (("1-0-0", 6), ("1-0-1", 8))),
         ProvenTower("dart", (0.740, 0.607), 6),
     )),
+    Proven("Quiet Street", "20261205_031041_QuietStreet_chimps", 48, (
+        ProvenTower("dart", (0.302, 0.351), 6),
+        ProvenTower("sniper", (0.644, 0.146), 6),
+        ProvenTower("dart", (0.195, 0.675), 6),
+        ProvenTower("sniper", (0.612, 0.896), 8),
+    ), "the same opening held to rounds 51 and 53 in 20261113_062147 and _113301 (added 2026-12-06)"),
     Proven("Polyphemus", "20261113_021606_Polyphemus_chimps", 82, (
         ProvenTower("druid", (0.366, 0.317), 6),
         ProvenTower("dart", (0.323, 0.334), 6),
