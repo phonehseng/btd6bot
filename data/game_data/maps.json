@@ -189,6 +189,13 @@
   "debug": false
  },
  {
+  "id": "ScrapyardDerby",
+  "sprite": "ScrapyardDerby",
+  "category": "intermediate",
+  "browser_only": false,
+  "debug": false
+ },
+ {
   "id": "LostCrevasse",
   "sprite": "LostCrevasse",
   "category": "intermediate",
