@@ -1818,3 +1818,9 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Bot Running, recorder alive, BTD6 open, state.txt fresh (Polyphemus CHIMPS r60, 1 life). No STOP/PAUSE, no developer active; safe mode on (4 trips). Auto Start not flagged.
 - Since 09:45: defeats Chutes Impoppable (r94) and Haunted CHIMPS (r63). Both: one expensive plan step (60k wizard 0-5-2; boomerang 5-2-0) blocked while 15-35k cash idled; diagnosis notes written in the case folders (status in-progress). Needs a developer session: bank-toward-blocked-step rule in the executor.
 - No code edit: check.py (~12 min) does not fit the foreground limit.
+
+## 2026-12-06 11:25
+- Bot Running, recorder alive, BTD6 open, state.txt fresh (Polyphemus CHIMPS r83, 1 life, $50k banked for Superstorm). No STOP/PAUSE, no developer active; safe mode on (4 trips). Auto Start not flagged.
+- Since 10:25: defeats Polyphemus CHIMPS (r93) and Haunted CHIMPS (r92). Both lost holding cash for one big step (Superstorm $64.8k; sniper 5-1-0 $34.6k) while the model rated the next rounds under 1.0. Case folders marked in-progress with notes; 11110a4 already moved Superstorm earlier, the live Polyphemus game tests it.
+- No code edit (check.py does not fit the foreground limit). Next developer session: executor rule that stops banking for a step not payable within ~3 rounds when the model warns.
+

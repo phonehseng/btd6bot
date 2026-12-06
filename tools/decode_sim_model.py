@@ -53,6 +53,7 @@ import argparse
 import hashlib
 import json
 import logging
+import os
 import re
 import struct
 import sys
@@ -66,13 +67,40 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "data" / "game_model"
 CACHE = Path.home() / ".btd6bot_cache"
 BUNDLE_CACHE = CACHE / "bundles"
-CPP2IL_OUT = CACHE / "il2cpp" / "out"
-ISIL_FILE = CPP2IL_OUT / "isil" / "IsilDump" / "Assembly-CSharp" / "GameModelLoader.txt"
-DECL_ROOT = CPP2IL_OUT / "cs" / "DiffableCs"
-LOADER_DECL = DECL_ROOT / "Assembly-CSharp" / "GameModelLoader.cs"
-READER_DECL = DECL_ROOT / "mscorlib" / "System" / "IO" / "BinaryReader.cs"
-OBJECT_DECL = DECL_ROOT / "mscorlib" / "System" / "Object.cs"
-GAME_ASSEMBLY = CACHE / "il2cpp" / "in" / "GameAssembly.dll"
+CPP2IL_DIR = CACHE / "il2cpp"
+
+
+class Cpp2ILOutput:
+    """Where one Cpp2IL run's files are: the ISIL dump and the class
+    declarations under `out`, and the GameAssembly.dll they were made from.
+
+    The default is ~/.btd6bot_cache/il2cpp ({in,out}). Another run (an older
+    game version kept for comparison, say) is described by passing its
+    folders: Cpp2ILOutput(out=..., dll=...)."""
+
+    def __init__(self, root=None, out=None, dll=None):
+        root = Path(root) if root else CPP2IL_DIR
+        self.out = Path(out) if out else root / "out"
+        self.dll = Path(dll) if dll else root / "in" / "GameAssembly.dll"
+        self.isil_file = self.out / "isil" / "IsilDump" / "Assembly-CSharp" / "GameModelLoader.txt"
+        self.decl_root = self.out / "cs" / "DiffableCs"
+        self.loader_decl = self.decl_root / "Assembly-CSharp" / "GameModelLoader.cs"
+        self.reader_decl = self.decl_root / "mscorlib" / "System" / "IO" / "BinaryReader.cs"
+        self.object_decl = self.decl_root / "mscorlib" / "System" / "Object.cs"
+
+    def __repr__(self):
+        return f"Cpp2ILOutput(out={str(self.out)!r}, dll={str(self.dll)!r})"
+
+
+DEFAULT_CPP2IL = Cpp2ILOutput()
+# The default files by their old names (kept for callers and tests).
+CPP2IL_OUT = DEFAULT_CPP2IL.out
+ISIL_FILE = DEFAULT_CPP2IL.isil_file
+DECL_ROOT = DEFAULT_CPP2IL.decl_root
+LOADER_DECL = DEFAULT_CPP2IL.loader_decl
+READER_DECL = DEFAULT_CPP2IL.reader_decl
+OBJECT_DECL = DEFAULT_CPP2IL.object_decl
+GAME_ASSEMBLY = DEFAULT_CPP2IL.dll
 
 # Bump when the JSON written by this tool changes shape, so the next refresh
 # re-extracts even though the game itself has not updated (version 2 added
@@ -256,11 +284,13 @@ def loader_fields(path=LOADER_DECL):
     fields = {m.group(2): int(m.group(3), 16)
               for m in re.finditer(r"(\w[\w\[\]]*) (\w+); //Field offset: 0x([0-9A-F]+)", text)}
     flags = re.search(r"bindFlags = (\d+)", text)
-    rvas = {}
-    for m in re.finditer(r'RVA = "0x([0-9A-F]+)".*?\n.*?\n\s*(?:private|public)[^(]*?\s(\w+)\(', text):
-        rvas[int(m.group(1), 16)] = m.group(2)
+    rvas, methods = {}, {}
+    for m in re.finditer(r'RVA = "0x([0-9A-F]+)", Offset = "0x[0-9A-F]+", Length = "0x([0-9A-F]+)".*?\n.*?\n'
+                         r'\s*(?:private|public)[^(]*?\s(\w+)\(', text):
+        rvas[int(m.group(1), 16)] = m.group(3)
+        methods[m.group(3)] = (int(m.group(1), 16), int(m.group(2), 16))
     return {"reader": fields["br"], "table": fields["m"], "index": fields["mIndex"],
-            "bind_flags": int(flags.group(1)) if flags else None, "rvas": rvas}
+            "bind_flags": int(flags.group(1)) if flags else None, "rvas": rvas, "methods": methods}
 
 
 def image_base(dll=GAME_ASSEMBLY, default=0x180000000):
@@ -273,6 +303,253 @@ def image_base(dll=GAME_ASSEMBLY, default=0x180000000):
         return struct.unpack_from("<Q", head, pe + 24 + 24)[0]   # PE32+ ImageBase
     except (OSError, struct.error):
         return default
+
+
+# --- Load's code straight from GameAssembly.dll -----------------------------
+#
+# In the 2026-12-04 build Cpp2IL lists Load as 0x92C0 bytes long, but its
+# code runs on to a `ret` at 0x1795B (and its error paths, reached by
+# forward jumps, lie beyond that). The ISIL of Load therefore stops in the
+# middle of its Set sections: the Link sections and the final Int32 are
+# missing ("Load: expected one final Int32"). Up to the 2026-10-22 build
+# Load was short enough to be listed whole.
+#
+# Load is generated straight-line code (call, call, call ... ret), so when
+# its ISIL is cut short the tool decodes Load's machine code itself, with a
+# small x86-64 instruction decoder that knows just the instruction forms
+# such compiler output uses, and turns it into the same kind of ISIL
+# statements Walk reads (Move / LoadAddress / Call / Return). It refuses
+# any byte it does not know, and the result is checked against the part of
+# Load that Cpp2IL did list.
+
+REG64 = ("rax", "rcx", "rdx", "rbx", "rsp", "rbp", "rsi", "rdi",
+         "r8", "r9", "r10", "r11", "r12", "r13", "r14", "r15")
+# one-byte opcodes followed by a ModRM byte and no immediate
+_MODRM_OPS = {b for base in range(0, 0x40, 8) for b in (base, base + 1, base + 2, base + 3)} | \
+    {0x63, 0x84, 0x85, 0x86, 0x87, 0x88, 0x89, 0x8A, 0x8B, 0x8D, 0xD1, 0xD3, 0xFE, 0xFF}
+# two-byte (0F xx) opcodes followed by a ModRM byte and no immediate: nop,
+# movzx/movsx, SSE moves and arithmetic, imul, setcc, cmovcc
+_MODRM_OPS_0F = {0x1F, 0xB6, 0xB7, 0xBE, 0xBF, 0x10, 0x11, 0x12, 0x13, 0x14, 0x16, 0x17, 0x28, 0x29,
+                 0x2A, 0x2C, 0x2D, 0x2E, 0x2F, 0x51, 0x54, 0x55, 0x56, 0x57, 0x58, 0x59, 0x5A, 0x5B,
+                 0x5C, 0x5D, 0x5E, 0x5F, 0x6E, 0x7E, 0xAF, 0xD6} | set(range(0x40, 0x50)) | set(range(0x90, 0xA0))
+# ALU opcodes that only compare (they write no register)
+_COMPARE_OPS = {0x38, 0x39, 0x3A, 0x3B, 0x84, 0x85}
+
+
+def pe_sections(image):
+    """[(virtual address, virtual size, file offset)] of a PE file's sections."""
+    pe = struct.unpack_from("<I", image, 0x3C)[0]
+    count = struct.unpack_from("<H", image, pe + 6)[0]
+    optional = struct.unpack_from("<H", image, pe + 20)[0]
+    table = pe + 24 + optional
+    out = []
+    for i in range(count):
+        _, vsize, vaddr, _, raw = struct.unpack_from("<8sIIII", image, table + 40 * i)
+        out.append((vaddr, vsize, raw))
+    return out
+
+
+def _operand(mem):
+    """ISIL text of a decoded memory operand ("[rdi+16]", "[0x1856B97B8]")."""
+    kind, base, disp, index = mem
+    if kind == "rip":
+        return f"[0x{disp:X}]"      # an absolute address: Walk only needs "not ours"
+    text = REG64[base] if base is not None else ""
+    if index is not None:
+        text += f"+{REG64[index]}"
+    if disp:
+        text += f"+{disp}" if disp > 0 else f"{disp}"
+    return f"[{text}]"
+
+
+def decode_instruction(code, pos, rva):
+    """Decode one instruction at code[pos] (at address rva). Returns
+    (length, kind, info). kind: "mov" / "lea" / "alu" (info: opcode, reg,
+    r/m operand), "movimm" (register, value), "call" / "jmp" / "jcc" (target
+    rva), "callind", "ret", "other". Raises ValueError on anything else."""
+    start, rex, opsize = pos, 0, False
+    while code[pos] in (0x66, 0xF2, 0xF3):
+        opsize = opsize or code[pos] == 0x66
+        pos += 1
+    if 0x40 <= code[pos] <= 0x4F:
+        rex = code[pos]
+        pos += 1
+    op = code[pos]
+    pos += 1
+    r_ext, x_ext, b_ext = (rex >> 2) & 1, (rex >> 1) & 1, rex & 1
+    wide = bool(rex & 8)
+    imm_size = 2 if opsize else 4
+
+    def modrm(pos):
+        """(new pos, reg field, r/m operand): ("reg", n) or (kind, base, disp, index)."""
+        byte = code[pos]
+        pos += 1
+        mod, reg, rm = byte >> 6, ((byte >> 3) & 7) | (r_ext << 3), byte & 7
+        if mod == 3:
+            return pos, reg, ("reg", rm | (b_ext << 3))
+        base, index, kind, disp = rm | (b_ext << 3), None, "mem", 0
+        if rm == 4:                                   # SIB byte
+            sib = code[pos]
+            pos += 1
+            base = (sib & 7) | (b_ext << 3)
+            index = ((sib >> 3) & 7) | (x_ext << 3)
+            index = None if index == 4 else index
+            if sib & 7 == 5 and mod == 0:
+                base = None
+                disp = struct.unpack_from("<i", code, pos)[0]
+                pos += 4
+        elif rm == 5 and mod == 0:                    # [rip + disp32]
+            kind, base = "rip", None
+            disp = struct.unpack_from("<i", code, pos)[0]
+            pos += 4
+        if mod == 1:
+            disp = struct.unpack_from("<b", code, pos)[0]
+            pos += 1
+        elif mod == 2:
+            disp = struct.unpack_from("<i", code, pos)[0]
+            pos += 4
+        return pos, reg, (kind, base, disp, index)
+
+    def rel(pos, size):
+        fmt = "<b" if size == 1 else "<i"
+        offset = struct.unpack_from(fmt, code, pos)[0]
+        pos += size
+        return pos, rva + (pos - start) + offset
+
+    if op == 0x0F:
+        op2 = code[pos]
+        pos += 1
+        if 0x80 <= op2 <= 0x8F:
+            pos, target = rel(pos, 4)
+            return pos - start, "jcc", target
+        if op2 in _MODRM_OPS_0F:
+            pos, reg, rm = modrm(pos)
+            return pos - start, "other", (op2, reg, rm)
+        raise ValueError(f"unknown instruction 0F {op2:02X} at rva 0x{rva:X}")
+    if op in _MODRM_OPS:
+        pos, reg, rm = modrm(pos)
+        if op == 0xFF and reg & 7 == 2:
+            return pos - start, "callind", rm
+        if op == 0xFF and reg & 7 == 4:
+            return pos - start, "jmpind", rm
+        kind = "mov" if op in (0x88, 0x89, 0x8A, 0x8B) else "lea" if op == 0x8D else "alu"
+        return pos - start, kind, (op, reg, rm, wide)
+    if op in (0x80, 0x83, 0xC0, 0xC1, 0xC6, 0x6B, 0x81, 0x69, 0xC7, 0xF6, 0xF7):
+        pos, reg, rm = modrm(pos)
+        if op in (0x81, 0x69, 0xC7):
+            pos += imm_size
+        elif op in (0xF6, 0xF7):
+            if reg & 7 in (0, 1):                     # test r/m, imm
+                pos += 1 if op == 0xF6 else imm_size
+        else:
+            pos += 1
+        return pos - start, "alu", (op, reg, rm, wide)
+    if op in (0x04, 0x0C, 0x14, 0x1C, 0x24, 0x2C, 0x34, 0x3C, 0xA8):
+        return pos + 1 - start, "other", None
+    if op in (0x05, 0x0D, 0x15, 0x1D, 0x25, 0x2D, 0x35, 0x3D, 0xA9):
+        return pos + imm_size - start, "other", None
+    if 0x50 <= op <= 0x5F:
+        return pos - start, "other", None             # push / pop
+    if 0xB8 <= op <= 0xBF:                            # mov r32, imm32 / mov r64, imm64
+        size = 8 if wide else 4
+        return pos + size - start, "movimm", ((op - 0xB8) | (b_ext << 3), int.from_bytes(code[pos:pos + size], "little"))
+    if 0xB0 <= op <= 0xB7:
+        return pos + 1 - start, "other", None
+    if 0x70 <= op <= 0x7F or op == 0xEB:
+        pos, target = rel(pos, 1)
+        return pos - start, "jmp" if op == 0xEB else "jcc", target
+    if op in (0xE8, 0xE9):
+        pos, target = rel(pos, 4)
+        return pos - start, "call" if op == 0xE8 else "jmp", target
+    if op == 0xC3:
+        return pos - start, "ret", None
+    if op in (0x90, 0xCC, 0x98, 0x99):
+        return pos - start, "other", None
+    raise ValueError(f"unknown instruction {op:02X} at rva 0x{rva:X}")
+
+
+def binary_isil(dll, rva):
+    """ISIL-like statements for the method at `rva` of GameAssembly.dll,
+    decoded from its machine code up to its first `ret`.
+
+    Only what Walk needs is kept: register moves and loads, constants,
+    calls (absolute targets, as Cpp2IL writes them) and the return.
+    Instructions that write a register in another way make that register
+    unknown. Jumps are not followed: the code must be straight-line, which
+    is checked as far as it can be: no jump may go back before the method's
+    start (the error paths lie after the `ret`)."""
+    image = Path(dll).read_bytes()
+    base = image_base(dll)
+    pos = next((rva - va + raw for va, size, raw in pe_sections(image) if va <= rva < va + size), None)
+    if pos is None:
+        raise ValueError(f"rva 0x{rva:X} is not in {dll}")
+    body, here, n, jumps = [], rva, 0, []
+
+    def emit(op, args=""):
+        nonlocal n
+        n += 1
+        body.append((n, op, args))
+
+    def name(operand):
+        return REG64[operand[1]] if operand[0] == "reg" else _operand(operand)
+
+    while True:
+        length, kind, info = decode_instruction(image, pos, here)
+        if kind == "mov":
+            op, reg, rm, _ = info
+            if op in (0x8A, 0x8B):                    # reg <- r/m
+                emit("Move", f"{REG64[reg]}, {name(rm)}")
+            else:                                     # r/m <- reg
+                emit("Move", f"{name(rm)}, {REG64[reg]}")
+        elif kind == "lea":
+            emit("LoadAddress", f"{REG64[info[1]]}, {name(info[2])}")
+        elif kind == "movimm":
+            emit("Move", f"{REG64[info[0]]}, {info[1]}")
+        elif kind == "alu":
+            op, reg, rm, _ = info
+            if op in (0x31, 0x33) and rm == ("reg", reg):           # xor r, r: zero
+                emit("Move", f"{REG64[reg]}, 0")
+            elif op in (0x85, 0x84) and rm == ("reg", reg):         # test r, r
+                emit("Compare", f"{REG64[reg]}, 0")
+            elif op in _COMPARE_OPS or (op in (0x80, 0x81, 0x83) and reg & 7 == 7) \
+                    or (op in (0xF6, 0xF7) and reg & 7 == 0):
+                pass                                                 # compares write no register
+            elif op & 0xFF in (0x03, 0x0B, 0x13, 0x1B, 0x23, 0x2B, 0x33, 0x63, 0x69, 0x6B, 0x8B):
+                emit("Move", f"{REG64[reg]}, unknown")
+            elif op in (0xF6, 0xF7) and reg & 7 >= 4:                # mul / div: rax and rdx
+                emit("Move", "rax, unknown")
+                emit("Move", "rdx, unknown")
+            elif rm[0] == "reg":
+                emit("Move", f"{REG64[rm[1]]}, unknown")
+        elif kind == "other" and info and isinstance(info[2], tuple):
+            op2, reg, rm = info                       # 0F xx: movzx, cmov, setcc, SSE
+            if op2 in (0xB6, 0xB7, 0xBE, 0xBF, 0xAF) or 0x40 <= op2 <= 0x4F:
+                emit("Move", f"{REG64[reg]}, unknown")
+            elif 0x90 <= op2 <= 0x9F and rm[0] == "reg":
+                emit("Move", f"{REG64[rm[1]]}, unknown")
+        elif kind == "call":
+            emit("Call", f"0x{base + info:X}")
+        elif kind == "callind":
+            emit("Call", name(info))
+        elif kind == "ret":
+            emit("Return")
+            break
+        elif kind in ("jcc", "jmp"):
+            jumps.append(info)
+        elif kind == "jmpind":
+            raise ValueError(f"indirect jump at rva 0x{here:X}: not straight-line code")
+        pos += length
+        here += length
+    stray = [t for t in jumps if t < rva]
+    if stray:
+        raise ValueError(f"method at 0x{rva:X} jumps before its start, to 0x{stray[0]:X}: "
+                         "not the straight-line code expected")
+    return body
+
+
+def isil_is_complete(body):
+    """False when Cpp2IL's ISIL of a method stops before its end (see above)."""
+    return any(op == "Return" for _, op, _ in body)
 
 
 # ===========================================================================
@@ -532,6 +809,9 @@ GENERIC_HELPERS = {
     "CreateListSet": (["i32", "i32"], "n sets; each: capacity -> new List<T>(capacity)"),
     "CreateDictionarySet": (["i32", "i32"], "n sets; each: capacity -> new Dictionary<K,V>()"),
     "Create_Records": (["i32"], "count -> count new objects of one type"),
+    # since the 2026-12-04 build: the same, for Model subclasses (it also
+    # numbers each new model in memory, which the file does not hold)
+    "Create_Model_Records": (["i32"], "count -> count new models of one type"),
     "LinkArray": (["i32", "ref", "ref"], "n sets; each: array index, then one reference per slot"),
     "LinkList": (["i32", "ref", "ref"], "n sets; each: list index, then one reference per capacity"),
     "LinkDictionary": (["i32", "ref", "i32", "str", "ref"], "n sets; each: dict index, count, (key, reference)*"),
@@ -542,19 +822,22 @@ class LoaderProgram:
     """Everything derived from GameModelLoader's code: the section order of
     Load and the field list of every type."""
 
-    def __init__(self, isil=None, decls=None):
-        self.isil = isil if isil is not None else read_isil()
-        self.decls = decls or Declarations()
-        layout = loader_fields()
-        by_offset, by_number = reader_slots()
+    def __init__(self, isil=None, decls=None, cpp2il=None):
+        self.cpp2il = cpp2il = cpp2il or DEFAULT_CPP2IL
+        self.isil = isil if isil is not None else read_isil(cpp2il.isil_file)
+        self.decls = decls or Declarations(cpp2il.decl_root)
+        layout = loader_fields(cpp2il.loader_decl)
+        by_offset, by_number = reader_slots(cpp2il.reader_decl, cpp2il.object_decl)
         self.ctx = (layout, by_offset, by_number, layout["bind_flags"])
-        base = image_base()
+        base = image_base(cpp2il.dll)
         self.helpers = {base + rva: name for rva, name in layout["rvas"].items()}
 
         # every Set_v_<Type>_Fields routine -> parent routine + its own levels
         self.types = {}
         for name, body in self.isil.items():
             if name.startswith("Set_v_") and name.endswith("_Fields"):
+                if not isil_is_complete(body):
+                    raise ValueError(f"the ISIL of {name} stops before its end: Cpp2IL cut it short")
                 parent, levels, full = analyse_set_routine(name, body, self.ctx, self.decls)
                 self.types[name[6:-7]] = {"parent": parent, "levels": levels, "full_name": full,
                                           "short": re.split(r"[.+]", full)[-1]}
@@ -583,7 +866,7 @@ class LoaderProgram:
         """The order of sections in the file, from the Load routine:
         [("table_size",), ("CreateArraySet",), ("Read_a_Int32_Array",), ...,
          ("Create_Records",)*, ("set", Type)*, ("LinkArray",)*, ..., ("root",)]"""
-        walk = Walk(self.isil["Load"], *self.ctx)
+        walk = Walk(self.load_body(), *self.ctx)
         steps, pending_reads = [], []
         for event in walk.events:
             if event[0] == "read":
@@ -613,6 +896,41 @@ class LoaderProgram:
             raise ValueError("Load: expected one final Int32 (index of the GameModel)")
         steps.append(("root",))
         return steps
+
+    def load_body(self):
+        """The statements of Load: Cpp2IL's ISIL, or when that stops early
+        (Load longer than 64 KiB, see "Load's code straight from
+        GameAssembly.dll") the same decoded from the DLL. The decoded calls
+        must then repeat the calls Cpp2IL did list, in the same order."""
+        listed = self.isil["Load"]
+        if isil_is_complete(listed):
+            return listed
+        layout = self.ctx[0]
+        if "Load" not in layout["methods"]:
+            raise ValueError("Load's ISIL is cut short and its address is not in the declarations")
+        decoded = binary_isil(self.cpp2il.dll, layout["methods"]["Load"][0])
+
+        names = {f"0x{a:X}": n for a, n in self.helpers.items()}
+        own = set(self.helpers.values())
+
+        def own_calls(body):
+            """The loader's own routines called, in order. Cpp2IL writes some
+            calls by name ("GameModelLoader.Set_v_..._Fields") and some by
+            address; this decoder always by address."""
+            out = []
+            for _, op, args in body:
+                if op == "Call":
+                    target = args.split(",")[0].strip().replace("GameModelLoader.", "")
+                    target = names.get(target, target)
+                    if target in own:
+                        out.append(target)
+            return out
+        theirs, mine = own_calls(listed), own_calls(decoded)
+        if len(theirs) < 10 or mine[:len(theirs)] != theirs:
+            raise ValueError("Load decoded from GameAssembly.dll does not match Cpp2IL's listing")
+        log.info("Load's ISIL stops early (%d of %d loader calls); its code was read from %s",
+                 len(theirs), len(mine), self.cpp2il.dll.name)
+        return decoded
 
     def levels(self, type_name):
         """Field lists in the order the file holds them for one Set section:
@@ -762,7 +1080,7 @@ def decode(data, program, trace=None):
                 else:
                     table[index] = [value(element) for _ in range(n)]
                 index += 1
-        elif name == "Create_Records":
+        elif name in ("Create_Records", "Create_Model_Records"):
             for _ in range(s.i32()):
                 table[index] = Obj()
                 index += 1
@@ -1371,16 +1689,19 @@ def write_json(name, obj, compact=False):
     (OUT_DIR / name).write_text(text + "\n", encoding="utf-8")
 
 
-def extract(bundles, sim_model=None):
+def extract(bundles, sim_model=None, cpp2il=None):
     """Derive the format, decode, and write every JSON file. Returns a summary.
 
     bundles: find_bundles() result; sim_model: bytes to use instead of the
-    model bundle's TextAsset. Everything is computed before anything is
-    written, so a failure leaves the previous files untouched."""
+    model bundle's TextAsset; cpp2il: the Cpp2ILOutput of the game build the
+    bundle belongs to (default: ~/.btd6bot_cache/il2cpp). Everything is
+    computed before anything is written, so a failure leaves the previous
+    files untouched."""
     t0 = time.time()
+    cpp2il = cpp2il or DEFAULT_CPP2IL
     model_bundle, data_bundle = bundles.get("model"), bundles.get("data")
     data = sim_model if sim_model is not None else read_sim_model(model_bundle)
-    program = LoaderProgram()
+    program = LoaderProgram(cpp2il=cpp2il)
     root, table = decode(data, program)
     names = read_english(bundles["loc"]) if bundles.get("loc") else {}
     view = ModelView(root, program, names)
@@ -1403,6 +1724,8 @@ def extract(bundles, sim_model=None):
         "game_data_bundle": data_bundle.name if data_bundle else None,
         "localization_bundle": bundles["loc"].name if bundles.get("loc") else None,
         "version": EXTRACT_VERSION,
+        "unity_version": unity_version(model_bundle) if model_bundle else None,
+        "game_assembly_sha1": file_sha1(cpp2il.dll),
         "sim_model_sha1": hashlib.sha1(data).hexdigest(),
         "sim_model_bytes": len(data),
         "objects": sum(1 for o in table if isinstance(o, Obj)),
@@ -1418,31 +1741,197 @@ def extract(bundles, sim_model=None):
     return summary
 
 
-def refresh(install=None, force=False):
-    """Re-extract when the game_model bundle changed (a game update) or this
-    tool's output format did. Returns True if it extracted. Safe to call at
-    every start: without the Cpp2IL output it only logs why it can't."""
+def file_sha1(path):
+    """SHA-1 of a file, or None when it cannot be read."""
+    try:
+        h = hashlib.sha1()
+        with open(path, "rb") as f:
+            for chunk in iter(lambda: f.read(1 << 20), b""):
+                h.update(chunk)
+        return h.hexdigest()
+    except OSError:
+        return None
+
+
+def unity_version(bundle):
+    """The Unity engine version written in a bundle's header ("6000.3.28f1")."""
+    try:
+        import UnityPy  # only needed for extraction
+        return UnityPy.load(str(bundle)).file.version_engine
+    except Exception:   # an unreadable header only costs the version note
+        return None
+
+
+def game_binaries(install):
+    """(GameAssembly.dll, global-metadata.dat) of the game folder, or None."""
+    if install is None:
+        return None
+    dll = Path(install) / "GameAssembly.dll"
+    metadata = Path(install) / "BloonsTD6_Data" / "il2cpp_data" / "Metadata" / "global-metadata.dat"
+    return (dll, metadata) if dll.exists() and metadata.exists() else None
+
+
+CPP2IL_EXE_DIR = CACHE / "tools" / "cpp2il"
+CPP2IL_TIMEOUT = 600      # seconds per run; a normal run takes about 20
+
+
+def run_cpp2il(dll, metadata, unity, out_root):
+    """Decompile copies of the game's binaries with the cached Cpp2IL into
+    out_root ({in,out} like ~/.btd6bot_cache/il2cpp), the two runs the
+    decoder reads: the ISIL dump and the class declarations (with the
+    attribute injector, which writes the RVA / Length lines). Cpp2IL only
+    reads the copies; nothing of the game is run. Returns the Cpp2ILOutput,
+    or None when Cpp2IL is not there or failed."""
+    import shutil
+    import subprocess
+    exe = next(iter(sorted(CPP2IL_EXE_DIR.glob("Cpp2IL*.exe"))), None)
+    if exe is None or not unity:
+        log.warning("Cpp2IL is not in %s (or the Unity version is unknown): cannot decompile the new game",
+                    CPP2IL_EXE_DIR)
+        return None
+    out_root = Path(out_root)
+    shutil.rmtree(out_root, ignore_errors=True)
+    (out_root / "in").mkdir(parents=True)
+    (out_root / "out").mkdir()
+    copies = (out_root / "in" / "GameAssembly.dll", out_root / "in" / "global-metadata.dat")
+    shutil.copyfile(dll, copies[0])
+    shutil.copyfile(metadata, copies[1])
+    common = [str(exe), "--force-binary-path", str(copies[0]), "--force-metadata-path", str(copies[1]),
+              "--force-unity-version", unity]
+    runs = (("isil", ["--output-as", "isil"]),
+            ("cs", ["--output-as", "diffable-cs", "--use-processor", "attributeinjector"]))
+    for name, args in runs:
+        with open(out_root / "out" / f"{name}_run.log", "w", encoding="utf-8", errors="replace") as logf:
+            try:
+                done = subprocess.run(common + args + ["--output-to", str(out_root / "out" / name)],
+                                      stdout=logf, stderr=subprocess.STDOUT, timeout=CPP2IL_TIMEOUT,
+                                      cwd=str(CPP2IL_EXE_DIR), env={**os.environ, "NO_COLOR": "1"},
+                                      creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            except (OSError, subprocess.SubprocessError) as e:
+                log.warning("Cpp2IL (%s) failed: %s", name, e)
+                return None
+        if done.returncode != 0:
+            log.warning("Cpp2IL (%s) exited with %d, see %s", name, done.returncode, logf.name)
+            return None
+    result = Cpp2ILOutput(out_root)
+    if not (result.isil_file.exists() and result.loader_decl.exists()):
+        log.warning("Cpp2IL ran but %s or %s is missing", result.isil_file, result.loader_decl)
+        return None
+    return result
+
+
+def current_cpp2il(install, unity):
+    """The Cpp2IL output that belongs to the game's current GameAssembly.dll.
+
+    When the game's binary differs from the copy ~/.btd6bot_cache/il2cpp was
+    made from (a game update), Cpp2IL is run on copies of the new binaries
+    into il2cpp.new, which then replaces il2cpp (the previous one is kept as
+    il2cpp.old-<date>). Without the game folder the cached output is used
+    as it is. Returns None when no usable output exists."""
+    binaries = game_binaries(install)
+    cached = DEFAULT_CPP2IL
+    if binaries is None or file_sha1(binaries[0]) == file_sha1(cached.dll):
+        return cached if cached.isil_file.exists() else None
+    log.warning("GameAssembly.dll changed (game update): decompiling it again with Cpp2IL")
+    fresh = run_cpp2il(*binaries, unity, CACHE / "il2cpp.new")
+    if fresh is None:
+        return None
+    if CPP2IL_DIR.exists():
+        CPP2IL_DIR.rename(CACHE / f"il2cpp.old-{time.strftime('%Y%m%d-%H%M%S')}")
+    (CACHE / "il2cpp.new").rename(CPP2IL_DIR)
+    return Cpp2ILOutput(CPP2IL_DIR)
+
+
+def needs_refresh(source, model_bundle_name, game_assembly_sha1):
+    """Why data/game_model must be extracted again, or None.
+
+    source: the recorded source.json ({} when there is none). The game
+    changed when its game_model bundle has another name (the hash in the
+    name is the content's) or its GameAssembly.dll another hash (a code
+    update can change the loader while the model bundle stays the same);
+    this tool changed when EXTRACT_VERSION did."""
+    if not source:
+        return "no previous extraction"
+    if source.get("bundle") != model_bundle_name:
+        return f"game_model bundle changed ({source.get('bundle')} -> {model_bundle_name})"
+    if source.get("version") != EXTRACT_VERSION:
+        return f"extract version {source.get('version')} -> {EXTRACT_VERSION}"
+    if game_assembly_sha1 and source.get("game_assembly_sha1") not in (None, game_assembly_sha1):
+        return "GameAssembly.dll changed"
+    return None
+
+
+def refresh_derived():
+    """Rebuild what is derived from data/game_model: attacks.json (the
+    damage model's input, tools/export_attacks.py), the bloon knowledge
+    base's derived parts (tools/build_bloon_kb.py) and the numbers
+    data/placement.json repeats (sync_placement)."""
+    import importlib
+    for change in sync_placement():
+        log.warning("placement.json %s.%s: %r -> %r", *change)
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    try:
+        importlib.import_module("export_attacks").run()
+        kb = importlib.import_module("build_bloon_kb")
+        bloons, counters = kb.build()
+        kb._write(kb.DATA / "bloons.json", bloons)
+        kb._write(kb.DATA / "counters.json", counters)
+        kb.TH.clear_caches()
+    finally:
+        sys.path.pop(0)
+
+
+def refresh(install=None, force=False, derived=True):
+    """Re-extract when the game updated (see needs_refresh) or this tool's
+    output format changed. Returns True if it extracted. Safe to call at
+    every start (the bot does, see runner._refresh_map_geometry): when
+    nothing changed it only hashes GameAssembly.dll; when it cannot decode
+    the new game it logs why and keeps the previous data.
+
+    derived: also rebuild attacks.json and the bloon knowledge base."""
+    install = install or _find_install()
     bundles = find_bundles(install)
     model_bundle = bundles["model"]
     if model_bundle is None:
         log.warning("game_model bundle not found - game model not refreshed")
         return False
+    binaries = game_binaries(install)
+    game_sha1 = file_sha1(binaries[0]) if binaries else None
     try:
-        old = json.loads((OUT_DIR / "source.json").read_text(encoding="utf-8"))
-        if not force and old.get("bundle") == model_bundle.name and old.get("version") == EXTRACT_VERSION:
-            return False
+        source = json.loads((OUT_DIR / "source.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        pass
-    if not ISIL_FILE.exists():
-        log.warning("the game model changed but %s is missing: re-run Cpp2IL (docs/game_model.md)", ISIL_FILE)
+        source = {}
+    why = "forced" if force else needs_refresh(source, model_bundle.name, game_sha1)
+    if why is None:
+        return False
+    log.warning("game model: %s - extracting it again", why)
+    cpp2il = current_cpp2il(install, unity_version(model_bundle))
+    if cpp2il is None:
+        log.warning("no Cpp2IL output for this game build (docs/game_model.md, 'After a game update')")
         return False
     try:
-        extract(bundles)
+        extract(bundles, cpp2il=cpp2il)
     except (ValueError, KeyError) as e:
-        # most likely a game update changed the loader: keep the old data
+        # the loader changed in a way this decoder does not know: keep the old data
         log.warning("could not decode the new game model (%s); keeping the previous data", e)
         return False
+    if derived:
+        try:
+            refresh_derived()
+        except Exception as e:  # the model itself is fresh; say what is still old
+            log.warning("game model extracted, but attacks.json / the bloon knowledge base were not "
+                        "rebuilt (%s)", e)
     return True
+
+
+def _find_install():
+    """The game folder (btd6bot.gamefiles.find_install), or None."""
+    sys.path.insert(0, str(ROOT))
+    try:
+        from btd6bot.gamefiles import find_install
+    finally:
+        sys.path.pop(0)
+    return find_install()
 
 
 # ===========================================================================

@@ -910,7 +910,7 @@
   "rosalia": {
    "kind": "hero",
    "range_type": "radius",
-   "display_range": 60.0,
+   "display_range": 50.0,
    "needs_line_of_sight": true,
    "los_exceptions": null,
    "segment_preference": [

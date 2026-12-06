@@ -520,7 +520,7 @@
    {
     "level": 10,
     "name": "Mega Mine",
-    "cooldown": 60.0
+    "cooldown": 75.0
    }
   ]
  },
@@ -780,7 +780,7 @@
   "placement": [
    "land"
   ],
-  "range": 60.0,
+  "range": 50.0,
   "global_range": false,
   "monkey_money": 5000,
   "unlock_player_level": 25,
@@ -809,7 +809,7 @@
    {
     "level": 3,
     "name": "Scatter Missile",
-    "cooldown": 45.0
+    "cooldown": 60.0
    },
    {
     "level": 7,
