@@ -126,7 +126,7 @@ def test_all_achievement_yamls_load():
     files = sorted(S.ACH_DIR.rglob("*.yaml"))
     strats = S.load_all()
     ach = {sid: s for sid, s in strats.items() if s.get("achievement")}
-    assert len(files) == 25 and len(ach) == len(files), (len(files), len(ach))
+    assert len(files) == 26 and len(ach) == len(files), (len(files), len(ach))   # +ach_heavy_investment
     top = {f.stem for f in S.STRAT_DIR.glob("*.yaml")}
     assert not (top & set(ach)), "achievement ids collide with general strategies"
     for sid, s in ach.items():

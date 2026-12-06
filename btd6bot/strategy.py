@@ -436,7 +436,8 @@ STEP_KEYS = {"do", "id", "kind", "role", "segment", "near", "near_radius", "roun
              "obstacle",   # do: clear - the removable obstacle's name in the map file
              "name",       # do: ability - the ability (TARGETED_ABILITIES)
              "when",       # do: ability - {round, hero_level_min, hero_level_max, min_margin}
-             "min_value"}  # do: ability - the target's least worth (table price of its tiers)
+             "min_value",  # do: ability - the target's least worth (table price of its tiers)
+             "extra"}      # do: paragon - dollars on the cash slider (default: paragon.extra_target)
 # min_margin: the damage model must rate every round left (the one being
 # played to the mode's last) at least this high on the board without the
 # target, or the step waits (Executor._sacrifice_margin).
@@ -848,11 +849,14 @@ def validate(strat):
     forbidden = set(c.get("forbidden_towers") or ())
     for where, st in _all_steps(strat):
         do = st.get("do")
-        if do not in ("place", "upgrade", "target", "sell", "clear", "ability"):
+        if do not in ("place", "upgrade", "target", "sell", "clear", "ability", "paragon"):
             probs.append(f"{where}: unknown step {do!r}")
             continue
         if do == "ability":
             probs += _ability_problems(strat, where, st, placed)
+            continue
+        if do == "paragon":
+            probs += _paragon_problems(strat, where, st)
             continue
         if do == "clear":
             if not st.get("obstacle"):
@@ -927,6 +931,43 @@ def _ability_problems(strat, where, st, placed):
     return probs
 
 
+def _paragon_kinds(plan):
+    """{tower kind: towers of it the plan places} for every kind a
+    `do: paragon` step of the plan names (Executor.kind_allowed)."""
+    kinds = {st.get("kind") for st in plan if st.get("do") == "paragon"}
+    return {k: sum(1 for st in plan if st.get("do") == "place" and st.get("kind") == k) for k in kinds}
+
+
+def _paragon_problems(strat, where, st):
+    """Problems of one `do: paragon` step (validate): a tower kind with a
+    Paragon (data/paragons.json), only in the plan, after plan steps that
+    take three different towers of that kind to tier 5 on each path - the
+    game wants 5-x-x, x-5-x and x-x-5 standing (Executor._try_paragon)."""
+    from . import paragon as PG
+    probs = []
+    kind = st.get("kind")
+    if kind not in PG.paragon_table():
+        return [f"{where}: {kind!r} has no Paragon (data/paragons.json)"]
+    if not where.startswith("plan"):
+        probs.append(f"{where}: a paragon step belongs in the plan")
+    extra = st.get("extra")
+    if extra is not None and not (isinstance(extra, int) and extra > 0):
+        probs.append(f"{where}: extra must be a positive whole number of dollars")
+    plan = strat.get("plan") or []
+    # only the plan steps before this one count (_all_steps gives no index)
+    idx = next((i for i, s in enumerate(plan) if s is st), len(plan))
+    kinds = {s.get("id"): s.get("kind") for s in plan[:idx] if s.get("do") == "place"}
+    best = {}
+    for s in plan[:idx]:
+        if s.get("do") == "upgrade" and kinds.get(s.get("id")) == kind:
+            t = parse_cross(s["to"])
+            best[s["id"]] = [max(a, b) for a, b in zip(best.get(s["id"], [0, 0, 0]), t)]
+    for path in range(3):
+        if not any(t[path] >= 5 for t in best.values()):
+            probs.append(f"{where}: no {kind} is taken to tier 5 on path {path + 1} before the paragon step")
+    return probs
+
+
 def readiness(strat):
     """Reasons this strategy must not be auto-played (empty list: bot-ready)."""
     reasons = []
@@ -960,6 +1001,10 @@ def readiness(strat):
                 reasons.append(f"targeting {tm!r} needs a calibrated point [{where}]")
         if st.get("do") == "sell" and (c.get("no_sell") or "chimps" in (strat.get("modes") or [])):
             reasons.append(f"sells although selling is not allowed [{where}]")
+        if st.get("do") == "paragon":
+            # capture-first: the Paragon screens were never seen (paragon.stage)
+            from . import paragon as PG
+            reasons += PG.readiness_reasons(PG.load_calibration(), bool(strat.get("freeplay")))
     mp = strat.get("map")
     if mp:
         try:
@@ -1318,6 +1363,9 @@ class Executor:
         self.plan = self._with_opener([dict(s) for s in strat.get("plan") or [] if self._step_allowed(s)])
         self.fill = [dict(s) for s in strat.get("fill") or [] if self._step_allowed(s)]
         self.panic_steps = [dict(s) for s in strat.get("panic") or [] if self._step_allowed(s)]
+        # a `do: paragon` kind: how many towers of it the plan places
+        # (kind_allowed keeps every other buy off that kind)
+        self.paragon_kinds = _paragon_kinds(self.plan)
         if not self.panic_steps and not c.get("no_default_panic"):
             k = self._best_panic_kind()
             if k:
@@ -1415,6 +1463,12 @@ class Executor:
         if self.allowed is not None and kind not in self.allowed:
             return False
         if kind in self.forbidden:
+            return False
+        cap = (getattr(self, "paragon_kinds", None) or {}).get(kind)
+        if cap is not None and sum(1 for p in self.g.towers.values() if p.kind == kind) >= cap:
+            # every other tower of a Paragon's kind is sacrificed into it, and
+            # its cash shares the slider's cap (paragon.slider_max_bounds):
+            # nothing but the plan's own towers of that kind is bought
             return False
         if self.land_only and T.TOWERS[kind].get("placement") == "water":
             return False
@@ -2572,6 +2626,8 @@ class Executor:
             return r
         if do == "ability":
             return self._try_ability(step, rnd)
+        if do == "paragon":
+            return self._try_paragon(step, cash)
         if do == "clear":
             return self._try_clear(step, cash)
         if do == "upgrade":
@@ -2771,6 +2827,60 @@ class Executor:
         return "wait"
 
     _margin_wait_logged = None      # the round whose margin wait was logged (_try_ability)
+
+    # `do: paragon`: tries a game (a panel with no Paragon button, a failed
+    # selection) and the pause between them.
+    PARAGON_MAX_TRIES = 3
+    PARAGON_RETRY_S = 20.0
+
+    def _try_paragon(self, step, cash):
+        """One attempt at a `do: paragon` step, e.g. {do: paragon, kind: ice}
+        (Heavy Investment: the Paragon with >= $401,626 on its cash slider).
+
+        Needs the three tier-5 towers of the kind standing (one per path).
+        How far it goes is the calibration's stage (paragon.stage): before
+        "slider" it only saves the screens (no cash needed - the panel is
+        captured as soon as the trio stands); from "slider" on it waits for
+        the Paragon's price plus the slider amount. Returns "done" when
+        bought, "skip" once captured or given up (the game goes on as
+        usual), "wait" for cash or a retry."""
+        from . import paragon as PG
+        kind = step.get("kind")
+        family = PRICE_FAMILY.get(self.mode, "hard")
+        price = PG.paragon_price(kind, family)
+        extra = step.get("extra") or PG.extra_target()
+        trio = [next((p for p in self.g.towers.values()
+                      if p.kind == kind and p.tiers[path] >= 5), None) for path in range(3)]
+        if price is None or any(p is None for p in trio):
+            log.warning("paragon step: %s tier 5s standing on paths %s - given up", kind,
+                        [i + 1 for i, p in enumerate(trio) if p is not None])
+            return "skip"
+        calib = PG.load_calibration()
+        stage = PG.stage(calib)
+        if stage in ("slider", "buy") and (cash is None or cash < price + extra):
+            self.wait_cost = price + extra
+            self.g.fail_reason = "cash"
+            return "wait"
+        key = self._step_key(step)
+        if time.time() < self.retry_at.get(key, 0):
+            return "wait"
+        tries = self.paragon_tries = getattr(self, "paragon_tries", 0) + 1
+        with self.why("plan_paragon", f"{PG.paragon_name(kind)}: price ${price}, slider ${extra}, "
+                                      f"stage {stage}, cash {cash}"):
+            r = PG.ParagonBuyer(self.g, calib).run(trio[0], price, extra, cash)
+        log.info("paragon step (%s, stage %s, try %d): %s", kind, stage, tries, r)
+        if r == "bought":
+            PG.sacrifice_others(self.g, trio[0])
+            return "done"
+        if r == "captured":
+            log.warning("paragon step: stage %s captured (logs/achievement_captures/paragon_*) - nothing "
+                        "bought; calibrate data/paragon_ui.json for the next stage", stage)
+            return "skip"
+        if r in ("wait", "refused", "no_button") and tries < self.PARAGON_MAX_TRIES:
+            self.retry_at[key] = time.time() + self.PARAGON_RETRY_S
+            return "wait"
+        log.warning("paragon step: %s after %d tries - given up for this game", r, tries)
+        return "skip"
 
     def _sacrifice_margin(self, p, rnd):
         """(lowest margin, its round) the damage model gives the board
