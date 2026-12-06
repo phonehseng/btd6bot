@@ -2817,6 +2817,13 @@ class Station:
     # facts), in game seconds from the round's start, or None; set by
     # _set_windows before a round is played, read by _timing_factor
     windows: tuple = None
+    # where the tower stands (world x, z)
+    home: tuple = None
+    # a Pursuit heli (or the clump of them, _pursuit_clump): it flies to the
+    # bloon it works on at this speed (world units a second), and hits it
+    # from `roam_reach` away; 0 = a tower that stays where it stands
+    roam_speed: float = 0.0
+    roam_reach: float = 0.0
 
     def covers(self, path):
         return path < len(self.zones) and self.zones[path] is not None and self.zones[path].length > 0
@@ -3183,7 +3190,7 @@ class _Server:
     zone it builds stock, up to bank_seconds of production, starting from
     bank_start left over from the last round, and spends it instantly."""
 
-    def __init__(self, station, out, controls=None):
+    def __init__(self, station, out, controls=None, track=None):
         self.st = station
         self.controls = controls       # _Controls: delays on the lots' routes (None: no status effects)
         self.rates = _Rates(station)
@@ -3191,6 +3198,16 @@ class _Server:
         self.pending, self.active = [], []
         self.seq = 0
         self.last_pop = 0.0
+        # a roaming station (Station.roam_speed: Pursuit helis) is somewhere:
+        # beside the bloons it last worked on. It starts beside the round's
+        # first ones: between rounds a heli in Pursuit hovers where the last
+        # bloons were, and charging a flight from its pad every round rated
+        # the helis that held Last Resort ABR rounds 32-36 at the floor.
+        self.track = track
+        self.roams = bool(station.roam_speed > 0.0 and track is not None)
+        self.where = None
+        self.working = None            # the job it is beside
+        self.route = None              # the route (Track.paths index) it last worked on
 
     def job(self, lot, zone, release, pos, free, segs=None, r=None):
         """A job for a lot entering (or appearing in) the zone, or None when
@@ -3262,11 +3279,24 @@ class _Server:
                 heapq.heappush(self.active, (job.priority, job.deadline, seq, job))
             if not self.active:
                 continue
-            _, deadline, _, job = self.active[0]
+            entry = self.active[0]
+            _, deadline, _, job = entry
             if deadline <= t + 1e-9 or job.remaining <= 1e-12:
                 heapq.heappop(self.active)
+                self._leave(job, t)
                 self.finish(job, t)
                 continue
+            if self.roams:
+                entry = self._stay(entry, t)
+                _, deadline, _, job = entry
+            if self.roams and job is not self.working:
+                # a Pursuit heli first flies to the bloon it goes for; the
+                # bloons go on meanwhile (_flight)
+                fly = self._flight(job, t)
+                self.working = job
+                if fly > 0.0:
+                    t = min(t + fly, deadline)
+                    continue
             if banked and credit > 0.0:
                 use = min(credit, job.remaining)
                 credit -= use
@@ -3276,8 +3306,85 @@ class _Server:
             job.remaining -= step
             t += step
             if job.remaining <= 1e-12:
-                heapq.heappop(self.active)
+                self._drop(entry)
+                self._leave(job, t)
                 self.finish(job, t)
+
+    def _drop(self, entry):
+        """Take a finished job's entry out of the active heap (a roaming
+        station may work one that is not on top, _stay)."""
+        if self.active and self.active[0] is entry:
+            heapq.heappop(self.active)
+        else:
+            self.active.remove(entry)
+            heapq.heapify(self.active)
+
+    def _stay(self, top, t):
+        """The active entry a roaming station works next: the first job on
+        the route it is on, unless the first job of all (`top`) is on
+        another route and would leave sooner than that one even counting
+        the flight there. A heli in Pursuit pops the stream it is beside
+        and goes to another lane when a bloon there is about to get out;
+        switching at every job, as the plain first-out rule did, had the
+        clump fly between Dark Dungeons' rooms all round long and rated
+        boards that held rounds 16-35 live at the floor."""
+        if self.route is None or top[3].lot.path == self.route:
+            return top
+        here = [e for e in self.active if e[3].lot.path == self.route and e[1] > t + 1e-9
+                and e[3].remaining > 1e-12 and e[0] == top[0]]
+        if not here:
+            return top
+        best = min(here, key=lambda e: e[1])
+        where = self._at(self.working, t) if self.working is not None else self.where
+        there = self._at(top[3], t)
+        fly = 0.0 if where is None else max(0.0, math.hypot(there[0] - where[0], there[1] - where[1])
+                                            - self.st.roam_reach) / self.st.roam_speed
+        return best if best[1] <= top[1] + fly else top
+
+    def _at(self, job, t):
+        """The world (x, z) of the job's bloons at time t (the head of the
+        lot), on its route."""
+        lot = job.lot
+        if job.segs:
+            s = max(job.pos, job.segs.pos_at(t - lot.t0))
+        else:
+            s = job.pos + lot.speed * max(0.0, t - job.release)
+        p = self.track.paths[lot.path]
+        s = min(max(s, 0.0), p["length"])
+        xyz, dist = p["xyz"], p["dist"]
+        return float(np.interp(s, dist, xyz[:, 0])), float(np.interp(s, dist, xyz[:, 1]))
+
+    def _leave(self, job, t):
+        """A roaming station is done with a job at time t: it stays where
+        the job's bloons were then."""
+        if self.roams and job is self.working:
+            self.where = self._at(job, t)
+            self.working = None
+
+    def _flight(self, job, t):
+        """Seconds a roaming station (a Pursuit heli) flies before it can hit
+        the job's bloons, which it goes for at time t.
+
+        Along one route it flies with the stream: the next bloons of a
+        route come up behind the ones it is popping, so going from one lot
+        of a route to the next costs nothing (a lot is a slice of a group,
+        and the gap between two slices is the model's, not the game's:
+        charged, it rated the three helis that held Last Resort ABR rounds
+        32-36 at the floor). Going to another route costs the straight line
+        from where it is to where those bloons are, less its reach, at its
+        speed - on forks that share their first stretch nothing while both
+        lots are still on it. Where they will be by then is not chased
+        further: the bloons' progress during the flight is what it costs (a
+        heli at 70 units a second does not catch a pink at 87.5 running
+        away from it - it meets the next one)."""
+        here = self._at(self.working, t) if self.working is not None else self.where
+        there = self._at(job, t)
+        self.where = there
+        route, self.route = self.route, job.lot.path
+        if here is None or route == job.lot.path:
+            return 0.0
+        gap = math.hypot(there[0] - here[0], there[1] - here[1]) - self.st.roam_reach
+        return max(0.0, gap) / self.st.roam_speed
 
     def born(self, lot, pos):
         """A lot that appears at distance pos (children of a popped bloon,
@@ -3883,6 +3990,100 @@ def _preempted(lots, stations, strength):
     return out
 
 
+def heli_attack_range(tiers):
+    """The range a Heli Pilot's darts are aimed within, around the heli
+    itself: the export's "Attack" range (42 world units, 54.6 with the
+    bottom path's longer range; the tower's own "range", 22, is not what
+    it shoots in; Apache missiles reach further but are not its main fire)."""
+    entry = crosspath("heli", tuple(tiers)) or {}
+    for a in entry.get("attacks", []):
+        if a.get("name") == "Attack" and 0.0 < float(a.get("range") or 0.0) < 1000.0:
+            return float(a["range"])
+    return PURSUIT_REACH
+
+
+def _locked_heli(t):
+    """Is t a heli the bot keeps in Lock in Place (below Pursuit,
+    strategy.Executor._aim)? LOCKED_HELI_RATING off: never."""
+    return (LOCKED_HELI_RATING and t.kind == "heli" and len(tuple(t.tiers)) == 3
+            and tuple(t.tiers)[0] < PURSUIT_TIER)
+
+
+# Pursuit helis (backlog 108(a)). The bot sets a heli to Pursuit once it has
+# Pursuit (2-x-x, strategy.Executor.HELI_PURSUIT_TIER), and a heli in Pursuit
+# flies to the first bloon. The model used to rate it as a map-wide station
+# that works on any bloon anywhere at once, as if it were in every lane, and
+# rated two or more helis as if each took its own share of the bloons. Live,
+# Pursuit helis go for the same bloon and fly as one clump: Dark Dungeons
+# Apopalypse (cases 20261112_175304, 20261206_001118 and the 38 games
+# between) shows three and four helis stacked over one room while the other
+# two lanes walk out - round 36's 140 pinks took 98 lives with the board
+# rated 3.22. So every Pursuit heli of a board is played as one station
+# with all their damage (_pursuit_clump), and that station has a place: it
+# starts beside the round's first bloons, works along with the stream of the
+# route it is on, and flies to another route when a bloon there would get
+# out sooner than the next one here (_Server._stay), at the helis' own speed
+# (the export's air_unit speed: 40 a second, 70 with Bigger Jets, 80 as an
+# Apache), hitting from its darts' attack range (_Server._flight,
+# heli_attack_range). A lane-switch on Dark Dungeons is 150-250 units, two
+# to three seconds the other lanes' bloons walk on unpopped; a pink runs at
+# 87.5, faster than any heli. Checked against the journals' leak events
+# (the real groups of each lethal round): Dark Dungeons Apopalypse, 10 of
+# 12 lethal rounds now rated under 1 (0 of 12 before); the 514 standard
+# rounds with Pursuit helis in the journals of 2026-11/12 moved little (5 of
+# 365 held rounds rated 1 or more dropped under 1). The speed, reach and
+# stay rule are reasoned from the export and the stills, not measured
+# (docs/backlog.md 115).
+PURSUIT_RATING = True
+PURSUIT_TIER = 2           # strategy.Executor.HELI_PURSUIT_TIER: Pursuit from 2-x-x
+# How far from a bloon a heli in Pursuit hits it, when its attack range is
+# not in the export (heli_attack_range: 42 world units).
+PURSUIT_REACH = 42.0
+# A heli below Pursuit is set to Lock in Place where it was placed
+# (strategy.Executor._aim): it was rated map-wide like a Pursuit heli, and
+# the build search put a bare 1-0-2 heli first on Ravine Half Cash, rated
+# 1.46 for round 22 from a pad that reaches one fork (2026-12-06). Now it is
+# a station on its own pad, with its attack's range (heli_attack_range).
+LOCKED_HELI_RATING = True
+
+
+def _pursuit_clump(stations):
+    """The stations with every Pursuit heli (heli, top path >= PURSUIT_TIER)
+    merged into one roaming station (Station.roam_speed): all their damage,
+    one place, the slowest heli's speed (they go for the same bloon and
+    arrive together as the slowest does). A heli's ability sources (Support
+    Chinook, Special Poperations) and helis whose sources hold bloons back
+    (Downdraft's blow-back) stay stations of their own, as before. The
+    stations themselves are not changed (they are shared between plays)."""
+    if not PURSUIT_RATING:
+        return stations
+    helis = [st for st in stations if st.kind == "heli" and len(st.tiers) == 3 and st.tiers[0] >= PURSUIT_TIER
+             and st.home is not None and not st.parts and not any(s.effects for s in st.sources)]
+    if not helis:
+        return stations
+    speeds = []
+    for st in helis:
+        prof = profile(st.kind, st.tiers)
+        speeds.append(prof.flight_speed if prof is not None and prof.flight_speed > 0 else 40.0)
+    sources = [s for st in helis for s in st.sources if not s.ability]
+    if not sources:
+        return stations
+    first = helis[0]
+    clump = Station(tid="+".join(st.tid for st in helis), kind="heli", tiers=first.tiers,
+                    zones=first.zones, sources=sources, order=min(st.order for st in helis),
+                    strong=any(st.strong for st in helis), camo_paths=first.camo_paths,
+                    windows=first.windows, home=first.home, roam_speed=min(speeds),
+                    roam_reach=min(heli_attack_range(st.tiers) for st in helis))
+    merged = {id(st) for st in helis}
+    out = [st for st in stations if id(st) not in merged]
+    out.append(clump)
+    for st in helis:
+        own = [s for s in st.sources if s.ability]
+        if own:
+            out.append(Station(**{**st.__dict__, "sources": own, "parts": []}))
+    return out
+
+
 def _play(stations, track, lots, strength, board=None):
     """One scenario of one round: lots flow through the stations in track
     order; what is left after the last one leaks. board: the stations'
@@ -3892,7 +4093,7 @@ def _play(stations, track, lots, strength, board=None):
     end_time = 0.0
     # towers frozen part of the time (Glacial Trail) attack at that share
     strength *= getattr(track, "uptime", 1.0)
-    every = sorted(with_parts(stations), key=lambda s: s.order)
+    every = sorted(_pursuit_clump(with_parts(stations)), key=lambda s: s.order)
     lots = _preempted(lots, every, strength)
     controls = None
     if STATUS_RATING:
@@ -3902,7 +4103,7 @@ def _play(stations, track, lots, strength, board=None):
     for st in every:
         st.strength = strength
         out = []
-        server = _Server(st, out, controls)
+        server = _Server(st, out, controls, track)
         for lot in lots:
             if lot.count <= 1e-9:
                 continue
@@ -4326,6 +4527,10 @@ def _station_for(t, placed, track, sight=None, strict=False, pressed=True):
     is_global = p.is_global or any(s.placement == "global" for s in sources)
     if strict and t.kind in STRICT_OWN_REACH:
         is_global = False
+    if is_global and _locked_heli(t):
+        # a heli below Pursuit hovers where it was placed (Lock in Place) and
+        # shoots what comes within its attack's range: a tower like any other
+        return _make_station(t, sources, False, range_mult(heli_attack_range(t.tiers)), track, None, camo_paths)
     lent = ()
     if is_global and t.kind in INTEL_KINDS and not any(s.placement == "global" for s in sources):
         # Advanced Intel: the sub's darts reach its own circle and the
@@ -4665,7 +4870,7 @@ def _make_station(t, sources, is_global, reach_radius, track, sight, camo_paths,
                   and z.get("follows_range") and z.get("speed_scale", 1.0) < 1.0] if STATUS_RATING else []
     return Station(tid=t.tid, kind=t.kind, tiers=tuple(t.tiers), zones=zones, sources=sources,
                    order=order, banked=banked, bank_seconds=bank, bank_start=start, strong=strong,
-                   camo_paths=camo_paths, slow_zones=slow_zones)
+                   camo_paths=camo_paths, slow_zones=slow_zones, home=(t.x, t.z))
 
 
 def _reach_paths(t, track, sight=None):
