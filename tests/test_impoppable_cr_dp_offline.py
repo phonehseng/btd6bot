@@ -68,6 +68,15 @@ def test_no_blimp_check_ids_in_the_plan():
         assert not [st for st in _build(sid)["plan"] if str(st.get("id", "")).startswith("ans_")], sid
 
 
+def test_each_tower_id_is_placed_once():
+    # a second `place` of a standing id answers "done" (Executor._try_place):
+    # Castle Revenge's first draft placed n2 three times, as the bot had
+    # (it renamed the first two after they popped nothing)
+    for sid in BUILDS:
+        ids = [st["id"] for st in _build(sid)["plan"] if st["do"] == "place"]
+        assert len(ids) == len(set(ids)), (sid, sorted({i for i in ids if ids.count(i) > 1}))
+
+
 def test_no_pinned_spot_is_illegal_or_refused_in_the_live_map_file():
     from btd6bot import layout as L
     from btd6bot import mapgeom as G

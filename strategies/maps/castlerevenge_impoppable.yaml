@@ -13,7 +13,9 @@
 # Build (tools/impoppable_builds.py): rounds 6-65 are the purchases of case
 # 20261206_025714 in its own order, each tower on the very spot that game
 # placed it (the game accepted every one; that board held rounds 6-97), minus
-# its three bare blimp-check super monkeys. From round 66 the money goes to one
+# its three bare blimp-check super monkeys and the two ninjas the bot placed as
+# n2 at 0.398,0.726 and 0.147,0.734 and renamed after they popped nothing in
+# 10-12 rounds (game.log 02:01:57, 02:05:33; the plan's n2 is the third one). From round 66 the money goes to one
 # coherent late game, chosen by rating carries on that game's round-88 board
 # (ace 2-0-4 and sniper 5-2-0 lift rounds 92-100 most per dollar; ace 2-0-5
 # alone lifts round 98 0.28 -> 1.81 but costs $142,560 and comes too late):
@@ -55,22 +57,12 @@ plan:
   - {do: place, id: bonus_dart, kind: dart, role: dps, at: [0.612, 0.743]}
   - {do: place, id: hero, kind: hero, at: [0.607, 0.683]}
   - {do: upgrade, id: n1, to: 2-0-1}
-  - {do: place, id: n2, kind: ninja, role: dps, at: [0.398, 0.726]}
-  - {do: upgrade, id: n2, to: 0-0-1}
-  - {do: upgrade, id: n2, to: 1-0-1}
-  - {do: upgrade, id: n2, to: 2-0-1}
-  - {do: upgrade, id: n2, to: 2-0-2}
   - {do: upgrade, id: n1, to: 2-0-2}
   - {do: place, id: a1, kind: alchemist, role: dps, at: [0.607, 0.445]}
   - {do: upgrade, id: a1, to: 1-0-0}
   - {do: upgrade, id: a1, to: 2-0-0}
   - {do: upgrade, id: n1, to: 3-0-2}
-  - {do: place, id: n2, kind: ninja, role: dps, at: [0.147, 0.734]}
-  - {do: upgrade, id: n2, to: 0-0-1}
-  - {do: upgrade, id: n2, to: 1-0-1}
   - {do: upgrade, id: a1, to: 2-1-0}
-  - {do: upgrade, id: n2, to: 2-0-1}
-  - {do: upgrade, id: n2, to: 2-0-2}
   - {do: place, id: ninja2, kind: ninja, role: dps, at: [0.163, 0.334]}
   - {do: upgrade, id: ninja2, to: 0-0-1}
   - {do: upgrade, id: ninja2, to: 0-0-2}
