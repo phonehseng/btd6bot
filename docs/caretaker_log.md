@@ -1844,3 +1844,8 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Bot running (BTD6Bot Running, Spring Spring CHIMPS r61, state.txt fresh); safe mode on (4 trips), no STOP/PAUSE; no developer active.
 - Since 14:18: Haunted r91, Bazaar r14, Lost Crevasse r98 ($23k idle), Rake r22 - all CHIMPS defeats, no wins.
 - Same banking-for-an-expensive-step cause on Haunted/Lost Crevasse; Bazaar and Rake stalled on an opening placement step (hero/boomerang never placed). Folders marked in-progress with notes. No code edit (check.py exceeds the foreground limit). Open: 'bank only if payable soon' rule, opening placement stalls, round-jump guard.
+
+## 2026-12-06 16:20 (unattended caretaker)
+- Bot running (BTD6Bot Running, game open, Geared impoppable r18, state.txt fresh); safe mode on (4 trips), no STOP/PAUSE. A developer session is active (dev_active.txt 16:17), so health check only, no code edits.
+- Since 15:20: wins Spring Spring CHIMPS (r100) and Last Resort deflation; defeats Quiet Street CHIMPS r40, Water Park CHIMPS r7, Encrypted CHIMPS r7, Ravine half_cash r36, #Ouch half_cash r40 (the two half_cash ones lost 100 lives).
+- Loss folders left for the developer session. Water Park and Encrypted both died at r7 (opening placement stalls, as Bazaar/Rake earlier); the hero 'no spot found' retry also shows in the Geared log.

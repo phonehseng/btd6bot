@@ -1887,12 +1887,37 @@ def build_record(account: AccountState, s: StrategySpec, map_name: str, mode: st
     if not s.revised:
         st = account.strategy_record(map_name, mode, s.id)
         return st.get("wins", 0), st.get("losses", 0)
-    m = canonical_map(map_name)
-    games = [h for h in getattr(account, "history", None) or []
-             if isinstance(h, Mapping) and h.get("strategy") == s.id and h.get("mode") == mode
-             and canonical_map(h.get("map") or "") == m and str(h.get("t") or "") >= s.revised]
-    wins = sum(1 for h in games if h.get("won"))
+    games = _history_index(account).get((s.id, mode, canonical_map(map_name)), ())
+    games = [won for t, won in games if t >= s.revised]
+    wins = sum(games)
     return wins, len(games) - wins
+
+
+def _history_index(account: AccountState) -> dict[tuple[str, str, str], list[tuple[str, bool]]]:
+    """{(strategy, mode, map): [(time, won)]} of the account's game history,
+    rebuilt when a game is added. Every build has a `revised` stamp since
+    2026-12-06 (its version's birth, runner.planner_specs), so build_record
+    reads the history for each of them, many times per pick."""
+    history = getattr(account, "history", None) or []
+    key = (id(history), len(history))
+    cached = getattr(account, "_history_index", None)
+    if cached is not None and cached[0] == key:
+        return cached[1]
+    out: dict[tuple[str, str, str], list[tuple[str, bool]]] = {}
+    for h in history:
+        if not isinstance(h, Mapping):
+            continue
+        try:
+            m = canonical_map(h.get("map") or "")
+        except KeyError:
+            continue
+        out.setdefault((str(h.get("strategy")), str(h.get("mode")), m), []).append(
+            (str(h.get("t") or ""), bool(h.get("won"))))
+    try:
+        account._history_index = (key, out)
+    except AttributeError:
+        pass
+    return out
 
 
 def p_threshold(mode: str, cfg: PlannerConfig = DEFAULT_CONFIG) -> float:
