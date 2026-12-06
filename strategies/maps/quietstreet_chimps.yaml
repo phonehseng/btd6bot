@@ -104,9 +104,40 @@
 #   either way). The step rounds and margins listed further up were measured
 #   before this change (tests/test_quietstreet_chimps_midgame_offline.py).
 #
-# Status: two games, lost at round 6 (two-dart opening) and at round 52 (the
-# guide's opening, before the spike factory and Ring of Fire moved up).
-# Untested guide build: base_success 0.5,
+# Middle game, 2026-12-06 (case 20261205_032153_QuietStreet_chimps, lost round
+# 49): the third game on this opening, and the third lost in the middle game
+# (rounds 52, 54, 49). The opening held every time (rounds 6-48 at least,
+# tools/opening_rule.PROVEN now lists it). From round 34 the bloons came
+# 86-96% along the route in most rounds while the plan bought sniper tiers, an
+# alchemist and a discount village: round 49 (10 rainbows, 10 regrow rainbows,
+# 18 ceramics, 20 zebras) started at 0.78 after Monkey Business and Commerce
+# ($1,080) at round 48, and Jungle Drums came during it. The replay of that
+# plan rated 32 of rounds 31-100 under 1.0, 15 of them in 34-64.
+# From round 35 the plan is new. Gains measured on the round-33 board with
+# unlimited cash (dps_model, status effects on, live sight), then built up in
+# stages: a spike factory to Spiked Balls lifted round 34 0.77 -> 2.02 and 49
+# 0.25 -> 0.55 ($6,595) - more than any sniper tier, ninja, wizard, alchemist
+# or village; Spiked Mines on it and a second factory, a druid (Druid of the
+# Jungle) and the tack's Ring of Fire came next by gain per dollar. The spots
+# are the left of the map, where the sidewalks' routes meet before the exit
+# (frames/end_028.jpg of the case: the rainbows and ceramics walk out down the
+# left sidewalk). Late: Maim MOAB (the ZOMG and DDT answer), Crossbow Master
+# and the Inferno Ring; Cripple MOAB and Elite Sniper are fill steps. Super
+# Mines rated best of all late buys (R95 0.24 -> 2.04) but its $135,000 is
+# not there before round 100.
+# optimize_builds.replay_plan, CHIMPS cash, the lost plan -> this one:
+#   rounds 31-100 under 1.0: 32 -> 7 (34 0.77, 39 0.73, 79 0.95, 92 0.91, 95
+#   0.42, 98 0.88, 99 0.39); 43 0.81 -> 1.03, 49 0.81 -> 1.08, 54 0.63 -> 1.04,
+#   58 0.66 -> 1.53, 61-64 0.42-0.61 -> 1.26-1.85, 76-90 0.39-0.92 -> 1.13-3.36
+#   but 99 0.82 -> 0.39. Rounds 34 and 39 are the proven opening's (held live at
+#   0.77-0.87 in all three games); 95 and 99 stay the open problem.
+# tools/simulate_threats: plan 36/36, no threat gaps; it buys Ring of Fire at
+# round 40 for the MOAB and Sniper B's 3-2-0 at round 49, as the plan says.
+# (The step rounds and margins in the sections above are the old plan's.)
+#
+# Status: three games past the opening, lost at rounds 52, 54 and 49 (the
+# old middle game); one at round 6 on the two-dart opening. The new middle
+# game is UNPROVEN. Untested guide build: base_success 0.5,
 # like the Beginner guide builds before their first games (under the 0.80
 # CHIMPS bar: it plays when the NEXT file names it with "!force").
 id: quietstreet_chimps
@@ -117,8 +148,8 @@ starter: none         # the guide's own opening is the opener: no extra dart (20
 plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys (Executor.plan_first)
 modes: [chimps]
 planner:
-  towers: {dart: [0, 0, 0], sniper: [5, 5, 2], tack: [5, 0, 2], alchemist: [4, 2, 1], village: [4, 2, 2], spike: [3, 2, 0], glue: [0, 2, 3]}
-  revised: "2026-11-13T06:55"   # spike factory and Ring of Fire in the thirties and forties (see "Second game")
+  towers: {dart: [0, 2, 5], sniper: [5, 5, 2], tack: [5, 0, 2], ninja: [1, 0, 0], village: [2, 2, 0], spike: [4, 2, 0], druid: [1, 3, 0]}
+  revised: "2026-12-06T11:00"   # spikes, druid and Ring of Fire from round 35 (see "Middle game, 2026-12-06")
   maps: [Quiet Street]
   # an untested guide build: the map builds' lowest rate, as the Beginner CHIMPS
   # guide builds had before their first games (tools/pin_spots.UNTESTED_SUCCESS)
@@ -144,43 +175,38 @@ plan:
   - {do: upgrade, id: t1, to: 2-0-2}                                            # R16
   - {do: upgrade, id: t1, to: 3-0-2}                                            # R18 Hot Shots: lead
   - {do: upgrade, id: sa, to: 0-2-2}                                            # R24
-  - {do: place, id: p1, kind: spike, role: dps, at: [0.248, 0.351]}             # R63 in the guide; here before Semi-Automatic (see "Second game")
-  - {do: upgrade, id: p1, to: 3-2-0}                                            # Spiked Balls
-  - {do: upgrade, id: sa, to: 0-3-2}                                            # R35 Semi-Automatic
-  - {do: place, id: a1, kind: alchemist, role: support, near: [sa, sb], at: [0.761, 0.419]}  # R38
-  - {do: upgrade, id: a1, to: 3-0-0}                                            # R38
-  - {do: upgrade, id: sb, to: 2-2-0}                                            # R38
-  - {do: upgrade, id: sc, to: 0-2-2}                                            # R40 on First
-  - {do: place, id: v1, kind: village, role: support, near: [sa, sb, sc], at: [0.59, 0.095]}  # moved from 0.783, 0.283 (hardening)
-  - {do: upgrade, id: v1, to: 2-0-2}                                            # R43
-  - {do: upgrade, id: sb, to: 3-2-0}                                            # R49 Deadly Precision
-  - {do: upgrade, id: t1, to: 4-0-2}                                            # Ring of Fire: R65 in the guide; here before the fourth sniper's Semi-Automatic
-  - {do: upgrade, id: sd, to: 0-3-2}                                            # R50
-  - {do: place, id: se, kind: sniper, role: dps, target: first, at: [0.751, 0.351]}  # R50 Sniper E, First (moved from 0.783, 0.692: hardening)
-  - {do: upgrade, id: se, to: 0-2-2}                                            # R50
-  - {do: upgrade, id: sa, to: 0-5-2}                                            # R58 Elite Sniper (R48's 0-4-2 is an income tier the bot skips)
-  - {do: upgrade, id: a1, to: 4-0-1}                                            # R63 Stronger Stimulant
-  - {do: upgrade, id: sb, to: 4-2-0}                                            # R72 Maim MOAB
-  - {do: upgrade, id: sc, to: 0-3-2}                                            # R72
-  - {do: upgrade, id: t1, to: 5-0-2}                                            # R85 Inferno Ring
-  - {do: place, id: v2, kind: village, role: support, near: [t1, sb], at: [0.302, 0.266]}
-  - {do: upgrade, id: v2, to: 4-2-0}                                            # R89 Radar, Primary Mentoring
-  - {do: place, id: a2, kind: alchemist, role: support, near: [t1], at: [0.772, 0.215]}  # moved from 0.248, 0.283 (hardening)
-  - {do: upgrade, id: a2, to: 4-2-0}                                            # R91
-  - {do: upgrade, id: sb, to: 5-2-0}                                            # added: Cripple MOAB, round 100's BAD
+  # From here (2026-12-06, case 20261205_032153_QuietStreet_chimps): spike factories, a druid and the
+  # tack's Ring of Fire through the forties and fifties, where the sniper tiers had left rounds 34-64
+  # at 0.4-0.98 and three games were lost at 49-54. Spots: the left of the map, where the sidewalks'
+  # routes meet before the exit (see "Middle game, 2026-12-06").
+  - {do: place, id: p1, kind: spike, role: dps, at: [0.248, 0.351]}             # R35 (the guide's spike factory, moved up)
+  - {do: upgrade, id: p1, to: 3-2-0}                                            # R40 Spiked Balls
+  - {do: upgrade, id: t1, to: 4-0-2}                                            # R42 Ring of Fire: round 40's MOAB and the BFB answer
+  - {do: place, id: dr1, kind: druid, role: dps, at: [0.238, 0.675]}           # R43 bottom-left, by the lower sidewalk
+  - {do: upgrade, id: dr1, to: 1-3-0}                                           # R45 Druid of the Jungle + Hard Thorns
+  - {do: upgrade, id: sb, to: 2-2-0}                                            # the camo ceramic / camo lead answer the
+  - {do: upgrade, id: sb, to: 3-2-0}                                            # threat check buys here anyway (R49)
+  - {do: upgrade, id: p1, to: 4-2-0}                                            # R51 Spiked Mines
+  - {do: place, id: p2, kind: spike, role: dps, at: [0.323, 0.283]}             # R51 second spike factory, top-left
+  - {do: upgrade, id: p2, to: 3-2-0}
+  - {do: upgrade, id: p2, to: 4-2-0}                                            # R60 Spiked Mines
+  - {do: place, id: v1, kind: village, role: support, near: [p1, p2, t1], at: [0.323, 0.198]}  # R61 above the spikes
+  - {do: upgrade, id: v1, to: 2-2-0}                                            # R63 Radar and Jungle Drums
+  - {do: upgrade, id: sb, to: 4-2-0}                                            # R71 Maim MOAB: the ZOMG and DDT answer
+  - {do: upgrade, id: x1, to: 0-2-5}                                            # R81 Crossbow Master
+  - {do: upgrade, id: t1, to: 5-0-2}                                            # R95 Inferno Ring
 fill:
-  - {do: place, id: a3, kind: alchemist, role: support, near: [sa], at: [0.783, 0.368]}  # the guide's R94 alchemist, if the cash comes
-  - {do: upgrade, id: a3, to: 4-0-1}
-  - {do: place, id: g1, kind: glue, role: dps, target: strong, at: [0.238, 0.675]}  # the guide's R97 glue, on Strong
-  - {do: upgrade, id: g1, to: 0-2-3}
+  # if the cash comes: the BAD's tier and the guide's Elite Sniper
+  - {do: upgrade, id: sb, to: 5-2-0}                                            # Cripple MOAB
+  - {do: upgrade, id: sa, to: 0-5-2}                                            # Elite Sniper
 answers:
   camo: [{do: upgrade, id: sa, to: 0-2-1}]
   lead: [{do: upgrade, id: t1, to: 3-0-2}]
-  ceramic: [{do: upgrade, id: sb, to: 2-2-0}]
-  moab: [{do: upgrade, id: sb, to: 3-2-0}]
+  ceramic: [{do: upgrade, id: dr1, to: 1-3-0}]
+  moab: [{do: upgrade, id: t1, to: 4-0-2}]
   camo_ceramic: [{do: upgrade, id: sb, to: 3-2-0}]
   camo_lead: [{do: upgrade, id: sb, to: 3-2-0}]
-  bfb: [{do: upgrade, id: sb, to: 4-2-0}]
+  bfb: [{do: upgrade, id: t1, to: 4-0-2}]
   rush: [{do: upgrade, id: t1, to: 4-0-2}]
   zomg: [{do: upgrade, id: sb, to: 4-2-0}]
   ddt: [{do: upgrade, id: sb, to: 4-2-0}]

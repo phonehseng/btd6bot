@@ -194,28 +194,60 @@
 # guide build (docs/chimps_map_guides.md). This file stays as the record of
 # its games; base_success 0.05 keeps the planner, and a NEXT line without a
 # named strategy, on the guide build.
+#
+# 2026-12-06: the map's build again, in place of rake_chimps_guide (case
+# 20261205_030321_Rake_chimps, lost round 15). The guide build lost rounds
+# 20, 15, 15 and 15 - three times the same board: two desperados, a 0-0-2
+# tack, a second tack, a glue and a third desperado bought at round 13; the
+# bloons came 80-96% along the route in every round from 6, and round 15
+# began with $420 held for the $1,080 spike factory (20 reds, 5 pinks, 12
+# greens, 10 yellows leaked). This build's opening held rounds 6-39 live
+# (journal 20261107_212609, tools/opening_rule.PROVEN) and its round-40 loss
+# was fixed the same evening (Large Calibre and Deadly Precision, above) but
+# never played. Replayed (optimize_builds.replay_plan, live sight, status
+# effects on): rounds 6-100 under 1.0, guide build 26 -> this build 5.
+# Changes:
+#   * the second desperado is a plan step at the proven game's cell (0.639,
+#     0.402), not a starter the match adds: the opening now matches the
+#     proven one tower for tower (tools/opening_rule);
+#   * Camo for round 24 and 33 (20 camo reds, 13 camo yellows): e3 and e1
+#     take 0-1-0 ($160 each) right after Hot Shot. Round 33 was rated 0.62
+#     with the sniper's Night Vision alone (it saw camo only on its target),
+#     1.37 with the two desperados;
+#   * the late game: a second sniper, Maim MOAB (4-2-0) in the village's
+#     Radar at (0.409, 0.606), after Cripple MOAB: rounds 98 0.81 -> 1.08,
+#     99 0.92 -> 1.09, 100 0.73 -> 0.83; a MOAB Eliminator bomb by the
+#     village is a fill step (round 100 0.95 with it, alone).
+#   Margins (worst of the round, live sight, status effects on), before ->
+#   after: 6 0.97 -> 0.85 (the proven board: the replay counted the starter
+#   out), 9 0.94 -> 0.89, 10 0.92 -> 1.23, 33 0.62 -> 1.37, 37 0.68 ->
+#   0.81, 83 0.94, 95 0.83, 100 0.73 -> 0.83; all else 1.0 or more.
+#   tests/test_rake_chimps_revived_offline.py.
 id: rake_chimps
 map: Rake
 hero: quincy
 plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys (Executor.plan_first)
 modes: [chimps]
-starter: {kind: desperado, at: [0.639, 0.402]}   # the second opener Match adds beside e1 (match.Match._starter_spec)
+starter: none         # the proven opening's second desperado is plan step e2 (2026-12-06)
 planner:
-  towers: {desperado: [0, 0, 0], buccaneer: [5, 2, 0], village: [4, 2, 0], boomerang: [5, 0, 2], sniper: [5, 1, 0]}
+  towers: {desperado: [0, 1, 0], buccaneer: [5, 2, 0], village: [4, 2, 0], boomerang: [5, 0, 2], sniper: [5, 2, 0], bomb: [0, 5, 0]}
   # not gated on the damage model: played live to learn (see above)
-  base_success: {chimps: 0.05}   # parked 2026-11-12 for the guide build
+  base_success: {chimps: 0.5}    # the map's build again 2026-12-06 (the guide build lost 20, 15, 15, 15)
   maps: [Rake]
-  revised: "2026-11-07T21:00"
+  revised: "2026-12-06T12:00"
 plan:
-  - {do: place, id: e1, kind: desperado, role: dps, at: [0.665, 0.802]}   # right of the bottom U: both lanes' exits (the starter desperado follows)
+  - {do: place, id: e1, kind: desperado, role: dps, at: [0.665, 0.802]}   # R6 right of the bottom U: both lanes' exits
+  - {do: place, id: e2, kind: desperado, role: dps, at: [0.639, 0.402]}   # R6 right of the pool: the proven game's second desperado (was the starter)
   - {do: place, id: e3, kind: desperado, role: dps, at: [0.446, 0.581]}   # the centre, left of the village box
   - {do: place, id: r1, kind: boomerang, role: dps, at: [0.542, 0.411]}   # between the pool and the top lane's drop: round 10's blues
   - {do: place, id: b1, kind: buccaneer, role: dps, at: [0.478, 0.394]}   # the pool's bottom edge
   - {do: upgrade, id: b1, to: 1-0-0}
   - {do: upgrade, id: b1, to: 2-0-0}                                      # Double Shot
-  - {do: place, id: e4, kind: desperado, role: dps, at: [0.377, 0.683]}   # lower left: round 15's pinks
+  - {do: place, id: e4, kind: desperado, role: dps, at: [0.366, 0.658]}   # lower left: round 15's pinks (0.377, 0.683 refused live since; 2026-12-06)
   - {do: upgrade, id: b1, to: 2-1-0}
   - {do: upgrade, id: b1, to: 2-2-0}                                      # Hot Shot: lead
+  - {do: upgrade, id: e3, to: 0-1-0}                                      # camo for round 24 and round 33's camo reds and yellows (2026-12-06)
+  - {do: upgrade, id: e1, to: 0-1-0}                                      # ... at both exits: round 33 0.62 -> 1.37
   - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.083, 0.521]}   # left field
   - {do: place, id: hero, kind: hero, role: dps, at: [0.516, 0.785]}      # Quincy, the bottom U: both lanes
   - {do: upgrade, id: s1, to: 0-1-0}                                      # Night Vision: round 24's camo
@@ -233,6 +265,12 @@ plan:
   - {do: upgrade, id: v1, to: 4-2-0}                                      # Primary Mentoring
   - {do: upgrade, id: s1, to: 4-1-0}                                      # Maim MOAB
   - {do: upgrade, id: s1, to: 5-1-0}                                      # Cripple MOAB, before round 100
+  - {do: place, id: s2, kind: sniper, role: dps, target: strong, at: [0.409, 0.606]}   # in the village's Radar (2026-12-06)
+  - {do: upgrade, id: s2, to: 4-2-0}                                      # Maim MOAB: rounds 98 and 99 over 1.0
+fill:
+  - {do: place, id: bm1, kind: bomb, role: dps, at: [0.526, 0.726]}       # by the village (2026-12-06)
+  - {do: upgrade, id: bm1, to: 0-4-0}
+  - {do: upgrade, id: bm1, to: 0-5-0}                                     # MOAB Eliminator: round 100's BAD, if the cash comes
 answers:
   camo: [{do: upgrade, id: s1, to: 0-1-0}]
   lead: [{do: upgrade, id: b1, to: 2-2-0}]

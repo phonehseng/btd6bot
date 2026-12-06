@@ -121,9 +121,34 @@
 # of rounds 6-8 buys no more (tests/test_waterpark_chimps_round7_offline.py).
 # Still UNPROVEN.
 #
-# Status: UNTESTED, never played. Untested guide build: base_success 0.5,
-# like the Beginner guide builds before their first games (under the 0.80
-# CHIMPS bar: it plays when the NEXT file names it with "!force").
+# Opening, 2026-12-06 (case 20261205_032348_WaterPark_chimps, lost round 7 at
+# 03:23, the fifth round-6/7 loss in six games: 6, 7, 7, 7, 7, 7). The board
+# of the second change (boomerang + two darts) let round 6 come 99% along the
+# route and lost round 7 to two blues on the pool lane, at the bottom left of
+# the pool where none of the three reached (frames end_029-031); the model
+# had rated round 7 at 1.48. Every dart/boomerang opening here has now lost,
+# and none is proven, so the opening follows tools/opening_rule's third rule:
+# the corrected model (0.6 of the margin) at 1.0 or more on rounds 6-10 on
+# BOTH lanes. A beam search (10 kinds, every legal never-refused cell that
+# reaches both lanes, tiers 1-2, everything bought by round 10) found only
+# skywarden openings over 1.0: four skywardens - two on the centre floaty at
+# round 6 ($440 of $650), two on the slide at rounds 7 and 8 - and the first
+# tier on two of them by round 9. Raw margins, the worse lane: 6 2.07, 7
+# 2.30, 8 2.38, 9 1.96, 10 2.30 (corrected 1.18 at worst; the lost board's
+# 1.11, 1.48, 1.04, 0.87, 1.09 - 0.52 corrected). One skywarden alone rates
+# round 6 at 1.10 on both lanes, a dart 0.40-0.45, the boomerang 0.77-0.91.
+# The guide's boomerang comes later, beside the floaty (its 0-2-2 pops the
+# leads of rounds 28 and 37), after the sniper's Night Vision (round 24's
+# camo); the dart, the second dart and the desperado are gone. Rounds 6-30 now
+# all rate 0.97 or more (were 9 0.87, 15 0.80, 16 0.81, 25 0.92); rounds 6-100
+# under 1.0: 23 -> 19. The late game is the guide's as before (37-38 0.48-0.54,
+# 50-55, 83-94: Flying Fortress by round 95). UNPROVEN: no skywarden opening
+# has been played here; the next game is a learning game.
+# tests/test_waterpark_chimps_round7_offline.py.
+#
+# Status: six games, all lost on rounds 6-7, none with the skywarden opening
+# (2026-12-06). base_success 0.5, the untested guide builds' rate, until the
+# new opening has a game of its own.
 id: waterpark_chimps
 map: Water Park
 hero: rosalia
@@ -132,37 +157,31 @@ starter: none         # the guide's own opening is the opener: no extra dart (20
 plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys (Executor.plan_first)
 modes: [chimps]
 planner:
-  towers: {dart: [0, 0, 0], boomerang: [3, 2, 2], sniper: [0, 2, 2], village: [2, 2, 0], ace: [2, 0, 5], alchemist: [3, 2, 0], spike: [2, 0, 5]}
-  revised: "2026-11-13T09:30"   # the second dart at round 7 (see "Opening, second change")
+  towers: {skywarden: [1, 0, 0], boomerang: [3, 2, 2], sniper: [0, 2, 2], village: [2, 2, 0], ace: [2, 0, 5], alchemist: [3, 2, 0], spike: [2, 0, 5]}
+  revised: "2026-12-06T12:00"   # the skywarden opening (see "Opening, 2026-12-06")
   maps: [Water Park]
   # an untested guide build: the map builds' lowest rate, as the Beginner CHIMPS
   # guide builds had before their first games (tools/pin_spots.UNTESTED_SUCCESS)
   base_success: {chimps: 0.5}
 plan:
-  - {do: place, id: r1, kind: boomerang, role: dps, near: [x1], at: [0.526, 0.589]}  # R6 boomerang next to it
-  - {do: place, id: x1, kind: dart, role: dps, at: [0.623, 0.47]}              # R6 dart, both lanes in range (moved from 0.494, 0.641: hardening)
-  # A third tower that round 7 can pay for when it starts (2026-11-13, case 20261113_075317): the
-  # second dart, $215 of the $258 in hand, on the spot that was Rosalia's - the one free spot whose
-  # dart lifts round 7 on the pool lane and round 8 on the slide lane together (see "Opening,
-  # second change"). It came after the glue before.
-  - {do: place, id: da1, kind: dart, role: dps, at: [0.58, 0.453]}                # R7, when the round starts
-  # The desperado follows (2026-11-13, case 20261113_041444: the guide's two towers let round 7
-  # through where the pool lane runs under the slide). It sees the most of both lanes of any
-  # tower here (156 / 299 units), on that stretch, but its $325 is not there before round 8.
-  # Two-tower boards of rounds 6-10 leaked 11 times in 149 rated rounds of the CHIMPS
-  # journals, three-tower boards 3 in 76. UNPROVEN (see "Opening, 2026-11-13").
-  - {do: place, id: e0, kind: desperado, role: dps, at: [0.494, 0.641]}
-  - {do: upgrade, id: r1, to: 0-0-1}                                            # R7
-  - {do: upgrade, id: r1, to: 0-0-2}                                            # R8
-  - {do: upgrade, id: r1, to: 0-1-2}                                            # R9
+  # The opening, 2026-12-06 (case 20261205_032348_WaterPark_chimps, lost round 7 for the fifth
+  # time): four skywardens and two of their first tiers by round 9, in place of the guide's dart +
+  # boomerang that never held (see "Opening, 2026-12-06").
+  - {do: place, id: sk1, kind: skywarden, role: dps, at: [0.494, 0.606]}          # R6 skywarden on the centre floaty (2026-12-06, case 20261205_032348: the model's opening, see "Opening, 2026-12-06")
+  - {do: place, id: sk2, kind: skywarden, role: dps, at: [0.526, 0.589]}          # R6 the second, beside it on the same floaty
+  - {do: place, id: sk3, kind: skywarden, role: dps, at: [0.612, 0.47]}           # R7 on the slide: both lanes in reach
+  - {do: place, id: sk4, kind: skywarden, role: dps, at: [0.58, 0.453]}           # R8 on the slide, the second darts' old cell
+  - {do: upgrade, id: sk2, to: 1-0-0}                                             # R9
+  - {do: upgrade, id: sk3, to: 1-0-0}                                             # R9
   - {do: place, id: gl1, kind: glue, role: dps, at: [0.345, 0.862]}               # opening search 2026-11-12
-  - {do: place, id: hero, kind: hero, role: dps, at: [0.729, 0.283]}              # the second dart's old spot (it took hers, above)
-  - {do: upgrade, id: r1, to: 0-2-2}                                            # R11
-  - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.334, 0.129]}  # R12 on Strong, left of the slide's bottom circle (moved from 0.794, 0.112: hardening)
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.729, 0.283]}              # Rosalia, right of the slide
+  - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.334, 0.129]}  # R16 on Strong, left of the slide's bottom circle (moved from 0.794, 0.112: hardening)
   - {do: upgrade, id: s1, to: 0-0-1}                                            # R18
   - {do: upgrade, id: s1, to: 0-0-2}                                            # R20
-  - {do: upgrade, id: gl1, to: 0-1-0}                                             # opening search 2026-11-12
   - {do: upgrade, id: s1, to: 0-1-2}                                            # R21 Night Vision: camo
+  - {do: place, id: r1, kind: boomerang, role: dps, at: [0.377, 0.487]}           # the guide's boomerang, after the sniper's Night Vision (round 24's camo): pinned beside the floaty the skywardens took
+  - {do: upgrade, id: r1, to: 0-2-2}                                              # the guide's 0-2-2: Red Hot Rangs for round 28's and 37's leads
+  - {do: upgrade, id: gl1, to: 0-1-0}                                             # opening search 2026-11-12
   - {do: upgrade, id: s1, to: 0-2-2}                                            # R23 Shrapnel Shot
   - {do: upgrade, id: gl1, to: 0-2-0}                                             # opening search 2026-11-12
   - {do: place, id: v1, kind: village, role: support, near: [hero], at: [0.826, 0.385]}  # R30

@@ -460,6 +460,37 @@
 # guide build (docs/chimps_map_guides.md). This file stays as the record of
 # its games; base_success 0.05 keeps the planner, and a NEXT line without a
 # named strategy, on the guide build.
+#
+# 2026-12-06: UNPARKED, the map's build again, with a new late game (case
+# 20261205_030956_SpringSpring_chimps). The guide build that replaced it
+# (springspring_chimps_guide) lost all four of its games in the mid game -
+# rounds 37, 33, 31 and 31: a bare sub, a Mermonkey and a Radar village were
+# its damage until the Destroyer (R37), and its replay rates rounds 6, 7, 34-36,
+# 40, 50 and 60-62 under 1.0. This build's board through the Flagship got to
+# round 95-99 in nine of its twelve games (tools/opening_rule.PROVEN) and rates
+# no round of 6-94 under 1.0. What lost round 95 here was its late game: the
+# spike factories, Glaive Lord and Bloon Sabotage left round 95's fortified
+# MOABs and camo DDTs to the boat, which sees 24% of the track, and they got
+# out down the left lane. From the Glaive Ricochet on, the plan now buys the
+# guide build's blimp core instead: Maim MOAB (round 80's ZOMG; the blimp ramp
+# buys it then anyway), Pre-emptive Strike (a missile at every blimp as it
+# comes on the map, whichever lane it takes), an Aircraft Carrier on a second
+# boat, Embrittlement, MOAR Glaives, MIB and, if the cash comes, Crossbow
+# Master.
+# Gains on the round-63 board with unlimited cash (dps_model, status effects
+# on, live sight): Pre-emptive Strike ($47,980) R95 0.27 -> 1.45, R99 0.21 ->
+# 0.83; then the Aircraft Carrier ($14,580) R100 0.49 -> 0.87; the old
+# pieces added 0.00-0.05 each (Perma-Spike, Spiked Mines, MIB alone).
+# optimize_builds.replay_plan on the CHIMPS cash, old late game -> new:
+#   R94 1.08 -> 1.66, R95 0.64 -> 1.78, R96 0.86 -> 1.40, R97 1.59 -> 1.83,
+#   R98 0.75 -> 1.03, R99 0.88 -> 1.18, R100 1.03 -> 1.38; R83 1.08 -> 0.98
+#   (the cash saved for Pre-emptive Strike), rounds 6-82 as before. Maim R70,
+#   Pre-emptive Strike R85, Carrier R90, Embrittlement R92, MIB R95, Crossbow
+#   Master R99 (the threat simulation buys them in the same rounds).
+# tools/simulate_threats: plan 37/37, no threat gaps. The blimp check reads
+# 0.1-0.3x on rounds 85-100 for this build and the guide build alike (754
+# units of track, most of it off the boat's screen): it does not separate
+# boards here, so the damage model sizes the late game. UNPROVEN past 94.
 id: springspring_chimps
 map: Spring Spring
 hero: quincy
@@ -467,11 +498,12 @@ plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus bu
 starter: {kind: dart, at: [0.270, 0.164]}   # the dart Match adds beside the lone boat (match.Match._starter_spec)
 modes: [chimps]
 planner:
-  towers: {buccaneer: [5, 2, 0], village: [2, 3, 0], boomerang: [4, 0, 2], sniper: [5, 2, 0], dart: [0, 2, 4], tack: [0, 2, 0], spike: [4, 2, 0], ninja: [0, 4, 0]}
-  # not gated on the damage model: played live to learn (see above)
-  base_success: {chimps: 0.05}
+  towers: {buccaneer: [5, 2, 0], village: [2, 3, 0], boomerang: [4, 0, 2], sniper: [5, 1, 0], dart: [0, 2, 5], tack: [0, 2, 0], sub: [0, 5, 0], ice: [4, 2, 0]}
+  # unparked 2026-12-06 (see above): an untested late game on a proven board, the
+  # untested guide builds' rate (tools/pin_spots.UNTESTED_SUCCESS)
+  base_success: {chimps: 0.5}
   maps: [Spring Spring]
-  revised: "2026-11-08T23:55"
+  revised: "2026-12-06T09:00"   # the guide build's blimp core from round 63 (case 20261205_030956)
 plan:
   - {do: place, id: b1, kind: buccaneer, role: dps, at: [0.751, 0.598]}   # exit water, both lanes (the cell the game took): opens alone
   - {do: place, id: t1, kind: tack, role: dps, at: [0.302, 0.828]}        # bottom lane's first bend: rounds 8-10
@@ -500,30 +532,20 @@ plan:
   - {do: upgrade, id: b1, to: 5-2-0}                                      # Carrier Flagship, before round 60
   - {do: place, id: r1, kind: boomerang, role: dps, near: [v1], at: [0.580, 0.624]}   # between the lanes, in the village's reach
   - {do: upgrade, id: r1, to: 3-0-2}
-  - {do: place, id: p1, kind: spike, role: dps, at: [0.505, 0.283]}       # top lane, right of the sniper
-  - {do: upgrade, id: p1, to: 2-2-0}
-  - {do: upgrade, id: p1, to: 4-2-0}                                      # Spiked Mines
-  - {do: upgrade, id: s1, to: 4-1-0}                                      # Maim MOAB: the zomg answer, a plan step before round 74
-  - {do: upgrade, id: r1, to: 4-0-2}                                      # MOAR Glaives; no Glaive Lord (see 2026-11-08 05:40)
-  - {do: place, id: p2, kind: spike, role: dps, at: [0.163, 0.496]}       # left end, both lanes' start
-  - {do: upgrade, id: p2, to: 2-2-0}
-  - {do: upgrade, id: p2, to: 4-2-0}                                      # Spiked Mines
-  - {do: place, id: p3, kind: spike, role: dps, at: [0.238, 0.683]}       # bottom-left (the cell the game took 00:18)
-  - {do: upgrade, id: p3, to: 2-2-0}
-  - {do: upgrade, id: p3, to: 4-2-0}                                      # Spiked Mines
-  - {do: place, id: p4, kind: spike, role: dps, at: [0.639, 0.802]}       # south of the village, by the exit
-  - {do: upgrade, id: p4, to: 2-2-0}
-  - {do: upgrade, id: p4, to: 4-2-0}                                      # Spiked Mines: the four stand before round 95
-  - {do: upgrade, id: s1, to: 4-2-0}                                      # Shrapnel Shot, $485
-  - {do: place, id: n1, kind: ninja, role: support, at: [0.574, 0.462]}   # island tip: Bloon Sabotage for round 95's blimps
-  - {do: upgrade, id: n1, to: 0-4-0}                                      # Bloon Sabotage
-  - {do: place, id: n2, kind: ninja, role: support, at: [0.542, 0.547]}   # second Sabotage: rounds 98 and 99 both get one
-  - {do: upgrade, id: n2, to: 0-4-0}                                      # Bloon Sabotage
+  # Late game since 2026-12-06 (case 20261205_030956_SpringSpring_chimps): the proven board through
+  # the Flagship and the Glaive Ricochet, then the guide build's blimp core (springspring_chimps_guide):
+  # Pre-emptive Strike hits every blimp as it comes on the map, wherever it runs - the fortified
+  # MOABs and camo DDTs of round 95 got out down the left lane, which the boat does not see.
+  - {do: place, id: sb1, kind: sub, role: dps, at: [0.772, 0.402]}        # exit water, above the boat (the best legal sub cell left)
+  - {do: upgrade, id: s1, to: 4-1-0}                                      # Maim MOAB: the zomg answer before round 80 (the blimp ramp buys it then anyway)
+  - {do: upgrade, id: sb1, to: 0-5-0}                                     # Pre-emptive Strike: R95 0.64 -> 1.45 on its own
   - {do: place, id: b2, kind: buccaneer, role: dps, at: [0.772, 0.700]}   # exit water, 37.1 units from v1 (camo, drums)
-  - {do: upgrade, id: b2, to: 3-2-0}
-  - {do: upgrade, id: b2, to: 4-2-0}                                      # Aircraft Carrier (one Flagship per game): round 99
+  - {do: upgrade, id: b2, to: 4-2-0}                                      # Aircraft Carrier (one Flagship per game): round 100 0.49 -> 0.87
+  - {do: place, id: i1, kind: ice, role: dps, at: [0.665, 0.419]}        # island's right end, by the junction
+  - {do: upgrade, id: i1, to: 4-2-0}                                      # Embrittlement: blimps take more from every tower
+  - {do: upgrade, id: r1, to: 4-0-2}                                      # MOAR Glaives
   - {do: upgrade, id: v1, to: 2-3-0}                                      # MIB: every damage type for the towers it reaches
-  - {do: upgrade, id: s1, to: 5-2-0}                                      # Cripple MOAB, round 100's BAD
+  - {do: upgrade, id: d1, to: 0-2-5}                                      # Crossbow Master, if the cash comes before round 100
 answers:
   camo: [{do: upgrade, id: d1, to: 0-2-2}]
   lead: [{do: upgrade, id: b1, to: 2-2-0}]
@@ -532,5 +554,8 @@ answers:
   bfb: [{do: upgrade, id: b1, to: 4-2-0}, {do: upgrade, id: b1, to: 5-2-0}]
   zomg: [{do: upgrade, id: s1, to: 4-1-0}]
   ddt: [{do: upgrade, id: v1, to: 1-2-0}, {do: upgrade, id: s1, to: 4-1-0}]
-  bad: [{do: upgrade, id: p3, to: 4-2-0}]   # a plan step bought by round 86: no bank held for the Cripple MOAB (see 2026-11-08 03:00)
+  # The plan's late core (Pre-emptive Strike, the Carrier, Embrittlement) is what rates round 100
+  # at 1.38; Cripple MOAB is the tier the coverage table names for the BAD. Live, the threat check
+  # asks the damage model first, so it buys this only if the model rates round 100 lost.
+  bad: [{do: upgrade, id: s1, to: 5-1-0}]
   rush: [{do: upgrade, id: t1, to: 0-2-0}, {do: upgrade, id: r1, to: 3-0-2}]

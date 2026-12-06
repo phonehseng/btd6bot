@@ -161,6 +161,48 @@
 #   84 0.94 -> 0.93, 91 0.93 -> 0.92; no round crosses 1.0 either way.
 #   tools/simulate_threats: plan 26/26, no threat gaps, before and after.
 #
+# The boomerang never stood in the middle (round 9 lost three times the same
+# way: cases 20261113_145054 and 20261113_160008, then 20261205_025133 on
+# 2026-12-05 - this fix was written on 2026-11-13 on branch ct-1113-1517 and
+# never landed, so the build kept the cell): a boomerang's footprint (7 units) is wider than a
+# dart's (6), and the middle cell is ground the map file marks blocked - it
+# is legal only for the small towers the game has already taken there
+# (placement.valid_spots, SHARED_REFUSAL_RADIUS). The executor found
+# "nothing legal within 15 cells" and placed the boomerang by role, at
+# (0.687, 0.828) by the lower lane's exit; round 9 runs along the top lane,
+# so three darts alone met its 30 greens (that board replays at 0.22).
+# No legal boomerang cell sees both lanes: of the 185, the best for the top
+# lane see nothing of the lower one, and the other way round.
+#   * the boomerang goes back to the left-end cell where the game took it on
+#     2026-11-12 (0.104, 0.428), bought before round 8 as the guide has it:
+#     the opening is the guide's again, the one board that held rounds 6-14
+#     live (tools/opening_rule: a searched opening is not allowed here; a
+#     fourth dart before the druid rated rounds 10-13 higher and is not used);
+#   * x4, a fourth dart ($215), takes the middle cell after Rosalia: a dart
+#     stood there live at 11:06 and sees 62 / 58 units of the two lanes.
+#     Rounds 6-15 rate as before, 16 1.09 -> 1.14, 17 1.26 -> 1.41, 19 0.90
+#     -> 0.95, 21 0.61 -> 0.66.
+#
+# 2026-12-06 (case 20261205_025133_Bazaar_chimps, lost round 9 at 02:51, the
+# first game after the game update of 12-04): the boomerang's pin was still
+# the middle cell; "r1: nothing legal within 15 cells of its spot [0.43,
+# 0.496]", placed at (0.687, 0.828), and round 9's 30 greens left by the top
+# lane past the three darts. The fix above (branch ct-1113-1517) lands now,
+# with three more changes, rated with live sight and status effects on (the
+# worse lane of each round):
+#   * x4 comes before Rosalia, at round 11: round 12 (lost live at 06:51 on
+#     2026-11-13) 0.71 -> 0.97, 13 0.46 -> 0.57, 11 0.92 -> 1.16; 14 1.61 ->
+#     0.84 (Rosalia a round later);
+#   * the ace and its 2-0-3 before the village: round 40's MOAB 0.39 ->
+#     1.23, 39 0.97 -> 1.70 (it came at round 41);
+#   * MIB (village 2-3-0) after the Spectre, and no alchemist: nothing popped
+#     round 90's and 93's camo DDTs before the $97k Flying Fortress (0.06
+#     both); with MIB the ace and the darts round the village do, 90 -> 1.35,
+#     93 -> 0.88. Its $8k is the alchemist's 3-2-0, so the Fortress still
+#     comes by round 95 (52-54 0.61-0.75 -> 0.55-0.75).
+#   Rounds 6-100 under 1.0: 28 -> 26; rounds 9-10 (0.35) stay the guide's
+#   board, which held them live twice. tests/test_bazaar_chimps_opening_offline.py.
+#
 # Status: UNTESTED, never played. Untested guide build: base_success 0.5,
 # like the Beginner guide builds before their first games (under the 0.80
 # CHIMPS bar: it plays when the NEXT file names it with "!force").
@@ -172,8 +214,8 @@ starter: none         # the guide's own opening is the opener: no extra dart (20
 plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys (Executor.plan_first)
 modes: [chimps]
 planner:
-  towers: {dart: [0, 1, 0], boomerang: [0, 0, 0], glue: [0, 0, 0], druid: [1, 3, 0], sniper: [0, 2, 2], village: [2, 2, 0], ace: [2, 0, 5], alchemist: [3, 2, 0], spike: [2, 0, 5]}
-  revised: "2026-11-13T14:30"   # the village off its refused cell, beside the ace (see "Village, 2026-11-13")
+  towers: {dart: [0, 1, 0], boomerang: [0, 0, 0], glue: [0, 0, 0], druid: [1, 3, 0], sniper: [0, 2, 2], village: [2, 3, 0], ace: [2, 0, 5], spike: [2, 0, 5]}
+  revised: "2026-12-06T12:00"   # the boomerang back on the left end, a fourth dart in the middle after the hero (cases 20261113_145054, 20261205_025133)
   maps: [Bazaar]
   # an untested guide build: the map builds' lowest rate, as the Beginner CHIMPS
   # guide builds had before their first games (tools/pin_spots.UNTESTED_SUCCESS)
@@ -184,9 +226,11 @@ plan:
   - {do: place, id: x3, kind: dart, role: dps, at: [0.115, 0.487]}              # R6 the middle strip, left: the cell that held round 7 live (see "Spots again, 2026-11-13"; in the middle it lost round 7)
   # R7 the guide's boomerang on Strong and R10 its druid, the guide's order. The opening search's
   # glue in their place lost round 9 (case 20261113_032115): 3 darts + a 0-0-0 glue, $305 of $430.
-  # The boomerang stands in the middle of the strip, between the canals, where both lanes run straight past
-  - {do: place, id: r1, kind: boomerang, role: dps, target: strong, at: [0.43, 0.496]}  # 82 / 82 units of the two lanes; the game took a dart on this cell (see "Spots again, 2026-11-13")
+  # The boomerang stands on the strip's left end. It is too wide for the middle cell: pinned there it was
+  # placed across the map and round 9 was lost (see "The boomerang never stood in the middle").
+  - {do: place, id: r1, kind: boomerang, role: dps, target: strong, at: [0.104, 0.428]}  # R7 where it stood in the game that held rounds 8-14 (2026-11-12)
   - {do: place, id: d1, kind: druid, role: dps, near: [x2], at: [0.751, 0.47]}  # R10 right of the middle dart
+  - {do: place, id: x4, kind: dart, role: dps, at: [0.43, 0.496]}               # R11, before Rosalia (2026-12-06: round 12 0.71 -> 0.97, the round lost live at 06:51): the middle of the strip, 62 / 58 units of the two lanes; a dart stood on this cell live (2026-11-13 11:06)
   - {do: place, id: hero, kind: hero, role: dps, at: [0.687, 0.181]}              # opening search 2026-11-12
   - {do: upgrade, id: d1, to: 0-1-0}                                            # R15
   - {do: upgrade, id: d1, to: 0-2-0}                                              # opening search 2026-11-12
@@ -198,14 +242,13 @@ plan:
   - {do: place, id: gl1, kind: glue, role: dps, at: [0.74, 0.624]}                # opening search 2026-11-12 (after the opening since 2026-11-13)
   - {do: upgrade, id: s1, to: 0-2-0}                                            # R18-20 Night Vision, Shrapnel: camo
   - {do: upgrade, id: s1, to: 0-2-2}                                            # R28-29
+  - {do: place, id: ac1, kind: ace, role: dps, at: [0.131, 0.845]}              # R37, before the village (2026-12-06): round 40's MOAB 0.39 -> 1.23
+  - {do: upgrade, id: ac1, to: 2-0-3}                                           # R38-39
   - {do: place, id: v1, kind: village, role: support, near: [ac1], at: [0.195, 0.845]}  # 23 units from the ace, inside the Radar's 40: lends it camo (0.115, 0.675 refused live; see "Village, 2026-11-13")
   - {do: upgrade, id: v1, to: 0-2-0}                                            # R36 Radar Scanner
-  - {do: place, id: ac1, kind: ace, role: dps, at: [0.131, 0.845]}              # R40
-  - {do: upgrade, id: ac1, to: 2-0-3}                                           # R40
-  - {do: place, id: a1, kind: alchemist, role: support, near: [ac1, d1], at: [0.751, 0.402]}  # R42
-  - {do: upgrade, id: a1, to: 3-2-0}                                            # R42-43
   - {do: upgrade, id: v1, to: 2-2-0}                                            # R45 Jungle Drums
   - {do: upgrade, id: ac1, to: 2-0-4}                                           # R56 Spectre
+  - {do: upgrade, id: v1, to: 2-3-0}                                            # MIB (2026-12-06): the ace and the darts by it pop round 90's and 93's camo DDTs (0.06 -> 1.35 and 0.88), in place of the alchemist
   - {do: upgrade, id: ac1, to: 2-0-5}                                           # R88 Flying Fortress
   - {do: place, id: p1, kind: spike, role: dps, at: [0.195, 0.181]}             # added: a spike factory at the exit; its Perma-Spike is a fill step (see above)
 fill:
@@ -221,5 +264,5 @@ answers:
   bfb: [{do: upgrade, id: ac1, to: 2-0-4}]
   rush: [{do: upgrade, id: d1, to: 1-3-0}]
   zomg: [{do: upgrade, id: ac1, to: 2-0-5}]
-  ddt: [{do: upgrade, id: ac1, to: 2-0-5}]
+  ddt: [{do: upgrade, id: v1, to: 2-3-0}]
   bad: [{do: upgrade, id: ac1, to: 2-0-5}]
