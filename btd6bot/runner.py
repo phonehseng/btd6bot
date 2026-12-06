@@ -644,18 +644,39 @@ def _show_choice(pick, phase, others):
         log.exception("HUD planner note failed - carrying on")
 
 
-def map_title_matches(target, text):
-    """Does a map card's OCR'd title `text` name the map `target` (already
-    norm()ed)? Contained either way (a part over 4 letters), or the same
-    length with at most one letter misread: X Factor's card read "XFAGTOR"
-    on 2026-11-09 (C as G) and the map was benched for 2 hours."""
-    t = norm(text)
+def _title_fits(target, t):
+    """map_title_matches' letter test for norm()ed `target` and title `t`."""
     if not t:
         return False
     if target in t or (t in target and len(t) > 4):
         return True
     return (len(t) == len(target) and len(t) >= 5
             and sum(a != b for a, b in zip(t, target)) <= 1)
+
+
+def map_title_matches(target, text, maps=None):
+    """Does a map card's OCR'd title `text` name the map `target` (already
+    norm()ed)? Contained either way (a part over 4 letters), or the same
+    length with at most one letter misread: X Factor's card read "XFAGTOR"
+    on 2026-11-09 (C as G) and the map was benched for 2 hours.
+
+    ... and no other map fits the title better. One map's name can hold
+    another's: searching "Scrapyard Derby" may list the Scrapyard card too,
+    whose title is inside the target, and searching "Scrapyard" may list
+    Scrapyard Derby, whose title holds it. Each title goes to the map whose
+    name is closest to it in length among those it fits (`maps`: the
+    display names, account.MAPS by default), so neither search opens the
+    other map."""
+    t = norm(text)
+    if not _title_fits(target, t):
+        return False
+    if maps is None:
+        from .account import MAPS
+        maps = MAPS
+    rivals = [norm(m) for m in maps]
+    rivals = [r for r in rivals if r != target and _title_fits(r, t)]
+    mine = abs(len(t) - len(target))
+    return all(abs(len(t) - len(r)) > mine for r in rivals)
 
 
 class Bot:
