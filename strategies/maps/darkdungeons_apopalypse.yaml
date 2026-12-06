@@ -133,8 +133,10 @@
 # h1-h4 stacked over the middle-right room while round 36's 140 pinks walk
 # out of the left and middle lanes: 98 lives on a board rated 3.22.
 # Pursuit helis chase the same bloon, and the damage model credited each
-# of them in every room at once (backlog 108(a)); it now plays them as one
-# clump that flies between the rooms (dps_model._pursuit_clump). Re-rated
+# of them in every room at once (backlog 108(a)); dps_model._pursuit_clump
+# plays them as one clump that flies between the rooms (off by default
+# until it is fitted to the won builds it under-rates, backlog 115(b);
+# switched on for these numbers). Re-rated
 # with it on the boards the bot really had and the groups each lethal round
 # really sent (the journals' leak events; 15 rounds with four helis):
 #   that board              0.06-0.94 on 14 of 15 (R40, one MOAB, 1.89)
