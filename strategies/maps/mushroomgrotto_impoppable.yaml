@@ -1,0 +1,206 @@
+# Mushroom Grotto, impoppable: the opening of a game that reached round 93, then Maim/Cripple MOAB snipers and tier 5s.
+#
+# Losses (chimps_ninja_sun, one life): cases 20261106_204058 (r40), 20261110_223827
+# (r40) - the round-40 MOAB, with the blimp check at 1.5-2.5x; 20261111_111519
+# (r93) - 10 fortified BFBs and 6 camo DDTs, blimp check 0.44x. That game's board
+# was 20 small towers ($231k: Grandmaster Ninja, Master Bomber, Crossbow Master,
+# Plasma Monkey Fan Club...) and $48,520 sat idle at the end: the live forecast
+# rated rounds 80-92 at 1.0-6.5, so nothing was bought for 93-100.
+# Ground: small towers only. The executor cleared the four small mushrooms itself
+# in that game ($250 each; the `clear` steps below are where it did, before the
+# darts that stand on their ground); the big one (RemoveableAreaTriggerMushroom_Main,
+# whose ground would hold supers, aces and villages) gave "no removal box after
+# clicking it" twice, so nothing here counts on it. With the four cleared, the
+# opening's towers fill every cell a sniper could take.
+#
+# Build (tools/impoppable_builds.py): rounds 6-70 are case 20261111_111519's own
+# purchases in its order, on the spots that game used (it held rounds 6-92 live),
+# except that the two last reinforce darts (dart12, dart13: 2-0-4, about $4,000
+# each) are bare snipers on their cells. From round 71, chosen by the damage
+# model's gain per dollar on that game's round-80 board (status effects on):
+# snp1 Maim MOAB (4-2-0), dart2 Crossbow Master (0-2-5), snp1 Cripple MOAB
+# (5-2-0: 7.8 per $100k over rounds 90-100, the best), snp2 Maim, ninja1
+# Grandmaster Ninja (5-0-2, 2.1), n2 Grand Saboteur (2-0-5, 1.3), n4 Master
+# Bomber (0-5-2).
+#
+# Replayed as the executor buys (Double Cash, live sight, status effects on), case
+# 20261111_111519's own game -> this build: r92 0.91 -> 1.26, r93 0.61 -> 1.09,
+# r95 0.39 -> 0.62, r98 0.61 -> 1.07, r99 0.83 -> 1.06, r100 0.32 -> 0.87
+# (r78 2.83 -> 1.24: dart12/dart13 are snipers by then). Rounds 6-70 are the
+# game's own (the model rates rounds 6-10, 15, 19 and 21 at 0.64-0.98 there; the
+# game held them).
+# The late margins are relative evidence only: on 85 Impoppable journals the model
+# separates held late rounds from lost ones poorly (AUC ~0.64; the X Factor win
+# rated 0.28-1.16 at rounds 90-100).
+# Prices: uses none of the upgrades whose price the 2026-12-04 update changed
+# (Double Shot, Destroyer, Glue Strike, M.A.D, Shimmer, Unpopped Army, Spike Storm,
+# Carpet of Spikes); branch data/game-model-1204 had not landed when this was rated.
+# UNTESTED in a live game; base_success is the map builds' lowest (0.5).
+id: mushroomgrotto_impoppable
+map: Mushroom Grotto
+hero: obyn
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
+modes: [impoppable]
+planner:
+  towers: {ninja: [5, 4, 5], dart: [5, 4, 5], alchemist: [4, 2, 0], sniper: [5, 2, 0]}
+  base_success: {impoppable: 0.5}
+  maps: [Mushroom Grotto]
+optimizer:
+  scenario: {income_multiplier: 2.0}   # Double Cash (tools/impoppable_builds.SCENARIO)
+plan:
+  - {do: place, id: n1, kind: ninja, role: dps, at: [0.318, 0.624]}
+  - {do: upgrade, id: n1, to: 0-0-1}
+  - {do: upgrade, id: n1, to: 1-0-1}
+  - {do: place, id: starter, kind: dart, role: dps, at: [0.564, 0.428]}
+  - {do: place, id: hero, kind: hero, at: [0.564, 0.538]}
+  - {do: upgrade, id: n1, to: 2-0-1}
+  - {do: place, id: n2, kind: ninja, role: dps, at: [0.323, 0.479]}
+  - {do: upgrade, id: n2, to: 0-0-1}
+  - {do: upgrade, id: n2, to: 1-0-1}
+  - {do: upgrade, id: n2, to: 2-0-1}
+  - {do: upgrade, id: n2, to: 2-0-2}
+  - {do: place, id: a1, kind: alchemist, role: dps, at: [0.404, 0.598]}
+  - {do: upgrade, id: a1, to: 1-0-0}
+  - {do: upgrade, id: a1, to: 2-0-0}
+  - {do: upgrade, id: n1, to: 2-0-2}
+  - {do: upgrade, id: starter, to: 0-1-0}
+  - {do: upgrade, id: n1, to: 3-0-2}
+  - {do: upgrade, id: starter, to: 0-1-1}
+  - {do: upgrade, id: starter, to: 0-2-1}
+  - {do: upgrade, id: starter, to: 0-2-2}
+  - {do: upgrade, id: starter, to: 0-2-3}
+  - {do: place, id: dart1, kind: dart, role: dps, at: [0.398, 0.317]}
+  - {do: upgrade, id: dart1, to: 0-0-1}
+  - {do: upgrade, id: dart1, to: 0-1-1}
+  - {do: upgrade, id: a1, to: 2-1-0}
+  - {do: upgrade, id: dart1, to: 0-2-1}
+  - {do: upgrade, id: dart1, to: 0-3-1}
+  - {do: upgrade, id: dart1, to: 0-3-2}
+  - {do: place, id: dart2, kind: dart, role: dps, at: [0.398, 0.445]}
+  - {do: upgrade, id: dart2, to: 0-0-1}
+  - {do: upgrade, id: dart2, to: 0-1-1}
+  - {do: upgrade, id: dart2, to: 0-2-1}
+  - {do: upgrade, id: dart2, to: 0-2-2}
+  - {do: upgrade, id: dart2, to: 0-2-3}
+  - {do: place, id: dart3, kind: dart, role: dps, at: [0.318, 0.538]}
+  - {do: upgrade, id: dart3, to: 0-0-1}
+  - {do: upgrade, id: dart3, to: 0-1-1}
+  - {do: upgrade, id: dart3, to: 0-2-1}
+  - {do: upgrade, id: dart3, to: 0-2-2}
+  - {do: upgrade, id: dart3, to: 0-3-2}
+  - {do: upgrade, id: dart2, to: 0-2-4}
+  - {do: place, id: ninja1, kind: ninja, role: dps, at: [0.435, 0.317]}
+  - {do: upgrade, id: n2, to: 2-0-3}
+  - {do: upgrade, id: n2, to: 2-0-4}
+  - {do: upgrade, id: a1, to: 2-2-0}
+  - {do: place, id: dart4, kind: dart, role: dps, at: [0.329, 0.683]}
+  - {do: upgrade, id: dart4, to: 0-0-1}
+  - {do: upgrade, id: dart4, to: 0-1-1}
+  - {do: upgrade, id: dart4, to: 0-2-1}
+  - {do: upgrade, id: dart4, to: 0-2-2}
+  - {do: upgrade, id: dart4, to: 0-2-3}
+  - {do: upgrade, id: a1, to: 3-2-0}
+  - {do: upgrade, id: n1, to: 4-0-2}
+  - {do: place, id: n4, kind: ninja, role: dps, at: [0.478, 0.317]}
+  - {do: upgrade, id: n4, to: 0-1-0}
+  - {do: upgrade, id: n4, to: 0-2-0}
+  - {do: upgrade, id: n4, to: 0-3-0}
+  - {do: upgrade, id: starter, to: 0-2-4}
+  - {do: upgrade, id: n4, to: 0-4-0}
+  - {do: upgrade, id: dart4, to: 0-2-4}
+  - {do: upgrade, id: n4, to: 0-4-1}
+  - {do: upgrade, id: n4, to: 0-4-2}
+  - {do: upgrade, id: a1, to: 4-2-0}
+  - {do: upgrade, id: ninja1, to: 1-0-0}
+  - {do: upgrade, id: ninja1, to: 2-0-0}
+  - {do: upgrade, id: ninja1, to: 3-0-0}
+  - {do: upgrade, id: ninja1, to: 3-0-1}
+  - {do: upgrade, id: ninja1, to: 3-0-2}
+  - {do: upgrade, id: ninja1, to: 4-0-2}
+  - {do: clear, obstacle: RemoveableMushroom_BL}
+  - {do: place, id: dart5, kind: dart, role: dps, at: [0.211, 0.734]}
+  - {do: upgrade, id: dart5, to: 0-1-0}
+  - {do: upgrade, id: dart5, to: 1-1-0}
+  - {do: upgrade, id: dart5, to: 1-2-0}
+  - {do: upgrade, id: dart5, to: 2-2-0}
+  - {do: upgrade, id: dart5, to: 2-3-0}
+  - {do: place, id: dart6, kind: dart, role: dps, at: [0.19, 0.692]}
+  - {do: upgrade, id: dart6, to: 0-0-1}
+  - {do: upgrade, id: dart6, to: 0-1-1}
+  - {do: upgrade, id: dart6, to: 0-2-1}
+  - {do: upgrade, id: dart6, to: 0-2-2}
+  - {do: upgrade, id: dart6, to: 0-3-2}
+  - {do: upgrade, id: dart5, to: 2-4-0}
+  - {do: upgrade, id: dart3, to: 0-4-2}
+  - {do: clear, obstacle: RemoveableMushroom_TR}
+  - {do: place, id: dart7, kind: dart, role: dps, at: [0.681, 0.342]}
+  - {do: upgrade, id: dart7, to: 0-0-1}
+  - {do: upgrade, id: dart7, to: 1-0-1}
+  - {do: upgrade, id: dart7, to: 2-0-1}
+  - {do: clear, obstacle: RemoveableMushroom_TL}
+  - {do: place, id: dart8, kind: dart, role: dps, at: [0.136, 0.172]}
+  - {do: upgrade, id: dart8, to: 0-0-1}
+  - {do: upgrade, id: dart8, to: 1-0-1}
+  - {do: upgrade, id: dart8, to: 2-0-1}
+  - {do: upgrade, id: dart8, to: 2-0-2}
+  - {do: upgrade, id: dart8, to: 2-0-3}
+  - {do: upgrade, id: dart7, to: 3-0-1}
+  - {do: place, id: dart9, kind: dart, role: dps, at: [0.216, 0.291]}
+  - {do: upgrade, id: dart9, to: 0-0-1}
+  - {do: upgrade, id: dart9, to: 0-1-1}
+  - {do: upgrade, id: dart9, to: 0-2-1}
+  - {do: upgrade, id: dart9, to: 0-2-2}
+  - {do: upgrade, id: dart9, to: 0-2-3}
+  - {do: clear, obstacle: RemoveableMushroom_BR}
+  - {do: place, id: dart10, kind: dart, role: dps, at: [0.671, 0.76]}
+  - {do: upgrade, id: dart10, to: 0-0-1}
+  - {do: upgrade, id: dart10, to: 0-1-1}
+  - {do: upgrade, id: dart10, to: 0-2-1}
+  - {do: upgrade, id: dart10, to: 0-2-2}
+  - {do: place, id: dart11, kind: dart, role: dps, at: [0.761, 0.871]}
+  - {do: upgrade, id: dart11, to: 0-0-1}
+  - {do: upgrade, id: dart11, to: 1-0-1}
+  - {do: upgrade, id: dart11, to: 2-0-1}
+  - {do: upgrade, id: dart11, to: 2-0-2}
+  - {do: upgrade, id: dart11, to: 2-0-3}
+  - {do: upgrade, id: dart11, to: 2-0-4}
+  - {do: place, id: snp1, kind: sniper, role: dps, at: [0.19, 0.325]}
+  - {do: upgrade, id: dart9, to: 0-2-4}
+  - {do: upgrade, id: dart10, to: 0-2-3}
+  - {do: upgrade, id: dart10, to: 0-2-4}
+  - {do: upgrade, id: dart8, to: 2-0-4}
+  - {do: upgrade, id: dart7, to: 4-0-1}
+  - {do: upgrade, id: dart7, to: 4-0-2}
+  - {do: upgrade, id: dart6, to: 0-4-2}
+  - {do: upgrade, id: dart1, to: 0-4-2}
+  - {do: place, id: snp2, kind: sniper, role: dps, at: [0.697, 0.726]}
+  - {do: upgrade, id: dart7, to: 5-0-2}
+  - {do: upgrade, id: snp1, to: 1-0-0}
+  - {do: upgrade, id: snp1, to: 2-0-0}
+  - {do: upgrade, id: snp1, to: 3-0-0}
+  - {do: upgrade, id: snp1, to: 4-0-0}
+  - {do: upgrade, id: snp1, to: 4-1-0}
+  - {do: upgrade, id: snp1, to: 4-2-0}
+  - {do: upgrade, id: dart2, to: 0-2-5}
+  - {do: upgrade, id: snp1, to: 5-2-0}
+  - {do: upgrade, id: snp2, to: 1-0-0}
+  - {do: upgrade, id: snp2, to: 2-0-0}
+  - {do: upgrade, id: snp2, to: 3-0-0}
+  - {do: upgrade, id: snp2, to: 4-0-0}
+  - {do: upgrade, id: snp2, to: 4-1-0}
+  - {do: upgrade, id: snp2, to: 4-2-0}
+  - {do: upgrade, id: ninja1, to: 5-0-2}
+  - {do: upgrade, id: n2, to: 2-0-5}
+  - {do: upgrade, id: n4, to: 0-5-2}
+fill: []
+panic:
+  - {do: place, kind: ninja, role: exit}
+answers:
+  moab:
+    - {do: upgrade, id: n2, to: 2-0-3}
+  bfb:
+    - {do: upgrade, id: n2, to: 2-0-4}
+  ddt:
+    - {do: upgrade, id: snp1, to: 4-2-0}
+  bad:
+    - {do: upgrade, id: snp1, to: 5-2-0}

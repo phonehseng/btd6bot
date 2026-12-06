@@ -1,0 +1,115 @@
+# Flooded Valley, impoppable: floodedvalley_abr's buccaneer fleet on the right-hand river, a Pre-emptive Strike sub and Maim snipers late.
+#
+# Why: Flooded Valley had no Impoppable build. chimps_ninja_sun is excluded here
+# after two round-6 losses (cases 20261111_170332, 20261111_213425: the dam
+# blocks sight and no land cell lets a ninja, dart or tack reach the track) and
+# chimps_sub_druid_water lost round 24 (case 20261111_050913). floodedvalley_abr
+# won ABR (rounds 3-80) with 0 lives lost on 2026-11-10.
+#
+# Build: floodedvalley_abr's plan at its spots, with:
+#   * the first buccaneer bought before Brickell: with the hero first, rounds
+#     6-7 rated 0.06 (nothing on the map at 50); now 1.38 and 1.15;
+#   * after the Pirate Lord (b1 0-5-2): a Pre-emptive Strike sub (2-5-0) and a
+#     Maim MOAB sniper - on the fleet's round-90 board they lift rounds
+#     90/93/95/99 0.74/0.43/0.24/0.21 -> 2.02/1.76/1.63/0.86 (the sub) and the
+#     sniper +0.88 per 0k; a second Maim sniper, Sub Commander and Cripple
+#     MOAB (the BAD answer) close the plan.
+#
+# Replayed as the executor buys (Double Cash, live sight, status effects on):
+# rounds 6-89 all 0.92-16 (r8 0.92, r40 1.22); rounds 80-99 1.41-4.0
+# (r90 1.96, r93 1.87, r95 1.66, r98 1.41, r99 1.54); r100 0.53. The ABR plan
+# alone replayed r90 0.64, r93 0.44, r95 0.24, r99 0.22, r100 0.43.
+# Late margins are relative evidence only (AUC ~0.64 on 85 Impoppable journals).
+# Prices: the fleet buys Double Shot (buccaneer 2-x-x; $425 -> $325 since
+# 2026-12-04, branch data/game-model-1204, not on main yet) on 11 boats and
+# Destroyer (3-x-x; $3,350 -> $3,450) on 10. The replay uses main's old prices:
+# at Impoppable prices the new ones are $1,320 cheaper on the Double Shots and
+# $1,200 dearer on the Destroyers, $120 cheaper in all. Brickell's MEGA Mine
+# cooldown goes 60 -> 75 s on that branch; the late rounds do not rest on it.
+# The dartling is for strategy.coverage's rush check only (no sight here).
+# UNTESTED in a live Impoppable game; base_success is the map builds' lowest (0.5).
+id: floodedvalley_impoppable
+map: Flooded Valley
+hero: admiral_brickell
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
+modes: [impoppable]
+planner:
+  towers: {buccaneer: [5, 5, 2], sub: [2, 5, 5], heli: [4, 0, 0], sniper: [5, 2, 0], dartling: [0, 0, 0]}
+  base_success: {impoppable: 0.5}
+  maps: [Flooded Valley]
+optimizer:
+  scenario: {income_multiplier: 2.0}   # Double Cash (tools/impoppable_builds.SCENARIO)
+plan:
+  - {do: place, id: b1, kind: buccaneer, role: dps, at: [0.526, 0.709]}
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.537, 0.146]}
+  - {do: place, id: b2, kind: buccaneer, role: dps, at: [0.569, 0.743]}
+  - {do: place, id: b3, kind: buccaneer, role: dps, at: [0.548, 0.641]}
+  - {do: place, id: b4, kind: buccaneer, role: dps, at: [0.537, 0.794]}
+  - {do: place, id: b5, kind: buccaneer, role: dps, at: [0.569, 0.572]}
+  - {do: place, id: b6, kind: buccaneer, role: dps, at: [0.537, 0.215]}
+  - {do: upgrade, id: b1, to: 0-2-2}
+  - {do: upgrade, id: b3, to: 0-2-0}
+  - {do: place, id: sb1, kind: sub, role: dps, at: [0.494, 0.164]}
+  - {do: upgrade, id: sb1, to: 0-1-2}
+  - {do: upgrade, id: b6, to: 2-0-2}
+  - {do: upgrade, id: b1, to: 0-3-2}
+  - {do: upgrade, id: b3, to: 0-3-2}
+  - {do: upgrade, id: b5, to: 2-0-2}
+  - {do: place, id: b7, kind: buccaneer, role: dps, at: [0.58, 0.453]}
+  - {do: upgrade, id: b7, to: 2-0-2}
+  - {do: upgrade, id: sb1, to: 0-1-3}
+  - {do: place, id: b8, kind: buccaneer, role: dps, at: [0.59, 0.675]}
+  - {do: upgrade, id: b8, to: 2-0-2}
+  - {do: place, id: b9, kind: buccaneer, role: dps, at: [0.612, 0.777]}
+  - {do: upgrade, id: b9, to: 2-0-2}
+  - {do: place, id: b10, kind: buccaneer, role: dps, at: [0.58, 0.368]}
+  - {do: upgrade, id: b10, to: 2-0-2}
+  - {do: upgrade, id: b7, to: 3-0-2}
+  - {do: place, id: b11, kind: buccaneer, role: dps, at: [0.569, 0.266]}
+  - {do: upgrade, id: b11, to: 2-0-2}
+  - {do: upgrade, id: b1, to: 0-4-2}
+  - {do: upgrade, id: b5, to: 3-0-2}
+  - {do: place, id: b12, kind: buccaneer, role: dps, at: [0.58, 0.828]}
+  - {do: place, id: b13, kind: buccaneer, role: dps, at: [0.601, 0.521]}
+  - {do: upgrade, id: b13, to: 2-0-2}
+  - {do: upgrade, id: b12, to: 2-0-2}
+  - {do: place, id: h1, kind: heli, role: dps, at: [0.35, 0.504]}
+  - {do: upgrade, id: h1, to: 2-0-0}
+  - {do: upgrade, id: b7, to: 4-0-2}
+  - {do: upgrade, id: b3, to: 0-4-2}
+  - {do: upgrade, id: b5, to: 4-0-2}
+  - {do: upgrade, id: b13, to: 4-0-2}
+  - {do: upgrade, id: b10, to: 4-0-2}
+  - {do: upgrade, id: b2, to: 2-0-2}
+  - {do: upgrade, id: b4, to: 2-0-2}
+  - {do: upgrade, id: b8, to: 4-0-2}
+  - {do: upgrade, id: b1, to: 0-5-2}
+  - {do: place, id: ps1, kind: sub, role: dps, at: [0.537, 0.862]}
+  - {do: upgrade, id: ps1, to: 2-5-0}
+  - {do: place, id: sn1, kind: sniper, role: dps, at: [0.024, 0.112]}
+  - {do: upgrade, id: sn1, to: 4-2-0}
+  - {do: upgrade, id: b2, to: 4-0-2}
+  - {do: upgrade, id: b4, to: 4-0-2}
+  - {do: upgrade, id: b7, to: 5-0-2}
+  - {do: upgrade, id: sb1, to: 0-2-4}
+  - {do: upgrade, id: b9, to: 4-0-2}
+  - {do: upgrade, id: b11, to: 4-0-2}
+  - {do: upgrade, id: b12, to: 4-0-2}
+  - {do: upgrade, id: h1, to: 4-0-0}
+  - {do: place, id: sn2, kind: sniper, role: dps, at: [0.056, 0.13]}
+  - {do: upgrade, id: sn2, to: 4-2-0}
+  - {do: upgrade, id: sb1, to: 0-2-5}
+  - {do: upgrade, id: sn2, to: 5-2-0}
+  - {do: place, id: d1, kind: dartling, role: dps}
+answers:
+  lead:
+    - {do: upgrade, id: b1, to: 0-2-2}
+  camo:
+    - {do: upgrade, id: b1, to: 0-2-2}
+  moab:
+    - {do: upgrade, id: b1, to: 0-4-2}
+  ceramic:
+    - {do: place, id: h1, kind: heli, role: dps, at: [0.35, 0.504]}
+    - {do: upgrade, id: h1, to: 2-0-0}
+  bad:
+    - {do: upgrade, id: sn2, to: 5-2-0}

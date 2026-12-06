@@ -1,0 +1,132 @@
+# Geared, impoppable: snipers and Pursuit helis (solo_heli, pinned), Maim and Cripple MOAB late.
+#
+# Why: Geared had no Impoppable build. The land is two gears that turn after
+# every round and carry their towers off the lane, so only map-wide or flying
+# towers keep working (geared_medium.yaml). The medals won here came from
+# global towers: solo_heli won ABR (rounds 3-80, 0 lives, 2026-11-13),
+# military_heli_sniper Military Only and Reverse, geared_medium Medium.
+#
+# Build: solo_heli's plan with spots from tools/pin_spots.py (o1 sniper, a1-a6
+# Pursuit helis 3-2-0, b1 2-0-3 -> Comanche, Apache Dartship/Prime), with:
+#   * two more 20 snipers before the first heli (rounds 7-10: 0.45-0.74 ->
+#     0.74-0.92 in the model) and Full Metal Jacket / Night Vision (1-1-0) on
+#     two of them for round 28's leads and the camo rounds;
+#   * a1's Razor Rotors (3-2-0) before the second heli: on the solo_heli order
+#     round 28 rated 0.44 and round 30 0.39; with it 8.18 and 6.10;
+#   * a late sniper line: Maim MOAB on o1 and s2, Cripple MOAB, an Elite Sniper.
+#
+# Replayed as the executor buys (Double Cash, live sight, status effects on):
+# rounds 12-100 all 1.11-11 except r90 0.95, r95 0.46, r99 0.67 (r28 8.18,
+# r40 1.96, r92 2.35, r98 1.63, r100 1.31); rounds 6-11 0.45-0.92: a sniper
+# opening, the way solo_heli held ABR's early rounds. Late margins are relative
+# evidence only (AUC ~0.64 on 85 Impoppable journals).
+# Prices: uses no upgrade whose price changed on 2026-12-04.
+# UNTESTED in a live Impoppable game; base_success is the map builds' lowest (0.5).
+id: geared_impoppable
+map: Geared
+hero: quincy
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
+modes: [impoppable]
+planner:
+  towers: {heli: [5, 2, 5], sniper: [5, 5, 0], spike: [2, 0, 0]}
+  base_success: {impoppable: 0.5}
+  maps: [Geared]
+optimizer:
+  scenario: {income_multiplier: 2.0}   # Double Cash (tools/impoppable_builds.SCENARIO)
+plan:
+  - {do: place, id: o1, kind: sniper, role: dps, segment: [0.0, 0.6], at: [0.43, 0.198]}
+  - {do: place, id: o2, kind: sniper, role: dps, at: [0.355, 0.215]}
+  - {do: place, id: o3, kind: sniper, role: dps, at: [0.398, 0.215]}
+  - {do: place, id: a1, kind: heli, role: dps, segment: [0.0, 0.5], at: [0.59, 0.334]}
+  - {do: place, id: hero, kind: hero, role: dps, segment: [0.0, 0.6]}
+  - {do: upgrade, id: a1, to: 2-2-0}
+  - {do: upgrade, id: o1, to: 1-1-0}
+  - {do: upgrade, id: o2, to: 1-1-0}
+  - {do: upgrade, id: a1, to: 3-2-0}
+  - {do: place, id: a2, kind: heli, role: dps, segment: [0.3, 0.8], at: [0.623, 0.555]}
+  - {do: upgrade, id: a2, to: 2-2-0}
+  - {do: place, id: b1, kind: heli, role: dps, segment: [0.0, 0.7], at: [0.227, 0.692]}
+  - {do: upgrade, id: b1, to: 2-0-2}
+  - {do: upgrade, id: a2, to: 3-2-0}
+  - {do: upgrade, id: b1, to: 2-0-3}
+  - {do: place, id: a3, kind: heli, role: dps, segment: [0.5, 1.0], at: [0.419, 0.692]}
+  - {do: upgrade, id: a3, to: 3-2-0}
+  - {do: place, id: a4, kind: heli, role: dps, segment: [0.0, 0.7], at: [0.366, 0.845]}
+  - {do: upgrade, id: a4, to: 3-2-0}
+  - {do: place, id: a5, kind: heli, role: dps, segment: [0.2, 0.9], at: [0.473, 0.862]}
+  - {do: upgrade, id: a5, to: 3-2-0}
+  - {do: place, id: a6, kind: heli, role: dps, segment: [0.4, 1.0], at: [0.339, 0.3]}
+  - {do: upgrade, id: a6, to: 3-2-0}
+  - {do: upgrade, id: o1, to: 2-2-0}
+  - {do: place, id: s2, kind: sniper, role: dps, at: [0.468, 0.206]}
+  - {do: upgrade, id: s2, to: 2-2-0}
+  - {do: place, id: ex, kind: spike, role: exit}
+  - {do: upgrade, id: ex, to: 2-0-0}
+  - {do: upgrade, id: a1, to: 4-2-0}
+  - {do: upgrade, id: a2, to: 4-2-0}
+  - {do: upgrade, id: b1, to: 2-0-4}
+  - {do: upgrade, id: a1, to: 5-2-0}
+  - {do: upgrade, id: b1, to: 2-0-5}
+  - {do: upgrade, id: o1, to: 4-2-0}
+  - {do: upgrade, id: s2, to: 4-2-0}
+  - {do: upgrade, id: a2, to: 4-2-0}
+  - {do: upgrade, id: o1, to: 5-2-0}
+  - {do: place, id: s3, kind: sniper, role: dps, at: [0.505, 0.215]}
+  - {do: upgrade, id: s3, to: 2-5-0}
+  - {do: upgrade, id: a3, to: 4-2-0}
+panic:
+  - {do: place, kind: heli, role: dps}
+  - {do: place, kind: spike, role: exit}
+answers:
+  camo:
+    - {do: upgrade, id: a1, to: 0-2-0}
+    - {do: place, id: a1, kind: heli, role: dps, segment: [0.0, 0.5], at: [0.59, 0.334]}
+    - {do: place, id: h_ninja, kind: ninja, role: dps, segment: [0.0, 0.7]}
+    - {do: upgrade, id: o1, to: 0-1-0}
+    - {do: place, id: o1, kind: sniper, role: dps, segment: [0.0, 0.6], at: [0.43, 0.198]}
+  purple:
+    - {do: place, id: a1, kind: heli, role: dps, segment: [0.0, 0.5], at: [0.59, 0.334]}
+  lead:
+    - {do: upgrade, id: a1, to: 3-0-0}
+    - {do: upgrade, id: a1, to: 3-2-0}
+    - {do: place, id: a1, kind: heli, role: dps, segment: [0.0, 0.5], at: [0.59, 0.334]}
+    - {do: place, id: h_bomb, kind: bomb, role: dps, segment: [0.0, 0.7]}
+    - {do: upgrade, id: o1, to: 1-0-0}
+    - {do: upgrade, id: o1, to: 1-1-0}
+    - {do: place, id: o1, kind: sniper, role: dps, segment: [0.0, 0.6], at: [0.43, 0.198]}
+  ceramic:
+    - {do: upgrade, id: a1, to: 2-0-0}
+    - {do: place, id: a1, kind: heli, role: dps, segment: [0.0, 0.5], at: [0.59, 0.334]}
+    - {do: place, id: ex, kind: spike, role: exit}
+    - {do: upgrade, id: o1, to: 2-0-0}
+    - {do: upgrade, id: o1, to: 2-1-0}
+    - {do: place, id: o1, kind: sniper, role: dps, segment: [0.0, 0.6], at: [0.43, 0.198]}
+  moab:
+    - {do: upgrade, id: a1, to: 3-0-0}
+    - {do: upgrade, id: a1, to: 3-2-0}
+    - {do: place, id: a1, kind: heli, role: dps, segment: [0.0, 0.5], at: [0.59, 0.334]}
+    - {do: place, kind: heli, role: dps, segment: [0.0, 1.0], max: 7}
+    - {do: place, id: h_ace, kind: ace, role: dps, segment: [0.0, 0.7]}
+  bfb:
+    - {do: upgrade, id: a1, to: 4-0-0}
+    - {do: upgrade, id: a1, to: 4-2-0}
+    - {do: place, id: a1, kind: heli, role: dps, segment: [0.0, 0.5], at: [0.59, 0.334]}
+    - {do: place, kind: heli, role: dps, segment: [0.0, 1.0], max: 7}
+    - {do: upgrade, id: h_dart, to: 0-0-4}
+    - {do: place, id: h_dart, kind: dart, role: dps, segment: [0.0, 0.7]}
+    - {do: upgrade, id: o1, to: 4-0-0}
+    - {do: upgrade, id: o1, to: 4-1-0}
+    - {do: place, id: o1, kind: sniper, role: dps, segment: [0.0, 0.6], at: [0.43, 0.198]}
+  rush:
+    - {do: upgrade, id: h_boomerang, to: 3-0-0}
+    - {do: place, id: h_boomerang, kind: boomerang, role: dps, segment: [0.0, 0.7]}
+  zomg:
+    - {do: upgrade, id: a1, to: 4-0-0}
+    - {do: upgrade, id: a1, to: 4-2-0}
+    - {do: place, id: a1, kind: heli, role: dps, segment: [0.0, 0.5], at: [0.59, 0.334]}
+    - {do: place, kind: heli, role: dps, segment: [0.0, 1.0], max: 7}
+    - {do: upgrade, id: h_bomb, to: 0-4-0}
+    - {do: place, id: h_bomb, kind: bomb, role: dps, segment: [0.0, 0.7]}
+    - {do: upgrade, id: o1, to: 4-0-0}
+    - {do: upgrade, id: o1, to: 4-1-0}
+    - {do: place, id: o1, kind: sniper, role: dps, segment: [0.0, 0.6], at: [0.43, 0.198]}

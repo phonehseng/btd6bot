@@ -40,6 +40,20 @@
 # model separates held from lost late rounds weakly (AUC about 0.64; the
 # Encrypted win rated 0.86-2.89 at rounds 90-100, the X Factor win 0.28-1.16).
 # UNTESTED in a live game. tests/test_impoppable_cargo_chutes_offline.py holds it.
+#
+# 2026-12-06 (loss case 20261206_094333, round 94, the first game of this
+# build): the plan's Wizard Lord Phoenix step (w1 0-4-2 -> 0-5-2, $60,000)
+# waited from round 71 to the end. Each time cash neared it the blimp check
+# took the plan's turn ("the plan gives its turn to blimp damage") and spent
+# about $100,000 off plan (ans_blimps_bomb 0-5-0, bl_blimps_sniper2 5-0-0,
+# three 3-0-0 aces, bare supers); round 94 began with $35,810 idle and 25
+# BFBs + 6 ZOMGs leaked. The replay buys none of the check's towers, so it
+# had the Phoenix by round 72. Now the two purchases the check made anyway
+# come first as plan steps (sniper2 to Cripple MOAB 5-2-0, a MOAB Eliminator
+# bomb 0-5-0 where the check stood its bomb), so the check finds its blimp
+# damage on the board and the plan keeps its turn; the Phoenix follows.
+# Replay (status on): rounds 60-100 under 1.0 only at r95 0.71 and r99 0.58
+# (was r90 0.96, r99 0.93, r100 0.90 on a replay that the game did not follow).
 id: chutes_impoppable
 map: Chutes
 hero: obyn
@@ -160,6 +174,11 @@ plan:
   - {do: upgrade, id: w1, to: 0-3-2}
   - {do: upgrade, id: dart5, to: 2-0-5}
   - {do: upgrade, id: w1, to: 0-4-2}
+  - {do: upgrade, id: bl_blimps_sniper2, to: 4-0-0}
+  - {do: place, id: bmb1, kind: bomb, role: dps, at: [0.612, 0.837]}
+  - {do: upgrade, id: bmb1, to: 0-4-0}
+  - {do: upgrade, id: bl_blimps_sniper2, to: 5-2-0}
+  - {do: upgrade, id: bmb1, to: 0-5-0}
   - {do: upgrade, id: w1, to: 0-5-2}
   - {do: place, id: ps1, kind: sub, role: dps, at: [0.537, 0.385]}
   - {do: upgrade, id: ps1, to: 0-3-2}
