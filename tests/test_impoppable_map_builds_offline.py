@@ -189,8 +189,9 @@ def test_the_moab_answer_comes_before_the_alchemist():
     # (Bloonarius Prime's plan from round 9, 2026-11-13, is the optimizer's,
     # rated on both lanes: n2 grows on another path and its MOAB answer is
     # another tower.)
-    for map_id in ("sunsetgulch", "coveredgarden", "firingrange", "midnightmansion",
-                   "spillway", "enchantedglade"):
+    # (Midnight Mansion and Enchanted Glade left this list on 2026-12-06: their
+    # builds open with a played game's purchases, tests/test_impoppable_rebuild_d_offline.py.)
+    for map_id in ("sunsetgulch", "coveredgarden", "firingrange", "spillway"):
         _, d = _build(map_id)
         order = [(st["do"], st.get("id"), str(st.get("to"))) for st in d["plan"]]
         # Covered Garden's late-game plan (2026-11-12) buys no alchemist at all
@@ -247,8 +248,9 @@ def test_late_game_carries_answer_the_last_blimps():
     ZOMG and BAD answers name a tower the plan buys anyway, so the executor
     is never sent after a second one."""
     from btd6bot import strategy as S
-    for map_id in ("sunkencolumns", "sunsetgulch", "firingrange", "quad", "bloonariusprime", "mesa",
-                   "coveredgarden", "muddypuddles"):
+    # (Sunken Columns, Quad and Muddy Puddles left this list on 2026-12-06: their
+    # late games are rated packages, tests/test_impoppable_rebuild_d_offline.py.)
+    for map_id in ("sunsetgulch", "firingrange", "bloonariusprime", "mesa", "coveredgarden"):
         _, d = _build(map_id)
         ids = {st["id"] for st in d["plan"] if st.get("id")}
         carry = [st for st in d["plan"] if st["do"] == "upgrade" and "carry" in st["id"] and "5" in st["to"]]
@@ -289,51 +291,9 @@ def test_on_sunken_columns_the_column_tops_see_the_route_and_the_pools_do_not():
     assert in_the_pool < 20, in_the_pool
 
 
-def test_sunken_columns_opens_with_towers_that_see_the_route():
-    """Its opening - every tower bought before the first sub - stands on the
-    column tops and sees the route; the subs are bought straight to
-    Advanced Intel (2-0-2), never left at tiers that only shoot what they see."""
-    import math
-    _, d = _build("sunkencolumns")
-    pinner = _with_the_live_sight(pin_spots.Pinner("Sunken Columns", "impoppable"))
-    places = [st for st in d["plan"] if st["do"] == "place"]
-    first_sub = next(i for i, st in enumerate(places) if st["kind"] == "sub")
-    opening = [st for st in places[:first_sub] if st["kind"] not in ("hero", "alchemist")]
-    assert [st["id"] for st in places[:2]] == ["dr", "hero"], places[:2]
-    assert len(opening) >= 2, opening
-    for st in opening:
-        cell = pinner.model.frac_to_cell(*st["at"])
-        assert pinner.segment_cover(st["kind"], cell, (0.0, 1.0)) > 100, st
-    for sub in ("sb1", "sb2"):
-        first = next(st["to"] for st in d["plan"] if st["do"] == "upgrade" and st.get("id") == sub)
-        assert first == "2-0-2", (sub, first)
-    at = {st["id"]: pinner.world(pinner.model.frac_to_cell(*st["at"])) for st in places if st.get("at")}
-    assert math.dist(at["a1"], at["dr"]) <= pin_spots.buffer_range("alchemist") - 10, "the brew reaches dr with room to spare"
+# test_sunken_columns_opens_with_towers_that_see_the_route: dropped 2026-12-06 - the build opens with case 20261111_213224's purchases (tests/test_impoppable_rebuild_d_offline.py)
 
-
-def test_enchanted_glade_aces_stand_by_the_mib_village():
-    """Enchanted Glade (loss 20261112_055921): the MIB village stood on the
-    bottom-right island and both aces across the map, so their darts could
-    not pop a DDT. In its own build both Ground Zero aces are pinned inside
-    the range of v2, the village that becomes MIB, which comes after ac1.
-    The Eliminator b1 stands on the bottom lanes with route in range (losses
-    20261112_210026 and 20261112_232434: pinned by v2 at (0.099, 0.112) it
-    reached none of it); n4 is dropped."""
-    import math
-    _, d = _build("enchantedglade")
-    pinner = pin_spots.Pinner("Enchanted Glade", "impoppable")
-    at = {st["id"]: st["at"] for st in d["plan"] if st["do"] == "place" and st.get("at")}
-    order = [(st["do"], st.get("id"), st.get("to")) for st in d["plan"]]
-    assert ("upgrade", "v2", "2-3-0") in order
-    assert order.index(("place", "ac1", None)) < order.index(("place", "v2", None))
-    mib = pinner.world(pinner.model.frac_to_cell(*at["v2"]))
-    for tid in ("ac1", "ac2"):
-        tower = pinner.world(pinner.model.frac_to_cell(*at[tid]))
-        assert math.dist(tower, mib) <= pin_spots.buffer_range("village"), (tid, at[tid])
-    cover = pinner.segment_cover("bomb", pinner.model.frac_to_cell(*at["b1"]), (0.0, 1.0))
-    assert cover > 100, (at["b1"], cover)
-    assert "n4" not in at, "n4 reached no route worth its cost (sold in 20261112_232434)"
-
+# test_enchanted_glade_aces_stand_by_the_mib_village: dropped 2026-12-06 - the build opens with case 20261112_210026's purchases, without the sold b1 and n4
 
 def test_peninsula_pops_round_28_leads_from_the_water():
     """Peninsula (2026-11-12, cases 20261112_090153 and 20261112_141254):
@@ -464,26 +424,7 @@ def _board_at_start(d, rnd):
     return board
 
 
-def test_muddy_puddles_has_its_moab_answer_by_round_40():
-    """Muddy Puddles (2026-11-12, cases 20261112_154257, 20261112_174350 and
-    20261112_202137): round 40's MOAB reached the exit three times. The last
-    plan rated the round 1.14 with the towers' abilities credited and 0.55
-    without, and lost it at a blimp ratio of 0.29. Now the MOAB answer - the
-    heli hel_carry1 at 3-0-2 - and the sub sub_carry2 at 2-0-4 stand when
-    round 40 starts, and the live forecast rates that board at 1.0 or more;
-    without the two it is rated under 1.0, so the rating tells them apart."""
-    from btd6bot.forecast import RoundForecast
-    _, d = _build("muddypuddles")
-    forecast = RoundForecast("Muddy Puddles", "impoppable")
-    assert forecast._ready()
-    board = _board_at_start(d, 40)
-    assert board["hel_carry1"].tiers == (3, 0, 2) and board["sub_carry2"].tiers == (2, 0, 4),         (board["hel_carry1"].tiers, board["sub_carry2"].tiers)
-    now = forecast.margin(list(board.values()), 40)
-    assert now >= 1.0, round(now, 2)
-    without = [t for t in board.values() if t.tid not in ("hel_carry1", "sub_carry2")]
-    assert forecast.margin(without, 40) < 1.0
-    assert [st["id"] for st in d["answers"]["moab"]] == ["hel_carry1", "hel_carry1"]
-
+# test_muddy_puddles_has_its_moab_answer_by_round_40: dropped 2026-12-06 - the build opens with case 20261111_232618's purchases, which held round 40 live
 
 def test_covered_garden_buys_for_rounds_62_and_63_before_its_carry():
     """Covered Garden (2026-11-12, case 20261112_145934, round 63): the
