@@ -1,0 +1,94 @@
+# Off The Coast, CHIMPS: BTD6 Fenix's Quincy subs -> Apache Prime + Prince of
+# Darkness guide, step by step with plan_first, plus two snipers.
+#
+# Why: the owner's goal is every CHIMPS black border, Advanced maps after the
+# Intermediate ones, and Off The Coast had no CHIMPS build (docs/medal_coverage.md,
+# 2026-12-06: only chimps_ninja_sun, p=0.06, unplayed).
+#
+# Guide: BTD6 Fenix, "Off The Coast CHIMPS" (https://www.youtube.com/watch?v=hV74wqAusLI,
+# v22-24; every tower in it has only been buffed since), written round by round in
+# the description (docs/chimps_map_guides.md, Off The Coast, Strategy 1), no
+# abilities needed. Hero: Quincy (R11).
+# Core towers: Sub 2-0-3, Sniper 1-0-0 on Strong (crow's nest), Heli 5-0-2 (Apache
+# Prime), Alchemist 4-2-0, Village 2-2-0, Wizard 0-2-5 (Prince of Darkness), Dart
+# 0-2-5 (Crossbow Master), a second Alchemist 4-2-0 and a Spike Factory 3-2-0.
+#
+# Adapted, and why (each change is the plan's replay, tools/optimize_builds.replay_plan,
+# live sight, status effects on, CHIMPS cash):
+#   * spots: pinned legal and never refused on the live map (tools/pin_spots.py);
+#     the guide names only the crow's nest for the sniper;
+#   * a second sniper to 2-2-0 after the sub's 2-0-2: the guide's board had nothing
+#     for the leads of rounds 28 and 30 (0.29 and 0.25);
+#   * a Maim MOAB sniper (4-2-0) after the heli's 3-0-0, and the heli's 4-0-2 and
+#     5-0-2 earlier than the guide's rounds 59 and 88 (moved by a reorder search that
+#     kept every step whose move lowered the replay's total shortfall);
+#   * the guide's optional Quincy abilities are not pressed on purpose; the bot's
+#     ability planner presses them by itself.
+# Replay: rounds 6-100 under 1.0 25 -> 18: the guide's own opening rounds 8-18
+# (0.63-0.97; the opening is the guide's, tools/opening_rule.GUIDE), 27 0.94, 37
+# 0.89, 50-57 0.79-0.99, 95 0.43, 98 0.85, 99 0.43, 100 0.63 (the plan's last step
+# comes at round 100; MIB and Cripple MOAB were tried and do not lift 95-100).
+# tests/test_advanced_chimps_builds_offline.py.
+#
+# Status: UNTESTED, never played. Untested guide build: base_success 0.5
+# (under the 0.80 CHIMPS bar: it plays when CHIMPS_WATCH or the NEXT file names it).
+id: offthecoast_chimps
+map: Off The Coast
+hero: quincy
+starter: none         # the plan's own opening is the opener: no extra dart
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys (Executor.plan_first)
+modes: [chimps]
+planner:
+  towers: {dart: [0, 2, 5], sub: [2, 0, 3], sniper: [4, 2, 0], heli: [5, 0, 2], alchemist: [4, 2, 0], village: [2, 2, 0], wizard: [0, 2, 5], spike: [3, 2, 0]}
+  revised: "2026-12-06T18:00"
+  maps: [Off The Coast]
+  # an untested guide build: the map builds' lowest rate (tools/pin_spots.UNTESTED_SUCCESS)
+  base_success: {chimps: 0.5}
+plan:
+  - {do: place, id: x1, kind: dart, role: dps, at: [0.142, 0.487]}   # R6 the guide's dart, inside the first bend
+  - {do: place, id: sb1, kind: sub, role: dps, at: [0.184, 0.538]}   # R6 the guide's sub, in the left bay
+  - {do: upgrade, id: sb1, to: 0-0-1}   # R8
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.697, 0.487]}   # R11 Quincy
+  - {do: upgrade, id: sb1, to: 2-0-1}
+  - {do: upgrade, id: sb1, to: 2-0-2}
+  - {do: place, id: s3, kind: sniper, role: dps, target: strong, at: [0.366, 0.078]}   # added: a second sniper for round 28's and 30's leads (0.29/0.25 without it)
+  - {do: upgrade, id: s3, to: 2-2-0}   # Full Metal Jacket, Night Vision, Shrapnel
+  - {do: upgrade, id: sb1, to: 2-0-3}
+  - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.323, 0.078]}   # the guide's crow's-nest sniper, on Strong
+  - {do: upgrade, id: s1, to: 1-0-0}
+  - {do: place, id: h1, kind: heli, role: dps, at: [0.216, 0.249]}   # the guide's heli (Pursuit from 2-x-x, set by the executor)
+  - {do: upgrade, id: h1, to: 2-0-0}
+  - {do: upgrade, id: h1, to: 3-0-0}
+  - {do: place, id: s2, kind: sniper, role: dps, target: strong, at: [0.409, 0.078]}   # added: a Maim MOAB sniper for rounds 54-58 and 80-88
+  - {do: upgrade, id: s2, to: 4-2-0}   # Maim MOAB
+  - {do: upgrade, id: h1, to: 3-0-2}
+  - {do: place, id: a1, kind: alchemist, role: support, near: [h1], at: [0.163, 0.3]}
+  - {do: upgrade, id: h1, to: 4-0-2}   # Comanche Defense, earlier than the guide's R59
+  - {do: upgrade, id: a1, to: 3-0-0}
+  - {do: upgrade, id: a1, to: 3-2-0}
+  - {do: place, id: v1, kind: village, role: support, near: [h1, a1], at: [0.12, 0.266]}
+  - {do: upgrade, id: v1, to: 0-2-0}
+  - {do: upgrade, id: v1, to: 2-2-0}
+  - {do: upgrade, id: h1, to: 5-0-2}   # Apache Prime, earlier than the guide's R88
+  - {do: upgrade, id: a1, to: 4-2-0}
+  - {do: place, id: w1, kind: wizard, role: dps, near: [v1], at: [0.077, 0.368]}
+  - {do: upgrade, id: w1, to: 0-2-4}
+  - {do: upgrade, id: w1, to: 0-2-5}   # Prince of Darkness: camo DDTs (round 90 1.16)
+  - {do: upgrade, id: x1, to: 0-2-4}
+  - {do: upgrade, id: x1, to: 0-2-5}   # Crossbow Master
+  - {do: place, id: a2, kind: alchemist, role: support, near: [x1], at: [0.248, 0.402]}
+  - {do: upgrade, id: a2, to: 4-2-0}
+  - {do: place, id: p1, kind: spike, role: dps, at: [0.484, 0.232]}
+  - {do: upgrade, id: p1, to: 3-2-0}   # the guide's R98 spike factory
+answers:
+  camo: [{do: upgrade, id: s3, to: 2-2-0}]
+  lead: [{do: upgrade, id: s3, to: 2-2-0}]
+  ceramic: [{do: upgrade, id: h1, to: 3-0-0}]
+  moab: [{do: upgrade, id: h1, to: 3-0-2}]
+  camo_ceramic: [{do: upgrade, id: v1, to: 0-2-0}]
+  camo_lead: [{do: upgrade, id: v1, to: 0-2-0}]
+  bfb: [{do: upgrade, id: h1, to: 4-0-2}]
+  rush: [{do: upgrade, id: h1, to: 4-0-2}]
+  zomg: [{do: upgrade, id: h1, to: 5-0-2}]
+  ddt: [{do: upgrade, id: w1, to: 0-2-5}]
+  bad: [{do: upgrade, id: s2, to: 4-2-0}, {do: upgrade, id: h1, to: 5-0-2}]
