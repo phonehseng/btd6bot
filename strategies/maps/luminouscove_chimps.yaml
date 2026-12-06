@@ -68,6 +68,24 @@
 # 2.48 on round 8 and 3.22 on round 6 - it credits the boat's four pierce in
 # full against a thin line of bloons (docs/backlog.md 107).
 #
+# Opening, 2026-12-06. The guide's dart + boat lost round 8 in both games
+# here (2026-11-12 16:02 and 16:40; rated 2.48 - the model over-credits a
+# boat's pierce, backlog 107), no Luminous Cove opening is proven, so the
+# opening must meet tools/opening_rule's model rule: corrected 1.0 or more on
+# rounds 6-10 on both lanes, with no boat in it. A search over every
+# affordable round-6 board, then a beam search behind the best ones, found:
+# a skywarden on the bottom path and a sub in the heart pond at round 6, a
+# skywarden and a second sub by round 9, a third skywarden at round 10, on
+# cells clear of the guide's glue, village, druid and sniper (so the
+# village still covers the dart, the druid and the sniper) - raw 1.74 / 1.98
+# / 1.72 / 1.72 / 1.79 on the worse lane (corrected 1.03). The guide's dart,
+# boat and Brickell follow (rounds 11-18). The alchemist moves off the
+# second skywarden's cell, and the Aircraft Carrier comes before the
+# village. Rounds 6-100 under 1.0: 5 -> 5 (33 0.80, 95 0.58, 97 0.99, 98
+# 0.76, 99 0.51; the old opening rated rounds 6-10 2.0-3.3 - the board that
+# lost round 8 twice).
+# UNPROVEN: the next game is a learning game.
+#
 # Status: UNTESTED with these spots. Untested guide build: base_success 0.5,
 # like the Beginner guide builds before their first games (under the 0.80
 # CHIMPS bar: it plays when the NEXT file names it with "!force").
@@ -79,13 +97,21 @@ starter: none         # the guide's own opening is the opener: no extra dart (20
 plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys (Executor.plan_first)
 modes: [chimps]
 planner:
-  towers: {dart: [2, 0, 5], buccaneer: [5, 2, 0], glue: [0, 2, 4], village: [4, 2, 0], druid: [1, 5, 0], alchemist: [4, 2, 0], sniper: [5, 0, 2]}
+  towers: {skywarden: [0, 0, 0], sub: [0, 0, 0], dart: [2, 0, 5], buccaneer: [5, 2, 0], glue: [0, 2, 4], village: [4, 2, 0], druid: [1, 5, 0], alchemist: [4, 2, 0], sniper: [5, 0, 2]}
   revised: "2026-11-12T12:00"
   maps: [Luminous Cove]
   # an untested guide build: the map builds' lowest rate, as the Beginner CHIMPS
   # guide builds had before their first games (tools/pin_spots.UNTESTED_SUCCESS)
   base_success: {chimps: 0.5}
 plan:
+  # The opening, 2026-12-06: no proven Luminous Cove opening, and the guide's dart + boat lost
+  # round 8 twice (tools/opening_rule GUIDE_LOST; backlog 107), so it meets the model rule
+  # (see "Opening, 2026-12-06"). The guide's dart and boat follow it.
+  - {do: place, id: sk1, kind: skywarden, role: dps, at: [0.27, 0.794]}           # R6 the bottom path, both lanes
+  - {do: place, id: sb1, kind: sub, role: dps, at: [0.441, 0.538]}                # R6 the heart pond
+  - {do: place, id: sk2, kind: skywarden, role: dps, at: [0.601, 0.794]}          # R7
+  - {do: place, id: sb2, kind: sub, role: dps, at: [0.484, 0.521]}                # R9 the heart pond, beside the first
+  - {do: place, id: sk3, kind: skywarden, role: dps, at: [0.281, 0.845]}          # R10 the bottom path, left (clear of the glue, the village and the druid)
   - {do: place, id: x1, kind: dart, role: dps, at: [0.184, 0.734]}              # R6 dart closer to the darker bottom path: the left strip's top, both lanes in range
   - {do: place, id: b1, kind: buccaneer, role: dps, at: [0.43, 0.47]}           # R6 the heart pond: both lanes
   - {do: upgrade, id: b1, to: 1-0-0}                                            # R7
@@ -96,19 +122,19 @@ plan:
   - {do: upgrade, id: b1, to: 2-2-0}                                            # R23 Hot Shot: lead
   - {do: upgrade, id: x1, to: 2-0-4}                                            # R29 Sharp Shooter
   - {do: upgrade, id: b1, to: 3-2-0}                                            # R35 Destroyer
-  - {do: place, id: g1, kind: glue, role: dps, at: [0.131, 0.777]}              # R35 glue as high into the corner as possible
+  - {do: place, id: g1, kind: glue, role: dps, at: [0.131, 0.777]}                # R35 glue as high into the corner as possible
+  - {do: upgrade, id: b1, to: 4-2-0}                                            # Aircraft Carrier, before the village (2026-12-06: round 47 with the opening's cost)
   - {do: place, id: v1, kind: village, role: support, near: [g1, x1], at: [0.131, 0.854]}  # before R40, next to the glue, covering the dart (33 units away, range 40)
   - {do: upgrade, id: v1, to: 1-2-0}                                            # Radar Scanner
   - {do: upgrade, id: v1, to: 2-2-0}                                            # R40 Jungle Drums
-  - {do: upgrade, id: b1, to: 4-2-0}                                            # R48 Aircraft Carrier
-  - {do: place, id: d1, kind: druid, role: dps, at: [0.094, 0.794]}             # R48, in the Radar's reach: round 53's camo leads are its to pop
+  - {do: place, id: d1, kind: druid, role: dps, at: [0.094, 0.794]}               # R48, in the Radar's reach: round 53's camo leads are its to pop
   - {do: upgrade, id: d1, to: 1-3-0}                                            # R48 (R49's 1-4-0 is an income tier the bot skips)
   - {do: upgrade, id: d1, to: 1-5-0}                                            # R71 Spirit of the Forest
   - {do: place, id: s1, kind: sniper, role: dps, target: strong, near: [v1], at: [0.227, 0.93]}  # the guide's R94 sniper, placed early in the Radar's reach (see above)
   - {do: upgrade, id: s1, to: 1-0-0}                                            # Full Metal Jacket: with the Radar, round 90's DDTs
   - {do: upgrade, id: b1, to: 5-2-0}                                            # R81 Carrier Flagship
   - {do: upgrade, id: x1, to: 2-0-5}                                            # R85 Crossbow Master
-  - {do: place, id: a1, kind: alchemist, role: support, near: [b1], at: [0.601, 0.794]}  # R88 next to the boat
+  - {do: place, id: a1, kind: alchemist, role: support, near: [b1], at: [0.59, 0.845]}  # R88 by the boat (re-pinned 2026-12-06: its cell is the second skywarden's)
   - {do: upgrade, id: a1, to: 4-2-0}                                            # R88 Stronger Stimulant
   - {do: upgrade, id: s1, to: 4-0-2}                                            # R94 Maim MOAB
   - {do: upgrade, id: s1, to: 5-0-2}                                            # added: Cripple MOAB, round 100's BAD (see above)

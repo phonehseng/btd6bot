@@ -102,10 +102,6 @@ REVIVED = {"springspring_chimps", "lostcrevasse_chimps", "rake_chimps"}
 # builds whose opening does not meet tools/opening_rule yet, with what it
 # needs (the openings of other sessions' builds; test_every_opening_meets_the_opening_rule)
 OPENING_KNOWN = {
-    "luminouscove_chimps": "the guide's dart + boat lost round 8 twice (rated 2.48, backlog 107): needs a "
-                           "proven opening or 107 fixed",
-    "bloonariusprime_chimps": "the search's druid and glue before the guide's second dart, sub and third dart",
-    "balance_chimps": "the search's druid, dart and tack before the guide's Sauda",
     "encrypted_chimps": "no written guide and no proven opening; the best searched opening (skywardens and a "
                         "druid round the crypt) rates round 9 at 0.97 corrected: a learning game (2026-12-06)",
 }

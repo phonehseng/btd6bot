@@ -55,6 +55,20 @@
 # rates map-wide towers): 40 0.38, 63 1.58, 76 1.22, 81 0.83, 90 0.06, 95
 # 0.06, 98 1.31, 100 0.06.
 #
+# Checked 2026-12-06 (no game played yet). The opening is the guide's
+# (tools/opening_rule: "guide"; the model rates rounds 6-10 at 0.46-0.81,
+# which the rule does not ask). The late game is the weak part: replayed with
+# live sight and status effects on, 28 rounds of 30-100 under 1.0, with 78,
+# 90, 93, 95, 99 and 100 at 0.06-0.18. The village stood 0.58 of the screen
+# above the ace (0.045, 0.249 against 0.045, 0.828), so its Radar never lent
+# the ace camo; no legal village cell reaches the ace's strip. Moved to the
+# legal cell nearest the ace (0.045, 0.419): 28 -> 24 rounds under 1.0 (51
+# 0.49 -> 1.08, 56 0.41 -> 0.86, 62 0.50 -> 1.09, 67 0.25 -> 0.65, 74 0.40 ->
+# 0.84). Not fixed: 78 (0.22) and the camo DDT/BAD rounds 90-100 (0.06-0.19).
+# MIB, a Maim MOAB second sniper and a Full Metal Jacket sniper were each
+# tried and lift none of them over 0.3: this map needs a different late core
+# (a camo DDT answer that stands where the panes allow) before it can be won.
+#
 # Status: UNTESTED, never played. Untested guide build: base_success 0.5,
 # like the Beginner guide builds before their first games (under the 0.80
 # CHIMPS bar: it plays when the NEXT file names it with "!force").
@@ -84,7 +98,7 @@ plan:
   - {do: upgrade, id: s1, to: 0-2-1}                                            # R26
   - {do: upgrade, id: d1, to: 1-3-0}                                            # R27 Hard Thorns: lead
   - {do: upgrade, id: s1, to: 0-2-2}                                            # R30
-  - {do: place, id: v1, kind: village, role: support, near: [hero], at: [0.045, 0.249]}  # R32 above Rosalia
+  - {do: place, id: v1, kind: village, role: support, near: [hero], at: [0.045, 0.419]}  # R32 below Rosalia, toward the ace (2026-12-06: its Radar and Drums reach more of the board)
   - {do: place, id: ac1, kind: ace, role: dps, at: [0.045, 0.828]}              # R33 above the village (pinned first: the open strips hold one ace)
   - {do: upgrade, id: ac1, to: 0-0-2}                                           # R34-35
   - {do: upgrade, id: ac1, to: 0-0-3}                                           # R37

@@ -70,28 +70,43 @@
 #   tools/simulate_threats: plan 25/25, no threat gaps; plan_timeline: the
 #   last step by round 95.
 #
+# Opening, 2026-12-06 (no game played yet). The opening search's druid, dart
+# and tack did not meet tools/opening_rule (corrected 0.60 at round 10), and
+# the guide's (Sauda alone at round 6, the tack later) is the board that lost
+# round 6 twice on Lost Crevasse. A search over every affordable round-6
+# board and a beam search behind the best found: a druid right of the loop
+# and a skywarden in its middle at round 6 ($650), a second druid beside
+# the first at round 7 - raw 2.57 / 2.54 / 1.70 / 1.81 / 2.07 on rounds 6-10,
+# corrected 1.02 (the old opening 2.16 / 2.35 / 1.61 / 1.03 / 1.00). The
+# second druid's cell is clear of the sniper's and over the executor's reach
+# floor. No starter is added (two towers stand at round 6), and Sauda no
+# longer opens alone (hero_opens dropped).
+# The middle and late game are unchanged and weak in the replay: 54 rounds
+# of 34-100 under 1.0, the worst 0.2-0.4 in rounds 60-75. Every guide here
+# puts the tack in the centre of the loop, which the live map refuses (the
+# best legal tack cells are at the left edge); this build needs a different
+# core, or the centre's placement data fixed, before its late game can hold.
+#
 # Status: UNTESTED, never played. Untested guide build: base_success 0.5,
 # like the Beginner guide builds before their first games (under the 0.80
 # CHIMPS bar: it plays when the NEXT file names it with "!force").
 id: balance_chimps
 map: Balance
 hero: sauda
-hero_opens: true      # the hero alone holds the opening (Executor.defended)
-# starter: kept (2026-11-12 17:45): this guide can afford one damage tower at
-# round 6, and Ancient Portal CHIMPS lost round 6 in 9 s with its sub alone
-# once `starter: none` was set; the generic starter is that second tower.
+starter: none         # the plan's own druid and skywarden open (2026-12-06, see "Opening, 2026-12-06")
 plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys (Executor.plan_first)
 modes: [chimps]
 planner:
-  towers: {tack: [5, 0, 2], village: [2, 2, 0], druid: [0, 0, 0], dart: [0, 0, 0], spike: [0, 0, 0], ice: [5, 2, 0], alchemist: [4, 2, 0], sniper: [5, 1, 0]}
+  towers: {tack: [5, 0, 2], village: [2, 2, 0], druid: [0, 0, 0], skywarden: [0, 0, 0], spike: [0, 0, 0], ice: [5, 2, 0], alchemist: [4, 2, 0], sniper: [5, 1, 0]}
   revised: "2026-11-13T04:00"   # hardened (see "Hardened")
   maps: [Balance]
   # an untested guide build: the map builds' lowest rate, as the Beginner CHIMPS
   # guide builds had before their first games (tools/pin_spots.UNTESTED_SUCCESS)
   base_success: {chimps: 0.5}
 plan:
-  - {do: place, id: dr1, kind: druid, role: dps, at: [0.088, 0.419]}              # opening search 2026-11-12 (moved from 0.772, 0.453: hardening)
-  - {do: place, id: da1, kind: dart, role: dps, at: [0.505, 0.521]}               # opening search 2026-11-12
+  - {do: place, id: dr1, kind: druid, role: dps, at: [0.772, 0.453]}             # R6 right of the loop (2026-12-06, "Opening, 2026-12-06")
+  - {do: place, id: sk1, kind: skywarden, role: dps, at: [0.505, 0.521]}          # R6 the loop's middle (the dart's old cell)
+  - {do: place, id: dr2, kind: druid, role: dps, at: [0.815, 0.453]}             # R7 right of the loop, beside the first
   - {do: place, id: t1, kind: tack, role: dps, at: [0.067, 0.47]}                 # opening search 2026-11-12
   - {do: place, id: sp1, kind: spike, role: dps, at: [0.099, 0.641]}              # opening search 2026-11-12 (moved from 0.088, 0.658: hardening)
   - {do: place, id: hero, kind: hero, role: dps, at: [0.772, 0.589]}              # opening search 2026-11-12
