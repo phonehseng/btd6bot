@@ -676,7 +676,15 @@ class Match:
         boat has Faster Shooting from round 7's start and Double Shot from
         round 9's start."""
         strat = getattr(self.ex, "strat", None)
-        return isinstance(strat, dict) and strat.get("starter") == "none"
+        if not isinstance(strat, dict):
+            return False
+        # A build that caps the towers it may buy (2TC: two, ever) has an
+        # exact tower list: a starter would take one of its purchases, and
+        # its own second tower would then never be placed.
+        cons = strat.get("constraints") or {}
+        if cons.get("max_towers_purchased") is not None or cons.get("max_towers_on_screen") is not None:
+            return True
+        return strat.get("starter") == "none"
 
     def _opener_reserve(self):
         """Cash the plan must leave untouched before the first Play of a
