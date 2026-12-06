@@ -1,0 +1,58 @@
+# Achievement 'Golden Ticket' (hidden, reward: Small Monkeys mode): click the
+# eight hidden Monkey Loompas of Candy Falls in the song's order before the
+# first round (btd6bot/goldenticket.py has the order and the safety checks).
+#
+# The game is a plain Candy Falls Easy win: the plan is candyfalls_easy's,
+# unchanged (`extends`), so the planner judges it as that map's own proven
+# build. Candy Falls Easy is beaten on the main account, so it plays as an
+# achievement replay (planner tier ACH; the card is hidden, so the catalog
+# entry needs `assume_open`). One win is enough: the clicks happen before
+# round 1 and the game unlocks the achievement on the eighth click.
+#
+# Bot-ready only once data/golden_ticket.json is confirmed by the owner
+# (goldenticket.readiness_problems); until then ach_golden_ticket_capture
+# plays instead and only takes a picture.
+id: ach_golden_ticket
+achievement: Golden Ticket
+pre_round: {routine: golden_ticket}
+map: Candy Falls
+extends: candyfalls_easy
+hero: quincy
+modes: [easy]
+xp_target: desperado
+constraints:
+  wins_needed: 1
+planner:
+  towers: {tack: [2, 0, 3], desperado: [4, 2, 0], bomb: [0, 3, 3], dart: [2, 0, 3]}
+  base_success: {easy: 0.85}
+plan:
+  - {do: place, id: t1, kind: tack, role: dps, at: [0.142, 0.845]}   # inside the first S-bend, bottom left
+  - {do: upgrade, id: t1, to: 2-0-2}
+  - {do: place, id: t2, kind: tack, role: dps, at: [0.184, 0.351]}   # inside the top-left loop
+  - {do: upgrade, id: t2, to: 2-0-2}
+  - {do: place, id: d1, kind: desperado, role: dps, target: strong, at: [0.590, 0.589]}   # east lawn: a third of the route
+  - {do: upgrade, id: d1, to: 2-2-0}   # Eagle Eye: camo
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.290, 0.620]}   # Quincy on the west lawn
+  - {do: place, id: b1, kind: bomb, role: dps, at: [0.665, 0.777]}   # south of the bottom-right loop
+  - {do: upgrade, id: b1, to: 0-2-2}   # leads in crowds
+  - {do: upgrade, id: t1, to: 2-0-3}   # Tack Sprayer
+  - {do: upgrade, id: t2, to: 2-0-3}   # Tack Sprayer
+  - {do: place, id: d2, kind: desperado, role: dps, target: strong, at: [0.227, 0.504]}   # west lawn
+  - {do: upgrade, id: d2, to: 2-2-0}
+  - {do: upgrade, id: d1, to: 3-2-0}   # Big Iron: pops lead
+  - {do: upgrade, id: d2, to: 3-2-0}
+  - {do: place, id: dt1, kind: dart, role: dps, at: [0.633, 0.555]}   # east lawn
+  - {do: upgrade, id: dt1, to: 2-0-3}   # Crossbow with Enhanced Eyesight: the round-37 camo whites
+  - {do: upgrade, id: b1, to: 0-3-2}   # MOAB Mauler: the round-40 MOAB
+  - {do: place, id: b2, kind: bomb, role: dps, at: [0.184, 0.521]}   # west lawn
+  - {do: upgrade, id: b2, to: 0-2-3}   # Cluster Bombs: leads at rounds 37-39
+  - {do: place, id: d3, kind: desperado, role: dps, target: strong, at: [0.195, 0.692]}   # west lawn, south
+  - {do: upgrade, id: d3, to: 3-2-0}
+fill:
+  - {do: upgrade, id: d1, to: 4-2-0}   # Twin Sixes once the plan is done (Double Cash pays for it)
+  - {do: upgrade, id: d2, to: 4-2-0}
+  - {do: upgrade, kind: desperado, to: 3-2-0}   # surplus desperados (xp_target) stop at Big Iron
+answers:
+  camo: [{do: upgrade, id: d1, to: 2-2-0}]
+  lead: [{do: upgrade, id: b1, to: 0-2-2}]
+  moab: [{do: upgrade, id: b1, to: 0-3-2}]

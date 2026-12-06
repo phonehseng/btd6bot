@@ -15,6 +15,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from btd6bot import goldenticket as GT  # noqa: E402
 from btd6bot import strategy as S  # noqa: E402
 from btd6bot import towers as T  # noqa: E402
 from btd6bot.account import AccountState  # noqa: E402
@@ -28,6 +29,9 @@ READY = {
     "ach_not_lacking_critical_information", "ach_role_reverser", "ach_so_spiiicey_ninja_kiwi",
     "ach_unsung_monkeys", "ach_war_monkeys", "ach_world_league_training",
 }
+# The Golden Ticket: the capture game while data/golden_ticket.json is
+# unconfirmed, the clicking build once the owner has confirmed the points.
+READY.add("ach_golden_ticket" if GT.calibrated(GT.load_calibration()) else "ach_golden_ticket_capture")
 SAFETY = {"ach_living_on_the_edge", "ach_snap_of_your_fingers"}
 
 
@@ -126,7 +130,7 @@ def test_all_achievement_yamls_load():
     files = sorted(S.ACH_DIR.rglob("*.yaml"))
     strats = S.load_all()
     ach = {sid: s for sid, s in strats.items() if s.get("achievement")}
-    assert len(files) == 25 and len(ach) == len(files), (len(files), len(ach))
+    assert len(files) == 27 and len(ach) == len(files), (len(files), len(ach))
     top = {f.stem for f in S.STRAT_DIR.glob("*.yaml")}
     assert not (top & set(ach)), "achievement ids collide with general strategies"
     for sid, s in ach.items():

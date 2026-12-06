@@ -841,6 +841,7 @@ class Match:
             # on fast forward; give every game about 45 s per round, at least an hour
             rounds = self.ex.rules.get("end_round", 80) - self.ex.rules.get("start_round", 1) + 1
             max_minutes = max(60, 0.75 * rounds)
+        self._pre_round()
         if not self.setup():
             raise RuntimeError(f"{NO_DEFENCE_ERROR} - refusing to start the round "
                                f"(cash read {getattr(self, '_setup_cash', None)}, "
@@ -1265,6 +1266,27 @@ class Match:
             cx, cy = self.m.frac_to_cell(fx, fy)
             self.ex._block(cx, cy, 3)
             log.info("achievement: cells round %d,%d kept from the plan (an Insta / placed Power)", cx, cy)
+
+    def _pre_round(self):
+        """A build's `pre_round:` routine, before the opening build: no
+        tower is on the map yet, so clicks on the scenery select nothing.
+        Only the Golden Ticket's Candy Falls click sequence exists
+        (goldenticket.py). Any failure is logged and the game goes on."""
+        spec = (getattr(self.ex, "strat", None) or {}).get("pre_round")
+        if not spec:
+            return
+        try:
+            from . import goldenticket
+            if spec.get("routine") != goldenticket.ROUTINE:
+                log.warning("unknown pre_round routine %r - skipped", spec)
+                return
+            self.stats["pre_round"] = goldenticket.run_pre_round(spec, self.g, self.menus, self.m)
+        except Exception:
+            log.exception("pre_round routine failed - carrying on")
+            try:
+                self.g.close_panels()
+            except Exception:
+                pass
 
     def _hold_round(self, rnd, cash):
         """Keep the next round from starting while it brings a bloon the defence
