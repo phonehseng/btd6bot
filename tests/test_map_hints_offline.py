@@ -296,7 +296,14 @@ def test_map_strategies_usable_and_covered():
 # r1 (0.43, 0.496): the dart x3 was placed on that very cell in the CHIMPS
 # game of 2026-11-13 11:06 (case 20261113_110931, game.log "placed x3 (dart)
 # at 0.430,0.496"); the boomerang has the same small footprint as a dart.
-GAME_ACCEPTED = {"ravine_magic_only": {"nM"}, "bazaar_chimps": {"r1"}}
+# Encrypted's sk1 (0.43, 0.419), a skywarden (footprint 6, a dart's) on the
+# crypt's centre octagon: the painted bloon lanes on both sides leave the
+# geometry one cell column there, but the game took the spike factory sp1 on
+# that cell in both Encrypted Impoppable games of 2026-12-02 (bot.log 02:42
+# and 05:02, "placed sp1 (spike) at 0.430,0.411 / 0.430,0.419", journals
+# 20261202_022812 and 20261202_043010, the second won) and darts five times
+# (the live map's spot_stats); the live map keeps the cell for small towers.
+GAME_ACCEPTED = {"ravine_magic_only": {"nM"}, "bazaar_chimps": {"r1"}, "encrypted_chimps": {"sk1"}}
 
 
 def test_map_strategy_spots_are_legal():
