@@ -26,8 +26,8 @@ Variants: --set dps_model.NAME=VALUE (repeatable) switches a model setting
 before rating (e.g. --set dps_model.PURSUIT_RATING=True); results are cached
 per variant under ~/.btd6bot_cache/calibration, so a variant re-rates only once.
 
-Run: python tools/late_calibration.py [--set M.NAME=VALUE ...] [--workers N] [--kinds]
-     [--held-per-band N] [--bands late|all]
+Run: python tools/late_calibration.py [--set M.NAME=VALUE ...] [--affects KIND ...] [--workers N]
+     [--kinds] [--held-per-band N] [--bands late|all]
 """
 from __future__ import annotations
 
@@ -155,8 +155,23 @@ def sample(rows, held_per_band, bands):
     return keep
 
 
+def _code_version():
+    """The committed tree of btd6bot/ (git), so ratings cached under one
+    model are never read back under another; with uncommitted changes in
+    btd6bot/ the cache is not trusted at all (a fresh key every run)."""
+    try:
+        tree = subprocess.run(["git", "rev-parse", "HEAD:btd6bot"], cwd=ROOT, capture_output=True,
+                              text=True, check=True).stdout.strip()
+        dirty = subprocess.run(["git", "status", "--porcelain", "btd6bot"], cwd=ROOT, capture_output=True,
+                               text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
+    return tree[:10] + (f"-dirty{random.random():.6f}" if dirty else "")
+
+
 def _variant_key(settings):
-    return hashlib.sha1(json.dumps(sorted(settings)).encode()).hexdigest()[:10] if settings else "base"
+    """The cache file name of a variant: the model's code version and the settings."""
+    return hashlib.sha1(json.dumps([_code_version(), sorted(settings)]).encode()).hexdigest()[:12]
 
 
 def _row_key(r):
@@ -325,6 +340,10 @@ def main(argv=None):
     ap.add_argument("--held-per-band", type=int, default=400)
     ap.add_argument("--bands", choices=("late", "all"), default="all")
     ap.add_argument("--kinds", action="store_true")
+    ap.add_argument("--resample", action="store_true", help="draw a new sample of rounds (see the sample file)")
+    ap.add_argument("--affects", action="append", default=[],
+                    help="a tower kind the variant changes: only boards with one are re-rated, the rest "
+                         "keep the base ratings (identical by construction)")
     args = ap.parse_args(argv)
     import ast
     settings = []
@@ -337,11 +356,27 @@ def main(argv=None):
     for r in rows:
         if not r["leaked"] and band_of(r["rnd"]):
             held_total[(r["mode"], band_of(r["rnd"]))] += 1
-    picked = sample(rows, args.held_per_band, bands)
+    # The live bot keeps writing journals: the rounds rated are frozen in a
+    # sample file on the first run, so every variant is measured on the same
+    # rounds (--resample starts a new one).
+    frozen = CACHE / f"sample_{args.bands}_{args.held_per_band}.json"
+    if frozen.exists() and not args.resample:
+        keys = set(json.loads(frozen.read_text()))
+        picked = [r for r in rows if _row_key(r) in keys]
+    else:
+        picked = sample(rows, args.held_per_band, bands)
+        CACHE.mkdir(parents=True, exist_ok=True)
+        frozen.write_text(json.dumps(sorted(_row_key(r) for r in picked)))
     print(f"{len(rows)} rounds in {len({r['journal'] for r in rows})} games; rating {len(picked)} "
           f"({sum(r['leaked'] for r in picked)} leaked), variant {_variant_key(settings)} {settings}",
           file=sys.stderr, flush=True)
-    margins = rate(picked, settings, args.workers)
+    if args.affects and settings:
+        hit = [r for r in picked if any(t[1] in args.affects for t in r["board"])]
+        print(f"re-rating the {len(hit)} boards with {args.affects}; the rest from the base",
+              file=sys.stderr, flush=True)
+        margins = {**rate(picked, [], args.workers), **rate(hit, settings, args.workers)}
+    else:
+        margins = rate(picked, settings, args.workers)
     print("\n".join(table(picked, margins, held_total)))
     if args.kinds:
         slope, fit = kind_fit(picked, margins)
