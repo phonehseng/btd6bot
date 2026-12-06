@@ -56,12 +56,15 @@ CAPS = {"mm": MM_PER_DAY, "purchases": PURCHASES_PER_DAY, "clicks": CLICKS_PER_D
 
 # Card names, as in data/achievements.json
 POWER_CARDS = ("You've Got the Power", "Power User", "Empowered")
+POWER_USER_CARD = "Power User"
+EMPOWERED_CARD = "Empowered"
 INSTA_CARDS = ("Insta Century", "Instant Gratification")
 T5_INSTA_CARD = "Instant Gratification"
 SKIN_CARD = "Lookin fab"
 FIRST_STEPS_CARD = "First Steps"
 
 WANTED_STATUSES = ("progress", "unknown")
+FINISHED_STATUSES = ("complete", "collect")
 
 # Words of real-money offers and shops: never clicked, even when an
 # allow-list names them (the allow-lists never do).
@@ -91,6 +94,24 @@ def wanted(names, statuses=None):
     """The names among `names` whose card is wanted (read, not finished)."""
     statuses = card_statuses() if statuses is None else statuses
     return [n for n in names if statuses.get(n) in WANTED_STATUSES]
+
+
+def power_cards_wanted(statuses=None):
+    """The Power cards worth a Power use: wanted() plus Empowered (100 uses)
+    while Power User (25 uses) is still in progress or Empowered was not
+    read at all.
+
+    The scan of 2026-12-05 read Power User at 36 % and did not read
+    Empowered: by wanted()'s rule (an unread card is a finished one) it
+    dropped out, although Empowered cannot be finished before Power User.
+    So for this chain an unread Empowered counts as wanted; only a card the
+    scan read as finished ("complete" / "collect") is left out."""
+    statuses = card_statuses() if statuses is None else statuses
+    out = wanted(POWER_CARDS, statuses)
+    if EMPOWERED_CARD not in out and statuses.get(EMPOWERED_CARD) not in FINISHED_STATUSES:
+        if statuses.get(POWER_USER_CARD) in WANTED_STATUSES or statuses.get(EMPOWERED_CARD) is None:
+            out.append(EMPOWERED_CARD)
+    return out
 
 
 # -- click allow-list ----------------------------------------------------------------

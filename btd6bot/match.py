@@ -1245,15 +1245,26 @@ class Match:
             if phase == "round":
                 res = self.extras.run(self.g, self.menus, self.m, self._exclude(), phase="round")
                 self.stats["achievement_powers_in_round"] = res
-                return
-            res = self.extras.run(self.g, self.menus, self.m, self._exclude())
-            self.stats["achievement_extras"] = res
+            else:
+                res = self.extras.run(self.g, self.menus, self.m, self._exclude())
+                self.stats["achievement_extras"] = res
+            self._block_extras(res)
         except Exception:
             log.exception("achievement: powers/instas failed - carrying on")
             try:
                 self.g.close_panels()
             except Exception:
                 pass
+
+    def _block_extras(self, res):
+        """An Insta or a placed Power stands where powers.InGameExtras put it
+        (res["placed_at"], window fractions) but is no tower of the plan's:
+        keep the plan's towers off those cells for this game (Executor._block,
+        the footprint radius it uses for its own towers)."""
+        for fx, fy in (res or {}).get("placed_at") or ():
+            cx, cy = self.m.frac_to_cell(fx, fy)
+            self.ex._block(cx, cy, 3)
+            log.info("achievement: cells round %d,%d kept from the plan (an Insta / placed Power)", cx, cy)
 
     def _hold_round(self, rnd, cash):
         """Keep the next round from starting while it brings a bloon the defence

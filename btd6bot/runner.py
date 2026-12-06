@@ -1348,8 +1348,9 @@ class Bot:
         dps_model.STATUS_RATING = dps_model.live_status_rating(plan.mode_key)
         ex = Executor(g, model, strat, plan.mode_key, self.account)
         g.on_hero = lambda hid: setattr(self.account, "selected_hero", hid)
-        # Powers / Instas for their achievements, once before round 1 of a
-        # sure Easy/Medium game while a card wants them (powers.plan_extras)
+        # Powers / Instas for their achievements while a card wants them:
+        # Instas before round 1, Powers in an early round, in every mode
+        # that allows Powers (powers.plan_extras)
         try:
             from . import powers
             extras = powers.plan_extras(plan, strat, self.uid or current_path().stem)
