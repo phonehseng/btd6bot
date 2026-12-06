@@ -3,6 +3,7 @@ import logging
 import time
 
 from . import clicktime as CT
+from . import freeplay as FP
 from . import hudstate
 from . import journal
 from . import status
@@ -869,9 +870,25 @@ class Match:
         cash = None
         t_pass = time.time()
         try:
-            return self._play_loop(max_minutes, last_round, t_hud, t_ability, cash, t_pass)
+            while True:
+                try:
+                    return self._play_loop(max_minutes, last_round, t_hud, t_ability, cash, t_pass)
+                except FP.Continue:
+                    # the Victory screen led into freeplay (_finish): play on,
+                    # the time limit stretched by the freeplay's own (the
+                    # freeplay leaves by itself when that is up)
+                    last_round = self.g.round() or last_round
+                    max_minutes += float(self._freeplay().opts.get("max_minutes", 60)) + 5
+                    t_pass = time.time()
         finally:
             LoopBeat.stop()
+
+    def _freeplay(self):
+        """The match's freeplay.Freeplay, or None when the strategy does not
+        ask for freeplay (every normal build): made on first use."""
+        if not hasattr(self, "_fp"):
+            self._fp = FP.Freeplay.for_strategy(getattr(self.ex, "strat", None))
+        return self._fp
 
     def _mark(self, phase, now=None):
         """Note which phase of the play loop starts now (LoopBeat), and keep
@@ -1040,6 +1057,9 @@ class Match:
                 self._follow_round_end(last_round)
                 self._follow_platforms(last_round)
                 bought = self.ex.tick(cash, last_round, lives_dropped=dropped)
+                fp = self._freeplay()
+                if fp is not None and fp.should_leave(self.ex, self._lives.confirmed):
+                    return self._finish(fp.leave(self.g, self.menus), last_round)
                 if getattr(self.g, "unconfirmed_streak", 0) >= 2 or self.g.screen_lost:
                     # Placements that leave no tower are clicks landing on
                     # something else - an end screen or a popup over the game
@@ -2259,6 +2279,11 @@ class Match:
         return True
 
     def _finish(self, outcome, rnd):
+        fp = self._freeplay()
+        if fp is not None:
+            if outcome == "victory" and fp.turn(self.g, self.menus, self.ex, self._lives.confirmed):
+                raise FP.Continue()
+            outcome = fp.final_outcome(outcome, self.stats)    # a freeplay game was won before it
         try:
             from .maplearn import record_spot_results
             record_spot_results(self.m, list(self.g.towers.values()))
