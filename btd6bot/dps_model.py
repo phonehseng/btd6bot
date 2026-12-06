@@ -4194,6 +4194,8 @@ def lots_margin(stations, track, lots_by_scenario, lo=MARGIN_LO, hi=MARGIN_HI, i
     Balance's round 78 (loss case 20261206_000500, 2026-12-06) one margin
     took 88 plays, 31 s on a loaded machine, and reinforce looks ran out of
     their 6 s budget with 0-8 of 20 purchases rated."""
+    if SCENARIO_QUANTILE > 0.0 and sum(1 for lots in lots_by_scenario if lots) > 1:
+        return _quantile_margin(stations, track, lots_by_scenario, lo, hi, iterations, mode, rnd)
     worst = 1.0 / lo
     worst_b = None                              # the log strength the worst margin is safe at
     _set_windows(stations, lots_by_scenario, mode, rnd)
@@ -4229,6 +4231,38 @@ def lots_margin(stations, track, lots_by_scenario, lo=MARGIN_LO, hi=MARGIN_HI, i
             worst, worst_b = 1.0 / math.exp(b), b
             _WORST_SCENARIO[id(lots_by_scenario)] = i
     return worst
+
+
+def _quantile_margin(stations, track, lots_by_scenario, lo, hi, iterations, mode, rnd):
+    """lots_margin with SCENARIO_QUANTILE > 0: every scenario's own margin
+    (bisection as lots_margin), and their SCENARIO_QUANTILE-quantile (the
+    lower of the two around it)."""
+    _set_windows(stations, lots_by_scenario, mode, rnd)
+    board = _control_board(stations, track)
+    margins = []
+    for lots in lots_by_scenario:
+        if not lots:
+            continue
+
+        def safe(strength):
+            return _play(stations, track, lots, strength, board).safe
+
+        if not safe(hi):
+            margins.append(1.0 / hi)
+            continue
+        if safe(lo):
+            margins.append(1.0 / lo)
+            continue
+        a, b = math.log(lo), math.log(hi)
+        for _ in range(iterations):
+            m = (a + b) / 2
+            if safe(math.exp(m)):
+                b = m
+            else:
+                a = m
+        margins.append(1.0 / math.exp(b))
+    margins.sort()
+    return margins[int(SCENARIO_QUANTILE * (len(margins) - 1))]
 
 
 # {id of a round's scenario lot lists (_lots keeps them per track and
@@ -4300,6 +4334,10 @@ def _buffed_sources(p, buffs_here):
             nxt.append(Source(**{**buffed.__dict__, "name": buffed.name + tag, "shots": buffed.shots * share,
                                  "shots_single": buffed.shots_single * share, "timed": on}))
         out = nxt
+    credit = KIND_CREDIT.get(p.kind, 1.0)
+    if credit != 1.0:
+        out = [Source(**{**s.__dict__, "shots": s.shots * credit, "shots_single": s.shots_single * credit})
+               for s in out]
     return out
 
 
@@ -4650,6 +4688,35 @@ MORTAR_DEVIATION = (18.0, 8.0)
 # line to its aim: at distance d they cover d x tan(11.5 deg) to each side,
 # never less than this (a bloon's width either side of the line).
 DARTLING_MIN_AIM = 12.0
+# Share of a Dartling's fire that goes into the track at its aim point (the
+# busiest track, where Match._park_cursor rests the cursor). The bot does
+# not lock Dartlings on a point (strategy.Executor.DARTLING_LOCK is off,
+# unconfirmed in game): they follow the cursor, which rests on the track
+# only while the bot has nothing to click - and late in a one-life game it
+# clicks most of the time (reinforce, abilities, surplus). Rated at 1.0, the
+# Dartling was the kind whose share of the spend predicted leaks most beyond
+# the margin (tools/late_calibration.py --kinds, coefficient +3.15 over the
+# rounds 75+ of 424 one-life journals), and its removal moved most of
+# Cargo's and Dark Path's late lost rounds rated over 1 (Dark Path r76 2.16
+# -> 0.77). Calibrated 2026-12-06 on the same rounds (rounds 75+, 141 leaked
+# and 396 held Impoppable; earlier rounds have no Dartlings and do not move):
+#   share  AUC    leak rate >= 1.0  held < 1  leaked rated >= 1
+#   1.0    0.846  1.1%              39.9%     15
+#   0.5    0.853  0.9%              40.9%     12
+#   0.35   0.855  0.7%              41.2%     10
+#   0.25   0.855  0.7%              41.7%      9
+# A fitted share, not a measurement; a recording of the cursor through a
+# late round would give the real one.
+DARTLING_AIM_SHARE = 0.35
+# How a round's scenarios (its lanes, and the turns a blimp may take,
+# _lots) make one margin: 0 is the worst of them; q > 0 the q-quantile of
+# their margins (every scenario then searched in full). Calibration setting
+# (tools/late_calibration.py).
+SCENARIO_QUANTILE = 0.0
+# {tower kind: factor on its own sources' shots} - a calibration setting
+# (tools/late_calibration.py --set "dps_model.KIND_CREDIT={'super': 1.3}");
+# empty: every kind as modelled.
+KIND_CREDIT = {}
 
 
 def _mortar_deviation(tiers):
@@ -4733,6 +4800,9 @@ def _point_station(t, sources, p, track, camo_paths):
         aim = t.aim or aim_point(track, DARTLING_MIN_AIM * 2.0)
         spray = max((s.spray for s in sources), default=0.0) or 23.0
         radius = max(DARTLING_MIN_AIM, math.hypot(aim[0] - t.x, aim[1] - t.z) * math.tan(math.radians(spray / 2.0)))
+        if DARTLING_AIM_SHARE != 1.0:
+            sources = [Source(**{**s.__dict__, "shots": s.shots * DARTLING_AIM_SHARE,
+                                 "shots_single": s.shots_single * DARTLING_AIM_SHARE}) for s in sources]
     sources = [Source(**{**s.__dict__, "placement": "aimed", "spray": 0.0, "radial": False}) for s in sources]
     at = Placed(t.tid, t.kind, tuple(t.tiers), float(aim[0]), float(aim[1]))
     return _make_station(at, sources, False, radius, track, None, camo_paths)
