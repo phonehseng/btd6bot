@@ -1,0 +1,118 @@
+# Workshop, impoppable: workshop_abr's chute-stretch build behind a cheap ninja opening, Maim snipers for the late blimps.
+#
+# Why: Workshop had no Impoppable build. chimps_ninja_sun is excluded here
+# (strategies/chimps_ninja_sun.yaml) after four one-life losses, three at round
+# 40 and one at 57 (loss cases 20261110_181122, 20261111_083117,
+# 20261111_173206, 20261112_052113): MOAB-class bloons drop down a hidden chute
+# from round 40 and ride only the belt's last 106 units, behind tables that
+# block sight. The Workshop medals that were won came from its own builds;
+# workshop_abr won ABR (rounds 3-80) with 0 lives lost on 2026-11-09.
+#
+# Build (tools/impoppable_builds.py method, 2026-12-06):
+#   * rounds 6-13: the opening the 2026-11-12 Impoppable game held its first
+#     rounds with (case 20261112_052113: ninja above the belt at 0.355,0.453,
+#     the sniper starter, the shop's free dart), then n0 2-0-1;
+#   * then workshop_abr's plan at its own spots (Sauda, Druid of the Jungle,
+#     Radar Scanner village, spikes and Sharp Shooter darts where the chute's
+#     stretch is in reach, MOAB Mauler -> Eliminator, Crossbow Master, Perma-Spike,
+#     Apache Dartship), less its Grandmaster Ninja; hero, druid, village and bomb
+#     moved one cell where the live map refuses the ABR cell;
+#   * four Maim MOAB snipers right after the Perma-Spike (map-wide, the only
+#     damage that rated per dollar on the round-92 board: +0.48 per 0k; aces,
+#     a Dark Champion, glue, a druid and a second MOAB Assassin reach none of
+#     the chute's stretch from a free spot), then Cripple MOAB, Apache Prime
+#     and Super Mines last.
+#
+# Replayed as the executor buys (Double Cash, live sight, status effects on;
+# tools/impoppable_builds.py rate): rounds 16-91 all 1.04-5.6 except round 38
+# (0.93); r40 1.26; r92 0.92, r93 1.30, r94 0.71, r95 0.61, r96 1.15, r97 1.56,
+# r98 0.69, r99 0.82, r100 0.63. The same plan without the snipers rated
+# r92 0.43, r94 0.38, r95 0.39, r98 0.43, r100 0.18. Rounds 6-15 rate 0.62-1.5
+# (the live game held them with this opening; it rated round 9 at 0.94).
+# Late margins are relative evidence only: on 85 Impoppable journals the
+# model separates held late rounds from lost ones poorly (AUC ~0.64).
+# Prices: uses no upgrade whose price changed on 2026-12-04 (data/game-model-1204).
+# UNTESTED in a live Impoppable game; base_success is the map builds' lowest (0.5).
+id: workshop_impoppable
+map: Workshop
+hero: sauda
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
+modes: [impoppable]
+planner:
+  towers: {ninja: [4, 0, 2], druid: [1, 3, 0], village: [0, 2, 0], spike: [5, 0, 5], bomb: [0, 5, 2], dart: [2, 0, 5], heli: [5, 0, 2], sniper: [5, 2, 0]}
+  base_success: {impoppable: 0.5}
+  maps: [Workshop]
+optimizer:
+  scenario: {income_multiplier: 2.0}   # Double Cash (tools/impoppable_builds.SCENARIO)
+plan:
+  - {do: place, id: n0, kind: ninja, role: dps, at: [0.355, 0.453]}
+  - {do: upgrade, id: n0, to: 1-0-1}
+  - {do: place, id: starter, kind: sniper, role: dps, at: [0.307, 0.377]}
+  - {do: place, id: bonus_dart, kind: dart, role: dps, at: [0.072, 0.598]}
+  - {do: upgrade, id: n0, to: 2-0-1}
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.393, 0.453]}
+  - {do: place, id: dr1, kind: druid, role: dps, at: [0.318, 0.453]}
+  - {do: upgrade, id: dr1, to: 1-3-0}
+  - {do: place, id: v1, kind: village, role: support, near: ["dr1"], at: [0.265, 0.342]}
+  - {do: upgrade, id: v1, to: 0-2-0}
+  - {do: place, id: n1, kind: ninja, role: dps, at: [0.516, 0.453]}
+  - {do: upgrade, id: n1, to: 2-0-1}
+  - {do: place, id: sp1, kind: spike, role: exit, at: [0.772, 0.606]}
+  - {do: upgrade, id: sp1, to: 2-0-2}
+  - {do: place, id: bm1, kind: bomb, role: dps, at: [0.478, 0.445]}
+  - {do: upgrade, id: bm1, to: 0-2-2}
+  - {do: place, id: d1, kind: dart, role: dps, at: [0.826, 0.606]}
+  - {do: upgrade, id: d1, to: 0-0-4}
+  - {do: upgrade, id: sp1, to: 2-0-3}
+  - {do: upgrade, id: d1, to: 2-0-4}
+  - {do: upgrade, id: bm1, to: 0-3-2}
+  - {do: upgrade, id: sp1, to: 2-0-4}
+  - {do: place, id: sp2, kind: spike, role: exit, at: [0.804, 0.351]}
+  - {do: upgrade, id: sp2, to: 2-0-4}
+  - {do: place, id: sp3, kind: spike, role: exit, at: [0.633, 0.351]}
+  - {do: upgrade, id: sp3, to: 4-0-2}
+  - {do: upgrade, id: n1, to: 4-0-2}
+  - {do: upgrade, id: bm1, to: 0-4-2}
+  - {do: place, id: d2, kind: dart, role: dps, at: [0.804, 0.65]}
+  - {do: upgrade, id: d2, to: 2-0-4}
+  - {do: place, id: h1, kind: heli, role: dps, at: [0.152, 0.129]}
+  - {do: upgrade, id: h1, to: 3-0-2}
+  - {do: upgrade, id: sp1, to: 2-0-5}
+  - {do: place, id: sn1, kind: sniper, role: dps, at: [0.623, 0.078]}
+  - {do: upgrade, id: sn1, to: 4-2-0}
+  - {do: place, id: sn2, kind: sniper, role: dps, at: [0.66, 0.078]}
+  - {do: upgrade, id: sn2, to: 4-2-0}
+  - {do: upgrade, id: h1, to: 4-0-2}
+  - {do: upgrade, id: bm1, to: 0-5-2}
+  - {do: upgrade, id: d1, to: 2-0-5}
+  - {do: place, id: sn3, kind: sniper, role: dps, at: [0.7, 0.078]}
+  - {do: upgrade, id: sn3, to: 4-2-0}
+  - {do: place, id: sn4, kind: sniper, role: dps, at: [0.724, 0.112]}
+  - {do: upgrade, id: sn4, to: 4-2-0}
+  - {do: upgrade, id: sn1, to: 5-2-0}
+  - {do: upgrade, id: h1, to: 5-0-2}
+  - {do: upgrade, id: sp3, to: 5-0-2}
+answers:
+  camo:
+    - {do: upgrade, id: v1, to: 0-2-0}
+    - {do: upgrade, id: n1, to: 2-0-1}
+  lead:
+    - {do: upgrade, id: sp1, to: 2-0-2}
+    - {do: upgrade, id: bm1, to: 0-2-2}
+  ceramic:
+    - {do: upgrade, id: dr1, to: 1-3-0}
+    - {do: upgrade, id: sp1, to: 2-0-4}
+  moab:
+    - {do: upgrade, id: d1, to: 2-0-4}
+    - {do: upgrade, id: bm1, to: 0-3-2}
+    - {do: upgrade, id: sp1, to: 2-0-4}
+    - {do: upgrade, id: sp2, to: 2-0-4}
+  bfb:
+    - {do: upgrade, id: sp3, to: 4-0-2}
+    - {do: upgrade, id: bm1, to: 0-4-2}
+  zomg:
+    - {do: upgrade, id: h1, to: 4-0-2}
+    - {do: upgrade, id: bm1, to: 0-5-2}
+    - {do: upgrade, id: d1, to: 2-0-5}
+  rush:
+    - {do: upgrade, id: dr1, to: 1-3-0}
