@@ -3338,7 +3338,7 @@ class _Server:
         where = self._at(self.working, t) if self.working is not None else self.where
         there = self._at(top[3], t)
         fly = 0.0 if where is None else max(0.0, math.hypot(there[0] - where[0], there[1] - where[1])
-                                            - self.st.roam_reach) / self.st.roam_speed
+                                            - self.st.roam_reach) / self._speed()
         return best if best[1] <= top[1] + fly else top
 
     def _at(self, job, t):
@@ -3353,6 +3353,15 @@ class _Server:
         s = min(max(s, 0.0), p["length"])
         xyz, dist = p["xyz"], p["dist"]
         return float(np.interp(s, dist, xyz[:, 0])), float(np.interp(s, dist, xyz[:, 1]))
+
+    def _speed(self):
+        """The clump's flying speed at the strength the round is played at:
+        the margin search makes every tower that much weaker or stronger,
+        flying included. A flight that did not shrink with strength put
+        boards at the margin floor that lose nothing at full strength (the
+        won Bloonarius Prime Half Cash build's round 79, Dark Dungeons round
+        45 of case 20261205_211102 on the reworked board)."""
+        return self.st.roam_speed * max(self.st.strength, 1e-6)
 
     def _leave(self, job, t):
         """A roaming station is done with a job at time t: it stays where
@@ -3384,7 +3393,7 @@ class _Server:
         if here is None or route == job.lot.path:
             return 0.0
         gap = math.hypot(there[0] - here[0], there[1] - here[1]) - self.st.roam_reach
-        return max(0.0, gap) / self.st.roam_speed
+        return max(0.0, gap) / self._speed()
 
     def born(self, lot, pos):
         """A lot that appears at distance pos (children of a popped bloon,
