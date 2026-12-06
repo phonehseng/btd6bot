@@ -204,6 +204,53 @@ def test_a_waiting_ability_step_holds_no_cash():
     assert ex.waiting.startswith(f"plan step {ex.idx}") and not ex.plan_exhausted()
 
 
+def test_fires_only_in_the_first_seconds_of_a_round():
+    """max_seconds_into_round: everything is checked before the round (the
+    margin, Adora's level), then the press waits for a round's first
+    seconds, when its bloons are still at the entrance (Logs Hard,
+    2026-11-09: fired 8 s into round 76, the ceramics under the M.A.D.'s
+    rockets at the exit leaked). Inside the window the hero's panel is not
+    opened again; between rounds nothing fires."""
+    import time as _time
+    step = dict(STEP, when=dict(STEP["when"], min_margin=1.2, max_seconds_into_round=2.5))
+    assert S.validate(strat(step)) == []
+    assert "max_seconds_into_round must be" in " | ".join(
+        S.validate(strat(dict(STEP, when=dict(STEP["when"], max_seconds_into_round=0)))))
+    g = Game()
+    reads = []
+    level_read = g.hero_level
+    g.hero_level = lambda p: reads.append(p.tid) or level_read(p)
+    ex = executor(g)
+    ex.forecast = N(worst=lambda towers, rounds: (2.0, rounds[0]))
+    ex.round_live_at = _time.time() - 9.0                 # round 76 is 9 s old
+    assert ex.try_step(step, 0, 76) == "wait" and g.presses == [] and g.fail_reason == "round_start"
+    assert reads == ["hero"]                              # checked while waiting
+    ex.round_live_at = None                               # between rounds
+    assert ex.try_step(step, 0, 76) == "wait" and g.presses == []
+    ex.round_live_at = _time.time() - 0.5                 # round 77 just started
+    assert ex.try_step(step, 0, 77) == "done" and g.presses == [(1, "d1")]
+    assert reads == ["hero", "hero"]                      # only the after-sacrifice read: none in the window
+
+
+def test_never_fires_while_lives_are_falling():
+    """calm_rounds: no lives lost in the round being played or the one
+    before it; the step waits for a calm round instead."""
+    step = dict(STEP, when=dict(STEP["when"], calm_rounds=2))
+    assert S.validate(strat(step)) == []
+    g = Game()
+    ex = executor(g)
+    ex.note_lives_dropped(76)
+    assert ex.try_step(step, 0, 77) == "wait" and g.fail_reason == "calm" and g.presses == []
+    assert ex.try_step(step, 0, 78) == "done"
+
+
+def test_the_kali_build_uses_the_safe_moment():
+    k = S.load_all()["ach_kali_maaaaaaaa"]
+    when = k["plan"][-1]["when"]
+    assert 0 < when["max_seconds_into_round"] <= 3 and when["calm_rounds"] >= 1
+    assert k["planner"]["revised"] >= "2026-12-06"          # the 11-09 loss is the old build's
+
+
 def test_without_a_panel_read_the_level_is_estimated_from_the_placement_round():
     g = Game(level=None)
     ex = executor(g)

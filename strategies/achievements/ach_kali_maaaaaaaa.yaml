@@ -36,6 +36,11 @@
 #   the replay that is round 80, the M.A.D. being bought at 79;
 # - once only the sacrifice is left it holds no cash: the fill builds
 #   while it waits (Executor._only_free_steps_left).
+# - (2026-12-06) it fires only in the first 2.5 s of a round and only when
+#   no lives fell this round or the last: a safe moment, not just a safe
+#   board. The 11-09 loss no longer counts (planner `revised`), which had
+#   held the build at p 0.22, under the Hard bar, since: it was never
+#   replayed although the 2026-12-05 scan reads the card at 0 %.
 # If the M.A.D. or the margin never comes, the game is simply won without
 # the achievement. Offline cash walk and replay:
 # tests/test_achievement_replays_offline.py (test_kali_build,
@@ -73,6 +78,9 @@ planner:
   towers: {ninja: [4, 0, 4], alchemist: [4, 2, 0], village: [2, 0, 2], super: [3, 0, 2],
            spike: [2, 0, 5], dartling: [0, 5, 0]}
   base_success: {hard: 0.85}
+  # the one loss (2026-11-09) was the build before the margin gate and the
+  # round-start window: only games after this count as its record
+  revised: "2026-12-06T02:00"
 notes:
   - 'Round 70: place Adora (hero step below). Once d1 is 0-5-0, Adora is level 7-10 and the board without d1 is rated at least 1.2 for every round left (round 80 in the replay): Blood Sacrifice on d1 (the `do: ability` step).'
   - 'Do not let the fill buy a second Dartling: only d1 is the sacrifice.'
@@ -103,9 +111,17 @@ plan:
   - {do: upgrade, id: d1, to: 0-5-0}     # M.A.D.: the sacrifice, $82,675
   # 4 XP a dollar: $72,795 is ten levels from level 10, the worst case
   - {do: ability, name: Blood Sacrifice, target: d1, min_value: 72795,
-     when: {round: 74, hero_level_min: 7, hero_level_max: 10, min_margin: 1.2}}
+     when: {round: 74, hero_level_min: 7, hero_level_max: 10, min_margin: 1.2,
+            max_seconds_into_round: 2.5, calm_rounds: 2}}
   # min_margin: every round left rated >= 1.2 without d1 (live ratings ran
   # ~0.7x the replay's on this board: round 76 0.81 live, 1.09 replayed)
+  # max_seconds_into_round: only in the first 2.5 s of a round (fast
+  # forward: ~7 game seconds), while the round's bloons are still at the
+  # entrance and d1 holds nothing the others cannot reach - the 11-09 try
+  # fired 8 s in, with ceramics at the exit under the M.A.D.'s rockets.
+  # Everything else is checked before the round starts, so the window is
+  # spent pressing (Executor._ability_ready). calm_rounds: never while lives
+  # are falling (this round or the last).
 fill:
   - {do: place, kind: ninja, role: support, near: [v1], near_radius: 8, max: 5}
   - {do: upgrade, kind: ninja, to: 4-0-2}

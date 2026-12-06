@@ -461,6 +461,7 @@ class Match:
         self._ground_lead = self._default_ground_lead()
         self.ex.melt_check = self._melt_check
         self._t_round_change = time.time()   # when the tracked round last changed
+        self._live_from = None               # when Play last went live (_note_round_live)
         self._last_buy = time.time()
         self._last_wait_log = 0.0
         self._t_bananas = 0.0      # last pass over the farms' bananas
@@ -1025,6 +1026,7 @@ class Match:
                 # while a round ahead is rated under 1.0 (Executor._fill_yields)
                 self.ex.reinforce_live = True
                 self._mark("plan tick")
+                self._note_round_live(now)
                 self.ex.play_running = self._in_round
                 self._follow_round_end(last_round)
                 self._follow_platforms(last_round)
@@ -1210,6 +1212,22 @@ class Match:
             return False
         since = now - self._t_round_change
         return IN_ROUND_POWERS_AFTER <= since <= IN_ROUND_POWERS_UNTIL
+
+    def _note_round_live(self, now):
+        """Tell the executor when the round being played started
+        (Executor.round_live_at, read by Executor._round_age for `do:
+        ability` steps that fire only in a round's first seconds): the
+        later of Play going live and the round counter turning. With Auto
+        Start the rounds chain and only the counter turns; with a pressed
+        Play the counter may already have turned when the last round ended.
+        None between rounds."""
+        if not self._in_round:
+            self._live_from = None
+            self.ex.round_live_at = None
+            return
+        if self._live_from is None:
+            self._live_from = now
+        self.ex.round_live_at = max(self._live_from, self._t_round_change)
 
     def _achievement_extras(self, phase="pre"):
         """Use Powers / place Instas for their achievements

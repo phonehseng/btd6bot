@@ -15,8 +15,9 @@ is complete: ids 1-165 are the 156 achievements every player has, 6 Legends
 DLC ones (160-165), one removed (#79 Pennies from Heaven, "Use Syphon Funding
 to gain $100,000") and two never added (#12 Extreme Player, #150 Heroic
 Stand). 14 are hidden in-game ("???" until earned); Steam hides 12.
-Status: the main account's (SFYOSHHYV, level 151) in-game scan of
-2026-11-08 22:36 (`data/accounts/SFYOSHHYV.achievements.json`).
+Status: the main account's (SFYOSHHYV) in-game scan of 2026-12-05 02:02
+(`data/accounts/SFYOSHHYV.achievements.json`; summary in the next
+section); the older sections below describe the 2026-11-08 scan.
 
 Names and descriptions follow the in-game text (bloonswiki). Where Steam
 spells a name differently, the entry has a `steam_name` field (5 cases, e.g.
@@ -24,7 +25,55 @@ spells a name differently, the entry has a `steam_name` field (5 cases, e.g.
 (the exact rule where the text is vague or hidden), `reward`, `strategy`
 (YAML id), `steam_api_id`, `steam_unlock_pct` and `dlc`.
 
-## Where the main account stands (scan 2026-11-08 22:36)
+## Where the main account stands (scan 2026-12-05 02:02) and wave 2 (2026-12-06)
+
+The scan reached the end of the list (45 pages) and read 117 cards: 73
+COMPLETE, 41 in progress, 3 unknown. Newly COMPLETE since 11-08: Freaky
+Friday, Apotheosis, Big Spender, Invigoration, Our Powers Combined, So
+Spiiicey Ninja Kiwi, So Shiny!, Ultimate Bloons Master.
+In progress: Glittering Gold 48 %, Power User 36 %, Heavy Investment 26 %, Sapper 36 %, Sticky
+Situation 39 %, Hook Line and Sinker 8 %, Kali Maaaaaaaa / No Harvest /
+Insta Century / Instant Gratification / First Steps 0 %.
+
+**World League Training and Not Lacking Critical Information** (both
+played 2026-12-03: WLT 2 wins, NLCI 3 wins; 4 and 6 wins in all) were not
+read. WLT is done: the account holds 188,405 Beast Handler XP, over the
+150,000. The scan missed it because of its page step (below), not because
+the card is open. NLCI (hidden) is unproven: a hidden card shows its name
+once earned, and the scan that missed WLT can have missed it too.
+
+What changed (branch `feat/achievements-wave2`):
+
+- **Scan** (`achievements.py`): 10 wheel ticks a page instead of 15 (15
+  could skip a whole card row: WLT + Life Experience, You've Got the Power,
+  Decorated Hero, Red and Blue, Infrared, Superior Bloons Master, Super BAD,
+  Team Player, Side Quest were all lost that way); the screen title is
+  never a card ("AcHlevements" had been filed as a COMPLETE card with
+  Sapper's text); a garbled title is matched by its description
+  (`resolve_card`: on the 12-05 OCR, 110 of 111 rightly titled cards match
+  by description alone, none wrongly); unmatched cards go to the file's
+  `unmatched` list; the file records `ended`, `pages`, `total`; every page's
+  frame and OCR words are saved to `logs/achievement_scan/` and the log
+  names the single-player cards not read.
+- **Planner**: catalog `evidence` settles an unread card from the account
+  file (`planner.evidence_complete`: WLT by Beast Handler XP, Life
+  Experience by any tower's XP); an `assume_open` card (hidden) gets
+  another `wins_needed` batch after each scan that walked the whole list
+  without reading it, up to `assume_open_max_wins` (NLCI: 12 wins ever).
+- **Kali Maaaaaaaa**: the build's one loss held it at p 0.22, under the
+  Hard bar, so it was never replayed although the card reads 0 %. Now the
+  Blood Sacrifice fires only in the first 2.5 s of a round
+  (`when.max_seconds_into_round`; all other checks are made before the
+  round, `Executor._ability_ready`) and never while lives fall
+  (`when.calm_rounds: 2`); `planner.revised` drops the old loss: p 0.87,
+  tier ACH, first in line.
+- Agents' work merged on this branch: Powers/Instas (`powers.py`), Heavy
+  Investment (`paragon.py`, `freeplay.py`, `ach_heavy_investment`),
+  Golden Ticket (`goldenticket.py`, two builds), target points
+  (`targetpoint.py`: Cave Monkey, 2TC, Josh's Constant), Cornfield CHIMPS
+  (`cornfield_chimps`, No Harvest). See "Wave 2 details" below.
+
+### The 2026-11-08 scan (kept for reference)
 
 | | count |
 |---|---|
@@ -128,6 +177,27 @@ On the main account's data the planner now ranks, after the first-time
 medals over their bar: `ach_unsung_monkeys` Logs Easy (p 0.93), then
 `ach_freaky_friday` Logs Medium (p 0.92), then the last-resort medals.
 Offline test: `tests/test_achievement_replays_offline.py`.
+
+## Wave 2 details (2026-12-06)
+
+Everything new is **capture-first**: a screen the code has never seen is
+only saved (`logs/achievement_captures/`, a PNG plus a JSON of the OCR
+words) and backed out of with the game's own buttons; a calibration file
+says when a flow is confirmed. Nothing irreversible happens before that.
+
+| Achievement | Code / build | State | Live capture needed |
+|---|---|---|---|
+| Kali Maaaaaaaa | `ach_kali_maaaaaaaa` (Logs Hard), `Executor._try_ability` round-start window | bot-ready, ACH p 0.87 | none (the armed screen is known) |
+| Power User / Empowered | `powers.py`: every mode whose rules allow Powers (not CHIMPS, not achievement or `no_powers` builds), no p threshold; up to 3 in-round tries; each hexagon re-checked on a fresh frame before its click | ready | the Powers panel during a round (`powers_panel_*`): does the Super Monkey Storm un-grey once a round plays? |
+| Insta Century / Instant Gratification | `powers.py`: the tier list is read left of the side panel (`TIER_GRID`, seen 11-08 and 11-11; the old code only read the side panel, so it never placed one); lowest tier, one tier 5 for Instant Gratification; spare spots only; Instas only in multi-life modes and in builds without exact `at:` spots | the first held Insta is captured and put back with the red X (flag `layout_insta_hold` in `logs/achievement_tasks.json` once seen) | `unseen_insta_hold_*.png`: check it is a held tower with the red X, then games place |
+| Golden Ticket (hidden) | `goldenticket.py`, `ach_golden_ticket_capture` / `ach_golden_ticket` (Candy Falls Easy, `extends: candyfalls_easy`), `tools/golden_ticket_points.py` | capture build ready; clicking build waits for `data/golden_ticket.json` `confirmed: true` | `golden_ticket_before_r1_*.png` (+ `_points.png` with the 8 proposed spots drawn): place the 8 Monkey Loompa spots, `confirm` |
+| Heavy Investment | `paragon.py` (`do: paragon`), `freeplay.py`, `ach_heavy_investment` (Ice paragon, Logs Easy, 12 farms, freeplay; ~$740k at round 65-93), `tools/capture_paragon.py` | not bot-ready until `data/paragon_ui.json` is filled | by hand: a tier-5 tower's panel with the Paragon button, the dialog, the slider mid/end, the close button; the Victory screen's Freeplay button and the freeplay HUD; pause menu Home |
+| They call me Cave Monkey! (hidden) | `targetpoint.py` (`do: target`, point `cave_monkey` from the map bundle's CaveMonkeyCollisionMarker), `ach_cave_monkey` (Frozen Over Medium: `frozenover_medium` plus 8 Mortars), ~7,900 hits a game offline | bot-ready (the base build wins whatever the Mortars do), wins_needed 8, assume_open | `target_mortar_m1_{panel,armed,after,check}_*`: confirm the mortar flow in `data/target_point_calibration.json` |
+| 2TC (hidden) | purchase cap (`max_towers_purchased`) on every path that buys a tower | not bot-ready: model margin 0.37 on Resort CHIMPS; M.A.D. not unlocked (Dartling 5-4-5); Dartling Locked flow unconfirmed | `target_dartling_dg1_*` (captured by the Cave Monkey game) |
+| Josh's Constant (hidden) | `min_spend_one_tower`, `keep_out_of_discount` enforced and logged | not bot-ready: no Dark Castle CHIMPS map build (its general build rates 0.07-0.3 in places) | none; needs `darkcastle_chimps` |
+| No Harvest | `strategies/maps/cornfield_chimps.yaml` (BeatbloonsBob's guide, middle plot only, no `clear` step) | below the CHIMPS bar (model worst 0.28, p 0.065): plays only when forced (NEXT / CHIMPS_WATCH) | none |
+| Hook, Line, and Sinker / Sapper | passive (8 % / 36 %) | unchanged: ~2,760 hooks is ~50 Hard games of a 0-5-0 Buccaneer; Sapper accrues in every R80+ game | none |
+| Invigoration, Apotheosis, Big Spender, Our Powers Combined | - | COMPLETE in the 12-05 scan | - |
 
 ## Priority plan: the gap list (2026-11-09)
 

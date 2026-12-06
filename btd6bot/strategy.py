@@ -440,7 +440,14 @@ STEP_KEYS = {"do", "id", "kind", "role", "segment", "near", "near_radius", "roun
 # min_margin: the damage model must rate every round left (the one being
 # played to the mode's last) at least this high on the board without the
 # target, or the step waits (Executor._sacrifice_margin).
-ABILITY_WHEN_KEYS = {"round", "hero_level_min", "hero_level_max", "min_margin"}
+# max_seconds_into_round: the step fires only this soon after a round
+# started (Executor._round_age), when the round's bloons are still near the
+# entrance and the target is shooting at nothing the rest of the defence
+# cannot reach yet; otherwise it waits for the next round's start.
+# calm_rounds: no lives may have fallen in the round being played or the
+# calm_rounds - 1 before it (Executor.lives_fell_lately).
+ABILITY_WHEN_KEYS = {"round", "hero_level_min", "hero_level_max", "min_margin",
+                     "max_seconds_into_round", "calm_rounds"}
 
 
 def _targeted_abilities():
@@ -922,6 +929,10 @@ def _ability_problems(strat, where, st, placed):
     if isinstance(when, dict) and when.get("min_margin") is not None and \
             not (isinstance(when["min_margin"], (int, float)) and when["min_margin"] > 0):
         probs.append(f"{where}: min_margin must be a positive number (a damage-model margin)")
+    if isinstance(when, dict) and when.get("max_seconds_into_round") is not None and             not (isinstance(when["max_seconds_into_round"], (int, float)) and when["max_seconds_into_round"] > 0):
+        probs.append(f"{where}: max_seconds_into_round must be a positive number of seconds")
+    if isinstance(when, dict) and when.get("calm_rounds") is not None and             not (isinstance(when["calm_rounds"], int) and when["calm_rounds"] > 0):
+        probs.append(f"{where}: calm_rounds must be a positive whole number of rounds")
     if st.get("min_value") is not None and not (isinstance(st["min_value"], int) and st["min_value"] > 0):
         probs.append(f"{where}: min_value must be a positive whole number of dollars")
     return probs
@@ -2729,17 +2740,30 @@ class Executor:
         if tries >= self.ABILITY_MAX_TRIES:
             log.warning("ability step %s: %d presses armed nothing - given up", name, tries)
             return "skip"
-        if when.get("min_margin"):
-            worst = self._sacrifice_margin(p, rnd)
-            if worst is None or worst[0] < when["min_margin"]:
-                if self._margin_wait_logged != rnd:
-                    self._margin_wait_logged = rnd
-                    log.info("ability step %s: waits - without %s the damage model rates %s, under %s",
-                             name, p.tid, "nothing" if worst is None else
-                             f"round {worst[1]} at {worst[0]:.2f}", when["min_margin"])
-                self.g.fail_reason = "margin"
-                return "wait"
-        level, how = self._hero_level_now(hero, rnd)
+        if when.get("calm_rounds") and self.lives_fell_lately(rnd, when["calm_rounds"]):
+            self._log_ability_wait(name, rnd, f"lives fell within the last {when['calm_rounds']} round(s)")
+            self.g.fail_reason = "calm"
+            return "wait"
+        window = when.get("max_seconds_into_round")
+        ready = self._ability_ready.get(key)
+        age = self._round_age()
+        in_window = window is not None and age is not None and age <= window
+        if ready is not None and (ready[0] == rnd or (in_window and ready[0] == (rnd or 0) - 1)):
+            # checked this round (or, inside the window, the round before):
+            # the board only grew and the rounds left are fewer, so the
+            # margin still holds; the hero's panel is not opened on every
+            # tick while the step waits, nor in the few seconds the window lasts
+            level, how = ready[1], ready[2] + ", read before the round"
+        else:
+            if when.get("min_margin"):
+                worst = self._sacrifice_margin(p, rnd)
+                if worst is None or worst[0] < when["min_margin"]:
+                    self._log_ability_wait(name, rnd, f"without {p.tid} the damage model rates " + (
+                        "nothing" if worst is None else f"round {worst[1]} at {worst[0]:.2f}")
+                        + f", under {when['min_margin']}")
+                    self.g.fail_reason = "margin"
+                    return "wait"
+            level, how = self._hero_level_now(hero, rnd)
         lo = max(spec["level"], when.get("hero_level_min") or 0)
         hi = when.get("hero_level_max")
         if level is None or level < lo:
@@ -2749,6 +2773,13 @@ class Executor:
         if hi and level > hi:
             log.warning("ability step %s: the hero is level %s (%s), over %s - given up", name, level, how, hi)
             return "skip"
+        if window is not None and not in_window:
+            # everything else holds: wait for the first seconds of a round
+            self._ability_ready[key] = (rnd, level, how)
+            self._log_ability_wait(name, rnd, f"ready (hero level {level}, {how}) - waits for the first "
+                                              f"{window:g} s of the next round")
+            self.g.fail_reason = "round_start"
+            return "wait"
         keys = self._ability_keys(name, rnd)
         if not keys:
             log.warning("ability step %s: no hotkey may be pressed for it - given up", name)
@@ -2770,7 +2801,34 @@ class Executor:
         self.retry_at[key] = time.time() + self.ABILITY_RETRY_S
         return "wait"
 
-    _margin_wait_logged = None      # the round whose margin wait was logged (_try_ability)
+    _margin_wait_logged = None      # (round, reason) of the last logged ability wait (_try_ability)
+
+    @property
+    def _ability_ready(self):
+        """{step key: (round, hero level, how read)} of `do: ability` steps
+        whose every check passed outside their round-start window
+        (max_seconds_into_round), so the window itself is spent firing."""
+        d = self.__dict__.get("_ability_ready_d")
+        if d is None:
+            d = self.__dict__["_ability_ready_d"] = {}
+        return d
+
+    def _log_ability_wait(self, name, rnd, why):
+        """Log why an ability step waits, once per round and reason."""
+        if self._margin_wait_logged != (rnd, why):
+            self._margin_wait_logged = (rnd, why)
+            log.info("ability step %s: waits - %s", name, why)
+
+    def _round_age(self):
+        """Seconds since the round being played started, or None between
+        rounds or when unknown. The match sets round_live_at
+        (Match._note_round_live): the later of Play going live and the
+        round counter turning, which covers both Auto Start (rounds chain
+        and only the counter turns) and a pressed Play."""
+        at = getattr(self, "round_live_at", None)
+        if at is None or getattr(self, "play_running", None) is False:
+            return None
+        return max(0.0, time.time() - at)
 
     def _sacrifice_margin(self, p, rnd):
         """(lowest margin, its round) the damage model gives the board
