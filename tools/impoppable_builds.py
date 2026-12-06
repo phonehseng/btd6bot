@@ -206,6 +206,9 @@ def replay_to(opt, steps, until):
             st = steps[i]
             if st.get("round") and rnd < int(st["round"]):
                 break             # the step's `round:` gate, as the executor waits for it
+            if st["do"] not in ("place", "upgrade") or (st["do"] == "upgrade" and st["id"] not in towers):
+                i += 1            # targeting, abilities ...; or a tower whose ice melted (Erosion)
+                continue
             if st["do"] == "place" and st["kind"] == "hero":
                 cost = T.hero_cost(opt.hero, econ.family)
             elif st["do"] == "place":
@@ -225,11 +228,15 @@ def replay_to(opt, steps, until):
                 if spot is not None:
                     towers["hero"] = O.Tower("hero", "hero", spot, (1,), cost)
             elif st["do"] == "place":
+                # on Erosion's ice the tower lasts to the end of the phase it was bought in
+                spot.until = setup.spot_until(spot.cell, st["kind"], rnd)
                 towers[st["id"]] = O.Tower(st["id"], st["kind"], spot, (0, 0, 0), cost)
             else:
                 t = towers[st["id"]]
                 towers[st["id"]] = O.Tower(t.tid, t.kind, t.spot, O.parse_cross(st["to"]), t.spent + cost)
             i += 1
+        # the towers whose ice melted at a phase's end are gone (as replay_plan has it)
+        towers = {tid: t for tid, t in towers.items() if t.spot.until is None or rnd <= t.spot.until}
         opt.hero_at = hero_round
         cash += opt.round_cash(list(towers.values()), rnd)
     return list(towers.values()), cash, hero_round, steps[i:]
