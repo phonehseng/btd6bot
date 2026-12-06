@@ -1849,3 +1849,8 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Bot running (BTD6Bot Running, game open, Geared impoppable r18, state.txt fresh); safe mode on (4 trips), no STOP/PAUSE. A developer session is active (dev_active.txt 16:17), so health check only, no code edits.
 - Since 15:20: wins Spring Spring CHIMPS (r100) and Last Resort deflation; defeats Quiet Street CHIMPS r40, Water Park CHIMPS r7, Encrypted CHIMPS r7, Ravine half_cash r36, #Ouch half_cash r40 (the two half_cash ones lost 100 lives).
 - Loss folders left for the developer session. Water Park and Encrypted both died at r7 (opening placement stalls, as Bazaar/Rake earlier); the hero 'no spot found' retry also shows in the Geared log.
+
+## 2026-12-06 17:18 (unattended caretaker)
+- Bot running (BTD6Bot Running, game open, Haunted CHIMPS r19 with 1 life, state.txt fresh); safe mode on (4 trips), no STOP/PAUSE; dev_active.txt absent.
+- Since 16:20: Geared impoppable lost r95 and Flooded Valley impoppable lost r99 (both 1 life; Flooded Valley journal: idle_cash, round 99 started with $3634 vs a $3000 purchase). No wins.
+- New folders (Flooded Valley, Geared, Ouch/Ravine half_cash, Encrypted/Water Park/Quiet Street CHIMPS) left status new: check.py needs ~12 min, over this run's foreground limit, so no code edit. Open for a developer session: late-game idle cash on Impoppable (buy the $3000 step before r99), half_cash 100-life leaks, opening hero/boomerang placement stalls (r7 losses).
