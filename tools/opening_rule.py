@@ -207,6 +207,10 @@ GUIDE = {
     "Polyphemus": ("druid", "sniper", "hero"),
     "Quiet Street": ("dart", "sniper", "sniper", "sniper", "sniper"),
     "Balance": ("hero", "tack"),
+    # BeatbloonsBob's No Harvest guide: Sauda, then the middle dart to 3-0-1
+    # (its 0-0-0 bottom dart stands on a hidden pixel spot the map model has no
+    # cell for: strategies/maps/cornfield_chimps.yaml, "Adapted")
+    "Cornfield": ("hero", "dart", "dart 3-0-1"),
 }
 # maps whose guide opening has lost live in its own rounds: the guide is no
 # warrant there (journals)
