@@ -40,13 +40,15 @@ BUILDS = {"cargo_impoppable": "Cargo", "chutes_impoppable": "Chutes"}
 # _132924) round 95 0.32, 98 0.42, 99 0.29.
 FLOORS = {
     "cargo_impoppable": {78: 1.0, 92: 1.5, 93: 2.1, 95: 1.1, 98: 1.15, 100: 1.2},   # 1.16 1.68 2.43 1.24 1.33 1.38
-    "chutes_impoppable": {63: 1.3, 78: 1.35, 92: 2.1, 95: 1.55, 98: 1.1},          # 1.46 1.54 2.40 1.76 1.26
+    # Chutes since case 20261206_094333 (the blimp check's own buys first, then the Phoenix)
+    "chutes_impoppable": {63: 1.3, 78: 1.35, 92: 1.0, 95: 0.65, 98: 1.5, 100: 2.0},   # 1.46 1.56 1.09 0.71 1.66 2.20
 }
 # The tier 5s each late game is built on, in the order they are bought.
 CARRIES = {
     "cargo_impoppable": [("f1", "5-0-2"), ("dr2", "0-2-5"), ("ps1", "0-5-2"), ("bl_blimps_bomb", "5-0-2"),
                          ("bl_blimps_ace", "5-2-0"), ("sb1", "2-0-5")],
-    "chutes_impoppable": [("dart5", "2-0-5"), ("w1", "0-5-2"), ("ps1", "0-5-2"), ("bl_blimps_ace", "2-0-5")],
+    "chutes_impoppable": [("dart5", "2-0-5"), ("bl_blimps_sniper2", "5-2-0"), ("bmb1", "0-5-0"), ("w1", "0-5-2"),
+                          ("ps1", "0-5-2"), ("bl_blimps_ace", "2-0-5")],
 }
 
 
