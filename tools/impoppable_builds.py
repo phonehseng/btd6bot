@@ -201,16 +201,37 @@ def replay_to(opt, steps, until):
     optimizer's economy (Double Cash). towers: optimize_builds.Tower."""
     econ, setup = opt.econ, opt.setup
     towers, cash, i, hero_round = {}, econ.start_cash, 0, None
+    unplaced = {}     # id -> (kind, tiers): a tower with no `at` (an exit tower), paid for, off the board
     for rnd in range(econ.start_round, until):
         while i < len(steps):
             st = steps[i]
             if st.get("round") and rnd < int(st["round"]):
                 break             # the step's `round:` gate, as the executor waits for it
-            if st["do"] not in ("place", "upgrade") or (st["do"] == "upgrade" and st["id"] not in towers):
+            if st["do"] not in ("place", "upgrade") or (st["do"] == "upgrade" and st["id"] not in towers
+                                                         and st["id"] not in unplaced):
                 i += 1            # targeting, abilities ...; or a tower whose ice melted (Erosion)
                 continue
             if st["do"] == "place" and st["kind"] == "hero":
                 cost = T.hero_cost(opt.hero, econ.family)
+            elif st["do"] == "place" and not st.get("at"):
+                # left to the executor's choice: paid for, but the model cannot know where
+                # it stands (optimize_builds.replay_plan does the same)
+                cost = O.place_cost(st["kind"], (0, 0, 0), econ.family, None, [])
+                if cost > cash:
+                    break
+                cash -= cost
+                unplaced[st.get("id") or f"unplaced{i}"] = (st["kind"], (0, 0, 0))
+                i += 1
+                continue
+            elif st["do"] == "upgrade" and st["id"] in unplaced:
+                kind, tiers = unplaced[st["id"]]
+                cost = O.upgrade_cost(kind, tiers, O.parse_cross(st["to"]), econ.family)
+                if cost > cash:
+                    break
+                cash -= cost
+                unplaced[st["id"]] = (kind, O.parse_cross(st["to"]))
+                i += 1
+                continue
             elif st["do"] == "place":
                 spot = setup.cell_spot(setup.model.frac_to_cell(*st["at"]))
                 cost = O.place_cost(st["kind"], (0, 0, 0), econ.family, spot, list(towers.values()))

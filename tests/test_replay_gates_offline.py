@@ -81,6 +81,17 @@ def test_a_round_gate_holds_the_step_and_the_ones_behind_it():
     assert {t.tid for t in towers} == {"n1", "d1", "d2"} and not left
 
 
+def test_an_exit_tower_without_a_spot_is_paid_for_and_left_off_the_board():
+    # Ship Capture's draft (2026-12-06) stopped replay_to with a KeyError on
+    # its exit spike, which has no `at` (the executor chooses its spot)
+    steps = [{"do": "place", "id": "n1", "kind": "ninja", "at": [0.5, 0.5]},
+             {"do": "place", "id": "sp1", "kind": "spike", "role": "exit"},
+             {"do": "upgrade", "id": "sp1", "to": "1-0-0"}]
+    opt = O.Optimizer("Monkey Meadow", "impoppable", boosts=IB.BOOSTS)
+    towers, _, _, left = IB.replay_to(opt, steps, 12)
+    assert [t.tid for t in towers] == ["n1"] and not left
+
+
 def _journal(events, log_lines):
     d = Path(tempfile.mkdtemp())
     start = {"ev": "game_start", "rnd": 6, "map": "Monkey Meadow", "mode": "impoppable", "strategy": "x"}
