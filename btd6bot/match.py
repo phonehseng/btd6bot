@@ -3,6 +3,7 @@ import logging
 import time
 
 from . import clicktime as CT
+from . import freeplay as FP
 from . import hudstate
 from . import journal
 from . import status
@@ -461,6 +462,7 @@ class Match:
         self._ground_lead = self._default_ground_lead()
         self.ex.melt_check = self._melt_check
         self._t_round_change = time.time()   # when the tracked round last changed
+        self._live_from = None               # when Play last went live (_note_round_live)
         self._last_buy = time.time()
         self._last_wait_log = 0.0
         self._t_bananas = 0.0      # last pass over the farms' bananas
@@ -676,7 +678,15 @@ class Match:
         boat has Faster Shooting from round 7's start and Double Shot from
         round 9's start."""
         strat = getattr(self.ex, "strat", None)
-        return isinstance(strat, dict) and strat.get("starter") == "none"
+        if not isinstance(strat, dict):
+            return False
+        # A build that caps the towers it may buy (2TC: two, ever) has an
+        # exact tower list: a starter would take one of its purchases, and
+        # its own second tower would then never be placed.
+        cons = strat.get("constraints") or {}
+        if cons.get("max_towers_purchased") is not None or cons.get("max_towers_on_screen") is not None:
+            return True
+        return strat.get("starter") == "none"
 
     def _opener_reserve(self):
         """Cash the plan must leave untouched before the first Play of a
@@ -840,6 +850,7 @@ class Match:
             # on fast forward; give every game about 45 s per round, at least an hour
             rounds = self.ex.rules.get("end_round", 80) - self.ex.rules.get("start_round", 1) + 1
             max_minutes = max(60, 0.75 * rounds)
+        self._pre_round()
         if not self.setup():
             raise RuntimeError(f"{NO_DEFENCE_ERROR} - refusing to start the round "
                                f"(cash read {getattr(self, '_setup_cash', None)}, "
@@ -859,9 +870,25 @@ class Match:
         cash = None
         t_pass = time.time()
         try:
-            return self._play_loop(max_minutes, last_round, t_hud, t_ability, cash, t_pass)
+            while True:
+                try:
+                    return self._play_loop(max_minutes, last_round, t_hud, t_ability, cash, t_pass)
+                except FP.Continue:
+                    # the Victory screen led into freeplay (_finish): play on,
+                    # the time limit stretched by the freeplay's own (the
+                    # freeplay leaves by itself when that is up)
+                    last_round = self.g.round() or last_round
+                    max_minutes += float(self._freeplay().opts.get("max_minutes", 60)) + 5
+                    t_pass = time.time()
         finally:
             LoopBeat.stop()
+
+    def _freeplay(self):
+        """The match's freeplay.Freeplay, or None when the strategy does not
+        ask for freeplay (every normal build): made on first use."""
+        if not hasattr(self, "_fp"):
+            self._fp = FP.Freeplay.for_strategy(getattr(self.ex, "strat", None))
+        return self._fp
 
     def _mark(self, phase, now=None):
         """Note which phase of the play loop starts now (LoopBeat), and keep
@@ -1025,10 +1052,14 @@ class Match:
                 # while a round ahead is rated under 1.0 (Executor._fill_yields)
                 self.ex.reinforce_live = True
                 self._mark("plan tick")
+                self._note_round_live(now)
                 self.ex.play_running = self._in_round
                 self._follow_round_end(last_round)
                 self._follow_platforms(last_round)
                 bought = self.ex.tick(cash, last_round, lives_dropped=dropped)
+                fp = self._freeplay()
+                if fp is not None and fp.should_leave(self.ex, self._lives.confirmed):
+                    return self._finish(fp.leave(self.g, self.menus), last_round)
                 if getattr(self.g, "unconfirmed_streak", 0) >= 2 or self.g.screen_lost:
                     # Placements that leave no tower are clicks landing on
                     # something else - an end screen or a popup over the game
@@ -1211,6 +1242,22 @@ class Match:
         since = now - self._t_round_change
         return IN_ROUND_POWERS_AFTER <= since <= IN_ROUND_POWERS_UNTIL
 
+    def _note_round_live(self, now):
+        """Tell the executor when the round being played started
+        (Executor.round_live_at, read by Executor._round_age for `do:
+        ability` steps that fire only in a round's first seconds): the
+        later of Play going live and the round counter turning. With Auto
+        Start the rounds chain and only the counter turns; with a pressed
+        Play the counter may already have turned when the last round ended.
+        None between rounds."""
+        if not self._in_round:
+            self._live_from = None
+            self.ex.round_live_at = None
+            return
+        if self._live_from is None:
+            self._live_from = now
+        self.ex.round_live_at = max(self._live_from, self._t_round_change)
+
     def _achievement_extras(self, phase="pre"):
         """Use Powers / place Instas for their achievements
         (powers.InGameExtras; the runner only passes one for a sure
@@ -1227,11 +1274,43 @@ class Match:
             if phase == "round":
                 res = self.extras.run(self.g, self.menus, self.m, self._exclude(), phase="round")
                 self.stats["achievement_powers_in_round"] = res
-                return
-            res = self.extras.run(self.g, self.menus, self.m, self._exclude())
-            self.stats["achievement_extras"] = res
+            else:
+                res = self.extras.run(self.g, self.menus, self.m, self._exclude())
+                self.stats["achievement_extras"] = res
+            self._block_extras(res)
         except Exception:
             log.exception("achievement: powers/instas failed - carrying on")
+            try:
+                self.g.close_panels()
+            except Exception:
+                pass
+
+    def _block_extras(self, res):
+        """An Insta or a placed Power stands where powers.InGameExtras put it
+        (res["placed_at"], window fractions) but is no tower of the plan's:
+        keep the plan's towers off those cells for this game (Executor._block,
+        the footprint radius it uses for its own towers)."""
+        for fx, fy in (res or {}).get("placed_at") or ():
+            cx, cy = self.m.frac_to_cell(fx, fy)
+            self.ex._block(cx, cy, 3)
+            log.info("achievement: cells round %d,%d kept from the plan (an Insta / placed Power)", cx, cy)
+
+    def _pre_round(self):
+        """A build's `pre_round:` routine, before the opening build: no
+        tower is on the map yet, so clicks on the scenery select nothing.
+        Only the Golden Ticket's Candy Falls click sequence exists
+        (goldenticket.py). Any failure is logged and the game goes on."""
+        spec = (getattr(self.ex, "strat", None) or {}).get("pre_round")
+        if not spec:
+            return
+        try:
+            from . import goldenticket
+            if spec.get("routine") != goldenticket.ROUTINE:
+                log.warning("unknown pre_round routine %r - skipped", spec)
+                return
+            self.stats["pre_round"] = goldenticket.run_pre_round(spec, self.g, self.menus, self.m)
+        except Exception:
+            log.exception("pre_round routine failed - carrying on")
             try:
                 self.g.close_panels()
             except Exception:
@@ -2200,6 +2279,11 @@ class Match:
         return True
 
     def _finish(self, outcome, rnd):
+        fp = self._freeplay()
+        if fp is not None:
+            if outcome == "victory" and fp.turn(self.g, self.menus, self.ex, self._lives.confirmed):
+                raise FP.Continue()
+            outcome = fp.final_outcome(outcome, self.stats)    # a freeplay game was won before it
         try:
             from .maplearn import record_spot_results
             record_spot_results(self.m, list(self.g.towers.values()))

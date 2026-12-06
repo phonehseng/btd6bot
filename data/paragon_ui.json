@@ -1,0 +1,26 @@
+{
+  "_doc": [
+    "Calibration of the Paragon purchase and of freeplay (btd6bot/paragon.py,",
+    "btd6bot/freeplay.py). Everything is unconfirmed: the bot only saves",
+    "screens (logs/achievement_captures/paragon_*.png/.json).",
+    "allow_capture_games: let the planner play ach_heavy_investment as a",
+    "normal Easy game that captures the panel and the Victory screen.",
+    "panel.confirmed: the Paragon button seen on a tier-5 panel and clicking",
+    "it opens a dialog (no purchase). button_offset: [dx, dy] from the word",
+    "found (paragon.find_paragon_button) to the point to click, if needed.",
+    "dialog.close: [fx, fy] of the dialog's own close button (needed before",
+    "the bot opens the dialog at all). dialog.words: words that prove it is",
+    "the Paragon dialog. dialog.slider: {left: [fx, fy], right: [fx, fy]} the",
+    "track's ends; amount_region: [x0, y0, x1, y1] of the slider amount;",
+    "confirm: [fx, fy] of the buy button. buy.confirmed: allow the purchase.",
+    "freeplay: the Victory screen's Freeplay button (caption word, icon dy)",
+    "and the note's OK; leave: the pause menu's Home and any confirm word."
+  ],
+  "allow_capture_games": false,
+  "panel": {"confirmed": false, "button_offset": null},
+  "dialog": {"confirmed": false, "words": ["paragon"], "close": null, "slider": null,
+             "amount_region": null, "confirm": null},
+  "buy": {"confirmed": false},
+  "freeplay": {"confirmed": false, "button_word": "freeplay", "dy": -0.08, "ok_words": ["ok"]},
+  "leave": {"confirmed": false, "word": "home", "dy": -0.08, "confirm_words": []}
+}

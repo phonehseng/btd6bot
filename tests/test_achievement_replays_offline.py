@@ -330,6 +330,59 @@ def test_assume_open_replays_an_unread_card_a_bounded_number_of_times():
     assert "Unsung Monkeys" not in done
 
 
+def test_a_full_scan_that_still_misses_a_hidden_card_allows_another_bounded_batch():
+    """A hidden card shows its name once earned. When a scan walked the
+    whole list (ended at its end) and still did not read it, wins_needed
+    more games are allowed after that scan - up to assume_open_max_wins
+    ever (Not Lacking Critical Information: 6 wins by 2026-12-03, unread on
+    12-05). A scan that stopped early proves nothing."""
+    acc = account()
+    cat = [dict(CATALOG[0], assume_open=True, assume_open_max_wins=4)]
+    spec = unsung(wins_needed=2)
+    for _ in range(2):
+        acc.record_result("Logs", "easy", "ach_unsung_monkeys", True, minutes=6.0)
+    early = {"scanned_at": "2999-01-01 00:00:00", "cards": {}, "ended": "9 pages without a new card"}
+    full = dict(early, ended=P.SCAN_REACHED_END)
+    for state, allowed in ((early, False), (full, True)):
+        g = {x.name: x for x in P.wanted_achievements(acc, state, cat)}
+        assert P._replay_allowed(spec, g, acc, state["scanned_at"], state["ended"] == P.SCAN_REACHED_END) \
+            == allowed, state["ended"]
+    _, _, cands = P.rank_games(acc, [plain(0.5), spec], achievements=(cat, full), below_bar=True)
+    assert [c for c in cands if c.tier == "ACH" and c.s.id == "ach_unsung_monkeys"]
+    # the cap: four wins ever, whatever the scans say
+    full_now = dict(full, scanned_at="2000-01-01 00:00:00")
+    for _ in range(2):
+        acc.record_result("Logs", "easy", "ach_unsung_monkeys", True, minutes=6.0)
+    g = {x.name: x for x in P.wanted_achievements(acc, full_now, cat)}
+    assert not P._replay_allowed(spec, g, acc, full_now["scanned_at"], True)
+    from btd6bot import achievements as A
+    assert P.SCAN_REACHED_END == "the end of the list"      # what Achievements.scan() saves as "ended"
+    assert "the end of the list" in Path(A.__file__).read_text(encoding="utf-8")
+
+
+def test_a_card_the_account_data_proves_is_not_planned_for():
+    """World League Training ("Have 150,000 Beast Handler XP at once") was
+    never read, not even by the 2026-12-05 scan that reached the end of the
+    list, while the account held 188,405 Beast Handler XP. The catalog's
+    `evidence` settles an unread card; a card the scan reads still decides."""
+    root = Path(__file__).resolve().parents[1]
+    cat = json.loads((root / "data" / "achievements.json").read_text(encoding="utf-8"))
+    by = {e["name"]: e for e in cat}
+    acc = AccountState()
+    acc.tower_xp = {"beast_handler": 133191.0, "sniper": 1000.0}
+    unread = {"scanned_at": SCANNED, "cards": {}}
+    names = {g.name for g in P.wanted_achievements(acc, unread, cat)}
+    assert "World League Training" in names and "Life Experience" in names
+    acc.tower_xp = {"beast_handler": 188405.0, "sniper": 32904772.0}
+    assert P.evidence_complete(acc, by["World League Training"]) == "beast_handler XP 188,405 >= 150,000"
+    assert P.evidence_complete(acc, by["Life Experience"]).startswith("sniper XP")
+    names = {g.name for g in P.wanted_achievements(acc, unread, cat)}
+    assert "World League Training" not in names and "Life Experience" not in names
+    read = {"scanned_at": SCANNED, "cards": {"World League Training": {
+        "desc": "Have 150,000 Beast Handler XP at once", "status": "progress", "progress": 90}}}
+    assert "World League Training" in {g.name for g in P.wanted_achievements(acc, read, cat)}
+
+
 def walk_plan(plan, mode, boosts=None):
     """The plan bought in order as the cash allows (a step with `round:`
     waits for that round), on the account's economy: Double Cash and Fast

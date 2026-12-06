@@ -1,0 +1,133 @@
+# Achievement 'Heavy Investment': "Invest at least $401,626 extra when
+# creating any Paragon" (scan 2026-12-05: 26 %, reward 100 MM + 3 dart
+# Instas). Apotheosis and Big Spender already read complete.
+#
+# The rule (btd6bot/paragon.py): the "extra" is the Paragon dialog's cash
+# slider, on top of the Paragon's price. The slider's end is tied to the
+# price (3.15x the price for Apex Plasma Master on Easy, total or slider
+# alone - not settled), and $401,626 is a dollar over that figure, so the
+# cheapest owned Paragon whose slider surely reaches it is the Ice
+# Monkey's Herald of Everfrost: $255,000 on Easy, slider end $548,250 at
+# the least (paragon.plan_choice; tested). With the three ice tier 5s
+# (~$83k) that is ~$740k of cash in one game.
+#
+# The money: Easy prices (x0.85), the account's Double Cash and Fast Track
+# (the game starts at round 10). An Easy game to round 40 pays ~$35k from
+# pops; the rest comes from Banana Farms 2-0-4 (Central Market: $1,400 a
+# round, paid straight to the player - no bananas to collect) and freeplay
+# after round 40. The offline walk (tests/test_heavy_investment_offline.py)
+# reaches price + slider at round 93 counting the farms once, round 65 if
+# Double Cash doubles them too (not checked: economy.py); the ice trio
+# stands at round 61 (46 doubled), so it all happens in freeplay.
+#
+# The board: the Logs Medium ninja/alchemist/village core of
+# ach_world_league_training (won 2 of 2) for rounds 10-40, two Sun Avatars,
+# an exit Perma-Spike and the ice trio itself (Super Brittle, Absolute
+# Zero, Icicle Impale) for the freeplay rounds. Exactly three ice towers:
+# every other ice tower would be sacrificed into the Paragon and its cash
+# would eat into the slider's cap, so nothing else may buy one
+# (Executor.kind_allowed: paragon_kinds). They are placed early (cheap, and
+# so the count is reached before anything else could take ice).
+#
+# Capture-first (btd6bot/paragon.py, data/paragon_ui.json): the Paragon
+# button, its dialog and the Victory screen's Freeplay button were never
+# captured. Until they are calibrated the build is not bot-ready
+# (strategy.readiness says why); with allow_capture_games the bot may play
+# it as a normal Easy game that saves the screens it reaches and buys
+# nothing irreversible. Before freeplay is calibrated such a game ends at
+# the Victory screen (saved: the Freeplay button) without the trio; once it
+# is, the paragon step captures each stage as soon as the trio stands.
+id: ach_heavy_investment
+achievement: Heavy Investment
+map: Logs
+modes: [easy]
+hero: obyn
+plan_first: true
+freeplay: {max_minutes: 75, min_lives_share: 0.5}
+constraints:
+  wins_needed: 1
+planner:
+  towers: {ninja: [4, 0, 4], alchemist: [4, 2, 0], village: [2, 0, 2], super: [3, 0, 2],
+           spike: [2, 0, 5], farm: [2, 0, 4], ice: [5, 5, 5]}
+  base_success: {easy: 0.9}
+plan:
+  - {do: place, id: n1, kind: ninja, role: dps, segment: [0.0, 0.5]}
+  - {do: place, id: hero, kind: hero, role: dps, segment: [0.0, 0.6]}
+  - {do: upgrade, id: n1, to: 2-0-1}
+  - {do: place, id: i1, kind: ice, role: dps, segment: [0.2, 0.8]}
+  - {do: place, id: i2, kind: ice, role: dps, segment: [0.2, 0.8]}
+  - {do: place, id: i3, kind: ice, role: dps, segment: [0.2, 0.8]}
+  - {do: place, id: f1, kind: farm, role: far}
+  - {do: upgrade, id: f1, to: 0-0-3}   # Marketplace first: cash paid straight, no bananas
+  - {do: upgrade, id: f1, to: 2-0-3}
+  - {do: place, id: n2, kind: ninja, role: dps, segment: [0.3, 0.9]}
+  - {do: upgrade, id: n2, to: 1-0-1}
+  - {do: place, id: f2, kind: farm, role: far}
+  - {do: upgrade, id: f2, to: 2-0-3}
+  - {do: place, id: a1, kind: alchemist, role: support, near: [n1], near_radius: 6}
+  - {do: upgrade, id: a1, to: 2-0-0}
+  - {do: place, id: f3, kind: farm, role: far}
+  - {do: upgrade, id: f3, to: 2-0-3}
+  - {do: upgrade, id: n1, to: 3-0-2}
+  - {do: upgrade, id: n2, to: 2-0-3}
+  - {do: place, id: f4, kind: farm, role: far}
+  - {do: upgrade, id: f4, to: 2-0-3}
+  - {do: upgrade, id: f1, to: 2-0-4}   # Central Market
+  - {do: upgrade, id: f2, to: 2-0-4}
+  - {do: upgrade, id: a1, to: 3-2-0}
+  - {do: place, id: v1, kind: village, role: support, near: [n1, a1], near_radius: 7}
+  - {do: upgrade, id: v1, to: 2-0-2}
+  - {do: upgrade, id: f3, to: 2-0-4}
+  - {do: upgrade, id: f4, to: 2-0-4}
+  - {do: upgrade, id: n1, to: 4-0-2}
+  - {do: upgrade, id: n2, to: 2-0-4}
+  - {do: place, id: f5, kind: farm, role: far}
+  - {do: upgrade, id: f5, to: 2-0-4}
+  - {do: place, id: f6, kind: farm, role: far}
+  - {do: upgrade, id: f6, to: 2-0-4}
+  - {do: place, id: f7, kind: farm, role: far}
+  - {do: upgrade, id: f7, to: 2-0-4}
+  - {do: place, id: f8, kind: farm, role: far}
+  - {do: upgrade, id: f8, to: 2-0-4}
+  - {do: upgrade, id: a1, to: 4-2-0}
+  - {do: place, id: s1, kind: super, role: support, near: [v1], near_radius: 7}
+  - {do: upgrade, id: s1, to: 3-0-2}
+  - {do: place, id: f9, kind: farm, role: far}
+  - {do: upgrade, id: f9, to: 2-0-4}
+  - {do: place, id: f10, kind: farm, role: far}
+  - {do: upgrade, id: f10, to: 2-0-4}
+  - {do: place, id: f11, kind: farm, role: far}
+  - {do: upgrade, id: f11, to: 2-0-4}
+  - {do: place, id: f12, kind: farm, role: far}
+  - {do: upgrade, id: f12, to: 2-0-4}
+  # the ice trio (it also defends): 5-2-0 Super Brittle, 0-5-2 Absolute
+  # Zero, 2-0-5 Icicle Impale - after the farms, which pay for themselves
+  # (the trio before farms 5-12 put the walk's paragon round at 97, after
+  # them at 93). With the trio standing the paragon step acts.
+  - {do: upgrade, id: i1, to: 5-2-0}
+  - {do: upgrade, id: i2, to: 0-5-2}
+  - {do: upgrade, id: i3, to: 2-0-5}
+  - {do: place, id: sp1, kind: spike, role: exit}
+  - {do: upgrade, id: sp1, to: 2-0-4}
+  - {do: place, id: s2, kind: super, role: support, near: [v1], near_radius: 8}
+  - {do: upgrade, id: s2, to: 3-0-2}
+  - {do: upgrade, id: sp1, to: 2-0-5}  # Perma-Spike: the freeplay rounds' blimps at the exit
+  # the Paragon with $401,626 + paragon.EXTRA_MARGIN on the slider
+  # (Executor._try_paragon; the stage the calibration allows)
+  - {do: paragon, kind: ice}
+fill:
+  - {do: upgrade, kind: ninja, to: 4-0-2}
+  - {do: place, kind: super, role: support, near: [v1], near_radius: 9, max: 3}
+  - {do: upgrade, kind: super, to: 3-0-2}
+panic:
+  - {do: place, kind: ninja, role: exit}
+  - {do: place, kind: spike, role: exit}
+answers:
+  lead:
+    - {do: upgrade, id: a1, to: 1-0-0}
+    - {do: place, id: a1, kind: alchemist, role: support, near: [n1], near_radius: 6}
+  ceramic: [{do: upgrade, id: n1, to: 3-0-2}]
+  moab: [{do: upgrade, id: n2, to: 2-0-3}]
+  bfb: [{do: upgrade, id: n2, to: 2-0-4}]
+  rush: [{do: upgrade, id: n1, to: 4-0-2}]
+  zomg: [{do: upgrade, id: n2, to: 2-0-4}]
