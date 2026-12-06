@@ -77,8 +77,6 @@ BUILDS = {
     "quietstreet_chimps": "Quiet Street",
     "balance_chimps": "Balance",
     "chutes_chimps": "Chutes",
-    "luminouscove_chimps": "the skywarden + sub opening rated 1.03 corrected; since the 2026-12-04 game model "
-                           "re-extract (3917f49) 0.95, and a new search finds nothing over 0.91: a learning game",
     "encrypted_chimps": "Encrypted",
 }
 # parked build -> the build that replaces it: the generic builds the guide
@@ -104,6 +102,8 @@ REVIVED = {"springspring_chimps", "lostcrevasse_chimps", "rake_chimps"}
 # builds whose opening does not meet tools/opening_rule yet, with what it
 # needs (the openings of other sessions' builds; test_every_opening_meets_the_opening_rule)
 OPENING_KNOWN = {
+    "luminouscove_chimps": "the skywarden + sub opening rated 1.03 corrected; since the 2026-12-04 game model "
+                           "re-extract (3917f49) 0.95, and a new search finds nothing over 0.91: a learning game",
     "encrypted_chimps": "no written guide and no proven opening; the best searched opening (skywardens and a "
                         "druid round the crypt) rates round 9 at 0.97 corrected: a learning game (2026-12-06)",
 }
