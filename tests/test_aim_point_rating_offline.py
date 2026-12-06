@@ -48,7 +48,10 @@ def test_dartling_fires_at_the_busiest_track():
     x, z = _off_track(tr)
     gun = D.Placed("g", "dartling", (0, 0, 0), x, z)
     st, = D.stations_for([gun], tr)
-    assert st.zones[0] is not None and D.round_margin([st], "medium", 10, tr) > 0.1
+    # rated above zero; DARTLING_AIM_SHARE (0.35, fitted on the one-life
+    # journals: the cursor is not on the track while the bot clicks) scales
+    # the margin of a lone Dartling with it
+    assert st.zones[0] is not None and D.round_margin([st], "medium", 10, tr) > 0.1 * D.DARTLING_AIM_SHARE
     # the station's track lies around the aim point, not around the tower
     aim = D.aim_point(tr, 2 * D.DARTLING_MIN_AIM)
     import math as m
