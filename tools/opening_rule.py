@@ -217,6 +217,8 @@ GUIDE = {
     # (its 0-0-0 bottom dart stands on a hidden pixel spot the map model has no
     # cell for: strategies/maps/cornfield_chimps.yaml, "Adapted")
     "Cornfield": ("hero", "dart", "dart 3-0-1"),
+    # the written order of https://www.youtube.com/watch?v=xIq0cgJh4nk (read 2026-12-06)
+    "Chutes": ("dart", "sniper", "sniper", "druid", "hero", "dart 0-0-2"),
 }
 # maps whose guide opening has lost live in its own rounds: the guide is no
 # warrant there (journals)
