@@ -386,8 +386,12 @@ def test_mesa_opens_on_both_routes():
         return [0.0 if z is None else z.length for z in stations[0].zones] if stations else [0.0, 0.0]
 
     places = [st for st in d["plan"] if st["do"] == "place"]
-    first, second = places[0], places[1]
-    assert (first["id"], second["id"], second["kind"]) == ("n1", "n3", "ninja"), places[:2]
+    # 2026-12-06: the very first purchase is dar521, a dart on the second route, because
+    # $650 pays one ninja and round 6 comes down both routes (the shop's free dart takes
+    # the first route's entrance)
+    assert places[0]["id"] == "dar521" and route_units(places[0])[1] > 50, (places[0], route_units(places[0]))
+    first, second = places[1], places[2]
+    assert (first["id"], second["id"], second["kind"]) == ("n1", "n3", "ninja"), places[1:3]
     assert route_units(first)[0] > 50 and route_units(second)[1] > 50, (route_units(first), route_units(second))
     hero = next(i for i, st in enumerate(d["plan"]) if st.get("kind") == "hero")
     assert d["plan"].index(second) < hero, "the second route's ninja comes before the hero"

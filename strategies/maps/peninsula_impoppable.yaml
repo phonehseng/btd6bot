@@ -23,13 +23,27 @@
 # for nine rounds. The lead answer is buc501 now, the late game's first buccaneer, bought to
 # Hot Shot (0-2-0) where a1 used to be bought. a1 is gone, and so is dr2: its spot on the
 # plateau saw no track either.
+#
+# 2026-12-06 (medal coverage: the map build "loses" - three round-28 losses, all on versions
+# before the Hot Shot lead answer; this version was never played). Replayed with Double Cash
+# and status effects on (tools/impoppable_builds.py rate), two changes:
+#   * buc503 to Hot Shot right after buc501 (a second lead answer): round 28 0.62 -> 1.14,
+#     round 30 0.77 -> 1.48;
+#   * the late game's DDT and blimp answer: cm1, a Maim MOAB sniper on the plateau (map-wide)
+#     after buc503's Monkey Pirates, then the Pre-emptive Strike sub pe1 and cm1's Cripple
+#     MOAB after dr's 2-0-4, in place of sub522's Energizer and mer505's tier 4. On the
+#     round-92 board those two lifted rounds 92-100 most per dollar (the buccaneers' cannons
+#     and grape cannot touch a DDT). Rounds 93/95/98/99/100: 0.72/0.19/0.79/0.22/0.53 ->
+#     2.83/1.66/0.92/1.00/1.85; rounds 76-88 dip (78: 1.70 -> 1.20, all still 1.2+).
+# The late margins are relative evidence only (on 85 Impoppable journals the model separates
+# held late rounds from lost ones with an AUC of about 0.64).
 id: peninsula_impoppable
 map: Peninsula
 hero: etienne
 plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
 modes: [impoppable]
 planner:
-  towers: {sub: [5, 3, 5], dart: [2, 0, 5], buccaneer: [2, 5, 1], mermonkey: [4, 2, 0]}
+  towers: {sub: [5, 5, 5], dart: [2, 0, 5], buccaneer: [2, 5, 1], mermonkey: [3, 2, 0], sniper: [5, 2, 0]}
   base_success: {impoppable: 0.5}
   maps: [Peninsula]
 plan:
@@ -44,6 +58,10 @@ plan:
   # the lead answer for round 28: Hot Shot on the first buccaneer of the late game
   - {do: place, id: buc501, kind: buccaneer, role: support, at: [0.687, 0.334]}
   - {do: upgrade, id: buc501, to: 0-2-0}
+  # a second lead answer before round 28 (both of Peninsula's lead rounds, 28 and 30, were
+  # rated 0.62/0.77 with one Hot Shot boat): buc503 to Hot Shot as well
+  - {do: place, id: buc503, kind: buccaneer, role: support, at: [0.655, 0.538]}
+  - {do: upgrade, id: buc503, to: 0-2-0}
   - {do: upgrade, id: dr, to: 0-0-3}
   - {do: upgrade, id: sb1, to: 2-0-3}
   - {do: upgrade, id: sb1, to: 2-0-4}
@@ -53,10 +71,9 @@ plan:
   - {do: upgrade, id: dr, to: 1-0-3}
   - {do: upgrade, id: buc501, to: 0-3-1}
   - {do: place, id: buc502, kind: buccaneer, role: support, at: [0.195, 0.538]}
-  - {do: place, id: buc503, kind: buccaneer, role: support, at: [0.655, 0.538]}
   - {do: upgrade, id: sb2, to: 2-0-3}
   - {do: upgrade, id: sb2, to: 2-0-4}
-  - {do: upgrade, id: buc503, to: 0-0-1}
+  - {do: upgrade, id: buc503, to: 0-2-1}
   - {do: upgrade, id: buc503, to: 0-3-1}
   - {do: upgrade, id: buc502, to: 0-2-0}
   - {do: place, id: buc504, kind: buccaneer, role: support, at: [0.163, 0.487]}
@@ -93,6 +110,10 @@ plan:
   - {do: upgrade, id: buc501, to: 0-4-1}
   - {do: upgrade, id: buc502, to: 0-4-1}
   - {do: upgrade, id: buc503, to: 0-4-1}
+  # 2026-12-06 late game: a Maim MOAB sniper on the plateau (map-wide), later Cripple MOAB,
+  # and the Pre-emptive Strike sub; they lift rounds 92-100 most per dollar on the round-92 board
+  - {do: place, id: cm1, kind: sniper, role: dps, at: [0.419, 0.095]}
+  - {do: upgrade, id: cm1, to: 4-2-0}
   - {do: place, id: buc514, kind: buccaneer, role: support, at: [0.729, 0.368]}
   - {do: upgrade, id: buc514, to: 0-2-1}
   - {do: upgrade, id: buc514, to: 0-3-1}
@@ -118,6 +139,10 @@ plan:
   - {do: upgrade, id: buc510, to: 0-4-1}
   - {do: upgrade, id: buc517, to: 0-4-1}
   - {do: upgrade, id: dr, to: 2-0-4}
+  - {do: place, id: pe1, kind: sub, role: dps, at: [0.11, 0.112]}
+  - {do: upgrade, id: pe1, to: 2-3-0}
+  - {do: upgrade, id: pe1, to: 2-5-0}
+  - {do: upgrade, id: cm1, to: 5-2-0}
   - {do: upgrade, id: buc515, to: 0-4-1}
   - {do: place, id: sub518, kind: sub, role: support, at: [0.142, 0.164]}
   - {do: upgrade, id: sub518, to: 0-1-2}
@@ -138,19 +163,14 @@ plan:
   - {do: upgrade, id: sub521, to: 2-1-0}
   - {do: upgrade, id: sub521, to: 2-3-0}
   - {do: upgrade, id: mer505, to: 3-1-0}
-  - {do: place, id: sub522, kind: sub, role: support, at: [0.12, 0.232]}
   - {do: upgrade, id: mer505, to: 3-2-0}
-  - {do: upgrade, id: sub522, to: 4-0-0}
-  - {do: upgrade, id: sub522, to: 4-0-1}
   - {do: place, id: sub523, kind: sub, role: support, at: [0.334, 0.913]}
   - {do: upgrade, id: sub523, to: 0-3-0}
   - {do: upgrade, id: sub523, to: 1-3-0}
   - {do: upgrade, id: sub523, to: 2-3-0}
   - {do: upgrade, id: buc503, to: 0-5-1}
   - {do: upgrade, id: dr, to: 2-0-5}
-  - {do: upgrade, id: mer505, to: 4-2-0}
   - {do: upgrade, id: sb1, to: 2-0-5}
-  - {do: upgrade, id: sub522, to: 5-0-1}
 fill: []
 panic:
   - {do: place, kind: sub, role: exit}
