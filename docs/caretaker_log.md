@@ -1834,3 +1834,8 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Bot running (BTD6Bot Running, Quiet Street opening, state.txt fresh); safe mode on (4 trips), no STOP/PAUSE; no developer active.
 - Since 12:25: five CHIMPS defeats: Haunted r89, Bazaar r14, Lost Crevasse r98, Rake r40, Spring Spring r37 (1 life, all banking for a big step or weak build); no wins.
 - Case folders for Rake/Lost Crevasse/Bazaar/Haunted marked in-progress with notes in diagnosis.md; Spring Spring has no folder yet. No code edit (check.py cannot finish in the foreground limit). Open for a developer session: 'bank only if payable soon' executor rule, round-jump guard in the round reader.
+
+## 2026-12-06 14:18 (unattended caretaker)
+- Bot running (BTD6Bot Running, game open, Haunted CHIMPS r74, state.txt fresh); safe mode on (4 trips), no STOP/PAUSE; no developer active.
+- Since 13:25: Haunted CHIMPS lost r92 ($33k idle), Water Park lost r7 (refused placement), Quiet Street r40, Spring Spring r37; no wins.
+- Three of four share the banking-for-an-expensive-step cause; folders marked in-progress with notes. No code edit (check.py exceeds the foreground limit). Open for a developer session: 'bank only if payable soon' executor rule, round-jump guard, Water Park opening placement.
