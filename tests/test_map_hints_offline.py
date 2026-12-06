@@ -299,11 +299,11 @@ def test_map_strategies_usable_and_covered():
 # Cargo's dr2 (0.719, 0.692) and dart1 (0.751, 0.717): the opening of
 # cargo_impoppable is case 20261204_005825's, whose game.log has "placed dr2
 # (dart) at 0.719,0.692" and "placed dart1 (dart) at 0.751,0.717"; 17 Cargo
-# loss cases placed darts on one of those cells. Chutes' ans_blimps_super
+# loss cases placed darts on one of those cells. Chutes' bl_blimps_super
 # (0.414, 0.819), beside the ninja ninja3 (0.452, 0.777): case 20261204_132924
 # placed it there at 13:15:25 with that ninja standing (placed 13:01:57, never sold).
 GAME_ACCEPTED = {"ravine_magic_only": {"nM"}, "bazaar_chimps": {"r1"}, "cargo_impoppable": {"dr2", "dart1"},
-                 "chutes_impoppable": {"ans_blimps_super"}}
+                 "chutes_impoppable": {"bl_blimps_super"}}
 
 
 def test_map_strategy_spots_are_legal():

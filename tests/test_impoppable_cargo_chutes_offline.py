@@ -44,9 +44,9 @@ FLOORS = {
 }
 # The tier 5s each late game is built on, in the order they are bought.
 CARRIES = {
-    "cargo_impoppable": [("f1", "5-0-2"), ("dr2", "0-2-5"), ("ps1", "0-5-2"), ("ans_blimps_bomb", "5-0-2"),
-                         ("ans_blimps_ace", "5-2-0"), ("sb1", "2-0-5")],
-    "chutes_impoppable": [("dart5", "2-0-5"), ("w1", "0-5-2"), ("ps1", "0-5-2"), ("ans_blimps_ace", "2-0-5")],
+    "cargo_impoppable": [("f1", "5-0-2"), ("dr2", "0-2-5"), ("ps1", "0-5-2"), ("bl_blimps_bomb", "5-0-2"),
+                         ("bl_blimps_ace", "5-2-0"), ("sb1", "2-0-5")],
+    "chutes_impoppable": [("dart5", "2-0-5"), ("w1", "0-5-2"), ("ps1", "0-5-2"), ("bl_blimps_ace", "2-0-5")],
 }
 
 
@@ -66,6 +66,15 @@ def test_every_threat_is_answered():
     for sid in BUILDS:
         ok, missing = S.coverage(_build(sid), "impoppable")
         assert ok, (sid, missing)
+
+
+def test_no_blimp_check_ids_in_the_plan():
+    # the opening's towers the blimp check placed are renamed (bl_*): an
+    # "ans_blimps_<kind>" id in a plan is the id the check hands its own next
+    # tower (Executor._answer_copy_ids), which would then stand in the plan
+    # tower's place
+    for sid in BUILDS:
+        assert not [st for st in _build(sid)["plan"] if str(st.get("id", "")).startswith("ans_")], sid
 
 
 def test_each_tower_id_is_placed_once():

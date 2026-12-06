@@ -106,14 +106,14 @@ plan:
   - {do: place, id: alchemist2, kind: alchemist, role: dps, at: [0.692, 0.317]}
   - {do: place, id: alchemist3, kind: alchemist, role: dps, at: [0.692, 0.257]}
   - {do: upgrade, id: n2, to: 2-0-3}
-  - {do: place, id: ans_blimps_ace, kind: ace, role: dps, at: [0.195, 0.445]}
-  - {do: place, id: ans_blimps_sniper, kind: sniper, role: dps, at: [0.355, 0.453]}
-  - {do: upgrade, id: ans_blimps_sniper, to: 1-0-0}
-  - {do: place, id: ans_blimps_sniper2, kind: sniper, role: dps, at: [0.387, 0.402]}
-  - {do: upgrade, id: ans_blimps_sniper, to: 1-0-1}
-  - {do: upgrade, id: ans_blimps_sniper, to: 1-0-2}
-  - {do: upgrade, id: ans_blimps_sniper, to: 2-0-2}
-  - {do: upgrade, id: ans_blimps_sniper, to: 2-0-3}
+  - {do: place, id: bl_blimps_ace, kind: ace, role: dps, at: [0.195, 0.445]}
+  - {do: place, id: bl_blimps_sniper, kind: sniper, role: dps, at: [0.355, 0.453]}
+  - {do: upgrade, id: bl_blimps_sniper, to: 1-0-0}
+  - {do: place, id: bl_blimps_sniper2, kind: sniper, role: dps, at: [0.387, 0.402]}
+  - {do: upgrade, id: bl_blimps_sniper, to: 1-0-1}
+  - {do: upgrade, id: bl_blimps_sniper, to: 1-0-2}
+  - {do: upgrade, id: bl_blimps_sniper, to: 2-0-2}
+  - {do: upgrade, id: bl_blimps_sniper, to: 2-0-3}
   - {do: upgrade, id: dart2, to: 0-0-4}
   - {do: upgrade, id: starter, to: 1-0-1}
   - {do: upgrade, id: starter, to: 2-0-1}
@@ -148,12 +148,12 @@ plan:
   - {do: upgrade, id: dart6, to: 2-0-2}
   - {do: upgrade, id: dart6, to: 2-0-3}
   - {do: upgrade, id: dart6, to: 2-0-4}
-  - {do: upgrade, id: ans_blimps_sniper, to: 2-0-4}
+  - {do: upgrade, id: bl_blimps_sniper, to: 2-0-4}
   - {do: upgrade, id: starter, to: 4-0-2}
   - {do: upgrade, id: starter, to: 5-0-2}
-  - {do: place, id: ans_blimps_super, kind: super, role: dps, at: [0.414, 0.819]}
-  - {do: place, id: ans_blimps_super2, kind: super, role: dps, at: [0.804, 0.266]}
-  - {do: place, id: ans_blimps_super3, kind: super, role: dps, at: [0.804, 0.555]}
+  - {do: place, id: bl_blimps_super, kind: super, role: dps, at: [0.414, 0.819]}
+  - {do: place, id: bl_blimps_super2, kind: super, role: dps, at: [0.804, 0.266]}
+  - {do: place, id: bl_blimps_super3, kind: super, role: dps, at: [0.804, 0.555]}
   # rounds 60-100: one tier 5 per job (package ratings on the round-60 board, status effects on)
   - {do: place, id: w1, kind: wizard, role: dps, at: [0.43, 0.555]}
   - {do: upgrade, id: w1, to: 0-2-0}
@@ -165,8 +165,8 @@ plan:
   - {do: upgrade, id: ps1, to: 0-3-2}
   - {do: upgrade, id: ps1, to: 0-4-2}
   - {do: upgrade, id: ps1, to: 0-5-2}
-  - {do: upgrade, id: ans_blimps_ace, to: 2-0-4}
-  - {do: upgrade, id: ans_blimps_ace, to: 2-0-5}
+  - {do: upgrade, id: bl_blimps_ace, to: 2-0-4}
+  - {do: upgrade, id: bl_blimps_ace, to: 2-0-5}
   - {do: place, id: dc1, kind: super, role: dps, at: [0.462, 0.402]}
   - {do: upgrade, id: dc1, to: 2-0-4}
 fill: []
