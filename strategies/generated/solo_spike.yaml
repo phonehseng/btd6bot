@@ -16,8 +16,8 @@
 # Spike Factory line: 2-0-4 Deadly Spikes (sees camo; pops
 # lead/purple/black/white; answers ceramic, moab, bfb, zomg, ddt; ~25 blimp
 # dmg/s)
-# Spike Factory second line (its other tier 5): 2-4-0 Spike Storm (sees camo;
-# pops lead/purple/black/white; answers ceramic, moab; ~30 blimp dmg/s)
+# Spike Factory second line (its other tier 5): 2-3-0 MOAB SHREDR (sees camo;
+# pops lead/purple/black/white; answers ceramic, moab; ~20 blimp dmg/s)
 # Answers, tried in order when a threat is due and the defence has none: the
 # tower's own path first, then a helper (for accounts whose own tiers are
 # still locked): camo: x1 0-0-0; purple: x1 0-0-0; lead: x1 2-0-0, else a Bomb
@@ -40,7 +40,7 @@
 #   half_cash: dropped - blimp damage 0.18 < 1.00
 #   abr: dropped - blimp damage 0.22 < 1.00
 #   impoppable: dropped - blimp damage 0.19 < 1.00
-#   chimps: dropped - blimp damage 0.19 < 1.00
+#   chimps: dropped - blimp damage 0.20 < 1.00
 # base_success: an untested generated build, so each mode starts below every
 # hand-tested strategy of its difficulty, minus a little for every other tower
 # the simulation had to buy, for the deliberately small defence and for blimp
@@ -53,7 +53,6 @@ modes: [easy, deflation, medium, reverse]
 planner:
   towers: {ninja: [4, 2, 4], spike: [2, 0, 4]}   # the crosspaths the build needs to be safe
   base_success: {easy: 0.8, deflation: 0.89, medium: 0.69, reverse: 0.69}
-  # Tracks' ABR, Double HP, Half Cash, Apopalypse and Impoppable
   # Every generated build: Geared Apopalypse lost round 36 (2026-11-09 22:01):
   # every cell that reaches the track turns on a gear
   # (tests/test_apopalypse_geared_offline.py).
@@ -82,10 +81,11 @@ plan:
   - {do: upgrade, id: x2, to: 2-0-4}
   - {do: place, id: x3, kind: spike, role: dps, segment: [0.6, 1.0]}
   - {do: upgrade, id: x3, to: 2-0-4}
-  - {do: place, id: y1, kind: spike, role: dps, segment: [0.2, 0.9]}   # second Spike Factory line: 2-4-0
-  - {do: upgrade, id: y1, to: 2-4-0}
+  - {do: place, id: y1, kind: spike, role: dps, segment: [0.2, 0.9]}   # second Spike Factory line: 2-3-0
+  - {do: upgrade, id: y1, to: 2-3-0}
+  - {do: upgrade, id: y1, to: 2-4-0}   # Spike Storm: late-game power
   - {do: upgrade, id: x1, to: 2-0-5}   # tier 5 Perma-Spike ($30,000): one per path, the biggest XP sink
-  - {do: upgrade, id: y1, to: 2-5-0}   # tier 5 Carpet of Spikes ($41,000): one per path, the biggest XP sink
+  - {do: upgrade, id: y1, to: 2-5-0}   # tier 5 Carpet of Spikes ($45,000): one per path, the biggest XP sink
 fill:
   - {do: place, kind: spike, role: dps, max: 8}   # surplus cash goes into Spike Factorys (XP follows the cash)
   - {do: upgrade, kind: spike, to: 2-0-4}
