@@ -1718,7 +1718,7 @@ def reachable_target(tower, target, towers):
     return tuple(out)
 
 
-def replay_plan(plan, rounds=None, account=None, lane=None, live_sight=False):
+def replay_plan(plan, rounds=None, account=None, lane=None, live_sight=False, freeze_hold=True):
     """Play a plan's steps the way the executor does - in order, each as soon
     as the cash allows - on the economy recorded in its `optimizer.scenario`,
     and return {round: margin} with the towers standing when each round
@@ -1742,7 +1742,12 @@ def replay_plan(plan, rounds=None, account=None, lane=None, live_sight=False):
     (lane_margins).
 
     live_sight: see as the live forecast does, heights and all
-    (MapSetup.use_live_sight)."""
+    (MapSetup.use_live_sight).
+
+    freeze_hold: hold placements as the executor's freeze-clash rule does
+    (freeze_clash). False replays a plan as a game bought it before that
+    rule (tests/test_optimizer_freeze_offline.py: Glacial Trail Primary Only,
+    2026-11-11, both tacks in one round)."""
     (mode,) = plan["modes"]
     sc = (plan.get("optimizer") or {}).get("scenario") or {}
     econ = economy(mode)
@@ -1797,7 +1802,7 @@ def replay_plan(plan, rounds=None, account=None, lane=None, live_sight=False):
                 cost = 0.0
             if cost > cash:
                 break
-            if step["do"] == "place" and step["kind"] != "hero" and freeze_clash(
+            if freeze_hold and step["do"] == "place" and step["kind"] != "hero" and freeze_clash(
                     plan["map"], rnd, cost, step.get("id") or step["kind"], towers, placed, held):
                 break
             cash -= cost
@@ -2160,7 +2165,7 @@ def check_plan(path):
     return margins
 
 
-def restate_plan(path):
+def restate_plan(path, freeze_hold=True):
     """Rewrite a written plan's `worst_margin` and `unsafe_rounds` with what
     replay_plan() finds today, and leave its steps alone.
 
@@ -2174,7 +2179,7 @@ def restate_plan(path):
     path = Path(path)
     lines = path.read_text(encoding="utf-8").splitlines()
     plan = yaml.safe_load("\n".join(lines))
-    margins = replay_plan(plan)
+    margins = replay_plan(plan, freeze_hold=freeze_hold)
     worst = min(margins.values()) if margins else 0.0
     unsafe = [r for r, m in margins.items() if m < SAFETY_MARGIN]
     before = (plan.get("optimizer") or {}).get("worst_margin")
