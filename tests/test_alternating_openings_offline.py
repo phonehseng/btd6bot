@@ -96,6 +96,9 @@ IMPOPPABLE_KNOWN = {
     # until a live game says otherwise (2026-12-06, branch chimps/advanced-2)
     "xfactor_chimps": "the guide's two darts reach 4-6 of the eight lanes the map data gives round 6 "
                       "(0.18-0.33 on the others); the opening is the written guide's own",
+    # (2026-12-06, branch imp-rebuild-d-1206b: same kind of opening)
+    "muddypuddles_impoppable": "rounds 7 and 10 on lanes 3019/2982 at 0.06/0.32; the opening is case "
+                               "20261111_232618's, which held rounds 6-75 live",
 }
 
 

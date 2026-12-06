@@ -1,3 +1,13 @@
+# Kept as it is (coverage audit of 2026-12-06, "map build loses"): its four losses
+# (rounds 88, 64, 57, 58 on 2026-11-12, cases 20261112_050436, _062708, _074450,
+# _122752) were all played on earlier versions, before the fixes their diagnoses name
+# (f09c784 reserved footprints, the blimp-bridge route of dps_model, the phase-2 late
+# game of ea09594); this version has not been played. Replayed (Double Cash, status
+# effects on) it rates every round 16-100 at 0.86 or more but round 80 (0.96) and 34
+# (0.86), well over the round-94 general game (case 20261111_034436: rounds 92-100 at
+# 0.21-1.15) and over a rebuild from that game's opening (no room for aces after it:
+# rounds 94-100 at 0.23-0.74).
+#
 # Sunset Gulch, impoppable: sunsetgulch_draft with an exact spot per tower and plan_first.
 #
 # UNTESTED: written by tools/pin_spots.py, never played as it stands. The plan
