@@ -4028,12 +4028,15 @@ def _locked_heli(t):
 # heli_attack_range). A lane-switch on Dark Dungeons is 150-250 units, two
 # to three seconds the other lanes' bloons walk on unpopped; a pink runs at
 # 87.5, faster than any heli. Checked against the journals' leak events
-# (the real groups of each lethal round): Dark Dungeons Apopalypse, 10 of
-# 12 lethal rounds now rated under 1 (0 of 12 before); the 514 standard
-# rounds with Pursuit helis in the journals of 2026-11/12 moved little (5 of
-# 365 held rounds rated 1 or more dropped under 1). The speed, reach and
+# (the real groups of each lethal round): Dark Dungeons Apopalypse, 36 of
+# 41 lethal rounds now rated under 1 (0 before); of the 25 lethal standard
+# rounds with Pursuit helis in the journals, 10 (0 before). The price: 88 of
+# the 778 standard rounds that held and were rated 1 or more now rate under
+# 1, most on two-lane maps (Mesa Half Cash 29 of 81, Ravine Double HP 13 of
+# 43, Dark Castle and Pat's Pond Half Cash 10 each) - the clump is too
+# pessimistic where lanes are close or share a stretch. The speed, reach and
 # stay rule are reasoned from the export and the stills, not measured
-# (docs/backlog.md 115).
+# (docs/backlog.md 115(b)); PURSUIT_RATING switches the clump off.
 PURSUIT_RATING = True
 PURSUIT_TIER = 2           # strategy.Executor.HELI_PURSUIT_TIER: Pursuit from 2-x-x
 # How far from a bloon a heli in Pursuit hits it, when its attack range is
