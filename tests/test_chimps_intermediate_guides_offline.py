@@ -60,7 +60,7 @@ logging.getLogger().setLevel(logging.ERROR)
 
 # build id -> map
 BUILDS = {
-    "lostcrevasse_chimps_guide": "Lost Crevasse",
+    "lostcrevasse_chimps": "Lost Crevasse",
     "sulfursprings_chimps_guide": "Sulfur Springs",
     "springspring_chimps": "Spring Spring",
     "moonlanding_chimps_guide": "Moon Landing",
@@ -80,7 +80,7 @@ BUILDS = {
 # parked build -> the build that replaces it: the generic builds the guide
 # builds replaced (lost many times live), and a guide build that lost every
 # game to the older build it had replaced (REVIVED)
-PARKED = {"lostcrevasse_chimps": "lostcrevasse_chimps_guide",
+PARKED = {"lostcrevasse_chimps_guide": "lostcrevasse_chimps",
           "sulfursprings_chimps": "sulfursprings_chimps_guide",
           "springspring_chimps_guide": "springspring_chimps",
           "moonlanding_chimps": "moonlanding_chimps_guide",
@@ -90,7 +90,10 @@ PARKED = {"lostcrevasse_chimps": "lostcrevasse_chimps_guide",
 # Spring Spring (2026-12-06, case 20261205_030956_SpringSpring_chimps): the
 # guide build lost rounds 37, 33, 31 and 31; springspring_chimps got to round
 # 95-99 in nine of twelve games and now carries the guide's blimp core.
-REVIVED = {"springspring_chimps"}
+# Lost Crevasse (2026-12-06, case 20261205_025959_LostCrevasse_chimps): the
+# guide build lost rounds 7, 6, 6, 40 and 40; lostcrevasse_chimps held to
+# 93-95 in its last three games and now has a Pre-emptive Strike late game.
+REVIVED = {"springspring_chimps", "lostcrevasse_chimps"}
 # builds whose opening does not meet tools/opening_rule yet, with what it
 # needs (the openings of other sessions' builds; test_every_opening_meets_the_opening_rule)
 OPENING_KNOWN = {
