@@ -113,8 +113,29 @@ LOOK_BUDGET_S = 6.0
 #     the round goes on. So after MAX_BUSY_LOOKS busy passes the next one
 #     goes with what it has: the growth paths from what was rated, then the
 #     purchases' leaks for its own budget, choosing among those rated.
-# A look therefore answers on its (MAX_BUSY_LOOKS + 1)-th pass at the latest.
+# A look therefore answers on its (MAX_BUSY_LOOKS + 1)-th pass at the latest
+# - unless that settling pass finds nothing, see MAX_SETTLE_LOOKS.
 MAX_BUSY_LOOKS = 3
+# Settling passes a look may take while each is cut short before it has
+# rated every purchase and none of those it rated helps. The first settling
+# pass used to conclude "nothing $N buys helps" from what it had rated, and
+# that ended the look: the next one started afresh, spent its passes on the
+# growth paths again, and settled on another handful. On Balance and Castle
+# Revenge Impoppable (2026-12-04/06, one life, cases 20261206_000500 and
+# 20261206_025714) 28 of 28 and 45 of 46 idle spans of $6k or more were that:
+# settling passes rated 0-8 of 19-33 purchases ("rating purchases for round
+# 90 (5 of 20 rated)") and answered "nothing $2671 buys helps round 90
+# (0.35)". Now such a pass answers "busy" and the next one settles on from
+# the memo, so the purchases are all rated within a few passes (each pass
+# rates at least one: LookBudget.past). The settling passes after the first
+# also go on rating growth paths within their budget (LookBudget.grows): a
+# placement whose growth no busy pass reached is otherwise never offered -
+# on Balance's round-78 board the purchase an unbounded look makes, another
+# dart grown to 2-0-4, was one. After MAX_SETTLE_LOOKS such passes the look
+# concludes from what it has (memo only), so it still always answers. A look
+# still settling is better than one that concludes and starts over: the
+# next one would spend its passes on the same growth paths again.
+MAX_SETTLE_LOOKS = 12
 
 
 def crisis_now(forecast, ex, rnd, lives_dropped=None):
@@ -292,13 +313,26 @@ class LookBudget:
     from ratings already made (memo_only): they were the stage that ate
     every earlier pass."""
 
-    def __init__(self, deadline, forecast=None, settle=False):
+    def __init__(self, deadline, forecast=None, settle=False, final=True, grows=False):
         self.deadline = deadline
         self.forecast = forecast
         self.start_count = getattr(forecast, "computed", None)
         self.started = time.monotonic()
         self.cut = None
         self.settle = settle
+        # final: a settling pass that must conclude even when it was cut
+        # short with nothing found (MAX_SETTLE_LOOKS); False lets it go on
+        self.final = final
+        # grows: a settling pass that still rates new growth paths within
+        # its budget instead of taking only remembered ones (_grow_memo_only)
+        self.grows = grows
+
+    def settles_on(self, pick):
+        """Should this settling pass answer "busy" and leave the choice to
+        the next one (MAX_SETTLE_LOOKS)? Yes when it was cut short before
+        every purchase was rated, none it rated is worth buying (`pick` is
+        None), and it is not the look's final pass."""
+        return self.settle and self.cut is not None and pick is None and not self.final
 
     def cuts(self):
         """Does the stage that just ran make the look answer "busy"? True
@@ -349,11 +383,18 @@ def _memo_only(deadline):
     return isinstance(deadline, LookBudget) and deadline.settle
 
 
-def _margin(forecast, towers, rnd, deadline):
-    """forecast.margin(towers, rnd) - or, on a settling pass (_memo_only),
-    only a margin already rated (None when there is none). Forecasts that
-    cannot answer from memory (test fakes) are asked as usual."""
-    if _memo_only(deadline):
+def _grow_memo_only(deadline):
+    """_memo_only for the growth paths: a settling pass that still grows
+    (LookBudget.grows, MAX_SETTLE_LOOKS) rates new ones within its budget."""
+    return _memo_only(deadline) and not deadline.grows
+
+
+def _margin(forecast, towers, rnd, deadline, memo_only=None):
+    """forecast.margin(towers, rnd) - or, on a settling pass (_memo_only,
+    or `memo_only` when given), only a margin already rated (None when
+    there is none). Forecasts that cannot answer from memory (test fakes)
+    are asked as usual."""
+    if _memo_only(deadline) if memo_only is None else memo_only:
         known = getattr(forecast, "remembered_margin", None)
         if callable(known):
             return known(towers, rnd)
@@ -630,10 +671,12 @@ def best(ex, forecast, cash, rnd, end_round, lives=None, deadline=None):
     however fast the bank grows."""
     pin = look_pin(ex, cash, end_round, lives)
     settle = pin.busy >= MAX_BUSY_LOOKS
+    final = pin.busy >= MAX_BUSY_LOOKS + MAX_SETTLE_LOOKS - 1
     if settle:
         log.info("reinforce: the look at $%d has been cut short %d times - this pass chooses from "
-                 "what is rated", pin.cash, pin.busy)
-    budget = LookBudget(look_deadline() if deadline is None else deadline, forecast, settle=settle)
+                 "what is rated%s", pin.cash, pin.busy, " (its last)" if final else "")
+    budget = LookBudget(look_deadline() if deadline is None else deadline, forecast, settle=settle,
+                        final=final, grows=settle and pin.busy > MAX_BUSY_LOOKS and not final)
     status, found = _look(ex, forecast, cash if pin.cash is None else pin.cash, rnd, end_round,
                           lives, budget)
     if status == "busy":
@@ -717,6 +760,8 @@ def _look(ex, forecast, cash, rnd, end_round, lives, deadline):
     tried = grow(ex, forecast, opts, cash, worst, deadline=deadline)
     if not deadline.settle and deadline.over("rating growth paths"):
         return "busy", None
+    if deadline.grows:
+        deadline.over("rating growth paths")    # noted: settles_on goes on next pass
     unfinished = goal_option(ex, cash, rnd)
     if unfinished is not None:
         tried = [unfinished] + tried       # judged like any other purchase, by the whole path
@@ -749,6 +794,13 @@ def _look(ex, forecast, cash, rnd, end_round, lives, deadline):
         value = worth(ex, o, saved, cash, budget_s, crisis, now_board)
         if pick is None or value > pick[0]:
             pick = (value, o)
+    if deadline.settles_on(pick):
+        # cut short before every purchase was rated, and none rated so far
+        # helps: the next settling pass goes on from the memo rather than
+        # concluding that nothing helps (MAX_SETTLE_LOOKS)
+        log.info("reinforce: nothing rated so far helps round %d (%.2f) - the next pass rates the "
+                 "rest of the %d purchases", worst, before or 0.0, len(tried))
+        return "busy", None
     if pick is None and crisis and not game_ending:      # (holding_pick has rated these)
         pick = strongest(forecast, tried, worst, before, deadline=deadline)
         if deadline.cuts():
@@ -1296,7 +1348,7 @@ def grow(ex, forecast, opts, cash, rnd, deadline=None):
     standing towers' growth could not be judged is not offered at all (it
     would buy a new tower while the standing ones wait, as on Spillway)."""
     family = _price_family(ex)
-    memo_only = _memo_only(deadline)
+    memo_only = _grow_memo_only(deadline)
     out = []
     for o in opts:
         if o.step.get("do") != "place" or (_past(deadline) and not memo_only):
@@ -1312,7 +1364,8 @@ def grow(ex, forecast, opts, cash, rnd, deadline=None):
                 # seven crosspaths: checked per placement only, a look ran
                 # 3-4 s past its budget (X Factor Impoppable, round 85)
                 break
-            m = _margin(forecast, rest + [SimpleNamespace(**{**vars(new), "tiers": tiers})], rnd, deadline)
+            m = _margin(forecast, rest + [SimpleNamespace(**{**vars(new), "tiers": tiers})], rnd, deadline,
+                        memo_only)
             if m is not None:
                 rated.append((m, -T.total_cost(new.kind, tiers, family), tiers))
         if rated:
@@ -1361,7 +1414,7 @@ def grow_standing(ex, forecast, rest, kind, tiers, margin, cash, rnd, family, de
     means that a standing tower could not be judged from them."""
     want = sum(tiers)
     behind = sorted((t for t in rest if t.kind == kind and sum(t.tiers) < want), key=lambda t: -sum(t.tiers))
-    memo_only = _memo_only(deadline)
+    memo_only = _grow_memo_only(deadline)
     unrated = False
     for i, t in enumerate(behind):
         if i and _past(deadline) and not memo_only:
@@ -1374,7 +1427,7 @@ def grow_standing(ex, forecast, rest, kind, tiers, margin, cash, rnd, family, de
             if first is None or not keeps_plan_open(target, cap):
                 continue
             after = [SimpleNamespace(**{**vars(x), "tiers": target}) if x.tid == t.tid else x for x in rest]
-            m = _margin(forecast, after, rnd, deadline)
+            m = _margin(forecast, after, rnd, deadline, memo_only)
             if m is None and memo_only:
                 unrated = True
             if m is None or m < margin:
