@@ -37,6 +37,14 @@
 # 15); 27-39: 10 before, 6 now (27, 29, 31, 32, 34 at 0.27, 35); 40-100: 6 before, 7 now
 # (round 47 at 0.96 joins 78, 90, 93, 95, 99 and 100). The late steps are still the
 # optimizer's, rated from the old opening: its greedy should run again from this one.
+#
+# 2026-12-06 (medal coverage: "loses" - rounds 9, 38 and 28 on versions before the opening
+# covered both routes; this version was never played): round 6 still had one ninja on the
+# first route only ($650 pays one), so dar521, the late game's dart on the second route (63 units of it in range),
+# is now the first purchase and the shop's free dart takes the first route's entrance. The
+# replay counts no free dart, so it still rates round 6 at 0.06; rounds 9/10/25: 0.52/0.59/0.62
+# -> 0.69/0.87/0.69, round 7 1.46 -> 0.82. A Flash Bomb ninja on the second route for round
+# 40 (0.28 -> 0.57 on the round-38 board) cost rounds 28-29 in the full replay and was left out.
 id: mesa_impoppable
 map: Mesa
 hero: etienne
@@ -48,6 +56,10 @@ planner:
   maps: [Mesa]
 plan:
   # the opening: one ninja per route (n1 on the first, n3 on the second), grown side by side
+  # round 6 on both routes (2026-12-06): $650 pays one ninja, so the second route opens with
+  # a dart (63 units of it in range); the shop's free dart (Bonus Monkey) goes on the first
+  # route's entrance by the executor's own rule (Match._place_free_openers)
+  - {do: place, id: dar521, kind: dart, role: dps, at: [0.612, 0.385]}   # the late game's dart, bought first
   - {do: place, id: n1, kind: ninja, role: dps, segment: [0.0, 0.5], at: [0.12, 0.777]}
   - {do: place, id: n3, kind: ninja, role: dps, at: [0.51, 0.428]}   # the second route: no cell has both in range
   - {do: upgrade, id: n1, to: 1-0-1}
@@ -112,7 +124,6 @@ plan:
   - {do: place, id: hel520, kind: heli, role: support, at: [0.815, 0.164]}
   - {do: upgrade, id: hel520, to: 1-0-0}
   - {do: upgrade, id: hel520, to: 3-0-0}
-  - {do: place, id: dar521, kind: dart, role: support, at: [0.612, 0.385]}
   - {do: upgrade, id: dar521, to: 1-0-0}
   - {do: upgrade, id: dar521, to: 1-0-1}
   - {do: upgrade, id: hel520, to: 3-0-2}
