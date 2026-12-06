@@ -76,6 +76,8 @@ BUILDS = {
     "polyphemus_chimps": "Polyphemus",
     "quietstreet_chimps": "Quiet Street",
     "balance_chimps": "Balance",
+    "chutes_chimps": "Chutes",
+    "encrypted_chimps": "Encrypted",
 }
 # parked build -> the build that replaces it: the generic builds the guide
 # builds replaced (lost many times live), and a guide build that lost every
@@ -104,6 +106,8 @@ OPENING_KNOWN = {
                            "proven opening or 107 fixed",
     "bloonariusprime_chimps": "the search's druid and glue before the guide's second dart, sub and third dart",
     "balance_chimps": "the search's druid, dart and tack before the guide's Sauda",
+    "encrypted_chimps": "no written guide and no proven opening; the best searched opening (skywardens and a "
+                        "druid round the crypt) rates round 9 at 0.97 corrected: a learning game (2026-12-06)",
 }
 # tiers the main account cannot buy (docs/chimps_map_guides.md, "Account
 # constraints"): [top, middle, bottom] caps; every other tower is 5-5-5
