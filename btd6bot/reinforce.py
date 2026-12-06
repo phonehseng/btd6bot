@@ -778,6 +778,7 @@ def _look(ex, forecast, cash, rnd, end_round, lives, deadline):
             # before its round (its own `round`, else the next one)
             keep = release(ex, cost, step.get("round") or rnd + 1, rnd) if now else cost
             if (cash - pick[1].cost < keep
+                    and not pick_leaves_step_in_time(ex, step, cost, cash, rnd, worst, crisis, pick[1], moved)
                     and plan_keeps_claim(forecast, ex, step, cost, cash, rnd, worst, now, pick[1], moved)):
                 log.info("reinforce: %s would move round %d only %.2f -> %.2f - the cash stays for plan "
                          "step %s ($%d)", pick[1].what, worst, before or 0.0, after or 0.0, step, cost)
@@ -814,6 +815,13 @@ def _look(ex, forecast, cash, rnd, end_round, lives, deadline):
             # what the dearer purchase still needs by round `worst`: buy now
             log.info("reinforce: round %d is in trouble - buying %s now; income pays for %s ($%d) "
                      "by round %d", rnd, pick[1].what, target[0].what, target[0].cost, worst)
+            target = None
+        elif (target is not None and pick is not None
+                and pick_leaves_step_in_time(ex, target[0].what, target[0].cost, cash, rnd, worst, crisis,
+                                             pick[1], (after or 0.0) - (before or 0.0))):
+            # the dearer purchase still comes before round `worst` from what
+            # the pick leaves and the income until then: the pick, which
+            # lifts that round, need not wait for it
             target = None
         if target is not None:
             o, lifted = target
@@ -978,6 +986,54 @@ def plan_keeps_claim(forecast, ex, step, cost, cash, rnd, worst, crisis, pick, m
                  "(%.2f) - the purchase comes first", option.what, cost, worst, step_before or 0.0,
                  step_after or 0.0, pick.what, moved)
         return False
+    return True
+
+
+def pick_leaves_step_in_time(ex, step, cost, cash, rnd, worst, crisis, pick, moved):
+    """May `pick`, a purchase for the judged round `worst`, go ahead of a
+    dearer purchase costing `cost` - the plan step waiting for cash (`step`,
+    a dict), or the purchase reinforce would save for (save_target; `step`
+    is then its name) - because that one is still paid before the round
+    after it? True when all of these hold:
+
+      * the judged round leaks at full strength (`crisis`: rated under 1)
+        and the pick lifts it by MIN_LIFT or more (`moved`);
+      * from the cash left after the pick and the income until round
+        `worst` the step can still be paid before it (payable_by True;
+        unknown income counts as no);
+      * the build is not plan_first (Executor.plan_first): there the plan
+        owns the bank on purpose, and its own narrow exception decides
+        (Executor.plan_first_yields, Match._plan_lets_reinforce).
+
+    Then the pick costs the step nothing for the round both are meant for:
+    the step still stands before it, and the round gets the pick as well.
+    plan_keeps_claim compares the two as if only one could be had, and a
+    step that lifts the round more kept the whole bank even when income
+    would bring it in time anyway. Chutes Impoppable (2026-12-04 13:14,
+    loss case 20261204_132924) logged that veto at round 57 with $18,031:
+    "another dart (to grow to 2-0-4) would move round 63 only 0.41 -> 0.58
+    - the cash stays for plan step s1 -> 3-0-2 ($24000)". There the
+    income estimate (Executor.income_until: Double Cash left out, a
+    LEAD_MARGIN share counted) finds the Sun Avatar late for round 63
+    after the dart, so the veto stands - the rule lets a pick go only
+    where the step is safe by that cautious count. Each pick is judged on
+    the cash it leaves, so a run of them stops once one more would make
+    the step late for the round.
+
+    best() asks the same of a dearer purchase it would save for: saving
+    while income alone brings that purchase in time only keeps the pick
+    from the round. Before, only a round being played in trouble
+    (crisis_now) let the pick go ahead of the saving."""
+    if not crisis or moved < MIN_LIFT:
+        return False
+    plan_first = getattr(ex, "plan_first", None)
+    if callable(plan_first) and plan_first():
+        return False
+    if payable_by(ex, cost, cash - pick.cost, worst, rnd) is not True:
+        return False
+    log.info("reinforce: %s lifts round %d by %.2f and %s ($%d) is still paid before that round "
+             "from the $%d left and the income until then - the purchase goes ahead", pick.what, worst,
+             moved, step if isinstance(step, str) else f"plan step {step}", cost, cash - pick.cost)
     return True
 
 
