@@ -32,9 +32,12 @@ def plan_with(cands, safe=True):
     safety.status = lambda: "SAFE MODE (test)"
     try:
         # owners_pick: the NEXT file (d37f06d); watched_chimps_pick: the
-        # CHIMPS_WATCH list (0705775) - neither picks a game in this test
+        # CHIMPS_WATCH list (0705775) - neither picks a game in this test;
+        # the stale-build rule (retry.py) finds no stale build among them
         fake = NS(strats={}, account=None, benched=lambda m, mode: False,
-                  owners_pick=lambda specs: None, watched_chimps_pick=lambda specs: None)
+                  owners_pick=lambda specs: None, watched_chimps_pick=lambda specs: None,
+                  _log_stale=lambda streaks: None,
+                  _plan_for=lambda *a: runner.Bot._plan_for(None, *a))
         return runner.Bot.next_plan(fake)
     finally:
         runner.planner_specs, planner.rank_games, safety.active, safety.status = saved

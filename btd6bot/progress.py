@@ -44,7 +44,14 @@ def record_result(plan, res):
            "strategy": plan.strategy_id, "outcome": res.get("outcome"),
            "round": res.get("round"), "minutes": round(res.get("minutes") or 0, 1),
            "lives_lost": res.get("lives_lost"), "mm": res.get("mm"),
-           "journal": jr.path.name if jr.active else None, "auto_start": res.get("auto_start")}
+           "journal": jr.path.name if jr.active else None, "auto_start": res.get("auto_start"),
+           # the build + play code version (retry.play_version): a loss counts
+           # toward its build's stale streak only on the version it was played on
+           "version": getattr(plan, "version", None)}
+    # games that say nothing about the build (retry.counts)
+    for key in ("outside_cause", "unfinished"):
+        if res.get(key):
+            row[key] = res[key]
     _session["games"] += 1
     _session["wins" if won else "losses"] += 1
     _session["minutes"] += row["minutes"]
