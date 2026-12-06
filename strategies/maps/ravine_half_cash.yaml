@@ -1,0 +1,123 @@
+# Ravine, Half Cash (Hard rules, Fast Track start at round 22 with ~$4,850,
+# Double Cash: the Hard income from round 22 on): a group of towers beside
+# each of Ravine's four forks, and a bomb on Path1's trunk, from round 22.
+#
+# Why: Ravine Half Cash was lost 37 times out of 37 with obyn_druid_poplust,
+# every Fast Track game on round 26 in about a minute (15 cases since the
+# update of 2026-12-04: 20261204_023423 ... 20261206_001300; the six of 12-04
+# 02:04-16:55 ran without Fast Track by the toggle misclick fixed in 4047d14
+# and lost on rounds 20-30 instead). The general build placed a dart, two
+# druids and Obyn on the east side (0.53-0.70, 0.18-0.40): Ravine sends each
+# round down the two forks of one entrance (Path1 on even rounds, Path2 on
+# odd; dps_model.Track scenarios [2, 3] and [0, 1]), and nothing reached
+# Path1's forks. Case 20261206_001300: round 22's 16 whites (Path1) took 83
+# lives before round 23 began; the forecast rated rounds 22, 24, 26 at 0.06
+# (executor-faithful replay, simulate_threats + the live forecast: every
+# even round up to 44 at the 0.06 floor). hard_ninja_alch_sun was taken off
+# this medal for the same reason on 2026-11-13 (backlog 108).
+#
+# Map facts (learned live map, sight counted; tools: per-route reach of every
+# legal cell): only Path1's trunk, (0.345-0.366, 0.11-0.18), reaches both
+# Path1 forks (27-35 units each); L (0.15-0.18, 0.64-0.69) reaches
+# Path1-split1 and Path2-split2 (71 + 71 units for a ninja); A (0.44, 0.23)
+# Path1-split2 (92); the middle (0.30-0.38, 0.73-0.78) both Path2 forks and
+# the lower half of Path1-split2 (0.377, 0.743 takes a ninja only: the game
+# refused a wizard and a druid there, ravine_magic_only); C (0.69, 0.28 /
+# 0.71, 0.44) Path2-split1. A Lock in Place heli reaches one fork from its
+# pad, and Pursuit helis go for one bloon at a time (dps_model.
+# _pursuit_clump, backlog 108(a)), so no heli.
+#
+# How the order was chosen: a greedy search over towers on those cells (each
+# step the purchase that adds most round margin per dollar over the next ten
+# rounds, a round at the margin floor counted by the lives it costs; scratch
+# tool around optimize_builds.replay_plan with the live sight), then the
+# sniper moved to the opening (round 22 0.61 -> 0.81).
+#
+# Evidence (optimize_builds.replay_plan, live sight, Fast Track R22 $4,850,
+# Double Cash; old = obyn_druid_poplust replayed with simulate_threats and the
+# live forecast, the same rounds):
+#   old: R22 0.06, every even round to R44 0.06, odd rounds 0.64-0.99
+#   new: R22 0.81, R23 0.97, R24 4.36, R26 0.63, R28 1.15, R30 1.27,
+#        R32 1.19, R34 0.27 (160 yellows down Path1), R36 0.44, R40 0.11
+#        (the MOAB), R42-61 0.40-1.79, R62-77 0.27-0.93, R78 0.06, R80 0.13.
+#   (simulate_threats on the learned map with the live forecast: every
+#   tower on its pin, worst R40 0.08, R80 0.08, R34 0.24.)
+# Under the house 2.0 almost everywhere: the best measured for this medal,
+# not a safe build. The model is pessimistic on Ravine (ravine_magic_only
+# rated 0.25-1.0 on twice this income and won; hard_ninja_alch_sun held
+# rounds 22-63 of Double HP without a life), but rounds 34, 40, 78 and 80
+# are the ones to watch. Test: tests/test_half_cash_ravine_ouch_offline.py.
+#
+# Status: written 2026-12-06, not played yet.
+id: ravine_half_cash
+map: Ravine
+hero: obyn
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys before it is done
+modes: [half_cash]
+planner:
+  towers: {wizard: [4, 2, 0], ninja: [4, 2, 3], bomb: [1, 2, 4], sniper: [3, 2, 0], druid: [1, 1, 1], spike: [1, 0, 1], alchemist: [2, 0, 0]}
+  base_success: {half_cash: 0.35}
+  maps: [Ravine]
+plan:
+  - {do: place, id: wM, kind: wizard, role: dps, at: [0.302, 0.777]}                        # middle: both Path2 forks
+  - {do: place, id: nM, kind: ninja, role: dps, at: [0.377, 0.743]}                         # middle: both Path2 forks and Path1-split2's lower half (ninja only here)
+  - {do: place, id: wL, kind: wizard, role: dps, at: [0.158, 0.649]}                        # L: Path1-split1 and Path2-split2
+  - {do: place, id: bT, kind: bomb, role: dps, at: [0.355, 0.112]}                          # Path1's trunk: the only cells that reach both Path1 forks
+  - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.077, 0.436]}        # west edge: map-wide, sees Path1's forks
+  - {do: upgrade, id: s1, to: 1-0-0}
+  - {do: upgrade, id: s1, to: 1-1-0}
+  - {do: upgrade, id: s1, to: 1-2-0}
+  - {do: place, id: nL, kind: ninja, role: dps, at: [0.190, 0.683]}                         # L: Path1-split1 and Path2-split2
+  - {do: upgrade, id: nL, to: 2-0-1}
+  - {do: place, id: dA, kind: druid, role: dps, at: [0.441, 0.232]}                         # A: Path1-split2
+  - {do: upgrade, id: dA, to: 0-1-0}
+  - {do: upgrade, id: nM, to: 0-1-0}
+  - {do: place, id: spC, kind: spike, role: dps, at: [0.708, 0.436]}                        # C: Path2-split1
+  - {do: upgrade, id: nL, to: 3-0-1}
+  - {do: upgrade, id: bT, to: 0-0-1}
+  - {do: upgrade, id: dA, to: 1-1-0}
+  - {do: place, id: aM, kind: alchemist, role: support, at: [0.259, 0.760]}                 # middle: brews for wM
+  - {do: upgrade, id: nL, to: 3-0-2}
+  - {do: upgrade, id: wM, to: 0-1-0}
+  - {do: upgrade, id: wM, to: 0-2-0}
+  - {do: upgrade, id: wM, to: 1-2-0}
+  - {do: upgrade, id: nM, to: 0-2-0}
+  - {do: upgrade, id: wM, to: 2-2-0}
+  - {do: upgrade, id: wM, to: 3-2-0}
+  - {do: place, id: aL, kind: alchemist, role: support, at: [0.142, 0.709]}                 # L: brews for wL and nL
+  - {do: upgrade, id: nL, to: 4-0-2}
+  - {do: upgrade, id: wL, to: 0-1-0}
+  - {do: upgrade, id: wL, to: 0-2-0}
+  - {do: upgrade, id: wL, to: 1-2-0}
+  - {do: place, id: dC, kind: druid, role: dps, at: [0.687, 0.283]}                         # C: Path2-split1
+  - {do: upgrade, id: dC, to: 0-0-1}
+  - {do: upgrade, id: wL, to: 2-2-0}
+  - {do: upgrade, id: wL, to: 3-2-0}
+  - {do: upgrade, id: spC, to: 1-0-0}
+  - {do: place, id: wA, kind: wizard, role: dps, at: [0.532, 0.164]}                        # A: Path1-split2 and Path2-split2
+  - {do: upgrade, id: bT, to: 0-0-2}
+  - {do: upgrade, id: dC, to: 0-1-1}
+  - {do: upgrade, id: spC, to: 1-0-1}
+  - {do: upgrade, id: wA, to: 0-1-0}
+  - {do: upgrade, id: wA, to: 0-2-0}
+  - {do: upgrade, id: bT, to: 0-0-3}
+  - {do: upgrade, id: bT, to: 0-1-3}
+  - {do: upgrade, id: nM, to: 0-2-1}
+  - {do: upgrade, id: wA, to: 1-2-0}
+  - {do: upgrade, id: bT, to: 0-2-3}
+  - {do: upgrade, id: bT, to: 0-2-4}
+  - {do: upgrade, id: nM, to: 0-2-2}
+  - {do: upgrade, id: nM, to: 0-2-3}
+  - {do: upgrade, id: wM, to: 4-2-0}
+  - {do: upgrade, id: wL, to: 4-2-0}
+  - {do: upgrade, id: aM, to: 1-0-0}
+  - {do: upgrade, id: aM, to: 2-0-0}
+  - {do: upgrade, id: wA, to: 2-2-0}
+  - {do: upgrade, id: wA, to: 3-2-0}
+  - {do: upgrade, id: s1, to: 2-2-0}
+  - {do: upgrade, id: s1, to: 3-2-0}
+  - {do: place, id: bA, kind: bomb, role: dps, at: [0.403, 0.164]}                          # A: Path1-split2
+  - {do: upgrade, id: bA, to: 1-0-0}
+answers:
+  camo: [{do: place, id: nM, kind: ninja, role: dps, at: [0.377, 0.743]}]
+  lead: [{do: place, id: bT, kind: bomb, role: dps, at: [0.355, 0.112]}]

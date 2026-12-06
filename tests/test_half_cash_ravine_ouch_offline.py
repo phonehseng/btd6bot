@@ -1,0 +1,122 @@
+"""Ravine and #Ouch Half Cash: map builds instead of obyn_druid_poplust (2026-12-06).
+
+obyn_druid_poplust lost both medals 37 times out of 37 (loss cases
+20261204_022836 ... 20261206_001825). Ravine died on round 26 a minute into
+every Fast Track game: its dart, two druids and Obyn stood on the east side
+and nothing reached Path1's two forks, which every even round takes (case
+20261206_001300: round 22's 16 whites cost 83 lives). #Ouch died on round
+40, the first MOAB, with its druids by one crossing of four lanes that run
+at once.
+
+strategies/maps/ravine_half_cash.yaml puts a group of towers beside each of
+Ravine's four forks and a bomb on Path1's trunk from round 22;
+strategies/maps/ouch_half_cash.yaml is the won #Ouch Apopalypse build's pond
+boats cut to the Half Cash income, with a glue, Cannon Ships, Monkey
+Pirates and snipers. Checked with the executor-faithful replay
+(simulate_threats on the learned map, Fast Track and Double Cash as the
+account plays Half Cash), each round's start board rated by the live
+forecast:
+  * every plan tower stands on its pin, no answer or surplus tower is needed
+    before the late blimp check;
+  * Ravine: round 22 rates RAVINE_R22 or more (the general build: 0.06) and
+    every Path1 round from 22 to 32 RAVINE_PATH1 or more (all 0.06 before);
+  * #Ouch: every round OUCH_MIN or more (the general build: 0.06 on rounds
+    24-42), round 40 OUCH_R40 or more (0.16).
+Neither build reaches the house 2.0 everywhere (their headers list the
+rounds under it); the floors are today's numbers less a little.
+Run: python tests/test_half_cash_ravine_ouch_offline.py"""
+import logging
+import math
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tools"))
+
+import optimize_builds as O                 # noqa: E402
+import simulate_threats as SIM              # noqa: E402
+from btd6bot import dps_model as D          # noqa: E402
+from btd6bot import strategy as S           # noqa: E402
+from btd6bot.forecast import RoundForecast  # noqa: E402
+
+MODE = "half_cash"
+BOOSTS = {"double_cash": True, "fast_track": True}     # the main account's (account.boosts)
+START_CASH = 4850                                       # the HUD at a Fast Track Half Cash start (logged 2026-12-06)
+RAVINE_R22 = 0.7          # 0.81 when written
+RAVINE_PATH1 = 0.55       # rounds 22-32: 0.63-1.27 when written
+OUCH_MIN = 0.65           # 0.75 when written (round 78)
+OUCH_R40 = 1.0            # 1.19 when written
+
+
+def _replay(build, map_name):
+    """(simulate result, {round: margin}) on the Half Cash economy the account plays."""
+    econ = O.economy(MODE, BOOSTS)
+    scenario = {"start_round": econ.start_round, "start_cash": START_CASH, "income_multiplier": econ.cash_mult}
+    boards = {}
+    strat = S.load_all()[build]
+    r = SIM.simulate(strat, MODE, map_name, real_map=True, learned=True, scenario=scenario, boards=boards)
+    m = SIM.map_model(map_name, learned=True)
+    fc = RoundForecast(map_name, MODE, m.sight, (getattr(m, "sight_height", None), getattr(m, "ground_height", None)))
+    assert fc._ready()
+    margins = {}
+    for rnd, board in sorted(boards.items()):
+        towers = [SimpleNamespace(tid=t, kind=k, tiers=ti, x=fx, y=fy) for t, (k, ti, fx, fy) in board.items()]
+        st = fc.stations(towers)
+        margins[rnd] = D.round_margin(st, MODE, rnd, fc.track) if st else 0.0
+    return strat, r, m, margins
+
+
+def _pins_hold(strat, r, model):
+    for st in strat["plan"]:
+        if st.get("do") == "place" and st["kind"] != "hero":
+            _, _, fx, fy = r["placed"][st["id"]]
+            (ax, ay), (px, py) = model.frac_to_cell(*st["at"]), model.frac_to_cell(fx, fy)
+            assert math.hypot(px - ax, py - ay) <= S.Executor.AT_SEARCH_CELLS, (st["id"], (fx, fy))
+
+
+def _no_early_extras(r, before):
+    assert r["gaps"] == [], r["gaps"]
+    early = [a for a in r["answers"] + r["surplus"] if a[0] < before and "opener" not in a[1]]
+    assert early == [], early
+
+
+def test_ravine_half_cash_holds_path1_from_round_22():
+    strat, r, model, m = _replay("ravine_half_cash", "Ravine")
+    _pins_hold(strat, r, model)
+    _no_early_extras(r, 45)          # the plan is bought by round 49; the executor adds a village then
+    assert m[22] >= RAVINE_R22, round(m[22], 2)
+    path1 = {rnd: round(m[rnd], 2) for rnd in range(22, 33, 2)}
+    assert min(path1.values()) >= RAVINE_PATH1, path1
+
+
+def test_ouch_half_cash_holds_every_round():
+    strat, r, model, m = _replay("ouch_half_cash", "#Ouch")
+    _pins_hold(strat, r, model)
+    _no_early_extras(r, 70)
+    worst = min(m, key=m.get)
+    assert m[worst] >= OUCH_MIN, f"round {worst} rated {m[worst]:.2f}"
+    assert m[40] >= OUCH_R40, round(m[40], 2)
+
+
+def test_both_maps_play_their_own_build_not_the_general_ones():
+    from btd6bot import planner as PL
+    from btd6bot.account import AccountState
+    acc = AccountState()
+    loaded = S.load_all()
+    for sid, map_name in (("ravine_half_cash", "Ravine"), ("ouch_half_cash", "#Ouch")):
+        s = loaded[sid]
+        spec = PL.StrategySpec.from_any(dict(s, id=sid, **(s.get("planner") or {})))
+        assert PL._strategy_fits(spec, map_name, acc.map_category(map_name), MODE), sid
+        assert PL.is_own_map_build(spec, map_name), sid
+        assert s["modes"] == [MODE] and s.get("plan_first") is True and S.validate(s) == [], sid
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.ERROR)
+    tests = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
+    for t in tests:
+        t()
+        print("ok ", t.__name__)
+    print(f"{len(tests)} passed")
