@@ -245,17 +245,22 @@ def _plan(mode="easy", p=0.9):
 
 
 def test_plan_extras_gating():
+    """Every mode that allows Powers takes part, whatever p (2026-12-06:
+    the bot had played no Easy/Medium game with p >= 0.85 since 11-12);
+    never CHIMPS, an achievement build or a no_powers build; Instas never in
+    the one-category modes. More cases in tests/test_powers_insta_offline.py."""
     st = {"Power User": "progress", "Insta Century": "progress", "Instant Gratification": "progress"}
     with tempfile.TemporaryDirectory() as tmp:
         b = _budget(tmp)
         ex = P.plan_extras(_plan(), {}, "ACC", st, budget=b)
         assert ex and ex.want_powers and ex.want_instas and ex.want_t5
         assert P.plan_extras(_plan("chimps"), {}, "ACC", st, budget=b) is None
-        assert P.plan_extras(_plan("hard"), {}, "ACC", st, budget=b) is None
-        assert P.plan_extras(_plan("apopalypse"), {}, "ACC", st, budget=b) is None
-        assert P.plan_extras(_plan(p=0.8), {}, "ACC", st, budget=b) is None
+        for mode in ("hard", "apopalypse", "impoppable", "half_cash"):
+            assert P.plan_extras(_plan(mode, p=0.01), {}, "ACC", st, budget=b).want_powers, mode
+        assert P.plan_extras(_plan(p=0.8), {}, "ACC", st, budget=b) is not None
         assert P.plan_extras(_plan(), {"achievement": "Unsung Monkeys"}, "ACC", st, budget=b) is None
-        assert P.plan_extras(_plan(), {}, "ACC", {"Power User": "complete"}, budget=b) is None
+        assert P.plan_extras(_plan(), {}, "ACC", {"Power User": "complete", "Empowered": "complete"},
+                             budget=b) is None
         po = P.plan_extras(_plan("primary_only"), {}, "ACC", st, budget=b)
         assert po.want_powers and not po.want_instas and not po.want_t5
 
@@ -742,25 +747,7 @@ def test_insta_tower_list_without_tiers_places_nothing():
         assert list((Path(tmp) / "cap").glob("insta_tower_*.png"))
 
 
-def test_insta_with_tier_labels_is_placed_lowest_first():
-    with tempfile.TemporaryDirectory() as tmp:
-        ex, b = _extras(tmp, want_powers=False, want_instas=True)
-        g = _insta_game(holding=[True, False])
-        tiers = [_w("3-0-0", 0.90, 0.3), _w("0-2-2", 0.96, 0.3)]
-        m = FakeMenus([LIVE_POWERS_WORDS, LIVE_INSTA_WORDS, tiers], count=[9, 12])
-        res = ex.run(g, m, FakeModel(), [])
-        assert res["instas"] == ["3-0-0"], res
-        assert b.used("insta_uses") == 1
-        assert (0.9, 0.3) in g.inp.clicks and (0.96, 0.3) not in g.inp.clicks
-
-
-def test_insta_t5_while_instant_gratification_is_wanted():
-    with tempfile.TemporaryDirectory() as tmp:
-        ex, b = _extras(tmp, want_powers=False, want_instas=True, want_t5=True)
-        g = _insta_game(holding=[True, False])
-        tiers = [_w("0-2-2", 0.90, 0.3), _w("5-0-2", 0.96, 0.3)]
-        res = ex.run(g, FakeMenus([LIVE_POWERS_WORDS, LIVE_INSTA_WORDS, tiers]), FakeModel(), [])
-        assert res["instas"] == ["5-0-2"], res
+# the tier list and the placement: tests/test_powers_insta_offline.py
 
 
 def test_track_points_lie_late_on_the_track():
@@ -783,7 +770,7 @@ def test_shop_due_only_with_no_owned_power():
         assert not S.is_due(b, st, NOW)[0]
         b.set_flag("powers_seen", {"at": NOW - 60, "owned": 0, "method": S.OWNED_METHOD})
         assert S.is_due(b, st, NOW)[0]
-        assert not S.is_due(b, {"Power User": "complete"}, NOW)[0]
+        assert not S.is_due(b, {"Power User": "complete", "Empowered": "complete"}, NOW)[0]
         b.add("mm", A.MM_PER_DAY)
         assert not S.is_due(b, st, NOW)[0]
 

@@ -1,0 +1,591 @@
+{
+ "source": "the main account's in-game achievement scan of 2026-12-05 02:02 (titles and descriptions as OCR'd, 45 pages, 15 wheel ticks a page)",
+ "scanned_at": "2026-12-05 02:02:08",
+ "cards": {
+  "Co-op Popper": {
+   "desc": "Pop 10,000,000 Bloons in Co-op mode",
+   "status": "progress",
+   "progress": 96
+  },
+  "Challenge Apprentice": {
+   "desc": "Win10Daily Challenges",
+   "status": "progress",
+   "progress": 90
+  },
+  "Perfect Week": {
+   "desc": "Complete all Daily Challenges in a week",
+   "status": "progress",
+   "progress": 100
+  },
+  "Glittering Gold": {
+   "desc": "Pop 100 Golden Bloons",
+   "status": "progress",
+   "progress": 48
+  },
+  "Sapper": {
+   "desc": "Pop5,000,000Fortified Bloons orMoAB-Class. Avoid insta-kills and Fort stripping for best results.",
+   "status": "progress",
+   "progress": 36
+  },
+  "AcHlevements": {
+   "desc": "sta-kills and Fort stripping for best results.",
+   "status": "complete",
+   "progress": null
+  },
+  "Sticky Situation": {
+   "desc": "Glue500,000 Bloons",
+   "status": "progress",
+   "progress": 39
+  },
+  "Power User": {
+   "desc": "Use Powers 25 times",
+   "status": "progress",
+   "progress": 36
+  },
+  "Heavy Investment": {
+   "desc": "Investatleast$401,626extra whencreating any Paragon",
+   "status": "progress",
+   "progress": 26
+  },
+  "Powershare": {
+   "desc": "Use10 PowersinCo-opmode",
+   "status": "progress",
+   "progress": 10
+  },
+  "Hook, Line, and Sinker": {
+   "desc": "Rope in 3,0o0 MoAB-Class Bloons using the",
+   "status": "progress",
+   "progress": 8
+  },
+  "Challenge Master": {
+   "desc": "Win100Daily Challenges",
+   "status": "progress",
+   "progress": 9
+  },
+  "Magical Gold": {
+   "desc": "Pop50 Golden Bloons in MagicMonkeys only",
+   "status": "progress",
+   "progress": 8
+  },
+  "Team Captain": {
+   "desc": "Win50 times with Monkey Teams",
+   "status": "progress",
+   "progress": 6
+  },
+  "Bloontona 500": {
+   "desc": "Gain entryto500races",
+   "status": "progress",
+   "progress": 5
+  },
+  "Ultimate Team-up": {
+   "desc": "Win100 timeswithMonkeyTeams",
+   "status": "progress",
+   "progress": 3
+  },
+  "Power overwhelming!": {
+   "desc": "Use100Powersin Co-opmode",
+   "status": "unknown",
+   "progress": null
+  },
+  "MODYSSeu": {
+   "desc": "Complete 50 0ayss-ys",
+   "status": "progress",
+   "progress": 4
+  },
+  "Moving House": {
+   "desc": "Redeploy1,oo0 monkeytowers using the Support Chinook",
+   "status": "progress",
+   "progress": 0
+  },
+  "IGHouse": {
+   "desc": "Support Chinook",
+   "status": "progress",
+   "progress": 0
+  },
+  "Insta-defense": {
+   "desc": "Use5Insta MonkeysinCo-opmode",
+   "status": "progress",
+   "progress": 0
+  },
+  "Snap of your fingers": {
+   "desc": "Finish a game with exactly half your starting lives and half your starting cash",
+   "status": "progress",
+   "progress": 0
+  },
+  "Rookie of the year": {
+   "desc": "Completearace in under10 minutes",
+   "status": "progress",
+   "progress": 0
+  },
+  "Rising star": {
+   "desc": "Complete a race in under 5 minutes",
+   "status": "progress",
+   "progress": 0
+  },
+  "Top of your game": {
+   "desc": "Complete anyrace in under3minutes",
+   "status": "progress",
+   "progress": 0
+  },
+  "2 MegaPops": {
+   "desc": "Complete a game of CHiMPS with more than",
+   "status": "unknown",
+   "progress": null
+  },
+  "Kali Maaaaaaaa": {
+   "desc": "Gain10 levelsforAdora in oneround",
+   "status": "progress",
+   "progress": 0
+  },
+  "No Stone Left Unturned": {
+   "desc": "Complete all 3 difficulties of a single Odyssey",
+   "status": "progress",
+   "progress": 0
+  },
+  "Full Speed Ahead!": {
+   "desc": "Complete an Odyssey in under1 hour",
+   "status": "progress",
+   "progress": 0
+  },
+  "Completeagi": {
+   "desc": "2million dam",
+   "status": "unknown",
+   "progress": null
+  },
+  "Living on the Edge": {
+   "desc": "Win any non-CHiMPs/Impoppable game with only1 life remaining",
+   "status": "progress",
+   "progress": 0
+  },
+  "A La Code": {
+   "desc": "Submit a Challenge to the Content Browser",
+   "status": "progress",
+   "progress": 0
+  },
+  "Instant Gratification": {
+   "desc": "Use a Tier 5 Insta Monkey.NoTE:even after being used, Instas still count toward your collection!",
+   "status": "progress",
+   "progress": 0
+  },
+  "Insta Century": {
+   "desc": "Use 100 Insta Monkeys.NoTE:even afterbeing used,Instasstill count towardyourcollection!",
+   "status": "progress",
+   "progress": 0
+  },
+  "Limited Run": {
+   "desc": "Purchase atleast1 newLimited Time itemin",
+   "status": "progress",
+   "progress": 0
+  },
+  "Davids vs Goliath": {
+   "desc": "Winabossbattlewithoutusinga Hero",
+   "status": "progress",
+   "progress": 0
+  },
+  "No Harvest": {
+   "desc": "Beat Cornfield on CHIMPS without removing",
+   "status": "progress",
+   "progress": 0
+  },
+  "The Daily Reid": {
+   "desc": "Win365unique daily challenges",
+   "status": "progress",
+   "progress": 0
+  },
+  "Territory Sampler": {
+   "desc": "Capture1ofeach:Boss,Time Attack,Least Tiers and Least CashTiles",
+   "status": "progress",
+   "progress": 0
+  },
+  "25 to Life": {
+   "desc": "Defeat5uniqueBosses at Tier5(BossEvent",
+   "status": "progress",
+   "progress": 0
+  },
+  "Community Connoisseur": {
+   "desc": "Win 1o0 different community submissionsin the Content Browser.(Challenges, Odysseys,Maps)",
+   "status": "progress",
+   "progress": 0
+  },
+  "First Steps": {
+   "desc": "Complete the First Time Tutorial quest",
+   "status": "progress",
+   "progress": 0
+  },
+  "Season Starts": {
+   "desc": "Achieve Tier 1 in any Stage in a Social Season",
+   "status": "progress",
+   "progress": 0
+  },
+  "Mid Season": {
+   "desc": "Earn7,500StarsinanySocial Season",
+   "status": "progress",
+   "progress": 0
+  },
+  "Season Champion": {
+   "desc": "Earn a perfect 15,0o0 Stars in any Social",
+   "status": "progress",
+   "progress": 0
+  },
+  "First Win": {
+   "desc": "1 Non-Tutorial Beginner map Win",
+   "status": "complete",
+   "progress": null
+  },
+  "Grasshopper": {
+   "desc": "Win on9 different Beginner maps",
+   "status": "complete",
+   "progress": null
+  },
+  "Next Level": {
+   "desc": "Win 1 game on an Intermediate map",
+   "status": "complete",
+   "progress": null
+  },
+  "Acolyte": {
+   "desc": "Win games on 5 different Intermediate maps",
+   "status": "complete",
+   "progress": null
+  },
+  "Advanced Player": {
+   "desc": "Win 1 game on anAdvanced map",
+   "status": "complete",
+   "progress": null
+  },
+  "Big Monkey": {
+   "desc": "Deploya tier4monkeytower",
+   "status": "complete",
+   "progress": null
+  },
+  "Hero Time": {
+   "desc": "Deploy a Hero on a non-tutorial map",
+   "status": "complete",
+   "progress": null
+  },
+  "Hero Powers Activate": {
+   "desc": "Use any Hero Level 3 Ability",
+   "status": "complete",
+   "progress": null
+  },
+  "Bigger, Badder": {
+   "desc": "Use any Hero Level 10 Ability",
+   "status": "complete",
+   "progress": null
+  },
+  "Mega Monkey": {
+   "desc": "Deploya tier",
+   "status": "complete",
+   "progress": null
+  },
+  "Epic Hero": {
+   "desc": "LevelanyHero toLevel20",
+   "status": "complete",
+   "progress": null
+  },
+  "Monkey Avenger League": {
+   "desc": "Win a game for4 different Heroes",
+   "status": "complete",
+   "progress": null
+  },
+  "Student": {
+   "desc": "Apply your first Monkey Knowledge point",
+   "status": "complete",
+   "progress": null
+  },
+  "eRLeAGL": {
+   "desc": "aleior4 differentHeroes",
+   "status": "complete",
+   "progress": null
+  },
+  "Dr. Monkey": {
+   "desc": "Spend106Monkey Knowledgepoints",
+   "status": "complete",
+   "progress": null
+  },
+  "First Monkeys First": {
+   "desc": "Win 10 games using only Primary monkeys",
+   "status": "complete",
+   "progress": null
+  },
+  "War Monkeys": {
+   "desc": "Win 10 games using only Military monkeys",
+   "status": "complete",
+   "progress": null
+  },
+  "Abracadabmonkey": {
+   "desc": "Win 10 games using only Magic monkeys",
+   "status": "complete",
+   "progress": null
+  },
+  "Unsung Monkeys": {
+   "desc": "Win 10 games using only Support monkeys",
+   "status": "complete",
+   "progress": null
+  },
+  "Survivor": {
+   "desc": "Beatround 100 in Apopalypse mode",
+   "status": "complete",
+   "progress": null
+  },
+  "Indie": {
+   "desc": "Win 25 games with Alternate Bloon Rounds",
+   "status": "complete",
+   "progress": null
+  },
+  "Poppable": {
+   "desc": "Win 25 gameson ImpoppableDifficulty",
+   "status": "complete",
+   "progress": null
+  },
+  "Thrifty": {
+   "desc": "Win 10 games in Half Cash mode",
+   "status": "complete",
+   "progress": null
+  },
+  "Bloonzilla!": {
+   "desc": "Win 25 games against Double HP MOABs",
+   "status": "complete",
+   "progress": null
+  },
+  "Role Reverser": {
+   "desc": "Win a game in Reverse mode",
+   "status": "complete",
+   "progress": null
+  },
+  "Medal Winner": {
+   "desc": "Get all medalsfora map",
+   "status": "complete",
+   "progress": null
+  },
+  "Our Powers Combined": {
+   "desc": "Collect atleast12 differentPowers",
+   "status": "complete",
+   "progress": null
+  },
+  "Knowledgeable Primate": {
+   "desc": "Unlockall MonkeyKnowledgeinonebranch",
+   "status": "complete",
+   "progress": null
+  },
+  "Challenger": {
+   "desc": "Win 1 Daily Challenge",
+   "status": "complete",
+   "progress": null
+  },
+  "Bloons Master": {
+   "desc": "Beat 1 map in CHIMPS mode",
+   "status": "complete",
+   "progress": null
+  },
+  "Ultimate Bloons Master": {
+   "desc": "Beat 15 maps in CHIMPS mode",
+   "status": "complete",
+   "progress": null
+  },
+  "Four times the fun": {
+   "desc": "Beat 1 map in 4-player Co-opmode",
+   "status": "complete",
+   "progress": null
+  },
+  "Triple threat": {
+   "desc": "Beat 1 map in 3-player Co-op mode",
+   "status": "complete",
+   "progress": null
+  },
+  "Collaborate!": {
+   "desc": "Have 4 Heroes on screen atonce",
+   "status": "complete",
+   "progress": null
+  },
+  "When the going gets tough...": {
+   "desc": "Win 10 games on Hard difficulty in Co-op",
+   "status": "complete",
+   "progress": null
+  },
+  "Kind Benefactor": {
+   "desc": "Give 10,000 Cashin Co-op mode",
+   "status": "complete",
+   "progress": null
+  },
+  "Generous Benefactor": {
+   "desc": "Give 50,000 Cash in Co-op mode",
+   "status": "complete",
+   "progress": null
+  },
+  "Monkey Contributor": {
+   "desc": "Give 100,000 Cash in Co-op mode",
+   "status": "complete",
+   "progress": null
+  },
+  "Monkey Philanthropist": {
+   "desc": "Give1,000,000Cash inCo-opmode",
+   "status": "complete",
+   "progress": null
+  },
+  "Big Bloons": {
+   "desc": "Pat likes hugging Big Bloons even more",
+   "status": "complete",
+   "progress": null
+  },
+  "Alchermistman and Bloonacleboy": {
+   "desc": "You have it set to M for mini, when it should",
+   "status": "complete",
+   "progress": null
+  },
+  "Lookin fab": {
+   "desc": "Win 100 games using a skin of any Hero",
+   "status": "complete",
+   "progress": null
+  },
+  "I see you": {
+   "desc": "Reveal10,0o0 Bloons using Shimmer",
+   "status": "complete",
+   "progress": null
+  },
+  "Tetrimino": {
+   "desc": "Place50 monkey towers on amap at once",
+   "status": "complete",
+   "progress": null
+  },
+  "All for one and one for one": {
+   "desc": "Win a game with only 1 monkey tower on screen  at any one time in any Hard Difficulty game",
+   "status": "complete",
+   "progress": null
+  },
+  "Master of life": {
+   "desc": "Have 10oo lives at once in a single game",
+   "status": "complete",
+   "progress": null
+  },
+  "Rainbow is Magic": {
+   "desc": "Pop20,000 Rainbow Bloons with Magic",
+   "status": "complete",
+   "progress": null
+  },
+  "Strangely Adorable": {
+   "desc": "When the planetsalign ever sonicely",
+   "status": "complete",
+   "progress": null
+  },
+  "What did it cost? - Everything": {
+   "desc": "Sacrifice every tower type in the game to the",
+   "status": "complete",
+   "progress": null
+  },
+  "A Crate Time": {
+   "desc": "Open a Diamond Crate in any Collection",
+   "status": "complete",
+   "progress": null
+  },
+  "Axis of Havoc": {
+   "desc": "Have one of each T5 sniper in one game of",
+   "status": "complete",
+   "progress": null
+  },
+  "Tower Keeper": {
+   "desc": "Have 2o0 insta monkeys in your inventory at one time",
+   "status": "complete",
+   "progress": null
+  },
+  "Seasoned Adventurer": {
+   "desc": "Completea Hard Odyssey",
+   "status": "complete",
+   "progress": null
+  },
+  "All About That Bling": {
+   "desc": "Purchase a Trophy Store item",
+   "status": "complete",
+   "progress": null
+  },
+  "Chunky Monkeys": {
+   "desc": "I like 'em big, I like 'em chunkay",
+   "status": "complete",
+   "progress": null
+  },
+  "Oathbreakers": {
+   "desc": "Reanimate 250,000 Bloons to fight on your side usingtheNecromancerWizard",
+   "status": "complete",
+   "progress": null
+  },
+  "seAsoneD": {
+   "desc": "Completea Hara Ouyss",
+   "status": "complete",
+   "progress": null
+  },
+  "Freaky Friday": {
+   "desc": "Use theAlchemist'sTransformingTonic",
+   "status": "complete",
+   "progress": null
+  },
+  "Monkey Fan Club": {
+   "desc": "Create or Login to your Ninja Kiwi account to",
+   "status": "complete",
+   "progress": null
+  },
+  "Regifted": {
+   "desc": "Pop 1,0o0,0o0 Bloons with Dartling Gunners",
+   "status": "complete",
+   "progress": null
+  },
+  "Coupon Crazy": {
+   "desc": "Spend atleast50 Trophiesin the Trophy",
+   "status": "complete",
+   "progress": null
+  },
+  "Stubborn Strategy": {
+   "desc": "Justbecause a thing can be done,doesnot mean that it should be done",
+   "status": "complete",
+   "progress": null
+  },
+  "Tools to Darwin": {
+   "desc": "Upgrade towers 20,000 times",
+   "status": "complete",
+   "progress": null
+  },
+  "Social Butterfly": {
+   "desc": "Use emotes 100 times in co-op games",
+   "status": "complete",
+   "progress": null
+  },
+  "What is this new Bloonery?": {
+   "desc": "Defeata Tier1Boss",
+   "status": "complete",
+   "progress": null
+  },
+  "So Shiny!": {
+   "desc": "Pop20 GoldenBloons",
+   "status": "complete",
+   "progress": null
+  },
+  "Who's the Boss?": {
+   "desc": "Defeata Tier5Boss",
+   "status": "complete",
+   "progress": null
+  },
+  "I'm the Boss": {
+   "desc": "Defeata Tier5 EliteBoss",
+   "status": "complete",
+   "progress": null
+  },
+  "Apotheosis": {
+   "desc": "Upgrade to a Monkey Paragon Tower",
+   "status": "complete",
+   "progress": null
+  },
+  "So Spiiicey Ninja Kiwi": {
+   "desc": "Beat Spice Islands on Alternate Bloon Roundswithonly land towers",
+   "status": "complete",
+   "progress": null
+  },
+  "Big Spender": {
+   "desc": "Spend 1,000,000 cash in one round",
+   "status": "complete",
+   "progress": null
+  },
+  "Invigoration": {
+   "desc": "Have75buffs active on your Monkeys at",
+   "status": "complete",
+   "progress": null
+  }
+ }
+}

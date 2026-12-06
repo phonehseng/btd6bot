@@ -725,6 +725,9 @@ class GamePlan:
     expected_mm: float
     score: float
     first_time: bool         # always True: beaten map/modes are never planned
+    # the build and play code version the game is played on (retry.play_version),
+    # set by the runner and written to logs/results.jsonl with the result
+    version: str | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -2113,6 +2116,10 @@ class AchievementGoal:
     # Training: the account shows 133,191 of the 150,000 Beast Handler XP).
     # See _replay_allowed.
     assume_open: bool = False
+    # The catalog's `assume_open_max_wins`: for an assume_open card, the
+    # most wins its plan may ever get (wins_needed more after each full scan
+    # that still does not read the card); 0 = wins_needed in all.
+    assume_open_max_wins: int = 0
 
     @property
     def plannable(self) -> bool:
@@ -2149,6 +2156,8 @@ def wanted_achievements(account: AccountState, state: Mapping[str, Any] | None,
         status = str(card.get("status") or "unknown")
         if status in ACH_DONE:
             continue
+        if status == "unknown" and evidence_complete(account, e):
+            continue     # not read, but the account's own data shows it earned
         mode = e.get("mode")
         modes = (mode,) if e.get("passive") and mode in MODES and mode not in EXCLUDED_MODES else ()
         mp = e.get("map")
@@ -2162,7 +2171,8 @@ def wanted_achievements(account: AccountState, state: Mapping[str, Any] | None,
             name=e["name"], kind=str(e.get("kind") or ""), status=status,
             progress=float(card.get("progress") or 0), modes=modes, map=mp,
             strategy=e.get("strategy"), passive=bool(e.get("passive")),
-            wins_needed=_wins_needed(e), assume_open=bool(e.get("assume_open"))))
+            wins_needed=_wins_needed(e), assume_open=bool(e.get("assume_open")),
+            assume_open_max_wins=int(e.get("assume_open_max_wins") or 0)))
     # a CHIMPS/Impoppable medal etc. already earned on the account means the
     # one-win achievements of that mode are done even if the scan lags behind
     out = [g for g in out if not (g.wins_needed == 1 and g.kind == "game_win_constraint"
@@ -2170,6 +2180,36 @@ def wanted_achievements(account: AccountState, state: Mapping[str, Any] | None,
                                   and _account_has_mode_win(account, g.modes[0]))]
     out.sort(key=lambda g: (-g.progress, g.name))
     return out
+
+
+def evidence_complete(account: AccountState, entry: Mapping[str, Any]) -> str | None:
+    """Why the account's own data shows catalog achievement ``entry`` is
+    earned, or None. For cards the scan did not read: the catalog's
+    ``evidence`` names what the account file proves -
+
+        {"tower_xp_at_least": {tower: xp, ...}}  each tower holds that much
+                                                 unspent tower XP
+        {"any_tower_xp_at_least": xp}            some tower holds that much
+
+    World League Training ("Have 150,000 Beast Handler XP at once") was
+    never read, even by the 2026-12-05 scan that reached the end of the
+    list, while the account held 188,405 Beast Handler XP after its two
+    games; it stayed "unknown" and would have been planned for again.
+    Unspent XP held is at least XP earned, so Life Experience ("Earn
+    5,368,709 experience for any tower") is proven the same way."""
+    ev = entry.get("evidence")
+    if not isinstance(ev, Mapping):
+        return None
+    xp = getattr(account, "tower_xp", None) or {}
+    need = ev.get("tower_xp_at_least")
+    if isinstance(need, Mapping) and need and all(xp.get(t, 0.0) >= float(v) for t, v in need.items()):
+        return ", ".join(f"{t} XP {xp[t]:,.0f} >= {float(v):,.0f}" for t, v in need.items())
+    least = ev.get("any_tower_xp_at_least")
+    if least is not None and xp:
+        tower, best = max(xp.items(), key=lambda kv: kv[1])
+        if best >= float(least):
+            return f"{tower} XP {best:,.0f} >= {float(least):,.0f}"
+    return None
 
 
 def _account_has_mode_win(account: AccountState, mode: str) -> bool:
@@ -2314,8 +2354,12 @@ def _wins_since(account: AccountState, strategy_id: str, since: str | None) -> i
                and str(h.get("t") or "").replace("T", " ") > stamp)
 
 
+SCAN_REACHED_END = "the end of the list"    # Achievements.scan()'s "ended" for a whole walk
+
+
 def _replay_allowed(s: StrategySpec, goals: Mapping[str, AchievementGoal],
-                    account: AccountState, scanned_at: str | None) -> bool:
+                    account: AccountState, scanned_at: str | None,
+                    full_scan: bool = False) -> bool:
     """May achievement plan ``s`` replay a beaten map/mode?
 
     Only while the scan read its achievement's card as in progress (a card
@@ -2334,13 +2378,25 @@ def _replay_allowed(s: StrategySpec, goals: Mapping[str, AchievementGoal],
     Such a plan replays until its wins *ever* reach wins_needed - no scan
     resets that count, so a card that was finished after all costs at most
     wins_needed games. A scan that reads the card (complete or in
-    progress) takes over from then on."""
+    progress) takes over from then on.
+
+    A hidden card shows its name once earned, so a ``full_scan`` (one that
+    walked to the end of the list, SCAN_REACHED_END) that still does not
+    read it means it is not earned yet: then wins_needed more wins after
+    that scan are allowed, up to the catalog's ``assume_open_max_wins`` in
+    all. Not Lacking Critical Information (25,000 crits, hidden) had its 3
+    games on 2026-12-03 (6 wins ever) and was still unread on 12-05; how
+    many crits a game gives is not modelled, so the bet stays bounded."""
     g = goals.get(s.achievement) if s.achievement else None
     if g is None:
         return False
     need = s.wins_needed or g.wins_needed
     if g.status == "unknown" and g.assume_open:
-        return _wins_since(account, s.id, None) < max(1, need)
+        ever = _wins_since(account, s.id, None)
+        if ever < max(1, need):
+            return True
+        return (full_scan and ever < g.assume_open_max_wins
+                and _wins_since(account, s.id, scanned_at) < max(1, need))
     if g.status != "progress":
         return False
     left = math.ceil(need * max(0.0, 100.0 - g.progress) / 100.0 - 1e-9)
@@ -2897,7 +2953,9 @@ def rank_games(account: AccountState, available_strategies: Iterable[Any] | None
     pm = {canonical_map(m) for m in playable_maps} if playable_maps is not None else None
     paragons = paragon_status(account, cfg)
     scanned_at = (ach_state or {}).get("scanned_at") if isinstance(ach_state, Mapping) else None
-    replays = [sid for sid, s in strategies.items() if _replay_allowed(s, goals, account, scanned_at)]
+    full_scan = isinstance(ach_state, Mapping) and ach_state.get("ended") == SCAN_REACHED_END
+    replays = [sid for sid, s in strategies.items()
+               if _replay_allowed(s, goals, account, scanned_at, full_scan)]
     scored = _candidates(account, strategies, cfg, pm, paragons, replays=replays)
     # achievement replays (first False) are ranked on their own below
     replayed = [c for c in scored if not c.first]

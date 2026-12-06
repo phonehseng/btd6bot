@@ -1,0 +1,39 @@
+{
+ "_doc": "Golden Ticket landmark points (btd6bot/goldenticket.py), screen fractions of the game client (1280x800). Clicked in goldenticket.LANDMARKS order only when confirmed is true. Edit with tools/golden_ticket_points.py.",
+ "confirmed": false,
+ "source": "PROPOSED, not seen in play: read by eye from logs/bloonwatch/20261022_201454_CandyFalls_easy_10_91.png (a play-field crop, Halloween skin); the Monkey Loompas themselves are hidden there. Check against a live capture before confirming.",
+ "points": {
+  "top_right_corner": [
+   0.812,
+   0.152
+  ],
+  "house_door": [
+   0.568,
+   0.232
+  ],
+  "chocolate_waterfall": [
+   0.394,
+   0.146
+  ],
+  "top_left_corner": [
+   0.017,
+   0.178
+  ],
+  "river_right_middle_to_lower_lane": [
+   0.511,
+   0.594
+  ],
+  "bottom_right_corner": [
+   0.835,
+   0.892
+  ],
+  "watermill": [
+   0.484,
+   0.146
+  ],
+  "bottom_left_corner": [
+   0.013,
+   0.807
+  ]
+ }
+}

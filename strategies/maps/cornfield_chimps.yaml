@@ -1,0 +1,115 @@
+# Cornfield, CHIMPS: BeatbloonsBob's No Harvest guide (Sauda, Ultra-Juggernaut,
+# Glaive Lord, Village, Bloon Solver, Carpet of Spikes), every tower in the
+# free middle plot, step by step with plan_first.
+#
+# Why: Cornfield CHIMPS is the account's only missing Cornfield medal, and a
+# win there is also the No Harvest achievement ("Beat Cornfield on CHIMPS
+# without removing any corn", 400 MM): the bot never removes an obstacle
+# without a `do: clear` step, and this plan has none. tools/optimize_builds.py
+# found no plan of its own (2026-11-07: worst margin 0.06): only the middle
+# plot is free, and the corn blocks placement and sight everywhere else.
+#
+# Guide: BeatbloonsBob, No Harvest CHIMPS
+# (https://www.youtube.com/watch?v=f_J04Y_M5c4, ~v52-53; docs/chimps_map_guides.md,
+# Cornfield, Strategy 1; confidence: video-description, the order written,
+# no round numbers). Hero: Sauda (the first purchase).
+# Core towers: Dart 5-0-2 (Ultra-Juggernaut: its balls bounce off the corn),
+# Boomerang 5-0-2 (Glaive Lord: ricochet ignores the corn), Village 4-2-0,
+# Glue 5-2-0 (Bloon Solver: puddles ignore the corn), Spike Factory 2-5-0
+# (Carpet of Spikes). No ability is used; every tier is unlocked on the
+# main account (village capped at 4-x-x: the guide's 4-2-0 fits).
+# Guide order: Sauda -> 0-0-0 Dart at the bottom of the map (Strong) ->
+# middle Dart 3-0-1 -> 4-0-2 -> Village 0-0-0 -> Boomerang 4-0-2 ->
+# Boomerang 2-0-4 (Strong) -> Dart 5-0-2 -> Village 4-2-0 -> Boomerang
+# 5-0-2 -> Glue 5-2-0 -> Spike 2-5-0.
+#
+# Adapted, and why:
+#   * the plot holds six towers in the bot's placement model (game
+#     footprints: village 11, spike 8, Sauda and boomerangs 7, dart and glue
+#     6 world units; the plot is about 40 x 45 units): a random packing
+#     search (20,000 tries) never fit seven with the village. So two of the
+#     guide's towers are left out:
+#       - the 0-0-0 bottom dart: the guide puts it on a hidden pixel spot by
+#         the 2nd/5th bend that no legal cell of the map model reaches;
+#       - the 2-0-4 MOAB Press boomerang. Kept the village instead (Jungle
+#         Drums, range, camo for the glue): with it, rounds 95-99 rate
+#         0.49-0.59; with the 2-0-4 boomerang and the bottom dart instead of
+#         the village, 0.19-0.44 (replay below, same spots search).
+#   * the glue comes early (placed with 2-2-0 Corrosive/Stickier before the
+#     dart's 3-0-1) and grows to 5-2-0 after the Carpet: the guide buys it
+#     late, but the replay's rounds under 1.0 drop from 52 to 30 with it
+#     early (rounds 11-27 most of all).
+#   * no targeting is changed: the guide's only Strong towers are the two
+#     left out.
+#   * spots: a packing of the six footprints in the plot (each `at` legal
+#     on the map's geometry in plan order, never refused live).
+#
+# Offline evidence (2026-12-06, live account, CHIMPS cash: $650 at round 6,
+# then only the rounds' own income):
+#   * plan timeline (tests/test_chimps_builds_offline.plan_timeline): 26/26
+#     steps, $160,675; Sauda R6, dart 3-0-0 R11, glue 2-2-0 R17, dart 4-0-2
+#     R25, village R28, boomerang 4-0-2 R35, dart 5-0-2 R48, village 4-2-0
+#     R50, Glaive Lord R70, Carpet of Spikes R92, Bloon Solver R96.
+#   * tools/simulate_threats.py (learned map, capped account): plan 26/26,
+#     threat gaps: none, off-plan answer buys: none.
+#   * damage model (optimize_builds.replay_plan, live sight; counts the hero,
+#     no ability, under-rates map-wide and wall-ignoring towers): worst 0.28
+#     (round 40, the first MOAB); 30 rounds under 1.0, 71 under 2.0. Under
+#     1.0: 6 0.81, 7 0.68, 8 0.55, 9 0.37, 10 0.43, 11 0.85, 12 0.96, 13 0.90,
+#     15 0.65, 16 0.75, 19 0.97, 34 0.81, 40 0.28, 42 0.43, 43 0.94, 45 0.81,
+#     47 0.29, 48 0.42, 52 0.85, 53 0.97, 58 0.99, 60 0.75, 61 0.67, 62 0.76,
+#     65 0.86, 68 0.75, 95 0.59, 98 0.56, 99 0.49, 100 0.81.
+#   Far from the 2.0 the optimizer asks; the Rake and other guide builds went
+#   in at similar late numbers, but this one is also weak in rounds 7-10 and
+#   40-48. Only a live game can tell.
+#
+# Status: UNTESTED, never played. Untested guide build: base_success 0.5
+# (tools/pin_spots.UNTESTED_SUCCESS), under the 0.80 CHIMPS bar: it plays
+# only when the NEXT file / CHIMPS_WATCH names it.
+id: cornfield_chimps
+map: Cornfield
+hero: sauda
+starter: none         # the guide's own opening is the opener: no extra dart (no room for one either)
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys (Executor.plan_first)
+modes: [chimps]
+planner:
+  towers: {dart: [5, 0, 2], boomerang: [5, 0, 2], village: [4, 2, 0], glue: [5, 2, 0], spike: [2, 5, 0]}
+  revised: "2026-12-06T12:00"
+  maps: [Cornfield]
+  # an untested guide build: the map builds' lowest rate (tools/pin_spots.UNTESTED_SUCCESS)
+  base_success: {chimps: 0.5}
+plan:
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.446, 0.589]}          # Sauda, bottom of the plot (R6)
+  - {do: place, id: d1, kind: dart, role: dps, at: [0.419, 0.547]}             # the middle dart: Ultra-Juggernaut to be
+  - {do: upgrade, id: d1, to: 1-0-0}
+  - {do: upgrade, id: d1, to: 2-0-0}
+  - {do: upgrade, id: d1, to: 3-0-0}                                           # Spike-o-pult
+  - {do: place, id: g1, kind: glue, role: support, at: [0.462, 0.453]}         # top-right corner; early (adapted)
+  - {do: upgrade, id: g1, to: 2-0-0}                                           # Corrosive Glue
+  - {do: upgrade, id: g1, to: 2-2-0}                                           # Stickier Glue
+  - {do: upgrade, id: d1, to: 3-0-1}
+  - {do: upgrade, id: d1, to: 4-0-1}                                           # Juggernaut (lead)
+  - {do: upgrade, id: d1, to: 4-0-2}                                           # Enhanced Eyesight (camo)
+  - {do: place, id: v1, kind: village, role: support, at: [0.403, 0.47]}       # top-left corner of the plot
+  - {do: place, id: r1, kind: boomerang, role: dps, at: [0.393, 0.589]}        # bottom-left corner
+  - {do: upgrade, id: r1, to: 2-0-0}
+  - {do: upgrade, id: r1, to: 3-0-0}
+  - {do: upgrade, id: r1, to: 3-0-2}
+  - {do: upgrade, id: r1, to: 4-0-2}                                           # M.O.A.R Glaives
+  - {do: upgrade, id: d1, to: 5-0-2}                                           # Ultra-Juggernaut
+  - {do: upgrade, id: v1, to: 2-2-0}                                           # Jungle Drums, Radar Scanner
+  - {do: upgrade, id: v1, to: 4-2-0}                                           # Primary Mentoring
+  - {do: upgrade, id: r1, to: 5-0-2}                                           # Glaive Lord
+  - {do: place, id: p1, kind: spike, role: dps, at: [0.457, 0.521]}            # right edge of the plot
+  - {do: upgrade, id: p1, to: 2-3-0}
+  - {do: upgrade, id: p1, to: 2-5-0}                                           # Carpet of Spikes
+  - {do: upgrade, id: g1, to: 4-2-0}                                           # Bloon Liquefier
+  - {do: upgrade, id: g1, to: 5-2-0}                                           # Bloon Solver
+answers:
+  lead: [{do: upgrade, id: d1, to: 4-0-1}]
+  camo_lead: [{do: upgrade, id: d1, to: 4-0-2}]
+  moab: [{do: upgrade, id: r1, to: 4-0-2}]
+  bfb: [{do: upgrade, id: r1, to: 4-0-2}]
+  zomg: [{do: upgrade, id: d1, to: 5-0-2}]
+  ddt: [{do: upgrade, id: v1, to: 4-2-0}]
+  bad: [{do: upgrade, id: r1, to: 5-0-2}]

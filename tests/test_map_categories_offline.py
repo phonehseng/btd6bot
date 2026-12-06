@@ -50,8 +50,11 @@ def test_game_ids_find_their_display_names():
         f.write_text(json.dumps(entries), encoding="utf-8")
         with mock.patch.object(A, "GAME_MAPS_FILE", f):
             got = A._game_map_categories()
+    # a map none of the names fits is a new map, under its id spaced out
+    # (account.map_display_name; Scrapyard Derby, 2026-12-04)
     assert got == {"Monkey Meadow": "beginner", "Town Center": "beginner", "Three Mines 'Round": "beginner",
-                   "Muddy Puddles": "expert", "Bloody Puddles": "expert", "Ship Capture": "advanced"}, got
+                   "Muddy Puddles": "expert", "Bloody Puddles": "expert", "Ship Capture": "advanced",
+                   "Some Future Map": "intermediate"}, got
 
 
 def test_extracted_game_data_covers_every_map():

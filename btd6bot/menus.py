@@ -181,6 +181,7 @@ class Menus:
         """OCR the whole screen (downscaled for speed)."""
         import cv2
         f = self.s.grab()
+        self.last_frame = f        # the frame these words came from (the achievement scan saves it)
         small = cv2.resize(f, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
         self.words = self.v.read((0, 0, 1, 1), img=small)
         return self.words

@@ -33,7 +33,8 @@ Constraints the executor enforces (see Executor / usable / hero_for):
   max_towers_on_screen, max_towers_purchased (the hero counts as a tower for
   both caps), place_hero: false, hero_allowed: false, required_hero,
   allowed_heroes, forbidden_heroes, no_hero_fallback, no_default_panic,
-  no_answers, min_difficulty, map; wins_needed is informational; no_powers and
+  no_answers, min_difficulty, map, min_spend_one_tower, keep_out_of_discount;
+  wins_needed is informational; no_powers and
   no_continues always hold (the bot never buys powers or continues).
 Anything else (exact cash/lives, pop/damage budgets, MK off, map secrets,
 event-only tower sets, plans that leak lives) makes the strategy bot_ready False.
@@ -396,6 +397,8 @@ ENFORCED_CONSTRAINTS = {
     "max_towers_on_screen", "max_towers_purchased",
     "place_hero", "hero_allowed", "required_hero", "allowed_heroes", "forbidden_heroes",
     "no_hero_fallback", "no_default_panic", "no_answers", "min_difficulty", "wins_needed",
+    "min_spend_one_tower",   # {id, amount}: Executor._note_spend logs what it paid (_spend_problems)
+    "keep_out_of_discount",  # {id}: no village ever gets a discount tier (Executor._discount_forbidden)
     "no_powers",      # the bot never buys or uses powers (menus.FORBIDDEN)
     "no_continues",   # the bot never continues (menus.leave_defeat)
 }
@@ -403,8 +406,6 @@ ENFORCED_CONSTRAINTS = {
 UNENFORCEABLE_CONSTRAINTS = {
     "one_tower_damage_min": "needs a per-tower damage meter",
     "other_towers_pop_budget": "needs per-tower pop counts (pop budget)",
-    "min_spend_one_tower": "needs exact per-tower spend accounting",
-    "keep_out_of_discount": "village-discount avoidance is not modelled by spot picking",
     "spend_exact": "needs an exact cash total",
     "mk": "Monkey Knowledge cannot be toggled by the bot",
     "map_secret": "needs a hand-calibrated map-secret click sequence",
@@ -436,11 +437,22 @@ STEP_KEYS = {"do", "id", "kind", "role", "segment", "near", "near_radius", "roun
              "obstacle",   # do: clear - the removable obstacle's name in the map file
              "name",       # do: ability - the ability (TARGETED_ABILITIES)
              "when",       # do: ability - {round, hero_level_min, hero_level_max, min_margin}
-             "min_value"}  # do: ability - the target's least worth (table price of its tiers)
+             "min_value",  # do: ability - the target's least worth (table price of its tiers)
+             "point",      # do: target - [fx, fy] or a name the tower fires at (targetpoint.py)
+             "needs_confirmed",  # do: target - the build needs the point: playable only once the
+                                 # flow is confirmed live (targetpoint.confirmed)
+             "extra"}      # do: paragon - dollars on the cash slider (default: paragon.extra_target)
 # min_margin: the damage model must rate every round left (the one being
 # played to the mode's last) at least this high on the board without the
 # target, or the step waits (Executor._sacrifice_margin).
-ABILITY_WHEN_KEYS = {"round", "hero_level_min", "hero_level_max", "min_margin"}
+# max_seconds_into_round: the step fires only this soon after a round
+# started (Executor._round_age), when the round's bloons are still near the
+# entrance and the target is shooting at nothing the rest of the defence
+# cannot reach yet; otherwise it waits for the next round's start.
+# calm_rounds: no lives may have fallen in the round being played or the
+# calm_rounds - 1 before it (Executor.lives_fell_lately).
+ABILITY_WHEN_KEYS = {"round", "hero_level_min", "hero_level_max", "min_margin",
+                     "max_seconds_into_round", "calm_rounds"}
 
 
 def _targeted_abilities():
@@ -462,7 +474,10 @@ UNSUPPORTED_STEP_KEYS = {
     "avoid_radius": "spot avoidance (`avoid`) is not implemented by pick_spot",
     "note": "hand-calibrated placement notes (`note`) cannot be followed",
 }
-TARGET_MODES = {"first", "last", "close", "strong"}  # cycled by Game.target(); no point targets
+TARGET_MODES = {"first", "last", "close", "strong"}  # cycled by Game.target()
+# Targeting words that take a point: allowed only on a `do: target` step
+# that gives one (`point`, set by targetpoint.set_point).
+POINT_MODES = {"locked", "lock"}
 
 
 def final_build(strat, account=None):
@@ -848,11 +863,14 @@ def validate(strat):
     forbidden = set(c.get("forbidden_towers") or ())
     for where, st in _all_steps(strat):
         do = st.get("do")
-        if do not in ("place", "upgrade", "target", "sell", "clear", "ability"):
+        if do not in ("place", "upgrade", "target", "sell", "clear", "ability", "paragon"):
             probs.append(f"{where}: unknown step {do!r}")
             continue
         if do == "ability":
             probs += _ability_problems(strat, where, st, placed)
+            continue
+        if do == "paragon":
+            probs += _paragon_problems(strat, where, st)
             continue
         if do == "clear":
             if not st.get("obstacle"):
@@ -884,13 +902,90 @@ def validate(strat):
                 merged[st["id"]] = [max(a, b) for a, b in zip(m, t)]
         if do in ("target", "sell") and st.get("id") and st["id"] not in placed:
             probs.append(f"{where}: {do} of {st['id']}, which is never placed")
+        if st.get("point") is not None:
+            probs += _point_problems(strat, where, st, placed)
         for n in st.get("near") or []:
             if n not in placed:
                 probs.append(f"{where}: near {n}, which is never placed")
+    probs += _spend_problems(strat, placed, merged)
     for tid, t in merged.items():
         if not legal_cross(t):
             probs.append(f"{tid}: upgrade targets combine to an illegal crosspath "
                          f"{'-'.join(map(str, t))}")
+    return probs
+
+
+def _gives_discount(kind, tiers):
+    """Does a tower of `kind` with these tiers take money off prices near it
+    (a Monkey Village's Monkey Business / Commerce, economy.village_discount)?"""
+    if kind != "village":
+        return False
+    from .economy import village_discount
+    # the discount is the bottom path's (Monkey Business, Commerce): read on
+    # that path alone, so a target of any crosspath is judged
+    return village_discount((0, 0, tuple(tiers)[2])) > 0
+
+
+def _spend_problems(strat, placed, merged):
+    """Problems of `min_spend_one_tower: {id, amount}` and
+    `keep_out_of_discount: {id}` (Josh's Constant: $40,870 on one Spike
+    Factory). The tower must be placed and its final tiers must cost at
+    least `amount` at the mode's table prices (Hard for CHIMPS); a village
+    discount on the base or tiers 1-3 would take it under, so with
+    keep_out_of_discount no step may give any village a discount tier (the
+    executor refuses them too: Executor._discount_forbidden), which keeps
+    every purchase of the tower at full price wherever it stands."""
+    c = constraints(strat)
+    probs = []
+    spend, keep = c.get("min_spend_one_tower"), c.get("keep_out_of_discount")
+    for key, val in (("min_spend_one_tower", spend), ("keep_out_of_discount", keep)):
+        if val is None:
+            continue
+        if not isinstance(val, dict) or not val.get("id"):
+            probs.append(f"{key} must name the tower: {{id: <tower id>{', amount: <dollars>' if key.startswith('min') else ''}}}")
+        elif val["id"] not in placed:
+            probs.append(f"{key}: {val['id']} is never placed")
+    if isinstance(spend, dict) and spend.get("id") in placed:
+        amount = spend.get("amount")
+        tid = spend["id"]
+        if not (isinstance(amount, int) and amount > 0):
+            probs.append("min_spend_one_tower: amount must be a positive whole number of dollars")
+        else:
+            fams = {PRICE_FAMILY.get(m, "hard") for m in strat.get("modes") or ["chimps"]}
+            final = tuple(merged.get(tid, (0, 0, 0)))
+            for fam in sorted(fams):
+                full = T.total_cost(placed[tid], final, fam)
+                if full < amount:
+                    probs.append(f"min_spend_one_tower: {tid} ends at {'-'.join(map(str, final))}, "
+                                 f"${full:,} at {fam} prices, under ${amount:,}")
+    if isinstance(keep, dict):
+        for where, st in _all_steps(strat):
+            if st.get("do") != "upgrade":
+                continue
+            kind = st.get("kind") or placed.get(st.get("id"))
+            try:
+                if _gives_discount(kind, parse_cross(st["to"])):
+                    probs.append(f"{where}: gives a village a discount tier ({st['to']}) although "
+                                 f"keep_out_of_discount keeps {keep.get('id')} at full price")
+            except (KeyError, ValueError):
+                pass
+    return probs
+
+
+def _point_problems(strat, where, st, placed):
+    """Problems of a step's `point` (validate): only on a `do: target` step
+    of a tower that takes a point (targetpoint.POINT_KINDS), and a point
+    that is two screen fractions, "track" or a named point of the map."""
+    from . import targetpoint as TP
+    if st.get("do") != "target":
+        return [f"{where}: `point` belongs on a `do: target` step"]
+    probs = []
+    kind = st.get("kind") or placed.get(st.get("id"))
+    if kind not in TP.POINT_KINDS:
+        probs.append(f"{where}: {kind} takes no target point (only {', '.join(sorted(TP.POINT_KINDS))})")
+    if not TP.valid_point(st["point"], strat.get("map")):
+        probs.append(f"{where}: bad target point {st['point']!r} ([fx, fy], track or a named point"
+                     f" of {strat.get('map') or 'the map'})")
     return probs
 
 
@@ -922,8 +1017,74 @@ def _ability_problems(strat, where, st, placed):
     if isinstance(when, dict) and when.get("min_margin") is not None and \
             not (isinstance(when["min_margin"], (int, float)) and when["min_margin"] > 0):
         probs.append(f"{where}: min_margin must be a positive number (a damage-model margin)")
+    if isinstance(when, dict) and when.get("max_seconds_into_round") is not None and             not (isinstance(when["max_seconds_into_round"], (int, float)) and when["max_seconds_into_round"] > 0):
+        probs.append(f"{where}: max_seconds_into_round must be a positive number of seconds")
+    if isinstance(when, dict) and when.get("calm_rounds") is not None and             not (isinstance(when["calm_rounds"], int) and when["calm_rounds"] > 0):
+        probs.append(f"{where}: calm_rounds must be a positive whole number of rounds")
     if st.get("min_value") is not None and not (isinstance(st["min_value"], int) and st["min_value"] > 0):
         probs.append(f"{where}: min_value must be a positive whole number of dollars")
+    return probs
+
+
+def _point_readiness(strat, where, st):
+    """Reasons a `do: target` step with a `point` keeps the build from being
+    auto-played: a step that says `needs_confirmed` (the build cannot win
+    without the point) waits until the tower kind's flow is confirmed live
+    in data/target_point_calibration.json. A point that is only nice to
+    have (a Cave Monkey reticle) is tried capture-first - until a try has
+    been captured: then the build waits for the confirmation as well, so
+    its later games do not aim on a flow nobody has looked at
+    (targetpoint.captured)."""
+    if st.get("do") != "target" or st.get("point") is None:
+        return []
+    from . import targetpoint as TP
+    kind = st.get("kind") or next((s.get("kind") for _, s in _all_steps(strat)
+                                   if s.get("do") == "place" and s.get("id") == st.get("id")), None)
+    if kind not in TP.POINT_KINDS or TP.confirmed(kind):
+        return []
+    if st.get("needs_confirmed"):
+        return [f"the {kind} target-point flow is not confirmed live yet "
+                f"({TP.CALIBRATION_FILE.name}; captures in logs/achievement_captures/target_{kind}_*) [{where}]"]
+    if TP.captured(kind):
+        return [f"the {kind} target-point flow was captured and waits to be confirmed "
+                f"(logs/achievement_captures/target_{kind}_*, then {TP.CALIBRATION_FILE.name}) [{where}]"]
+    return []
+
+
+def _paragon_kinds(plan):
+    """{tower kind: towers of it the plan places} for every kind a
+    `do: paragon` step of the plan names (Executor.kind_allowed)."""
+    kinds = {st.get("kind") for st in plan if st.get("do") == "paragon"}
+    return {k: sum(1 for st in plan if st.get("do") == "place" and st.get("kind") == k) for k in kinds}
+
+
+def _paragon_problems(strat, where, st):
+    """Problems of one `do: paragon` step (validate): a tower kind with a
+    Paragon (data/paragons.json), only in the plan, after plan steps that
+    take three different towers of that kind to tier 5 on each path - the
+    game wants 5-x-x, x-5-x and x-x-5 standing (Executor._try_paragon)."""
+    from . import paragon as PG
+    probs = []
+    kind = st.get("kind")
+    if kind not in PG.paragon_table():
+        return [f"{where}: {kind!r} has no Paragon (data/paragons.json)"]
+    if not where.startswith("plan"):
+        probs.append(f"{where}: a paragon step belongs in the plan")
+    extra = st.get("extra")
+    if extra is not None and not (isinstance(extra, int) and extra > 0):
+        probs.append(f"{where}: extra must be a positive whole number of dollars")
+    plan = strat.get("plan") or []
+    # only the plan steps before this one count (_all_steps gives no index)
+    idx = next((i for i, s in enumerate(plan) if s is st), len(plan))
+    kinds = {s.get("id"): s.get("kind") for s in plan[:idx] if s.get("do") == "place"}
+    best = {}
+    for s in plan[:idx]:
+        if s.get("do") == "upgrade" and kinds.get(s.get("id")) == kind:
+            t = parse_cross(s["to"])
+            best[s["id"]] = [max(a, b) for a, b in zip(best.get(s["id"], [0, 0, 0]), t)]
+    for path in range(3):
+        if not any(t[path] >= 5 for t in best.values()):
+            probs.append(f"{where}: no {kind} is taken to tier 5 on path {path + 1} before the paragon step")
     return probs
 
 
@@ -956,10 +1117,17 @@ def readiness(strat):
         # an ability step's `target` is the tower it is given, not a targeting mode
         tmode = st.get("target") if st.get("do") != "ability" else None
         for tm in (tmode, st.get("mode") if st.get("do") == "target" else None):
-            if tm is not None and str(tm).lower() not in TARGET_MODES:
+            if tm is None or str(tm).lower() in TARGET_MODES:
+                continue
+            if not (str(tm).lower() in POINT_MODES and tm is st.get("mode") and st.get("point") is not None):
                 reasons.append(f"targeting {tm!r} needs a calibrated point [{where}]")
+        reasons += _point_readiness(strat, where, st)
         if st.get("do") == "sell" and (c.get("no_sell") or "chimps" in (strat.get("modes") or [])):
             reasons.append(f"sells although selling is not allowed [{where}]")
+        if st.get("do") == "paragon":
+            # capture-first: the Paragon screens were never seen (paragon.stage)
+            from . import paragon as PG
+            reasons += PG.readiness_reasons(PG.load_calibration(), bool(strat.get("freeplay")))
     mp = strat.get("map")
     if mp:
         try:
@@ -970,6 +1138,11 @@ def readiness(strat):
     if not [s for s in strat.get("plan") or [] if s.get("do") == "place"]:
         reasons.append("plan places no tower")
     reasons += validate(strat)
+    if strat.get("pre_round"):
+        # a routine run before the opening build (match.Match._pre_round):
+        # it decides itself when it may be played (calibrated clicks)
+        from . import goldenticket
+        reasons += goldenticket.readiness_problems(strat)
     if strat.get("bot_ready") is False and not reasons:
         reasons.append(strat.get("bot_ready_reason") or "marked bot_ready: false in YAML")
     # de-duplicate, keep order
@@ -1318,6 +1491,9 @@ class Executor:
         self.plan = self._with_opener([dict(s) for s in strat.get("plan") or [] if self._step_allowed(s)])
         self.fill = [dict(s) for s in strat.get("fill") or [] if self._step_allowed(s)]
         self.panic_steps = [dict(s) for s in strat.get("panic") or [] if self._step_allowed(s)]
+        # a `do: paragon` kind: how many towers of it the plan places
+        # (kind_allowed keeps every other buy off that kind)
+        self.paragon_kinds = _paragon_kinds(self.plan)
         if not self.panic_steps and not c.get("no_default_panic"):
             k = self._best_panic_kind()
             if k:
@@ -1416,6 +1592,12 @@ class Executor:
             return False
         if kind in self.forbidden:
             return False
+        cap = (getattr(self, "paragon_kinds", None) or {}).get(kind)
+        if cap is not None and sum(1 for p in self.g.towers.values() if p.kind == kind) >= cap:
+            # every other tower of a Paragon's kind is sacrificed into it, and
+            # its cash shares the slider's cap (paragon.slider_max_bounds):
+            # nothing but the plan's own towers of that kind is bought
+            return False
         if self.land_only and T.TOWERS[kind].get("placement") == "water":
             return False
         if self.no_income and kind in INCOME_TOWERS:
@@ -1481,6 +1663,21 @@ class Executor:
             return False
         here = canonical_map(here)
         return any(canonical_map(m) == here for m in maps)
+
+    def _cap_kept_for_plan(self, step):
+        """In a game that may buy only so many towers (max_towers_purchased,
+        2TC), a placement the plan does not name - fill, panic, an answer
+        or surplus tower, a starter - may only take a purchase the plan's
+        own towers still to come leave free. Otherwise a panic tack bought
+        in round 6 is one of 2TC's two towers and its Dartling never comes."""
+        cap = getattr(self, "max_purchased", None)
+        if cap is None:
+            return False
+        ids = [st.get("id") for st in getattr(self, "plan", None) or () if st.get("do") == "place" and st.get("id")]
+        if step.get("id") in ids:
+            return False
+        to_come = sum(1 for tid in dict.fromkeys(ids) if tid not in self.g.towers)
+        return self.purchased + to_come >= cap
 
     def at_tower_cap(self):
         if self.max_on_screen is not None and len(self.g.towers) >= self.max_on_screen:
@@ -2572,6 +2769,8 @@ class Executor:
             return r
         if do == "ability":
             return self._try_ability(step, rnd)
+        if do == "paragon":
+            return self._try_paragon(step, cash)
         if do == "clear":
             return self._try_clear(step, cash)
         if do == "upgrade":
@@ -2585,6 +2784,8 @@ class Executor:
             for p in targets:
                 nxt = self._next_path(p, target)
                 if nxt is None:
+                    continue
+                if self._discount_forbidden(p, target):
                     continue
                 if not self._reachable(p):
                     self.g.fail_reason = "pane"
@@ -2606,6 +2807,7 @@ class Executor:
                         CT.note(self, "upgrade", time.monotonic() - t0)
                         if self.account and p.kind != "hero":
                             self.account.note_bought(p.kind, path, p.tiers[path - 1])
+                        self._note_spend(p, target)
                         self._aim(p)       # a heli reaching 2xx can now pursue
                         if chain:
                             self._chain_tiers(p, target, cash - cost)
@@ -2623,7 +2825,10 @@ class Executor:
             return "skip"
         if do == "target":
             for p in self._resolve_targets(step):
-                self.g.target(p, step["mode"])
+                if step.get("point") is not None:
+                    self._target_point(p, step)
+                else:
+                    self.g.target(p, step["mode"])
             return "done"
         if do == "sell":
             if self.no_sell:
@@ -2673,6 +2878,7 @@ class Executor:
             CT.note(self, "chained", time.monotonic() - t0)
             if self.account and p.kind != "hero":
                 self.account.note_bought(p.kind, path, p.tiers[path - 1])
+            self._note_spend(p, target)
             self._aim(p)
             cash_left -= cost
 
@@ -2729,17 +2935,30 @@ class Executor:
         if tries >= self.ABILITY_MAX_TRIES:
             log.warning("ability step %s: %d presses armed nothing - given up", name, tries)
             return "skip"
-        if when.get("min_margin"):
-            worst = self._sacrifice_margin(p, rnd)
-            if worst is None or worst[0] < when["min_margin"]:
-                if self._margin_wait_logged != rnd:
-                    self._margin_wait_logged = rnd
-                    log.info("ability step %s: waits - without %s the damage model rates %s, under %s",
-                             name, p.tid, "nothing" if worst is None else
-                             f"round {worst[1]} at {worst[0]:.2f}", when["min_margin"])
-                self.g.fail_reason = "margin"
-                return "wait"
-        level, how = self._hero_level_now(hero, rnd)
+        if when.get("calm_rounds") and self.lives_fell_lately(rnd, when["calm_rounds"]):
+            self._log_ability_wait(name, rnd, f"lives fell within the last {when['calm_rounds']} round(s)")
+            self.g.fail_reason = "calm"
+            return "wait"
+        window = when.get("max_seconds_into_round")
+        ready = self._ability_ready.get(key)
+        age = self._round_age()
+        in_window = window is not None and age is not None and age <= window
+        if ready is not None and (ready[0] == rnd or (in_window and ready[0] == (rnd or 0) - 1)):
+            # checked this round (or, inside the window, the round before):
+            # the board only grew and the rounds left are fewer, so the
+            # margin still holds; the hero's panel is not opened on every
+            # tick while the step waits, nor in the few seconds the window lasts
+            level, how = ready[1], ready[2] + ", read before the round"
+        else:
+            if when.get("min_margin"):
+                worst = self._sacrifice_margin(p, rnd)
+                if worst is None or worst[0] < when["min_margin"]:
+                    self._log_ability_wait(name, rnd, f"without {p.tid} the damage model rates " + (
+                        "nothing" if worst is None else f"round {worst[1]} at {worst[0]:.2f}")
+                        + f", under {when['min_margin']}")
+                    self.g.fail_reason = "margin"
+                    return "wait"
+            level, how = self._hero_level_now(hero, rnd)
         lo = max(spec["level"], when.get("hero_level_min") or 0)
         hi = when.get("hero_level_max")
         if level is None or level < lo:
@@ -2749,6 +2968,13 @@ class Executor:
         if hi and level > hi:
             log.warning("ability step %s: the hero is level %s (%s), over %s - given up", name, level, how, hi)
             return "skip"
+        if window is not None and not in_window:
+            # everything else holds: wait for the first seconds of a round
+            self._ability_ready[key] = (rnd, level, how)
+            self._log_ability_wait(name, rnd, f"ready (hero level {level}, {how}) - waits for the first "
+                                              f"{window:g} s of the next round")
+            self.g.fail_reason = "round_start"
+            return "wait"
         keys = self._ability_keys(name, rnd)
         if not keys:
             log.warning("ability step %s: no hotkey may be pressed for it - given up", name)
@@ -2770,7 +2996,88 @@ class Executor:
         self.retry_at[key] = time.time() + self.ABILITY_RETRY_S
         return "wait"
 
-    _margin_wait_logged = None      # the round whose margin wait was logged (_try_ability)
+    _margin_wait_logged = None      # (round, reason) of the last logged ability wait (_try_ability)
+
+    @property
+    def _ability_ready(self):
+        """{step key: (round, hero level, how read)} of `do: ability` steps
+        whose every check passed outside their round-start window
+        (max_seconds_into_round), so the window itself is spent firing."""
+        d = self.__dict__.get("_ability_ready_d")
+        if d is None:
+            d = self.__dict__["_ability_ready_d"] = {}
+        return d
+
+    def _log_ability_wait(self, name, rnd, why):
+        """Log why an ability step waits, once per round and reason."""
+        if self._margin_wait_logged != (rnd, why):
+            self._margin_wait_logged = (rnd, why)
+            log.info("ability step %s: waits - %s", name, why)
+
+    def _round_age(self):
+        """Seconds since the round being played started, or None between
+        rounds or when unknown. The match sets round_live_at
+        (Match._note_round_live): the later of Play going live and the
+        round counter turning, which covers both Auto Start (rounds chain
+        and only the counter turns) and a pressed Play."""
+        at = getattr(self, "round_live_at", None)
+        if at is None or getattr(self, "play_running", None) is False:
+            return None
+        return max(0.0, time.time() - at)
+
+    # `do: paragon`: tries a game (a panel with no Paragon button, a failed
+    # selection) and the pause between them.
+    PARAGON_MAX_TRIES = 3
+    PARAGON_RETRY_S = 20.0
+
+    def _try_paragon(self, step, cash):
+        """One attempt at a `do: paragon` step, e.g. {do: paragon, kind: ice}
+        (Heavy Investment: the Paragon with >= $401,626 on its cash slider).
+
+        Needs the three tier-5 towers of the kind standing (one per path).
+        How far it goes is the calibration's stage (paragon.stage): before
+        "slider" it only saves the screens (no cash needed - the panel is
+        captured as soon as the trio stands); from "slider" on it waits for
+        the Paragon's price plus the slider amount. Returns "done" when
+        bought, "skip" once captured or given up (the game goes on as
+        usual), "wait" for cash or a retry."""
+        from . import paragon as PG
+        kind = step.get("kind")
+        family = PRICE_FAMILY.get(self.mode, "hard")
+        price = PG.paragon_price(kind, family)
+        extra = step.get("extra") or PG.extra_target()
+        trio = [next((p for p in self.g.towers.values()
+                      if p.kind == kind and p.tiers[path] >= 5), None) for path in range(3)]
+        if price is None or any(p is None for p in trio):
+            log.warning("paragon step: %s tier 5s standing on paths %s - given up", kind,
+                        [i + 1 for i, p in enumerate(trio) if p is not None])
+            return "skip"
+        calib = PG.load_calibration()
+        stage = PG.stage(calib)
+        if stage in ("slider", "buy") and (cash is None or cash < price + extra):
+            self.wait_cost = price + extra
+            self.g.fail_reason = "cash"
+            return "wait"
+        key = self._step_key(step)
+        if time.time() < self.retry_at.get(key, 0):
+            return "wait"
+        tries = self.paragon_tries = getattr(self, "paragon_tries", 0) + 1
+        with self.why("plan_paragon", f"{PG.paragon_name(kind)}: price ${price}, slider ${extra}, "
+                                      f"stage {stage}, cash {cash}"):
+            r = PG.ParagonBuyer(self.g, calib).run(trio[0], price, extra, cash)
+        log.info("paragon step (%s, stage %s, try %d): %s", kind, stage, tries, r)
+        if r == "bought":
+            PG.sacrifice_others(self.g, trio[0])
+            return "done"
+        if r == "captured":
+            log.warning("paragon step: stage %s captured (logs/achievement_captures/paragon_*) - nothing "
+                        "bought; calibrate data/paragon_ui.json for the next stage", stage)
+            return "skip"
+        if r in ("wait", "refused", "no_button") and tries < self.PARAGON_MAX_TRIES:
+            self.retry_at[key] = time.time() + self.PARAGON_RETRY_S
+            return "wait"
+        log.warning("paragon step: %s after %d tries - given up for this game", r, tries)
+        return "skip"
 
     def _sacrifice_margin(self, p, rnd):
         """(lowest margin, its round) the damage model gives the board
@@ -2904,7 +3211,7 @@ class Executor:
         # the one gate every placement passes (plan, fill, panic, answers)
         if not self.kind_allowed(kind):
             return "skip"
-        if self.at_tower_cap():
+        if self.at_tower_cap() or self._cap_kept_for_plan(step):
             return "skip"
         if "max" in step and sum(p.kind == kind for p in self.g.towers.values()) >= step["max"]:
             return "skip"
@@ -3756,7 +4063,7 @@ class Executor:
         #    plan's upgrades for such a tower move to a fresh one
         #    (_redirect_dead_upgrade)
         for p in towers:
-            if p.kind in self.BUFFERS or p.kind in ("farm", "spike"):
+            if p.kind in self.BUFFERS or p.kind in ("farm", "spike") or self._aimed_by_plan(p):
                 continue
             if rnd - p.placed_round < self.POP_GRACE_ROUNDS or (getattr(p, "pops", 0) or 0) > 0:
                 continue                    # too new to judge, or proven to pop: no more clicks
@@ -3864,7 +4171,7 @@ class Executor:
         sell_useless's rule: ZERO_POP_READS reads of 0 from its panel, rounds
         apart, once it had POP_GRACE_ROUNDS to prove itself? Never the only
         tower that pops a bloon property (_sole_answer, said once)."""
-        if p.kind in self.BUFFERS or p.kind in ("farm", "spike", "hero"):
+        if p.kind in self.BUFFERS or p.kind in ("farm", "spike", "hero") or self._aimed_by_plan(p):
             return False
         if getattr(p, "zero_reads", 0) < self.ZERO_POP_READS or getattr(p, "pops", 0) != 0:
             return False
@@ -3877,6 +4184,15 @@ class Executor:
                          p.tid, p.kind, needed)
             return False
         return True
+
+    def _aimed_by_plan(self, p):
+        """Does a plan step give p a target point (`do: target` with
+        `point`)? Such a tower fires where the build wants, which may be off
+        the track (the Cave Monkey's Mortars pop nothing on purpose), so its
+        pop count says nothing: it is never sold or replaced as dead."""
+        return any(st.get("do") == "target" and st.get("point") is not None
+                   and (st.get("id") == p.tid or (not st.get("id") and st.get("kind") == p.kind))
+                   for st in getattr(self, "plan", None) or ())
 
     def _redirect_dead_upgrade(self, step, cash, rnd):
         """A plan upgrade for a tower that pops nothing (_dead) goes to a fresh
@@ -3901,6 +4217,11 @@ class Executor:
         dead tower stays, but the upgrades move all the same."""
         tid = step.get("id")
         if not tid:
+            return None
+        if getattr(self, "max_purchased", None) is not None:
+            # a build that may buy only so many towers (2TC) cannot buy a
+            # stand-in: the cap would refuse it and the plan's upgrades for
+            # the id would wait on it for the rest of the game
             return None
         redirected = getattr(self, "redirected", None)
         if redirected is None:
@@ -7722,6 +8043,66 @@ class Executor:
         p.aim = "point" if ok else "failed point"
         (log.info if ok else log.warning)("%s aim point %s: %s", p.tid, point, "set" if ok else "not set")
 
+    def _discount_forbidden(self, p, target):
+        """True when buying p toward `target` would give a village a
+        discount tier in a game whose build keeps a tower at full price
+        (`keep_out_of_discount`, Josh's Constant). The plan has no such
+        step (_spend_problems); this stops the executor's own extra
+        upgrades (surplus, reinforce) from adding one. Logged once a tower."""
+        if not self.c.get("keep_out_of_discount") or not _gives_discount(p.kind, target):
+            return False
+        said = self.__dict__.setdefault("_discount_said", set())
+        if p.tid not in said:
+            said.add(p.tid)
+            log.info("%s: no %s for this village - a discount would take %s under full price "
+                     "(keep_out_of_discount)", p.tid, "-".join(map(str, target)),
+                     self.c["keep_out_of_discount"].get("id"))
+        return True
+
+    def _note_spend(self, p, target):
+        """`min_spend_one_tower`: after each tier of the named tower, log
+        what the executor paid for it (Placed.spent: the cash drop of its
+        placement plus each tier's panel price), and once it stands at its
+        plan's final tiers say whether that reaches the amount. The game's
+        own count is what the achievement reads; this is the bot's proof
+        (and the warning when a price came in under the table)."""
+        goal = self.c.get("min_spend_one_tower")
+        if not isinstance(goal, dict) or goal.get("id") != p.tid:
+            return
+        amount = int(goal.get("amount") or 0)
+        family = PRICE_FAMILY.get(self.mode, "hard")
+        table = T.total_cost(p.kind, tuple(p.tiers), family)
+        spent = int(getattr(p, "spent", 0) or 0)
+        log.info("%s spend: $%s paid for %s (table price $%s; the goal is $%s)",
+                 p.tid, f"{spent:,}", "-".join(map(str, p.tiers)), f"{table:,}", f"{amount:,}")
+        if spent < table:
+            log.warning("%s: paid $%s, under the table price $%s - a discount or a misread price",
+                        p.tid, f"{spent:,}", f"{table:,}")
+        if list(p.tiers) == list(target) or spent >= amount:
+            ok = spent >= amount
+            (log.info if ok else log.warning)("%s spend goal %s: $%s of $%s", p.tid,
+                                              "reached" if ok else "NOT reached", f"{spent:,}", f"{amount:,}")
+
+    def _target_point(self, p, step):
+        """A `do: target` step with a `point`: aim tower p there
+        (targetpoint.set_point; capture-first until the flow is confirmed).
+        p.aim becomes "point" when it is set, so the match stops parking
+        the cursor for a locked Dartling; never costs the game anything."""
+        from . import targetpoint as TP
+        try:
+            point = TP.resolve_point(step["point"], getattr(self.m, "name", None), self.m)
+            if point is None:
+                log.warning("%s: target point %r could not be placed on this map", p.tid, step["point"])
+                return
+            mode = step.get("mode")
+            want = TP.POINT_KINDS.get(p.kind) if mode is not None else None
+            outcome = TP.set_point(self.g, p, point, mode=want)
+        except Exception:          # aiming must never cost a game
+            log.exception("setting %s's target point failed", p.tid)
+            outcome = "failed"
+        p.aim = "point" if outcome == "set" else "tried point"
+        p.point_outcome = outcome
+
     def _explicit_target(self, p):
         """Does the plan set this tower's targeting itself?"""
         return any(st.get("do") == "target" and st.get("id") == p.tid for st in self.plan + self.fill)
@@ -8166,10 +8547,18 @@ class Executor:
         return by_id.get(p.tid) or by_kind.get(p.kind)
 
     def _main_kind(self):
+        """The kind the plan places most: surplus buys another copy of it.
+        Not a kind the plan aims at a point (`do: target` with `point`):
+        a copy gets no target step and would fire wherever its default
+        aim is (the Cave Monkey build's four Mortars outnumber its other
+        kinds, and surplus bought unaimed Mortars offline)."""
+        aimed = {(getattr(self, "_id_kind", None) or {}).get(st.get("id")) or st.get("kind")
+                 for st in getattr(self, "plan", None) or ()
+                 if st.get("do") == "target" and st.get("point") is not None}
         counts = {}
         for st in self.plan:
             k = st.get("kind")
-            if st.get("do") == "place" and k and k != "hero" and self._allowed(k):
+            if st.get("do") == "place" and k and k != "hero" and k not in aimed and self._allowed(k):
                 counts[k] = counts.get(k, 0) + 1
         return max(counts, key=counts.get) if counts else None
 

@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import logging
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
@@ -334,6 +335,7 @@ def simulate(strat, mode, map_name="Monkey Meadow", water=False, ticks=10, accou
             g.cash += income
             total_in += income
             g.clock = 0.0
+            ex.round_live_at = time.time()    # the round plays from here (Executor._round_age)
             for _ in range(50):           # (a purchase that costs no clicking cannot loop forever)
                 if g.clock >= click_budget:
                     break
@@ -362,9 +364,13 @@ def simulate(strat, mode, map_name="Monkey Meadow", water=False, ticks=10, accou
         income = (TH.round_cash(set_name, rnd) if income_fn is None else income_fn(rnd)) * mult
         g.cash += income                  # the round is played and paid
         total_in += income
-        for _ in range(ticks // 2):       # buying during the round
+        # buying during the round; an ability step that fires only in a
+        # round's first seconds (max_seconds_into_round) may fire now
+        ex.round_live_at = time.time()
+        for _ in range(ticks // 2):
             if not ex.tick(g.cash, rnd):
                 break
+        ex.round_live_at = None
     out["answers"] = [(r, t) for r, t in g.bought if t.split()[1].startswith("ans_")]
     out["surplus"] = [(r, t) for r, t in g.bought
                       if t.split()[1] not in plan_ids and not t.split()[1].startswith(("ans_", "hero"))]

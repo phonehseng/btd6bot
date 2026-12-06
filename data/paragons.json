@@ -1,0 +1,35 @@
+{
+  "_doc": [
+    "Paragon upgrades: name and Medium cost per tower (btd6bot/paragon.py).",
+    "The decoded game model (data/game_model) has no paragon entries, so the",
+    "Medium costs come from the community cost table for v56/v57",
+    "(btd6paragoncalculator.org/btd6-paragon-costs, 'corroborated' rows; the",
+    "Bomb row is marked disputed there). Other difficulties are derived with",
+    "the game's own upgrade-price rounding (towers.price(kind='upgrade')),",
+    "which reproduces that table's Easy/Hard/Impoppable columns exactly.",
+    "The cash slider: Blooncyclopedia (Apex Plasma Master) gives the price",
+    "with the slider at its end as $401,625 on Easy / $472,500 on Medium for",
+    "a $127,500 / $150,000 paragon - 3.15x the paragon's price. Whether that",
+    "is the total paid or the slider amount alone was not settled, so",
+    "slider_max_factor keeps both readings (paragon.slider_max_bounds).",
+    "Confirm against the in-game dialog before trusting either (capture-first)."
+  ],
+  "version": "v57",
+  "slider_reference": {"paragon": "dart", "difficulty": "easy", "price": 127500, "with_slider_max": 401625},
+  "paragons": {
+    "dart":      {"name": "Apex Plasma Master",                  "medium": 150000},
+    "tack":      {"name": "Crucible of Steel and Flame",         "medium": 200000},
+    "ice":       {"name": "Herald of Everfrost",                 "medium": 300000},
+    "boomerang": {"name": "Glaive Dominus",                      "medium": 375000},
+    "sub":       {"name": "Nautic Siege Core",                   "medium": 400000},
+    "druid":     {"name": "Root of all Nature",                  "medium": 475000},
+    "ninja":     {"name": "Ascended Shadow",                     "medium": 500000},
+    "buccaneer": {"name": "Navarch of the Seas",                 "medium": 550000},
+    "engineer":  {"name": "Master Builder",                      "medium": 600000},
+    "bomb":      {"name": "Ballistic Obliteration Missile Bunker", "medium": 650000},
+    "spike":     {"name": "Mega Massive Munitions Factory",      "medium": 750000},
+    "wizard":    {"name": "Magus Perfectus",                     "medium": 800000},
+    "sniper":    {"name": "S.P.I.D.E.R. Monkey",                 "medium": 800000},
+    "ace":       {"name": "Goliath Doomship",                    "medium": 900000}
+  }
+}

@@ -15,6 +15,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from btd6bot import goldenticket as GT  # noqa: E402
 from btd6bot import strategy as S  # noqa: E402
 from btd6bot import towers as T  # noqa: E402
 from btd6bot.account import AccountState  # noqa: E402
@@ -23,11 +24,16 @@ logging.getLogger("strategy").setLevel(logging.ERROR)
 
 READY = {
     "ach_abracadabmonkey", "ach_all_for_one_and_one_for_one", "ach_axis_of_havoc", "ach_big_bloons",
-    "ach_bloons_master", "ach_chunky_monkeys", "ach_first_monkeys_first", "ach_freaky_friday",
+    "ach_bloons_master",
+    "ach_cave_monkey",      # Mortars at the Cave Monkey marker, capture-first (2026-12-06)
+    "ach_chunky_monkeys", "ach_first_monkeys_first", "ach_freaky_friday",
     "ach_kali_maaaaaaaa",   # since the `do: ability` step (Blood Sacrifice), 2026-11-09
     "ach_not_lacking_critical_information", "ach_role_reverser", "ach_so_spiiicey_ninja_kiwi",
     "ach_unsung_monkeys", "ach_war_monkeys", "ach_world_league_training",
 }
+# The Golden Ticket: the capture game while data/golden_ticket.json is
+# unconfirmed, the clicking build once the owner has confirmed the points.
+READY.add("ach_golden_ticket" if GT.calibrated(GT.load_calibration()) else "ach_golden_ticket_capture")
 SAFETY = {"ach_living_on_the_edge", "ach_snap_of_your_fingers"}
 
 
@@ -126,7 +132,9 @@ def test_all_achievement_yamls_load():
     files = sorted(S.ACH_DIR.rglob("*.yaml"))
     strats = S.load_all()
     ach = {sid: s for sid, s in strats.items() if s.get("achievement")}
-    assert len(files) == 25 and len(ach) == len(files), (len(files), len(ach))
+    # every file is an achievement plan (the count grows with new builds:
+    # no fixed number, so parallel branches adding builds do not collide)
+    assert len(files) >= 25 and len(ach) == len(files), (len(files), len(ach))
     top = {f.stem for f in S.STRAT_DIR.glob("*.yaml")}
     assert not (top & set(ach)), "achievement ids collide with general strategies"
     for sid, s in ach.items():

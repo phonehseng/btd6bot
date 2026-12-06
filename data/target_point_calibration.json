@@ -1,0 +1,5 @@
+{
+  "_note": "Target-point flows (btd6bot/targetpoint.py). Set confirmed to true for a kind only after checking its captures in logs/achievement_captures/target_<kind>_* (panel: the Set Target button and its OCR word; armed: the game waiting for a point, and whether the upgrade panel hid; after: the reticle or lock where the point was clicked; check: the panel read back). panel_hides_when_armed: true lets a point that lies under the open panel be clicked once armed. Until confirmed, every try is capture-first and builds whose target step says needs_confirmed are not bot-ready.",
+  "mortar": {"confirmed": false, "panel_hides_when_armed": false},
+  "dartling": {"confirmed": false, "panel_hides_when_armed": false}
+}
