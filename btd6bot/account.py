@@ -188,6 +188,12 @@ _INTERMEDIATE = [
     "Bloonarius Prime", "Balance", "Encrypted", "Bazaar", "Adora's Temple",
     "Spring Spring", "KartsNDarts", "Moon Landing", "Haunted", "Downstream",
     "Firing Range", "Cracked", "Streambed", "Chutes", "Rake", "Spice Islands",
+    # added by the update of 2026-12-04 (game map id ScrapyardDerby). The
+    # map-select sweep read its card as "Scrapyardderby" and recorded that
+    # name (data/maps_discovered.json); the game's search finds nothing under
+    # it ("No Information to Display"), so its 14 medals were never played
+    # and the bot failed to open it every two hours.
+    "Scrapyard Derby",
 ]
 # Ship Capture (v57) is Advanced per the game's own map data
 # (GAME_MAP_CATEGORIES below), which overrides these lists wherever they differ.
@@ -255,8 +261,6 @@ def register_map(name: str, category: str) -> bool:
     return True
 
 
-_load_discovered_maps()
-
 # The game's own map list (gamedata.py extracts its MapSet to this file): every
 # map's difficulty category, i.e. the map-select tab it is listed under. When
 # present it is the truth for categories - the lists above are only a fallback
@@ -278,6 +282,7 @@ def _game_map_categories() -> dict[str, str]:
     except (OSError, ValueError):
         return {}
     out, unmatched = {}, []
+    ids = {}
     for e in entries:
         cat = e.get("category")
         if cat not in CATEGORY_XP_MULT or e.get("browser_only") or e.get("debug"):
@@ -288,6 +293,7 @@ def _game_map_categories() -> dict[str, str]:
             out[name] = cat
         elif keys:
             unmatched.append((keys[0], cat))
+            ids[keys[0]] = e.get("id") or e.get("sprite")
     # close spellings, only among names nothing else claimed (so "Muddy
     # Puddles" can never be taken for "Bloody Puddles")
     left = {_norm(m): m for m in MAPS if m not in out}
@@ -295,11 +301,31 @@ def _game_map_categories() -> dict[str, str]:
         hit = difflib.get_close_matches(key, list(left), n=1, cutoff=0.85)
         if hit:
             out[left.pop(hit[0])] = cat
+        else:
+            # a map newer than the lists above: its id with the words spaced
+            # out is the name the game's search finds (map_display_name)
+            out[map_display_name(ids[key])] = cat
     return out
+
+
+def map_display_name(game_id: str) -> str:
+    """A display name for a map known only by its game id: the id's words
+    spaced out ("ScrapyardDerby" -> "Scrapyard Derby"). The search box on
+    map select matches the title as the card shows it, spaces included."""
+    return re.sub(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Za-z])(?=[0-9])", " ", game_id).strip()
 
 
 GAME_MAP_CATEGORIES = _game_map_categories()
 MAPS.update({m: c for m, c in GAME_MAP_CATEGORIES.items() if m in MAPS})
+# maps in the game data that the lists above lack, under their spaced-out ids
+for _m, _c in GAME_MAP_CATEGORIES.items():
+    if _norm(_m) not in _MAP_BY_NORM:
+        MAPS[_m] = _c
+        _MAP_BY_NORM[_norm(_m)] = _m
+# Then the names the map-select sweep read off cards (after the game data, so
+# an OCR'd spelling such as "Scrapyardderby" never shadows the game's own map:
+# a discovered name whose letters match a known map is skipped)
+_load_discovered_maps()
 
 
 def canonical_map(name: str) -> str:
