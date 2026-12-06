@@ -219,6 +219,9 @@ GUIDE = {
     "Cornfield": ("hero", "dart", "dart 3-0-1"),
     # the written order of https://www.youtube.com/watch?v=xIq0cgJh4nk (read 2026-12-06)
     "Chutes": ("dart", "sniper", "sniper", "druid", "hero", "dart 0-0-2"),
+    # OneEyedDeacon's X Factor guide (v54.1, IRdVGDWzArY): R6 two darts, R7 and R9
+    # the snipers, R12 Sauda (docs/chimps_map_guides.md, "X Factor")
+    "X Factor": ("dart", "dart", "sniper", "sniper", "hero"),
 }
 # maps whose guide opening has lost live in its own rounds: the guide is no
 # warrant there (journals)
