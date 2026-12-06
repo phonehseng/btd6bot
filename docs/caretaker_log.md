@@ -1805,3 +1805,8 @@
 - Bot status: BTD6Bot Running, bot.py run + recorder alive, BTD6 open, state.txt fresh (Scrapyard Derby Magic Only r44, 100 lives). No STOP/PAUSE, no developer active; safe mode on (4 trips). Auto Start not flagged.
 - Since 06:20: wins Scrapyard Derby Reverse, Apopalypse (r54) and Hard (r80, 6 lives lost, +440 MM), Logs Hard (r80, +44 MM); no new defeats. Log shows 21 s match-loop hold-ups in reinforce (19 s inside reinforce) - candidate for a backlog fix.
 - No code edit again: check.py takes 11-12 min and cannot be run within the foreground limit without a background run. Still 'new': the CHIMPS case folders since 04:20 (Bazaar, Lost Crevasse, Rake, Spring Spring, Quiet Street, Water Park) and Party Parade Impoppable; they need a dedicated developer session.
+
+## 2026-12-06 08:18
+- Bot status: BTD6Bot Running, bot.py run + recorder alive, BTD6 open, state.txt fresh (Scrapyard Derby Half Cash r79, 100 lives). No STOP/PAUSE, no developer active; safe mode on (4 trips). Auto Start not flagged.
+- Since 07:20: wins Scrapyard Derby Double HP and ABR (r80, 0 lives lost); no new defeats. Last 3 h: 11 wins, 3 defeats (the already-handled CHIMPS cases).
+- No code edit: check.py (~12 min) cannot finish inside the foreground limit. Still 'new': Party Parade Impoppable (20261206_034013) and a large stale batch from 2026-12-02/03 (Chutes, Last Resort, Cargo, Balance, Bloody Puddles, Dark Dungeons, Ouch, Ravine) that needs a dedicated developer session.
