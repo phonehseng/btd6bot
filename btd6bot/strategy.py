@@ -1031,15 +1031,23 @@ def _point_readiness(strat, where, st):
     auto-played: a step that says `needs_confirmed` (the build cannot win
     without the point) waits until the tower kind's flow is confirmed live
     in data/target_point_calibration.json. A point that is only nice to
-    have (a Cave Monkey reticle) is tried capture-first in any game."""
-    if st.get("do") != "target" or st.get("point") is None or not st.get("needs_confirmed"):
+    have (a Cave Monkey reticle) is tried capture-first - until a try has
+    been captured: then the build waits for the confirmation as well, so
+    its later games do not aim on a flow nobody has looked at
+    (targetpoint.captured)."""
+    if st.get("do") != "target" or st.get("point") is None:
         return []
     from . import targetpoint as TP
     kind = st.get("kind") or next((s.get("kind") for _, s in _all_steps(strat)
                                    if s.get("do") == "place" and s.get("id") == st.get("id")), None)
-    if kind in TP.POINT_KINDS and not TP.confirmed(kind):
+    if kind not in TP.POINT_KINDS or TP.confirmed(kind):
+        return []
+    if st.get("needs_confirmed"):
         return [f"the {kind} target-point flow is not confirmed live yet "
                 f"({TP.CALIBRATION_FILE.name}; captures in logs/achievement_captures/target_{kind}_*) [{where}]"]
+    if TP.captured(kind):
+        return [f"the {kind} target-point flow was captured and waits to be confirmed "
+                f"(logs/achievement_captures/target_{kind}_*, then {TP.CALIBRATION_FILE.name}) [{where}]"]
     return []
 
 

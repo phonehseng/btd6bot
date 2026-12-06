@@ -454,7 +454,15 @@ def _code_stamp():
     root = Path(__file__).resolve().parents[1]
     files = list((root / "btd6bot").glob("*.py")) + [
         f for f in (root / "strategies").rglob("*.yaml") if f.parent.name not in BATCH_STRATEGY_DIRS]
+    # capture-first calibrations: a person confirming one makes its build
+    # ready, which only a fresh load sees (planner_specs)
+    files += [f for f in (root / "data" / name for name in CALIBRATION_FILES) if f.exists()]
     return max((f.stat().st_mtime for f in files), default=0)
+
+
+# Calibration files of the capture-first achievement routines (goldenticket,
+# paragon, targetpoint): the bot reloads when one changes (_code_stamp).
+CALIBRATION_FILES = ("golden_ticket.json", "paragon_ui.json", "target_point_calibration.json")
 
 
 def _batch_stamp():
@@ -544,6 +552,17 @@ def planner_specs(strats, account):
         # upgrades not yet unlocked (unknown = locked), it no longer blocks.
         reqs = dict(p.get("towers") or {})
         base = {m: v for m, v in (p.get("base_success") or {}).items() if m in modes}
+        bot_ready = s.get("bot_ready")
+        if s.get("achievement") and bot_ready:
+            # an achievement build ready at load can stop being ready between
+            # games without its file changing: a capture-first try was saved
+            # (Cave Monkey then waits for its confirmation), so it is asked
+            # again. (The other way - a calibration file confirmed - takes a
+            # reload: usable() above keeps refusing a build loaded not ready.)
+            from .strategy import readiness
+            bot_ready = not readiness(s)
+            if not bot_ready:
+                continue
         hero = hero_for(s, account)
         if s.get("hero") and hero != s["hero"]:
             # the plan leans on a hero we do not own yet: be less sure of it
@@ -558,7 +577,7 @@ def planner_specs(strats, account):
             "modes": modes,
             "base_success": base,
             "heroes": [hero],
-            "achievement": s.get("achievement"), "bot_ready": s.get("bot_ready"),
+            "achievement": s.get("achievement"), "bot_ready": bot_ready,
             "map": s.get("map"), "constraints": s.get("constraints"),
             "wins_needed": s.get("wins_needed"),
             "maps": p.get("maps"), "excluded_maps": p.get("excluded_maps"),

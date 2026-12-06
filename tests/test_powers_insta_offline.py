@@ -360,10 +360,17 @@ def test_plan_extras_modes():
     st = {"Power User": "progress", "Insta Century": "progress", "Instant Gratification": "progress"}
     with tempfile.TemporaryDirectory() as tmp:
         b = A.Budget("ACC", path=Path(tmp) / "t.json", clock=lambda: NOW)
-        for mode in ("easy", "medium", "hard", "impoppable", "half_cash", "abr", "apopalypse", "double_hp",
+        for mode in ("easy", "medium", "hard", "half_cash", "abr", "apopalypse", "double_hp",
                      "deflation", "reverse"):
             ex = P.plan_extras(_plan(mode, 0.01), {}, "ACC", st, budget=b)
             assert ex and ex.want_powers and ex.want_instas, mode
+        # one life: Powers yes, an Insta's ground no; a build of exact spots likewise
+        ex = P.plan_extras(_plan("impoppable", 0.01), {}, "ACC", st, budget=b)
+        assert ex.want_powers and not ex.want_instas
+        exact = {"plan": [{"do": "place", "id": "d1", "kind": "dart", "at": [0.4, 0.5]}]}
+        ex = P.plan_extras(_plan("hard"), exact, "ACC", st, budget=b)
+        assert ex.want_powers and not ex.want_instas
+        assert P.instas_in_the_way(exact, {}) == "the build places towers on exact spots"
         for mode in ("primary_only", "military_only", "magic_only"):
             ex = P.plan_extras(_plan(mode), {}, "ACC", st, budget=b)
             assert ex.want_powers and not ex.want_instas, mode

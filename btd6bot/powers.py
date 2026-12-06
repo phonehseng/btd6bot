@@ -1145,6 +1145,23 @@ class _Bail(Exception):
 
 
 # -- the runner's entry point --------------------------------------------------------------
+def instas_in_the_way(strat, rules):
+    """Why an Insta must not be placed in this game, or None. An Insta
+    takes ground before round 1 and is no tower of the plan's:
+      - in a one-life mode (Impoppable) a placement that goes wrong, or a
+        spot the plan's defence needed, costs the game, not a few lives;
+      - a build with exact spots (`at:`, the map builds checked spot by
+        spot) may need any free cell later, and spare_spots only knows the
+        cells the general placement would pick.
+    Powers stay allowed in both: they take no ground the plan uses."""
+    if (rules or {}).get("one_life"):
+        return "one-life mode"
+    steps = [st for key in ("plan", "fill", "panic") for st in (strat.get(key) or []) if isinstance(st, dict)]
+    if any(st.get("at") is not None for st in steps):
+        return "the build places towers on exact spots"
+    return None
+
+
 def plan_extras(plan, strat, account_key, statuses=None, budget=None):
     """An InGameExtras for this game, or None.
 
@@ -1159,8 +1176,9 @@ def plan_extras(plan, strat, account_key, statuses=None, budget=None):
         return None
     if strat.get("achievement") or (strat.get("constraints") or {}).get("no_powers"):
         return None
-    allow_instas = plan.mode_key not in ONE_CATEGORY_MODES and not (strat.get("constraints") or {}).get(
-        "allowed_towers")
+    allow_instas = (plan.mode_key not in ONE_CATEGORY_MODES
+                    and not (strat.get("constraints") or {}).get("allowed_towers")
+                    and not instas_in_the_way(strat, rules))
     statuses = A.card_statuses() if statuses is None else statuses
     powers = A.power_cards_wanted(statuses)
     instas = A.wanted(A.INSTA_CARDS, statuses) if allow_instas else []

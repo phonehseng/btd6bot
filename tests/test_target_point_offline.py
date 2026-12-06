@@ -248,6 +248,19 @@ def test_readiness_of_point_steps():
         assert any("not confirmed live" in r for r in rs), rs
     with mock.patch.object(TP, "confirmed", return_value=True):
         assert S.readiness(_strat(mode="locked", point=[0.1, 0.2], needs_confirmed=True)) == []
+    # a point that is only tried (Cave Monkey): playable until a try is
+    # captured, then it waits for the confirmation like the others
+    with mock.patch.object(TP, "confirmed", return_value=False), \
+            mock.patch.object(TP, "captured", return_value=False):
+        assert S.readiness(_strat(mode="locked", point=[0.1, 0.2])) == []
+    with mock.patch.object(TP, "confirmed", return_value=False), \
+            mock.patch.object(TP, "captured", return_value=True):
+        rs = S.readiness(_strat(mode="locked", point=[0.1, 0.2]))
+        assert any("waits to be confirmed" in r for r in rs), rs
+    with tempfile.TemporaryDirectory() as d:
+        assert not TP.captured("mortar", d)
+        (Path(d) / "target_mortar_m1_panel_20261206_120000.png").write_bytes(b"x")
+        assert TP.captured("mortar", d) and not TP.captured("dartling", d)
     assert any("bad target point" in r for r in S.validate(_strat(point="nowhere")))
     bad = _strat(point=[0.1, 0.2])
     bad["plan"][0]["kind"] = "tack"

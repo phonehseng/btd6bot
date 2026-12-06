@@ -140,6 +140,15 @@ def resolve_point(value, map_name, model=None):
 
 
 # -- captures ----------------------------------------------------------------------
+def captured(kind, capture_dir=None):
+    """Has a capture-first try of this tower kind's flow been saved (any
+    day)? Then the frames wait for a person to confirm them, and a build
+    that only tries the point (Cave Monkey) waits too: every game played on
+    an unconfirmed flow before that may aim nowhere, and its win still
+    counts against the build's wins_needed (strategy._point_readiness)."""
+    return any(Path(capture_dir or CAPTURE_DIR).glob(f"target_{kind}_*_panel_*.png"))
+
+
 def _captures_today(kind, capture_dir):
     day = datetime.now().strftime("%Y%m%d")
     return len(list(Path(capture_dir).glob(f"target_{kind}_*_panel_{day}_*.png")))
