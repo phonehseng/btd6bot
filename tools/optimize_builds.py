@@ -1762,6 +1762,7 @@ def replay_plan(plan, rounds=None, account=None, lane=None, live_sight=False):
     unplaced = {}           # tower id -> Tower bought where the executor chooses (no "at")
     placed = {}             # tower id -> the round it was bought before
     hero_bought = None      # the round the hero was bought, for its income
+    held = {}               # step id -> the round the executor began holding it (freeze_clash)
     steps = plan.get("plan") or []
     margins = {}
     for rnd in range(econ.start_round, econ.end_round + 1):
@@ -1772,6 +1773,8 @@ def replay_plan(plan, rounds=None, account=None, lane=None, live_sight=False):
                                    hero_tiers_at(hero, plan["map"], mode, account, placed["hero"], rnd), h.spent)
         while i < len(steps):
             step = steps[i]
+            if step.get("round") and rnd < int(step["round"]):
+                break             # the step's `round:` gate (Executor.try_step): later steps wait behind it
             if step["do"] == "place" and step["kind"] == "hero":
                 cost = T.hero_cost(plan.get("hero") or "quincy", econ.family)
             elif step["do"] == "place" and not step.get("at"):
@@ -1793,6 +1796,9 @@ def replay_plan(plan, rounds=None, account=None, lane=None, live_sight=False):
             else:
                 cost = 0.0
             if cost > cash:
+                break
+            if step["do"] == "place" and step["kind"] != "hero" and freeze_clash(
+                    plan["map"], rnd, cost, step.get("id") or step["kind"], towers, placed, held):
                 break
             cash -= cost
             if step["do"] == "place" and step["kind"] == "hero":
@@ -1829,6 +1835,54 @@ def replay_plan(plan, rounds=None, account=None, lane=None, live_sight=False):
         cash += econ.income(rnd) + board_cash(mode, list(towers.values()),
                                               hero if hero_bought is not None else None, level)
     return margins
+
+
+# The executor's freeze-clash rule (strategy.Executor._freeze_clash and its
+# FREEZE_AWAKE_SHARE / FREEZE_HOLD_PRICE_SHARE), restated for the replay.
+FREEZE_AWAKE_SHARE = 0.5
+FREEZE_HOLD_PRICE_SHARE = 0.25
+
+
+def _awake_share(map_name, placed_round, towers, placed):
+    """Smallest share of the standing towers' cash awake in the rounds a
+    tower placed in `placed_round` is first frozen in (Executor._awake_share).
+    towers: {id: Tower}; placed: {id: round placed}."""
+    off, _ = D._freeze_cycle(map_name)
+    built = [t for tid, t in towers.items() if t.kind != "hero" and tid in placed]
+    total = sum(max(t.spent, 1) for t in built)
+    if not off or not total:
+        return 1.0
+    first = placed_round + D.FREEZE_FIRST_OFFSET
+    return min(sum(max(t.spent, 1) for t in built if not D.frozen_in(map_name, placed[t.tid], r)) / total
+               for r in range(first, first + off))
+
+
+def freeze_clash(map_name, rnd, price, key, towers, placed, held):
+    """Would the executor hold this placement for a round or two, because
+    bought now it would sit in ice with most of the defence
+    (Executor._freeze_clash)? `held` keeps, per step key, the round its hold
+    began, and is updated here. Always False on maps without a freeze.
+
+    Until 2026-12-06 the replay bought every step as soon as the cash allowed,
+    so on Glacial Trail it rated boards the executor never stands (the
+    Impoppable build was left unwritten for that reason)."""
+    off, _ = D._freeze_cycle(map_name)
+    if not off:
+        return False
+    standing = sum(t.spent for t in towers.values() if t.kind != "hero")
+    if price >= FREEZE_HOLD_PRICE_SHARE * standing:
+        return False
+    waited = rnd - held.get(key, rnd)
+    if waited >= off:
+        return False
+    now = _awake_share(map_name, rnd, towers, placed)
+    if now >= FREEZE_AWAKE_SHARE:
+        return False
+    better = max(_awake_share(map_name, rnd + k, towers, placed) for k in range(1, off - waited + 1))
+    if better <= now:
+        return False
+    held.setdefault(key, rnd)
+    return True
 
 
 def lane_margins(plan, rounds, account=None, live_sight=True):
