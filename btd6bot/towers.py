@@ -223,7 +223,7 @@ TOWERS: dict[str, dict] = {
             _path(("Bigger Globs", 100, "pierce"),
                   ("Glue Splatter", 650, "splash"),       # v57: 970 -> 650
                   ("Glue Hose", 1950, "very fast"),
-                  ("Glue Strike", 4500, "ability, map-wide glue"),  # v57: 4000 -> 4500
+                  ("Glue Strike", 6000, "ability, map-wide glue"),  # v57: 4000 -> 4500; 2026-12-04: -> 6000
                   ("Glue Storm", 16000, "ability")),
             _path(("Stickier Glue", 280, "duration"),
                   ("Stronger Glue", 400, "slow more"),
@@ -297,8 +297,8 @@ TOWERS: dict[str, dict] = {
         "water only; sharp; can't pop lead; no camo",
         [
             _path(("Faster Shooting", 275, "attack speed"),
-                  ("Double Shot", 425, "2 darts"),
-                  ("Destroyer", 3350, "very fast"),
+                  ("Double Shot", 325, "2 darts"),  # 2026-12-04 update: 425 -> 325
+                  ("Destroyer", 3450, "very fast"),  # 2026-12-04 update: 3350 -> 3450
                   ("Aircraft Carrier", 8000, "planes"),
                   ("Carrier Flagship", 26000, "buffs, planes")),
             _path(("Grape Shot", 550, "grapes"),
@@ -385,7 +385,7 @@ TOWERS: dict[str, dict] = {
                   ("Faster Barrel Spin", 950, "attack speed"),
                   ("Hydra Rocket Pods", 4500, "rockets; lead"),
                   ("Rocket Storm", 5000, "ability"),
-                  ("M.A.D", 65000, "moab dmg")),
+                  ("M.A.D", 55000, "moab dmg")),  # 2026-12-04 update: 65000 -> 55000
             _path(("Faster Swivel", 150, "swivel"),
                   ("Powerful Darts", 1200, "dmg"),
                   ("Buckshot", 3000, "spread"),
@@ -409,8 +409,8 @@ TOWERS: dict[str, dict] = {
                   ("Wizard Lord Phoenix", 50000, "permanent phoenix")),
             _path(("Intense Magic", 300, "dmg/pierce"),
                   ("Monkey Sense", 300, "camo"),
-                  ("Shimmer", 1500, "decamo"),
-                  ("Necromancer: Unpopped Army", 2800, "zombie bloons"),
+                  ("Shimmer", 1300, "decamo"),  # 2026-12-04 update: 1500 -> 1300
+                  ("Necromancer: Unpopped Army", 3000, "zombie bloons"),  # 2026-12-04 update: 2800 -> 3000
                   ("Prince of Darkness", 26500, "zombie moabs")),
         ]),
     "super": _tower(
@@ -566,8 +566,8 @@ TOWERS: dict[str, dict] = {
             _path(("Faster Production", 600, "speed"),
                   ("Even Faster Production", 800, "speed"),
                   ("MOAB SHREDR", 2500, "moab dmg"),
-                  ("Spike Storm", 7000, "ability"),
-                  ("Carpet of Spikes", 41000, "ability")),
+                  ("Spike Storm", 8000, "ability"),  # 2026-12-04 update: 7000 -> 8000
+                  ("Carpet of Spikes", 45000, "ability")),  # 2026-12-04 update: 41000 -> 45000
             _path(("Long Reach", 150, "range"),
                   ("Smart Spikes", 400, "placement"),
                   ("Long Life Spikes", 1300, "duration"),
