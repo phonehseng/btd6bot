@@ -1789,3 +1789,9 @@
 ## 2026-12-06 04:20
 - Bot status: BTD6Bot Running, bot.py run + recorder alive, BTD6 open, state.txt fresh (Haunted Mansion CHIMPS r53, 1 life). No STOP/PAUSE; safe mode on (4 trips). Other sessions are active on branches (losses-1206-hc-apop, imp-losses-1206), so no code edits.
 - Since 03:20: one win (Scrapyard Derby Medium, r60) and one defeat, Party Parade Impoppable r78 (case 20261206_034013 stays 'new'). First read of game.log: the bot sat idle with $2334 -> $6714 while plan step 16 (upgrade s1 to 3-0-2) returned wait, and many ninja/bomb spots were reported invalid - a stuck plan step that should fall through to reinforcement. Needs a build/executor change in a dedicated session; check.py (~30 min) exceeds the foreground limit.
+
+## 2026-12-06 05:20
+- Bot status: BTD6Bot Running, bot.py run + recorder alive, BTD6 open, state.txt fresh (Spring Spring CHIMPS r23, 1 life). No STOP/PAUSE; safe mode on (4 trips, streak 0). Auto Start not flagged.
+- Since 04:20: five CHIMPS learning-game defeats, no wins: Haunted r92, Polyphemus r93, Bazaar r9, Lost Crevasse r40, Rake r15 (all benched 12h); case folders 20261206_042954 / 045448 / 045742 / 050739 / 051159 are 'new'.
+- First read: Bazaar's log shows round tracking jumping 6 -> 17 -> 8 (round misread; plan acted on the wrong round, only a dart + boomerang stood at r9). Rake r15: idle with $420 while plan step 9 (spike at 0.505,0.828) returned wait. Same stuck-step pattern as the Party Parade r78 loss. Both need a build/executor change in a dedicated session.
+- No code edit: check.py (~30 min) exceeds the foreground limit and background runs are forbidden; Party Parade Impoppable case 20261206_034013 also still 'new'.
