@@ -1775,3 +1775,8 @@
 - Bot status: BTD6Bot task Running, bot.py run (pid 12836) + recorder alive, BTD6 open, state.txt fresh (Castle Revenge Impoppable r53, 1 life, $16k in hand). No STOP file. A PAUSE file (12-06 00:55, "Claude capturing Monkey Knowledge trees, owner asked to spend MK") is a live owner-requested developer marker and the bot is still playing, so I left it and did no code edits this run. Safe mode on (4 trips). Auto Start not flagged.
 - Since 00:25: defeats #Ouch Half Cash r40 and Dark Path Impoppable r95 (1 life short again); no wins. Open case folders: 'in-progress' ones belong to the imp-losses-1206 session (updated 01:10); Dark Dungeons Apopalypse, Ravine and #Ouch Half Cash stay 'new' for a dedicated session.
 - Live game shows the reinforce 6 s look budget being cut short repeatedly at 1 life (rated 1 of 20 purchases) while holding + - still the open reinforce rating-speed issue.
+
+## 2026-12-06 02:20
+- Bot status: BTD6Bot Running, bot.py run (pid 33988) + recorder alive, BTD6 open, state.txt fresh (Castle Revenge Impoppable r49, 1 life, holding Play to spend). No STOP/PAUSE file; safe mode on, 4 trips, streak 0.
+- Since 01:18: no new finished games and no wins (the Castle Revenge Impoppable game is still running). Another session merged to main at 02:08, so I made no code edits.
+- Open 'new' cases: Dark Dungeons Apopalypse r39 (idle_cash: round 39 began with $4240), Ravine Half Cash r26 (twice, same round) and #Ouch Half Cash r40. The 01:16 stale-build commit should now stop retrying the repeated Ravine loss; the cases need a dedicated session with a build change. check.py (about 30 min) is beyond the foreground limit, so nothing was started.
