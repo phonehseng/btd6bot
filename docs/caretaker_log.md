@@ -1795,3 +1795,13 @@
 - Since 04:20: five CHIMPS learning-game defeats, no wins: Haunted r92, Polyphemus r93, Bazaar r9, Lost Crevasse r40, Rake r15 (all benched 12h); case folders 20261206_042954 / 045448 / 045742 / 050739 / 051159 are 'new'.
 - First read: Bazaar's log shows round tracking jumping 6 -> 17 -> 8 (round misread; plan acted on the wrong round, only a dart + boomerang stood at r9). Rake r15: idle with $420 while plan step 9 (spike at 0.505,0.828) returned wait. Same stuck-step pattern as the Party Parade r78 loss. Both need a build/executor change in a dedicated session.
 - No code edit: check.py (~30 min) exceeds the foreground limit and background runs are forbidden; Party Parade Impoppable case 20261206_034013 also still 'new'.
+
+## 2026-12-06 06:20
+- Bot status: BTD6Bot Running, bot.py run + recorder alive, BTD6 open, state.txt fresh (Scrapyard Derby Reverse starting). No STOP/PAUSE; safe mode on (4 trips, streak 4 in file). Auto Start not flagged.
+- Since 05:20: four more CHIMPS learning-game defeats (Rake r15, Spring Spring r27, Quiet Street r49, Water Park r7; all benched 12h) and four wins (Candy Falls Easy, Scrapyard Derby Easy, Frozen Over Medium, Scrapyard Derby Military Only +275 MM). Case folders for all CHIMPS defeats since 04:20 plus Party Parade Impoppable are still 'new'.
+- First read: Water Park CHIMPS lost at r7 with only boomerang + 2 darts standing at r6 (rate 0.28 for r15 flagged, spend too slow for the early rounds); same weak-opening pattern as Rake/Bazaar. Needs a build change in a dedicated session; check.py (~30 min) exceeds the foreground limit, so no code edit this run.
+
+## 2026-12-06 07:20
+- Bot status: BTD6Bot Running, bot.py run + recorder alive, BTD6 open, state.txt fresh (Scrapyard Derby Magic Only r44, 100 lives). No STOP/PAUSE, no developer active; safe mode on (4 trips). Auto Start not flagged.
+- Since 06:20: wins Scrapyard Derby Reverse, Apopalypse (r54) and Hard (r80, 6 lives lost, +440 MM), Logs Hard (r80, +44 MM); no new defeats. Log shows 21 s match-loop hold-ups in reinforce (19 s inside reinforce) - candidate for a backlog fix.
+- No code edit again: check.py takes 11-12 min and cannot be run within the foreground limit without a background run. Still 'new': the CHIMPS case folders since 04:20 (Bazaar, Lost Crevasse, Rake, Spring Spring, Quiet Street, Water Park) and Party Parade Impoppable; they need a dedicated developer session.
