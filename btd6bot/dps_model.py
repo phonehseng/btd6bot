@@ -4180,18 +4180,41 @@ def round_margin(stations, mode, rnd, track, lo=MARGIN_LO, hi=MARGIN_HI, iterati
 def lots_margin(stations, track, lots_by_scenario, lo=MARGIN_LO, hi=MARGIN_HI, iterations=9, mode=None, rnd=None):
     """round_margin for lots built by the caller (groups_lots), one list per
     scenario of the track: the worst margin over them. mode, rnd: the round
-    played, when it is one of the mode's own (_set_windows)."""
+    played, when it is one of the mode's own (_set_windows).
+
+    Only the worst scenario needs its own search. Once one scenario has
+    given a margin (the bisection's safe strength exp(b)), a later one can
+    only lower it if it is unsafe at that same strength: safe there, its
+    own bisection - on the same grid of strengths - would end at or below
+    b, so it is skipped after one play. The scenario that was the worst the
+    last time this round was rated goes first (_WORST_SCENARIO), so the
+    others are usually skipped. The answer is the full search's whenever
+    safety grows with strength, which the bisection assumes anyway. A late
+    Impoppable round has up to eight scenarios (lanes and blimp turns): on
+    Balance's round 78 (loss case 20261206_000500, 2026-12-06) one margin
+    took 88 plays, 31 s on a loaded machine, and reinforce looks ran out of
+    their 6 s budget with 0-8 of 20 purchases rated."""
     worst = 1.0 / lo
+    worst_b = None                              # the log strength the worst margin is safe at
     _set_windows(stations, lots_by_scenario, mode, rnd)
     board = _control_board(stations, track)
-    for lots in lots_by_scenario:
+    order = list(range(len(lots_by_scenario)))
+    first = _WORST_SCENARIO.get(id(lots_by_scenario))
+    if first is not None and first < len(order):
+        order.remove(first)
+        order.insert(0, first)
+    for i in order:
+        lots = lots_by_scenario[i]
         if not lots:
             continue
 
         def safe(strength):
             return _play(stations, track, lots, strength, board).safe
 
+        if worst_b is not None and safe(math.exp(worst_b)):
+            continue                            # holds where the worst so far holds: cannot lower it
         if not safe(hi):
+            _WORST_SCENARIO[id(lots_by_scenario)] = i
             return 1.0 / hi
         if safe(lo):
             continue
@@ -4202,8 +4225,17 @@ def lots_margin(stations, track, lots_by_scenario, lo=MARGIN_LO, hi=MARGIN_HI, i
                 b = m
             else:
                 a = m
-        worst = min(worst, 1.0 / math.exp(b))
+        if 1.0 / math.exp(b) < worst:
+            worst, worst_b = 1.0 / math.exp(b), b
+            _WORST_SCENARIO[id(lots_by_scenario)] = i
     return worst
+
+
+# {id of a round's scenario lot lists (_lots keeps them per track and
+# round): the index of the scenario that was the worst when last rated} -
+# lots_margin tries it first. Only an order: a stale or reused id costs
+# plays, never a different answer.
+_WORST_SCENARIO = {}
 
 
 # ===========================================================================

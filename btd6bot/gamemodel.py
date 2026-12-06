@@ -59,9 +59,10 @@ def available():
 
 
 def refresh(install=None):
-    """Re-decode the game model if the game updated (see the tool). Returns
-    True when new files were written. Meant for start-up, next to
-    gamedata.refresh(); it never raises."""
+    """Re-decode the game model if the game updated (a new game_model bundle
+    or GameAssembly.dll, see decode_sim_model.refresh), and rebuild what is
+    derived from it. Returns True when new files were written. Called at
+    start-up (runner.Bot._refresh_game_model); it never raises."""
     try:
         import importlib.util
         spec = importlib.util.spec_from_file_location("decode_sim_model", TOOL)

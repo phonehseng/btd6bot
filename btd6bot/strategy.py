@@ -6541,6 +6541,10 @@ class Executor:
                 # the plan goes on (its next step is the blimp damage), but the
                 # cash is kept for it: surplus() and reinforcing hold off
                 cost = self._plan_ramp_cost(self.plan[self.idx], ramp[1]) if self.idx < len(self.plan) else None
+                # the round the plan's next step is the blimp damage for
+                # (plan_step_due_round): reinforce's saving for a later
+                # round does not keep it waiting (Match._reinforce_hold)
+                self.plan_hold_due = (self.idx, ramp[0])
                 self._hold_for(ramp[0], cost, rnd, f"plan step {self.idx}")
         return None
 
@@ -6598,6 +6602,90 @@ class Executor:
             log.warning("threat %s (round %d) waits: %s first - holding only $%d of its $%.0f, "
                         "the rest goes to the nearer round", threat, due, reason, keep, cost)
         return True
+
+    def plan_step_due_round(self, rnd):
+        """The round the plan's current step is needed by as a threat's
+        answer, or None when it answers no threat. The earliest of:
+
+          * the blimp round the blimp check last named the step its answer
+            for (plan_hold_due, set by _threat_tick when the ramp answered
+            "plan_hold": the plan's next step is the blimp damage);
+          * the first round of every threat in the threat table (THREATS)
+            whose answer (the strategy's `answers`) is this very step
+            (_threat_round); a threat outside the table has no round.
+
+        Match._reinforce_hold asks it: a step that answers a threat due
+        before the round reinforce is saving for is paid first. Chutes
+        Impoppable (2026-12-04 02:45, loss case 20261204_024513): from round
+        37 the plan waited on n2 -> 2-0-4 ($6,000, Sticky Bomb), the blimp
+        check's answer for round 40's MOAB, while reinforce was said to be
+        saving for round 45; the cash grew from $1,826 to $10,570 and round
+        40's MOAB took the one life."""
+        plan, idx = getattr(self, "plan", None) or [], getattr(self, "idx", None)
+        if idx is None or idx >= len(plan):
+            return None
+        due = []
+        held = getattr(self, "plan_hold_due", None)
+        if held and held[0] == idx and held[1] is not None:
+            due.append(held[1])
+        step = plan[idx]
+        key = (step.get("do"), step.get("id"), step.get("to"))
+        tabled = {t for _, t in THREATS}
+        for threat, steps in ((getattr(self, "strat", None) or {}).get("answers") or {}).items():
+            if threat in tabled and any((st.get("do"), st.get("id"), st.get("to")) == key for st in steps or ()):
+                due.append(self._threat_round(threat, rnd))
+        return min(due) if due else None
+
+    # A plan step offered at least its cost that still answers "wait" for
+    # this long is stuck: plan_step_stuck
+    STUCK_S = 15.0
+
+    def _note_stuck(self, st, r, cash):
+        """Book-keeping for plan_step_stuck after the plan's step answered
+        `r` with `cash` offered: the time the step first waited although the
+        cash covered it, kept while it goes on doing so and cleared as soon
+        as it waits for cash (or goes through)."""
+        try:
+            cost = self._first_step_cost(st)
+        except Exception:        # a step that cannot be priced: not counted as stuck
+            cost = None
+        key = (self.idx, st.get("do"), st.get("id"), st.get("to"))
+        held = getattr(self, "stuck_since", None)
+        if r == "wait" and cost is not None and cost != float("inf") and cash >= cost:
+            if not held or held[0] != key:
+                self.stuck_since = (key, time.monotonic())
+        else:
+            self.stuck_since = None
+
+    def plan_step_stuck(self):
+        """Seconds the plan's current step has answered "wait" although the
+        cash offered covered its cost, once that is STUCK_S or more; else 0.
+
+        A step can wait with the money there: a click that did not take, a
+        price read the panel would not give, a spot that keeps being
+        refused. Such a step makes no claim on the cash (it is not waiting
+        for it: reinforce.waiting_plan_step), but two things still kept the
+        bank for it: a plan_first build lets reinforce in only for a step it
+        cannot pay (plan_first_yields), and the blimp check's hold for the
+        plan's own step (plan_hold) keeps reinforce and surplus off the cash
+        (Match._cash_held). Chutes Impoppable (2026-12-04, case
+        20261204_024513) logged "idle with $7052 ... $10570: plan step 10
+        n2 -> 2-0-4 ($6000) -> wait (None)" from round 38 with no reinforce
+        look at all, and lost round 40."""
+        held = getattr(self, "stuck_since", None)
+        if not held or held[0][0] != getattr(self, "idx", None):
+            return 0.0
+        waited = time.monotonic() - held[1]
+        return waited if waited >= self.STUCK_S else 0.0
+
+    def _plan_step_is_ramp_answer(self):
+        """Did this tick's blimp check name the plan's current step as the
+        blimp damage it holds cash for (plan_hold_due, the "plan_hold"
+        answer of _answer_ramp)? Then a partial hold _hold_for made for
+        "plan step N" is that step's own money: keeping it from the step
+        would make the step wait for itself."""
+        held = getattr(self, "plan_hold_due", None)
+        return bool(held) and held[0] == getattr(self, "idx", None)
 
     def _plan_step_is_held_answer(self):
         """Is the plan's next step itself a step of a threat answer the cash
@@ -6986,6 +7074,7 @@ class Executor:
         self.saving_for_threat = False   # surplus() may spend unless set again below
         self.firm_hold = False           # set by _hold_for for a game-ending blimp round
         self.held_cash = 0.0             # part of the cash kept for a far threat (_hold_for)
+        self.plan_hold_due = None        # set by _threat_tick when the plan's step is the blimp damage
         try:
             r = self._threat_tick(cash, rnd)
         except Exception:   # a bug in the checks must not stop the game: the plan goes on
@@ -6993,7 +7082,13 @@ class Executor:
             r = None
         if r is not None:
             return r
-        if self.held_cash and not self._plan_step_is_held_answer():
+        if self.saving_for_threat and self._plan_step_is_ramp_answer() and self.plan_step_stuck():
+            # the blimp check holds the cash for the plan's step, but the step
+            # does not go through with the cash there: holding it only keeps
+            # reinforce and surplus off it (Match._cash_held)
+            self.saving_for_threat = False
+        seen = cash      # the cash in hand, for the idle line (_waiting_line)
+        if self.held_cash and not self._plan_step_is_held_answer() and not self._plan_step_is_ramp_answer():
             # what the plan may spend: the cash less what a far threat keeps
             cash = max(0, cash - self.held_cash)
         hold = getattr(self, "reinforce_hold", 0) or 0
@@ -7055,7 +7150,8 @@ class Executor:
                 # nothing: the fill builds the defence meanwhile
                 ability_wait = f"plan step {self.idx} {st} -> {r} ({self.g.fail_reason})"
                 break
-            self.waiting = f"plan step {self.idx} {st} -> {r} ({self.g.fail_reason})"
+            self.waiting = self._waiting_line(st, r, cash, seen, 0 if lives_dropped else hold)
+            self._note_stuck(st, r, cash)
             return r == "progress"  # waiting for cash / round, or mid-upgrade
         else:
             ability_wait = None
@@ -7074,6 +7170,24 @@ class Executor:
             return True
         self.waiting = ability_wait or PLAN_EXHAUSTED
         return False
+
+    def _waiting_line(self, st, r, offered, seen, hold):
+        """Match's idle line for a waiting plan step: "plan step N {step}
+        -> wait (reason)", and when the step was offered less than the cash
+        in hand, how much and what kept the rest back - a far threat's hold
+        (held_cash) or reinforce's saving (reinforce_hold). The Chutes
+        Impoppable loss of 2026-12-04 logged "idle with $10570: plan step 10
+        n2 -> 2-0-4 -> wait (None)" for a $6,000 step, and nothing in the
+        log said which hold kept it."""
+        line = f"plan step {self.idx} {st} -> {r} ({self.g.fail_reason})"
+        if offered < seen:
+            kept = []
+            if self.held_cash:
+                kept.append(f"${self.held_cash:.0f} held for a threat")
+            if hold:
+                kept.append(f"${hold:.0f} reinforce saves")
+            line += f" - offered ${offered:.0f} of ${seen:.0f} ({', '.join(kept) or 'held'})"
+        return line
 
     # The fill gives way to reinforce while a round of the look-ahead is rated
     # under this (it would leak at full strength).
@@ -7725,7 +7839,9 @@ class Executor:
         only when all of these hold:
 
           * plan_first() is on and its current step waits for cash
-            (reinforce.waiting_plan_step: it costs more than `cash`);
+            (reinforce.waiting_plan_step: it costs more than `cash`) - or
+            is stuck: it has had the cash for STUCK_S and still waits
+            (plan_step_stuck; then the payable_by test below is moot);
           * the damage model's weakest look-ahead round (lookahead_worst) is
             rated under YIELD_MARGIN and comes at most YIELD_ROUNDS after the
             round being played;
@@ -7796,7 +7912,8 @@ class Executor:
         if rules.get("income") is False:
             return False          # no income: saving is all the step has
         wait = RF.waiting_plan_step(self, cash)
-        if wait is None:
+        stuck = self.plan_step_stuck() if wait is None else 0.0
+        if wait is None and not stuck:
             return False
         continuous = bool(rules.get("continuous"))
         horizon = self.CONTINUOUS_YIELD_ROUNDS if continuous else self.YIELD_ROUNDS
@@ -7823,6 +7940,16 @@ class Executor:
             credit = self.given_up_credit()
             if credit <= 0:
                 return False
+        if stuck:
+            # the step has the cash and still does not go through: waiting
+            # longer brings it no nearer (plan_step_stuck)
+            note = ("plan-first-stuck", getattr(self, "idx", None), weak)
+            if note not in self._notes():
+                self.noted.add(note)
+                log.warning("plan_first: plan step %s has waited %.0f s with the cash for it, and the damage "
+                            "model rates round %d at %.2f - reinforce may spend for that round",
+                            self.plan[self.idx], stuck, weak, margin)
+            return True
         step, cost = wait
         pay_by = max(weak, rnd + 1)   # the round being played: no income reaches it
         if continuous:

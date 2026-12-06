@@ -41,7 +41,13 @@ S, SIM = MH.S, MH.SIM
 # straight, which only the account's Double Cash pays by round 39; at base
 # income the plan is 11/14 at R40 with no threat gap (tests/
 # test_lastresort_primary_offline.py replays it on the account's economy).
-PLAN_SHORT_OK = {"darkpath_easy", "lastresort_primary_only"}
+# cargo_easy (2026-12-04 game update): Double Shot is $100 cheaper, the plan
+# runs ahead (the sniper is placed at round 36 instead of 39) and the spare
+# cash of round 40 goes to s1 1-2-0 (surplus) before the last step, sb2
+# 2-3-0, is paid: 41/42 at the end of round 40, with no threat gap and round
+# 40 rated 1.11 (0.94 with the old model, when that step was bought during
+# round 40 itself). docs/update_2026-12-04.md.
+PLAN_SHORT_OK = {"darkpath_easy", "lastresort_primary_only", "cargo_easy"}
 
 
 def games():
