@@ -442,6 +442,23 @@ def test_unexpected_confirmation_is_cancelled_and_spending_stops():
     assert g.keys == [] and g.screen == "main_menu"
 
 
+def test_nothing_is_clicked_when_the_knowledge_screen_does_not_open():
+    class Stuck(FakeGame):
+        def click(self, fx, fy, hold=0.07):
+            self.clicks.append((fx, fy))          # the button does nothing
+    M.time.sleep, sleep = (lambda s: None), M.time.sleep
+    try:
+        g = Stuck(set(), 5)
+        acc = AccountState(player_level=155)
+        with tempfile.TemporaryDirectory() as tmp:
+            acc.path = str(Path(tmp) / "acc.json")
+            bought = M.Knowledge(FakeScreen(g), g, FakeMenus(g), acc, capture_root=Path(tmp) / "cap").run()
+    finally:
+        M.time.sleep = sleep
+    assert bought == [] and g.clicks == [M.KNOWLEDGE_BUTTON]
+    assert acc.mk_discovered_at is None and acc.mk_discovery_tried_at is None
+
+
 def test_second_run_skips_discovery_and_verifies_names():
     acc = AccountState(player_level=155)
     g, acc, bought, files = _run(learned=set(), points=1, account=acc)

@@ -414,6 +414,7 @@ class Knowledge:
         self.where = None           # (tree, view) on screen, None = Knowledge home
         self._stop = False          # set when spending must end at once (an unexpected dialog)
         self._home_frame = None     # the Knowledge home as last seen (did a tile open a tree?)
+        self.opened = False         # did KNOWLEDGE open the Knowledge home?
         self._panel_text = None     # the last panel read (to see a new one appear)
 
     # -- small screen helpers ----------------------------------------------------
@@ -484,10 +485,13 @@ class Knowledge:
         self.inp.click(*KNOWLEDGE_BUTTON)
         pts = self._points(timeout=3.0)
         words = self._words((0, 0, 1, 1))
+        labels = 0
         for w in words:
             key = norm(w.text)
             if key in self.tiles:
                 self.tiles[key] = (w.x, w.y)
+                labels += 1
+        self.opened = pts is not None or labels >= 3
         self.where = None
         self._home_frame = self.s.grab()
         self.cap.image("home", self._home_frame)
@@ -541,6 +545,12 @@ class Knowledge:
         bought = []
         try:
             pts = self._open_home()
+            if not self.opened:
+                # neither a point count nor the tree tiles: this is not the
+                # Knowledge screen, and clicking tile spots elsewhere is unsafe
+                log.warning("MK: the Knowledge screen did not open (screen words: %r)",
+                            [w.text for w in self._words((0, 0, 1, 1))][:12])
+                return []
             self._note_points(pts)
             if due:
                 self.discover()
