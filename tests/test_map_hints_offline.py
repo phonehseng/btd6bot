@@ -302,6 +302,13 @@ def test_map_strategies_usable_and_covered():
 #     loss cases placed darts on one of those cells. Chutes' bl_blimps_super
 #     (0.414, 0.819), beside the ninja ninja3 (0.452, 0.777): case 20261204_132924
 #     placed it there at 13:15:25 with that ninja standing (placed 13:01:57, never sold).
+#   Encrypted's sk1 (0.43, 0.419), a skywarden (footprint 6, a dart's) on the
+#     crypt's centre octagon: the painted bloon lanes on both sides leave the
+#     geometry one cell column there, but the game took the spike factory sp1 on
+#     that cell in both Encrypted Impoppable games of 2026-12-02 (bot.log 02:42
+#     and 05:02, "placed sp1 (spike) at 0.430,0.411 / 0.430,0.419", journals
+#     20261202_022812 and 20261202_043010, the second won) and darts five times
+#     (the live map's spot_stats); the live map keeps the cell for small towers.
 # An accepted cell stays legal in play for footprints up to
 # placement.SHARED_REFUSAL_RADIUS and for no wider one (placement.valid_spots).
 # Bazaar's boomerang was named for that same cell "with a dart's footprint";
@@ -312,7 +319,7 @@ def test_map_strategies_usable_and_covered():
 # a cell legal for its own footprint within EXCUSED_NEAR_CELLS of the pin on
 # the empty map, where the executor's search round its pin stands it.
 GAME_ACCEPTED = {"ravine_magic_only": {"nM"}, "bazaar_chimps": {"x4"}, "cargo_impoppable": {"dr2", "dart1"},
-                 "chutes_impoppable": {"bl_blimps_super"}}
+                 "chutes_impoppable": {"bl_blimps_super"}, "encrypted_chimps": {"sk1"}}
 
 
 EXCUSED_NEAR_CELLS = 3

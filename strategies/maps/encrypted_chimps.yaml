@@ -1,0 +1,124 @@
+# Encrypted, CHIMPS: skywardens and a druid on both sides of the crypt, then
+# the guide's heli as the main damage, a Radar/MIB village, Spectre and a
+# Cripple MOAB sniper, with plan_first.
+#
+# Why: the owner's goal is every CHIMPS black border, Intermediate maps
+# first, and Encrypted had no CHIMPS build (2026-12-06). One entrance splits
+# at once into two lanes that run at the same time, each down one side of a
+# walled crypt to its own exit at the bottom corners: half of every round
+# takes each lane, so the opening must stand on both sides. The crypt walls
+# block sight; inside them only the centre octagon (map area 4868) is
+# placeable without buying a $250 class pad, and it sees both lanes.
+#
+# Guide: no written round-by-round guide was found (docs/chimps_map_guides.md,
+# Encrypted). The shape follows the bloonswiki tips and the video titles
+# collected there: map-wide damage is required here, "Heli as main DPS"
+# (Gold-Games SK, https://www.youtube.com/watch?v=3RHVoFwgyLY) and "Apache
+# Prime + Archmage" (https://www.youtube.com/watch?v=4RW_ZXxYX6g); the wiki's
+# crypt-centre tower (https://www.bloonswiki.com/Encrypted). The order and
+# every spot were searched with the damage model (below).
+# Hero: Sauda (round 13, by the right lane's middle stretch).
+# Core towers: Heli 4-0-2 (Apache Dartship, Pursuit), Ace 2-0-4 (Spectre),
+# Sniper 5-2-0 (Cripple MOAB), Village 2-3-0 (Radar, MIB), Wizard 2-0-4,
+# Druid 1-3-0, four Skywardens (the centre one 4-0-1), a 3-2-0 tack.
+#
+# Adapted, and why:
+#   * the class pads ($250 each) are not bought: they take only one class of
+#     tower each, and filling every pad and the centre sets off the map's
+#     easter egg (MapEvent "EasterEgg" destroys the crypt's areas and the
+#     towers on them). The guide's Ultra-Juggernaut and Prince of Darkness
+#     inside the crypt are therefore left out;
+#   * the opening: no guide gives first purchases, none is proven live, and
+#     the affordable boards top out just under the opening rule. A beam search
+#     over every legal never-refused cell (skywarden, druid, ninja, tack,
+#     engineer, dart, wizard, boomerang, desperado, mermonkey, sniper, bomb,
+#     ice; heroes too) found nothing rated over 0.97 corrected
+#     (tools/opening_rule, rounds 6-10 x 0.6): a skywarden on the centre, a
+#     druid at the left exit's stretch, then three skywardens on both sides.
+#     Corrected margins 6 1.49, 7 1.52, 8 1.43, 9 0.97, 10 1.07 - round 9 (30
+#     greens) is 0.03 short. UNPROVEN: the first game here is a learning game;
+#   * the Apache Prime (heli 5-0-2) of the second guide is a fill step: paid
+#     only at round 100, after MIB, which holds the camo DDT rounds;
+#   * the mid game was chosen by rating whole purchases on the board
+#     (gain over rounds per dollar, live sight, status effects on): the heli
+#     to 3-0-0 before the centre skywarden's 4-0-0 is the round-40 MOAB's
+#     answer (0.71 -> 1.07); the Radar village by the heli pad holds the camo
+#     rounds 47 and 56 (0.81 -> 1.28, 0.60 -> 3.67); MIB after the Cripple
+#     MOAB lifts round 93 0.52 -> 0.97, 95 0.20 -> 0.45, 99 0.18 -> 0.57.
+#
+# Replay (optimize_builds.replay_plan, live sight, status effects on as
+# CHIMPS rates live, CHIMPS cash: $650 at round 6, then rounds only): every
+# step bought by round 93. Rounds 6-100 under 1.0 (10): 51 0.78, 52 0.81,
+# 53 0.65, 54 0.59 (camo ceramics and pinks with MOABs, before the Apache
+# Dartship at 55-56), 88 0.93, 90 0.98, 93 0.97, 95 0.45, 99 0.57, 100 0.58.
+# tests/test_encrypted_chimps_offline.py.
+#
+# Status: UNTESTED, never played. Untested build: base_success 0.5, like the
+# guide builds before their first games (under the 0.80 CHIMPS bar: it plays
+# when the NEXT file names it with "!force").
+id: encrypted_chimps
+map: Encrypted
+hero: sauda
+starter: none         # the plan's own five towers open on both sides; no extra dart
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys (Executor.plan_first)
+modes: [chimps]
+planner:
+  towers: {skywarden: [4, 0, 1], druid: [1, 3, 0], glue: [0, 1, 0], tack: [3, 2, 0], heli: [5, 0, 2], sniper: [5, 2, 0], village: [2, 3, 0], wizard: [2, 0, 4], ace: [2, 0, 4]}
+  revised: "2026-12-06T16:00"
+  maps: [Encrypted]
+  # an untested build: the map builds' lowest rate (tools/pin_spots.UNTESTED_SUCCESS)
+  base_success: {chimps: 0.5}
+plan:
+  # R6-10: both sides of the crypt (searched; see "the opening" above)
+  - {do: place, id: sk1, kind: skywarden, role: dps, at: [0.43, 0.419]}         # R6 the crypt's centre: both lanes
+  - {do: place, id: d1, kind: druid, role: dps, at: [0.12, 0.76]}               # R6 the left lane's last stretch
+  - {do: place, id: sk2, kind: skywarden, role: dps, at: [0.163, 0.658]}        # R8 left
+  - {do: place, id: sk3, kind: skywarden, role: dps, at: [0.708, 0.93]}         # R9 right exit
+  - {do: place, id: sk4, kind: skywarden, role: dps, at: [0.687, 0.658]}        # R10 right
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.633, 0.521]}            # R13 Sauda by the right lane
+  - {do: upgrade, id: sk1, to: 2-0-0}
+  - {do: upgrade, id: d1, to: 1-0-0}                                            # Hard Thorns: lead
+  - {do: place, id: gl1, kind: glue, role: dps, at: [0.11, 0.658]}
+  - {do: upgrade, id: d1, to: 1-1-0}
+  - {do: upgrade, id: sk2, to: 2-0-0}
+  - {do: upgrade, id: gl1, to: 0-1-0}
+  - {do: upgrade, id: d1, to: 1-3-0}                                            # R25 Druid of the Jungle
+  - {do: place, id: gl2, kind: glue, role: dps, at: [0.12, 0.93]}
+  - {do: upgrade, id: sk3, to: 2-0-0}
+  - {do: place, id: t1, kind: tack, role: dps, at: [0.216, 0.555]}
+  - {do: place, id: h1, kind: heli, role: dps, at: [0.216, 0.129]}              # R32 the guide's heli (Pursuit from 2-x-x)
+  - {do: upgrade, id: h1, to: 2-0-0}
+  - {do: upgrade, id: h1, to: 3-0-0}                                            # R36 Razor Rotors: round 40's MOAB
+  - {do: upgrade, id: sk1, to: 4-0-0}
+  - {do: upgrade, id: sk1, to: 4-0-1}
+  - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.751, 0.93]}
+  - {do: upgrade, id: s1, to: 0-1-0}                                            # Night Vision
+  - {do: upgrade, id: t1, to: 1-0-0}
+  - {do: upgrade, id: t1, to: 3-0-0}
+  - {do: upgrade, id: gl2, to: 0-1-0}
+  - {do: upgrade, id: t1, to: 3-2-0}
+  - {do: place, id: v1, kind: village, role: support, near: [h1], at: [0.163, 0.283]}  # R42 by the heli pad
+  - {do: upgrade, id: v1, to: 0-2-0}                                            # R45 Radar Scanner: the heli sees camo
+  - {do: upgrade, id: h1, to: 3-0-1}
+  - {do: upgrade, id: h1, to: 4-0-1}
+  - {do: upgrade, id: h1, to: 4-0-2}                                            # R56 Apache Dartship
+  - {do: place, id: w1, kind: wizard, role: dps, at: [0.077, 0.76]}
+  - {do: upgrade, id: w1, to: 2-0-4}                                            # R59 Necromancer
+  - {do: place, id: ac1, kind: ace, role: dps, at: [0.633, 0.112]}
+  - {do: upgrade, id: ac1, to: 2-0-4}                                           # R77 Spectre
+  - {do: upgrade, id: s1, to: 5-2-0}                                            # R89 Cripple MOAB
+  - {do: upgrade, id: v1, to: 2-3-0}                                            # R93 MIB: the camo DDTs of 93, 95, 99
+fill:
+  - {do: upgrade, id: h1, to: 5-0-2}                                            # Apache Prime (the second guide's), if the cash comes
+answers:
+  camo: [{do: upgrade, id: s1, to: 0-1-0}, {do: upgrade, id: v1, to: 0-2-0}]
+  lead: [{do: upgrade, id: d1, to: 1-0-0}]
+  ceramic: [{do: upgrade, id: d1, to: 1-3-0}]
+  moab: [{do: upgrade, id: h1, to: 3-0-0}]
+  camo_ceramic: [{do: upgrade, id: v1, to: 0-2-0}]
+  camo_lead: [{do: upgrade, id: v1, to: 0-2-0}]
+  bfb: [{do: upgrade, id: h1, to: 4-0-2}]
+  zomg: [{do: upgrade, id: ac1, to: 2-0-4}]
+  rush: [{do: upgrade, id: t1, to: 3-2-0}]
+  ddt: [{do: upgrade, id: v1, to: 2-3-0}]
+  bad: [{do: upgrade, id: s1, to: 5-2-0}]
