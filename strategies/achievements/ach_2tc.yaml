@@ -1,10 +1,43 @@
 # Achievement '2TC': win CHIMPS having bought only 2 towers (removed/sacrificed ones still count).
 # Wiki route (v54.3), no micro needed: Resort, Glaive Lord 5-0-2 + M.A.D 1-5-0 with a locked target.
+#
+# What the executor enforces (2026-12-06):
+#   * max_towers_purchased: 2 - Executor.at_tower_cap() is checked by
+#     _try_place, the one gate every placement passes (plan, fill, panic,
+#     answers, surplus, reinforce, a dead tower's stand-in); the hero is
+#     off (place_hero: false), panic and answers are off, fill is empty;
+#   * no starter tower beside the lone opener of a one-life game
+#     (Match._no_starter: a purchase-capped build), no free shop openers
+#     (Match._place_free_openers: achievement builds), no opener dart
+#     (Executor._with_opener: constrained plans), no stand-in for a tower
+#     read as dead (Executor._redirect_dead_upgrade: purchase-capped games);
+#   * the Dartling's locked point: a `do: target` step with `point`
+#     (targetpoint.py), needs_confirmed - not bot-ready until the dartling
+#     Locked/Set Target flow is confirmed live (data/target_point_calibration.json).
+#
+# Why it stays off (bot_ready: false): the damage model does not hold it.
+# tools/optimize_builds.replay_plan at CHIMPS prices, the best spots of a
+# grid search (109 boomerang spots x ~100 dartling spots, 0.06 apart):
+# worst margin 0.37 (rounds 15 and 34; 27-32 at 0.5), wiki order; with
+# both towers bought first 0.39; dartling first or the Glaive Lord before
+# the rockets 0.06. The model aims the Dartling at the densest track point
+# (dps_model aim_point), not at the wiki's point above the entrance, so the
+# wiki's lock may do better than modelled - but nothing here proves it.
+# The account also lacks M.A.D. (dartling unlocked 5-4-5; 3.15M dartling XP
+# banked: an unlock in the Monkeys menu would cover it).
+#
+# Spots: bo1 (0.80, 0.20) and dg1 (0.38, 0.92) were the grid's best; dg1
+# stands on the left half so its upgrade panel opens on the right and does
+# not cover the point (0.04, 0.10), just above where the track enters at
+# the top left (targetpoint.under_panel).
 id: ach_2tc
 achievement: 2TC
 map: Resort
 modes: [chimps]
 hero: null
+starter: none
+bot_ready: false
+bot_ready_reason: "damage model: worst margin 0.37 (rounds 15, 34) at the best spots found; M.A.D. (dartling x-5-x) not unlocked on the account"
 constraints:
   max_towers_purchased: 2
   place_hero: false
@@ -15,16 +48,16 @@ planner:
   towers: {boomerang: [5, 0, 2], dartling: [1, 5, 0]}
   base_success: {chimps: 0.5}
 notes:
-  - Boomerang goes anywhere inside the smallest track loop on Resort.
-  - Dartling goes on the far right, directly below the track exit; set targeting to Locked and click a point slightly above the track entrance (one calibrated click).
+  - Boomerang goes anywhere inside the smallest track loop on Resort (wiki); the model prefers (0.80, 0.20).
+  - Dartling Locked on a point slightly above the track entrance (one calibrated click, targetpoint.py).
   - Requires Glaive Lord (Boomerang 5-x-x) and M.A.D (Dartling x-5-x) unlocked.
 plan:
-  - {do: place, id: bo1, kind: boomerang, role: dps, segment: [0.3, 0.7]}
+  - {do: place, id: bo1, kind: boomerang, role: dps, at: [0.80, 0.20]}
   - {do: upgrade, id: bo1, to: 1-0-1}
   - {do: upgrade, id: bo1, to: 2-0-2}
   - {do: upgrade, id: bo1, to: 3-0-2}
-  - {do: place, id: dg1, kind: dartling, role: exit}
-  - {do: target, id: dg1, mode: locked}
+  - {do: place, id: dg1, kind: dartling, role: dps, at: [0.38, 0.92]}
+  - {do: target, id: dg1, mode: locked, point: [0.04, 0.10], needs_confirmed: true}
   - {do: upgrade, id: dg1, to: 0-1-0}
   - {do: upgrade, id: dg1, to: 1-3-0}
   - {do: upgrade, id: bo1, to: 4-0-2}
