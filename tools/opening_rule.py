@@ -207,6 +207,8 @@ GUIDE = {
     "Polyphemus": ("druid", "sniper", "hero"),
     "Quiet Street": ("dart", "sniper", "sniper", "sniper", "sniper"),
     "Balance": ("hero", "tack"),
+    # the written order of https://www.youtube.com/watch?v=xIq0cgJh4nk (read 2026-12-06)
+    "Chutes": ("dart", "sniper", "sniper", "druid", "hero", "dart 0-0-2"),
 }
 # maps whose guide opening has lost live in its own rounds: the guide is no
 # warrant there (journals)
