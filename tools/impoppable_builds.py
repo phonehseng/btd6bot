@@ -153,12 +153,18 @@ def replay_to(opt, steps, until):
     return list(towers.values()), cash, hero_round, steps[i:]
 
 
-def late_game(build, from_round, hero=None, kinds=None, lookahead=O.LOOKAHEAD, ahead=O.SURPLUS_WINDOW):
+def late_game(build, from_round, hero=None, kinds=None, lookahead=O.LOOKAHEAD, ahead=O.SURPLUS_WINDOW,
+              status=False):
     """The greedy's purchases from round `from_round` to the end, on the board
     the build's plan has bought by then (Double Cash). Returns (new plan
     steps, {round: margin} of the whole game as replayed, worst rounds).
 
-    kinds: tower kinds the greedy may buy (None: all the optimizer allows)."""
+    kinds: tower kinds the greedy may buy (None: all the optimizer allows).
+    status: search with status effects counted (dps_model.STATUS_RATING).
+    Off by default: on a 40-tower late board a search with them on did not
+    finish rounds 60-100 of Balance in two hours; rate() checks the result
+    with them on."""
+    D.STATUS_RATING = status
     hero = hero or build.get("hero") or "quincy"
     account = O.load_account()
     opt = O.Optimizer(build["map"], MODE, account=account, hero=hero, boosts=BOOSTS, reserve=True)
@@ -184,6 +190,7 @@ def late_game(build, from_round, hero=None, kinds=None, lookahead=O.LOOKAHEAD, a
         far = list(range(rnd, min(last, rnd + ahead) + 1))
         towers, cash, n = opt._make_safe(plan, towers, cash, n, rnd, far, must=False)
         cash += opt.round_cash(towers, rnd)
+        print(f"# round {rnd}: {len(plan.steps)} purchases so far, ${cash:,.0f} in hand", file=sys.stderr, flush=True)
     new = []
     for st in plan.steps:
         a = st.action
@@ -230,6 +237,10 @@ def main():
     a.add_argument("--from", dest="from_round", type=int, required=True)
     a.add_argument("--hero")
     a.add_argument("--kinds", help="comma separated tower kinds the late game may buy")
+    a.add_argument("--ahead", type=int, default=O.LOOKAHEAD,
+                   help="rounds ahead the greedy also buys for once the next ones are safe "
+                        f"(optimize_builds uses {O.SURPLUS_WINDOW}; fewer is faster)")
+    a.add_argument("--status", choices=("on", "off"), default="off", help="status effects in the search")
     a = sub.add_parser("rate")
     a.add_argument("build")
     a.add_argument("--rounds", default="6-100")
@@ -245,7 +256,8 @@ def main():
     elif args.cmd == "extend":
         build = yaml.safe_load(Path(args.build).read_text(encoding="utf-8"))
         new = late_game(build, args.from_round, hero=args.hero,
-                        kinds=args.kinds.split(",") if args.kinds else None)
+                        kinds=args.kinds.split(",") if args.kinds else None,
+                        ahead=args.ahead, status=args.status == "on")
         for st in new:
             print(_flow(st))
     else:
