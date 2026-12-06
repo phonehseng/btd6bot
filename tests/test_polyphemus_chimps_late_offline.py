@@ -30,8 +30,11 @@ sys.path.insert(0, str(ROOT / "tools"))
 import optimize_builds as O  # noqa: E402
 
 BUILD = ROOT / "strategies" / "maps" / "polyphemus_chimps.yaml"
-# the ending the lost game played, after the first druid's Ball Lightning
+# the ending the lost game played, after the first druid's Ball Lightning (with
+# Elite Defender, which that plan had bought before it: since 2026-12-06 it comes
+# last, tests/test_polyphemus_chimps_superstorm_offline.py)
 OLD_ENDING = [
+    {"do": "upgrade", "id": "s1", "to": "0-2-5"},
     {"do": "place", "id": "p1", "kind": "spike", "role": "dps", "segment": [0.85, 1.0], "at": [0.751, 0.777]},
     {"do": "upgrade", "id": "p1", "to": "2-0-4"},
     {"do": "upgrade", "id": "dr1", "to": "4-0-0"},
