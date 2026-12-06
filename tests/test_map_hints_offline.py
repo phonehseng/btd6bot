@@ -320,7 +320,10 @@ def test_map_strategies_usable_and_covered():
 # a cell legal for its own footprint within EXCUSED_NEAR_CELLS of the pin on
 # the empty map, where the executor's search round its pin stands it.
 GAME_ACCEPTED = {"ravine_magic_only": {"nM"}, "ravine_half_cash": {"nM"}, "bazaar_chimps": {"x4"}, "cargo_impoppable": {"dr2", "dart1"},
-                 "chutes_impoppable": {"bl_blimps_super"}, "encrypted_chimps": {"sk1"}}
+                 "chutes_impoppable": {"bl_blimps_super"}, "encrypted_chimps": {"sk1"},
+                 # case 20261112_093009 (game.log): "placed sn1 (sniper) at 0.158,0.129",
+                 # "placed n4 (ninja) at 0.692,0.138"; neither cell refused since
+                 "midnightmansion_impoppable": {"sn1", "n4"}}
 
 
 EXCUSED_NEAR_CELLS = 3
