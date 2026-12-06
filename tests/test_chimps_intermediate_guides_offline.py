@@ -62,7 +62,7 @@ logging.getLogger().setLevel(logging.ERROR)
 BUILDS = {
     "lostcrevasse_chimps_guide": "Lost Crevasse",
     "sulfursprings_chimps_guide": "Sulfur Springs",
-    "springspring_chimps_guide": "Spring Spring",
+    "springspring_chimps": "Spring Spring",
     "moonlanding_chimps_guide": "Moon Landing",
     "rake_chimps_guide": "Rake",
     "luminouscove_chimps": "Luminous Cove",
@@ -77,17 +77,23 @@ BUILDS = {
     "quietstreet_chimps": "Quiet Street",
     "balance_chimps": "Balance",
 }
-# the generic builds these guide builds replace (lost many times live)
+# parked build -> the build that replaces it: the generic builds the guide
+# builds replaced (lost many times live), and a guide build that lost every
+# game to the older build it had replaced (REVIVED)
 PARKED = {"lostcrevasse_chimps": "lostcrevasse_chimps_guide",
           "sulfursprings_chimps": "sulfursprings_chimps_guide",
-          "springspring_chimps": "springspring_chimps_guide",
+          "springspring_chimps_guide": "springspring_chimps",
           "moonlanding_chimps": "moonlanding_chimps_guide",
           "rake_chimps": "rake_chimps_guide"}
+# Older builds that are their map's build again, in place of the guide build
+# that had parked them: they keep their own header (no guide to name).
+# Spring Spring (2026-12-06, case 20261205_030956_SpringSpring_chimps): the
+# guide build lost rounds 37, 33, 31 and 31; springspring_chimps got to round
+# 95-99 in nine of twelve games and now carries the guide's blimp core.
+REVIVED = {"springspring_chimps"}
 # builds whose opening does not meet tools/opening_rule yet, with what it
 # needs (the openings of other sessions' builds; test_every_opening_meets_the_opening_rule)
 OPENING_KNOWN = {
-    "springspring_chimps_guide": "the search's tack before the guide's Etienne; the guide's sub + mermonkey "
-                                 "held to round 37 (journal 20261112_154428) with the mermonkey at 0.804, 0.572",
     "luminouscove_chimps": "the guide's dart + boat lost round 8 twice (rated 2.48, backlog 107): needs a "
                            "proven opening or 107 fixed",
     "bloonariusprime_chimps": "the search's druid and glue before the guide's second dart, sub and third dart",
@@ -123,6 +129,8 @@ def test_each_build_is_an_untested_plan_first_guide_build():
         assert d["plan_first"] is True, sid
         assert d["planner"]["base_success"] == {"chimps": pin_spots.UNTESTED_SUCCESS}, sid
         assert d["planner"]["maps"] == [name], sid
+        if sid in REVIVED:
+            continue
         for word in ("UNTESTED", "Guide:", "https://", "Hero:", "Core towers:", "Adapted"):
             assert word in text, (sid, word)
         assert any(st["do"] == "place" and st["kind"] == "hero" for st in d["plan"]), (sid, "no hero")
