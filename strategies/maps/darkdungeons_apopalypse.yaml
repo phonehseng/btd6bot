@@ -122,38 +122,61 @@
 # opening, after the hero and nb's 2-0-2, before h2 - the three lanes each
 # with a ground tower before the second heli.
 #
-# Status: the opening as played twice by the general build; the rest not played yet.
+# Status (2026-11-12): the opening as played twice by the general build.
+#
+# 2026-12-06: a ninja in every room from the start, Bloonjitsu in the side
+# rooms instead of the third and fourth heli. Cases 20261205_044946 to
+# 20261206_001118 (nine games after the update of 2026-12-04, played with
+# Fast Track; the six of 12-04 02:04-16:55 were the Fast Track misclick,
+# 4047d14): 0 wins, lost on rounds 35-47, twice with 40-52 lives gone on
+# rounds 17-19 first. The stills (20261206_001118 frames/end_018-024) show
+# h1-h4 stacked over the middle-right room while round 36's 140 pinks walk
+# out of the left and middle lanes: 98 lives on a board rated 3.22.
+# Pursuit helis chase the same bloon, and the damage model credited each
+# of them in every room at once (backlog 108(a)); it now plays them as one
+# clump that flies between the rooms (dps_model._pursuit_clump). Re-rated
+# with it on the boards the bot really had and the groups each lethal round
+# really sent (the journals' leak events; 15 rounds with four helis):
+#   that board              0.06-0.94 on 14 of 15 (R40, one MOAB, 1.89)
+#   h3, h4 -> left and right ninjas at 4-0-2 (same cash)
+#                           1.00-3.79 on 14 of 15, no life lost at full
+#                           strength on any (R40 1.04; R45 floors the
+#                           margin search yet loses nothing at 1x)
+# The early leaks (rounds 17-19, h1 3-2-0 alone with nb and the hero; the
+# left room held only Obyn) rate 0.06-0.23; with a 2-0-2 ninja in the left
+# room 1.24-2.65. So the three room ninjas (2-0-2) come first, h1 3-2-0
+# after them; the left room's nl at (0.142, 0.76), where
+# darkdungeons_medium's n2 stood in won games.
 id: darkdungeons_apopalypse
 map: Dark Dungeons
 hero: obyn
 plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys (Executor.plan_first)
 modes: [apopalypse]
 planner:
-  towers: {heli: [5, 2, 0], druid: [0, 3, 1], ninja: [2, 0, 3]}
+  towers: {heli: [5, 2, 0], druid: [0, 3, 1], ninja: [4, 0, 3]}
   base_success: {apopalypse: 0.6}
   maps: [Dark Dungeons]
 plan:
-  - {do: place, id: h1, kind: heli, role: dps, at: [0.067, 0.402]}      # setup R15: the first heli at once
-  - {do: upgrade, id: h1, to: 3-2-0}                                     # Pursuit, IFR (camo R19), Razor Rotors (lead)
-  - {do: place, id: nb, kind: ninja, role: dps, at: [0.478, 0.93]}      # foot of the middle lane, as on 13:13 and 15:55
-  - {do: upgrade, id: nb, to: 1-0-1}
-  - {do: place, id: hero, kind: hero, role: dps, at: [0.163, 0.709]}    # left room
+  - {do: place, id: h1, kind: heli, role: dps, at: [0.067, 0.402]}      # setup R15: the heli pops the lead groups (from R20)
+  - {do: upgrade, id: h1, to: 3-2-0}                                     # Pursuit, IFR, Razor Rotors
+  - {do: place, id: nl, kind: ninja, role: dps, at: [0.163, 0.726]}     # left room (rounds 17-19 leaked there with only Obyn)
+  - {do: upgrade, id: nl, to: 2-0-2}
+  - {do: place, id: nb, kind: ninja, role: dps, at: [0.478, 0.93]}      # foot of the middle lane
   - {do: upgrade, id: nb, to: 2-0-2}
-  - {do: place, id: nr, kind: ninja, role: dps, at: [0.729, 0.283]}     # right room: PathRight had no ground tower (21:07, 23:24 losses)
+  - {do: place, id: nr, kind: ninja, role: dps, at: [0.729, 0.283]}     # right room
   - {do: upgrade, id: nr, to: 2-0-2}
-  - {do: place, id: h2, kind: heli, role: dps, at: [0.077, 0.896]}      # ~R18-22, once the lanes have a tower each
-  - {do: upgrade, id: h2, to: 3-2-0}
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.163, 0.436]}    # upper left room, clear of nl and the heli pads
   - {do: place, id: dr1, kind: druid, role: dps, at: [0.377, 0.624]}    # middle room
   - {do: upgrade, id: dr1, to: 0-3-1}
   - {do: place, id: n1, kind: ninja, role: dps, at: [0.419, 0.624]}     # middle room: camo ceramics R33-38
   - {do: upgrade, id: n1, to: 2-0-3}                                     # Flash Bomb
-  - {do: place, id: h3, kind: heli, role: dps, at: [0.067, 0.215]}
-  - {do: upgrade, id: h3, to: 3-2-0}
-  - {do: place, id: h4, kind: heli, role: dps, at: [0.542, 0.513]}      # ~R34: the bank of the 13:13 loss, spent
-  - {do: upgrade, id: h4, to: 3-2-0}
-  - {do: upgrade, id: h1, to: 4-2-0}                                     # Apache Dartship ~R41: the MOAB rounds
+  - {do: place, id: h2, kind: heli, role: dps, at: [0.077, 0.896]}
+  - {do: upgrade, id: h2, to: 3-2-0}
+  - {do: upgrade, id: nl, to: 4-0-2}                                     # Bloonjitsu: the side rooms hold themselves
+  - {do: upgrade, id: nr, to: 4-0-2}                                     # (instead of h3, h4: see the 2026-12-06 note)
+  - {do: upgrade, id: h1, to: 4-2-0}                                     # Apache Dartship: the MOAB rounds
+  - {do: upgrade, id: nb, to: 4-0-2}
   - {do: upgrade, id: h2, to: 4-2-0}
-  - {do: upgrade, id: h3, to: 4-2-0}
   - {do: upgrade, id: h1, to: 5-2-0}                                     # Apache Prime: a rich game only
 answers:
   lead: [{do: upgrade, id: h1, to: 3-2-0}]
