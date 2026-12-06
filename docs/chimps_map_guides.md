@@ -476,7 +476,7 @@ Prince of Darkness works through walls, so it suits a bot that cannot place insi
 - wellordering's 12k-view guide (https://www.youtube.com/watch?v=PCjGRrAAir4), which he says also wins Covered Garden, Water Park, Bazaar and Geared.
 - KILOFINITRIX "no micro, one ability" (https://www.youtube.com/watch?v=glyMPWap7b0).
 - Search snippets of other videos mention Sauda placed on the bottom intersection at R6, Sauda's ability on R96, and Village 4-2-0 on R99-100 (snippet-only, video IDs not pinned).
-- "Easy Chutes Chimps (Guide in Description)" https://www.youtube.com/watch?v=xIq0cgJh4nk has a written guide that I could not fetch (429). **Fetch it when YouTube unblocks.**
+- "Easy Chutes Chimps (Guide in Description)" https://www.youtube.com/watch?v=xIq0cgJh4nk has a written guide (fetched 2026-12-06): Dart + Sniper (Strong) -> 2nd Sniper (Strong) -> Druid -> Obyn -> Dart 0-0-2 -> Sub 2-0-3 -> 2x 0-0-2 darts at the entrances -> Alch 3-0-0 for the sub -> 5 druids -> Village 2-2-0 -> all druids 0-1-4 -> remove the statues -> 2x Alch 4-0-1 -> bottom druid 0-1-5 -> Village 2-3-0 -> a 3-2-0 village -> Ice 2-0-5 (Strong). No rounds or spots. strategies/maps/chutes_chimps.yaml keeps its opening (tools/opening_rule.GUIDE) and replaces the druid army, which the damage model rates at 87 of rounds 6-100 under 1.0, with a Carrier Flagship from the right-hand pool.
 
 **Bot notes:**
 - No written round-by-round guide was retrieved. Next step: fetch xIq0cgJh4nk or PCjGRrAAir4.

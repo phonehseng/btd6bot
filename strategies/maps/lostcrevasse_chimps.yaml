@@ -427,6 +427,33 @@
 # guide build (docs/chimps_map_guides.md). This file stays as the record of
 # its games; base_success 0.05 keeps the planner, and a NEXT line without a
 # named strategy, on the guide build.
+#
+# 2026-12-06: UNPARKED, the map's build again, with a new late game (case
+# 20261205_025959_LostCrevasse_chimps). The guide build that replaced it
+# (lostcrevasse_chimps_guide) lost all five of its games: rounds 7, 6 and 6 on
+# its own openings, then 40 and 40 on this build's proven opening. Both
+# round-40 games bought two discount villages (Monkey Commerce, $3,800 with
+# their tiers) before the tack's Overdrive, which was not paid by round 40;
+# the replay rates rounds 34, 38, 40, 42, 45 and 37 rounds of 52-100 under
+# 1.0. This build's board held every round to 93-95 in its last three games
+# (tools/opening_rule.PROVEN, journals 20261107_181331, _213840,
+# 20261108_011559) and rates no round of 6-94 under 1.08; it lost round 95
+# twice and 93 once, on spike factories and a Glaive Lord. From the Glaive
+# Ricochet on it now buys Pre-emptive Strike (a sub in the lake: a missile at
+# every blimp as it comes on the map, whichever lane), with Maim for round 80,
+# Spiked Mines, Embrittlement and Crossbow Master; Jungle Drums and Glaive Lord
+# are fill steps (the threat simulation's cash ends the plan at round 98).
+# Gains on the round-65 board with unlimited cash (dps_model, status effects
+# on, live sight), R95/R99: Pre-emptive Strike ($47,980) 0.18 -> 1.23 / 0.20
+# -> 0.83; on top of it Spiked Mines ($16,855) +0.23/+0.06, Crossbow Master
+# ($23,220) +0.30/+0.03, Embrittlement ($5,615) +0.10/+0.04.
+# optimize_builds.replay_plan on the CHIMPS cash, old late game -> new:
+#   R92 1.18 -> 1.24, R94 1.18 -> 1.61, R95 0.59 -> 1.53, R96 0.95 -> 1.40,
+#   R98 1.06 -> 1.18, R99 0.78 -> 1.03, R100 0.82 -> 1.11; rounds 76-91
+#   lower while the sub is saved for (R80 1.92 -> 1.03, R85 2.74 -> 1.07, R87
+#   2.13 -> 1.02), none under 1.0. Maim R75, Pre-emptive Strike R88, Mines
+#   R93, Embrittlement R94, Crossbow Master R98.
+# UNPROVEN past 93.
 id: lostcrevasse_chimps
 map: Lost Crevasse
 hero: quincy
@@ -434,11 +461,12 @@ plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus bu
 starter: {kind: dart, at: [0.200, 0.428]}   # left pocket, where it held round 23 at 18:13 (see 21:00; match.Match._starter_spec)
 modes: [chimps]
 planner:
-  towers: {buccaneer: [5, 2, 0], village: [2, 2, 0], boomerang: [5, 0, 2], sniper: [5, 2, 0], desperado: [0, 0, 0], skywarden: [0, 0, 0], dart: [2, 0, 4], spike: [4, 2, 0]}
-  # not gated on the damage model: played live to learn (see above)
-  base_success: {chimps: 0.05}   # parked 2026-11-12 for the guide build
+  towers: {buccaneer: [5, 2, 0], village: [2, 2, 0], boomerang: [5, 0, 2], sniper: [5, 2, 0], desperado: [0, 0, 0], skywarden: [0, 0, 0], dart: [2, 0, 5], spike: [4, 2, 0], sub: [0, 5, 0], ice: [4, 2, 0]}
+  # unparked 2026-12-06 (see above): an untested late game on a proven board, the
+  # untested guide builds' rate (tools/pin_spots.UNTESTED_SUCCESS)
+  base_success: {chimps: 0.5}
   maps: [Lost Crevasse]
-  revised: "2026-11-08T02:00"
+  revised: "2026-12-06T10:00"   # Pre-emptive Strike late game (case 20261205_025959)
 plan:
   - {do: place, id: b1, kind: buccaneer, role: dps, at: [0.665, 0.709]}   # the lake: opens alone (the match adds a dart)
   - {do: place, id: d1, kind: desperado, role: dps, at: [0.206, 0.641]}   # R8: lower-left field, the east lane's last third
@@ -466,26 +494,31 @@ plan:
   - {do: place, id: v2, kind: village, role: support, near: [r1], at: [0.452, 0.172]}   # north of r1: camo for it (see 22:00)
   - {do: upgrade, id: v2, to: 0-2-0}                                      # Radar Scanner: round 95 is all camo but the MOABs
   - {do: upgrade, id: r1, to: 3-0-2}
+  # Late game since 2026-12-06 (case 20261205_025959_LostCrevasse_chimps, see "2026-12-06"):
+  # Spiked Mines' first tiers, Maim, Pre-emptive Strike, then the Mines, Embrittlement and
+  # Crossbow Master; Jungle Drums and Glaive Lord are fill steps.
   - {do: place, id: p1, kind: spike, role: dps, at: [0.623, 0.487]}       # middle field, right of x1: both lanes
   - {do: upgrade, id: p1, to: 2-2-0}
+  - {do: upgrade, id: s1, to: 4-2-0}                                      # Maim MOAB: round 80's ZOMG (the threat check pulls it there anyway)
+  - {do: place, id: sb1, kind: sub, role: dps, at: [0.612, 0.726]}        # the lake, below the boat (the best legal sub cell)
+  - {do: upgrade, id: sb1, to: 0-5-0}                                     # Pre-emptive Strike: every blimp, either lane, as it comes on (R95 0.18 -> 1.23 alone)
   - {do: upgrade, id: p1, to: 4-2-0}                                      # Spiked Mines
+  - {do: place, id: i1, kind: ice, role: dps, at: [0.537, 0.624]}        # above the lake, where both lanes pass
+  - {do: upgrade, id: i1, to: 4-2-0}                                      # Embrittlement
+  - {do: upgrade, id: x1, to: 2-0-5}                                      # Crossbow Master (R98)
+fill:
+  # bought only if cash is left: the threat simulation ends the plan at round 98
+  - {do: upgrade, id: v2, to: 2-2-0}                                      # Jungle Drums for the boomerang
   - {do: upgrade, id: r1, to: 5-0-2}                                      # Glaive Lord
-  - {do: upgrade, id: v2, to: 2-2-0}                                      # Jungle Drums (and Bigger Radius) for the Glaive Lord (see 2026-11-08 02:00)
-  - {do: place, id: p2, kind: spike, role: dps, at: [0.526, 0.615]}       # below x1, above the lake
-  - {do: upgrade, id: p2, to: 2-2-0}
-  - {do: upgrade, id: p2, to: 4-2-0}                                      # Spiked Mines
-  - {do: place, id: p3, kind: spike, role: dps, at: [0.452, 0.385]}       # below r1, west lane: round 99's MOABs (see 23:30)
-  - {do: upgrade, id: p3, to: 2-2-0}
-  - {do: upgrade, id: p3, to: 4-2-0}                                      # Spiked Mines
-  - {do: upgrade, id: s1, to: 4-2-0}                                      # Maim MOAB
-  - {do: upgrade, id: s1, to: 5-2-0}                                      # Cripple MOAB: round 100's BAD
 answers:
   camo: [{do: upgrade, id: s1, to: 0-1-0}]
   lead: [{do: upgrade, id: b1, to: 2-2-0}, {do: upgrade, id: s1, to: 1-1-0}]
   ceramic: [{do: upgrade, id: b1, to: 3-2-0}]
   moab: [{do: upgrade, id: x1, to: 0-0-4}, {do: upgrade, id: x1, to: 2-0-4}]
   bfb: [{do: upgrade, id: b1, to: 4-2-0}, {do: upgrade, id: b1, to: 5-2-0}]
-  zomg: [{do: upgrade, id: b1, to: 5-2-0}, {do: upgrade, id: s1, to: 4-2-0}]
+  zomg: [{do: upgrade, id: s1, to: 4-2-0}]
   ddt: [{do: upgrade, id: v1, to: 0-2-0}, {do: upgrade, id: b1, to: 5-2-0}]
-  bad: [{do: upgrade, id: r1, to: 5-0-2}]   # the plan's own step: no bank held for the Cripple MOAB (see 2026-11-08 02:00)
+  # Pre-emptive Strike, Crossbow Master and the Mines rate round 100 at 1.11; Cripple MOAB is the tier
+  # the coverage table names for the BAD (not a plan step: the cash ends at round 98)
+  bad: [{do: upgrade, id: s1, to: 5-2-0}]
   rush: [{do: upgrade, id: r1, to: 3-0-2}]

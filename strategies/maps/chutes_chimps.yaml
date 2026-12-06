@@ -1,0 +1,122 @@
+# Chutes, CHIMPS: the written guide's opening (dart, two snipers on Strong,
+# druid, Obyn), then a Carrier Flagship in the right-hand pool, step by step
+# with plan_first.
+#
+# Why: the owner's goal is CHIMPS black borders, Intermediate maps next, and
+# Chutes had no CHIMPS build. Chutes sends its rounds down two short lanes in
+# turn (an AlternateRoundSplitter: even rounds path 2332, odd rounds 2302) that
+# cross in an X at the bottom middle; the two statues block sight
+# (docs/chimps_map_guides.md, Chutes).
+#
+# Guide: "Easy Chutes Chimps (Guide in Description) | Bloons TD 6"
+# (https://www.youtube.com/watch?v=xIq0cgJh4nk), the description's written
+# order (read 2026-12-06; confidence: written-steps, no rounds, no spots):
+# Dart + Sniper (Strong) -> 2nd Sniper (Strong) -> Druid -> Obyn -> Dart 0-0-2
+# -> Sub 2-0-3 -> two 0-0-2 darts at the entrances -> Alchemist 3-0-0 for the
+# sub -> five druids -> Village 2-2-0 -> every druid 0-1-4 -> the statues
+# removed -> two 4-0-1 alchemists -> the bottom druid 0-1-5 -> Village 2-3-0
+# -> a 3-2-0 village -> Ice 2-0-5 (Strong).
+# Hero: Obyn (the guide's fourth purchase, at the X).
+# Core towers: the guide's opening (Dart 0-0-2, two Snipers, Druid); then
+# Buccaneer 5-2-0 (Carrier Flagship), Village 2-3-0 (Radar, Jungle Drums,
+# MIB), Druid 1-3-0, Wizard 1-2-0, Sniper 5-2-0 (Cripple MOAB), Sniper 0-2-2,
+# Boomerang 5-0-2 (Glaive Lord).
+#
+# Adapted, and why:
+#   * the opening is the guide's own, as written (tools/opening_rule.GUIDE).
+#     Pinned with tools/pin_spots on the live learned map: the dart at the X
+#     (0.43, 0.572), where it sees both lanes, the snipers on the top right
+#     strip (they see both lanes through the statues' gap), the druid below
+#     the X, Obyn above it.
+#   * after it the guide's druid army (five druids, 0-1-4 Poplust, an Avatar
+#     of Wrath) is not used. Replayed as the guide has it
+#     (optimize_builds.replay_plan, live sight, status effects on), 87 of
+#     rounds 6-100 rate under 1.0 - 40 0.34, 60 0.24, 63 0.06, 76-100
+#     0.06-0.21: the damage model credits no Poplust or Obyn buffs, and a
+#     build the live forecast rates that low hands its cash to reinforce on
+#     one life. The wiki's second Chutes build is used instead (Carrier
+#     Flagship + support, bloonswiki Chutes): the right-hand pool cell
+#     (0.516, 0.453) is the one water cell whose boat reaches both lanes
+#     (rounds 6-10 on lane 2302 1.94-0.91, on 2332 1.28-0.34 alone; the
+#     left pool sees lane 2302 only).
+#   * camo (rounds 24, 33): the village's Radar Scanner, bought before the
+#     Destroyer; round 33's 33 camo bloons rate 1.43 so, 0.15 with the
+#     wizard first.
+#   * the druid's 1-3-0 (Druid of the Jungle) for rounds 36-37 (blacks,
+#     whites, leads, zebras): 0.49 / 0.68 -> 1.20 / 1.22; a 1-2-0 wizard for
+#     round 40's MOAB (0.53 -> 0.81), searched over 20 single purchases
+#     there (darts, snipers, tack, ninja, bomb, engineer, skywardens).
+#   * MIB on the village for the camo DDTs, the second sniper to Cripple
+#     MOAB for the BAD, Glaive Lord last at (0.655, 0.436) - of the legal
+#     cells that reach both lanes the one that lifts rounds 96-100 most
+#     (96 0.76 -> 1.54, 98 0.52 -> 1.15, 100 0.51 -> 0.93).
+#   * no abilities, no shop items, the statues stay (they cost $700 the
+#     Flagship needs; the snipers see both lanes past them).
+#
+# Margins (optimize_builds.replay_plan / lane_margins, the worse lane of
+# each round, live sight, status effects on, CHIMPS cash: $650 at round 6,
+# then rounds only), 24 of rounds 6-100 under 1.0:
+#   the guide's opening, rounds 6-15: 0.55-0.85 (6 0.63, 9 0.55, 10 0.56,
+#     15 0.55; 11 1.31) - a published opening, which the corrected model
+#     cannot vouch for (tools/opening_rule: no Chutes opening reaches 1.0
+#     corrected without a boat, and an opening with a boat is not rated);
+#   18-21 0.80-0.82, 27 0.87, 32 0.95, 34 0.31 (160 yellows: no purchase the
+#     cash allows before it lifts it over 0.44), 35 0.66, 38-40 0.81-0.98,
+#   92 0.99, 94 0.75, 95 0.71, 99 0.71, 100 0.93; rounds 41-91 all 1.0 or
+#   more (60 2.40, 80 1.22). The last step is bought about round 96.
+#
+# Status: UNTESTED, never played. Untested guide build: base_success 0.5,
+# like the Beginner guide builds before their first games (under the 0.80
+# CHIMPS bar: it plays when the NEXT file names it with "!force").
+# tests/test_chutes_chimps_offline.py.
+id: chutes_chimps
+map: Chutes
+hero: obyn
+starter: none         # the guide's own opening (dart + sniper at round 6) is the opener: no extra dart
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys (Executor.plan_first)
+modes: [chimps]
+planner:
+  towers: {dart: [0, 0, 2], sniper: [5, 2, 2], druid: [1, 3, 0], buccaneer: [5, 2, 0], village: [2, 3, 0], wizard: [1, 2, 0], boomerang: [5, 0, 2]}
+  revised: "2026-12-06T14:00"   # new build
+  maps: [Chutes]
+  # an untested guide build: the map builds' lowest rate, as the Beginner CHIMPS
+  # guide builds had before their first games (tools/pin_spots.UNTESTED_SUCCESS)
+  base_success: {chimps: 0.5}
+plan:
+  - {do: place, id: x1, kind: dart, role: dps, at: [0.43, 0.572]}                       # R6 the guide's dart, at the X: both lanes
+  - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.687, 0.146]}    # R6 the guide's sniper on Strong, top right
+  - {do: place, id: s2, kind: sniper, role: dps, target: strong, at: [0.644, 0.129]}    # R8 the guide's second sniper on Strong
+  - {do: place, id: d1, kind: druid, role: dps, at: [0.43, 0.76]}                       # R11 the guide's druid, below the X
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.409, 0.521]}                    # R14 Obyn, above the X
+  - {do: upgrade, id: x1, to: 0-0-2}                                                    # R15 the guide's dart 0-0-2
+  - {do: place, id: b1, kind: buccaneer, role: dps, at: [0.516, 0.453]}                 # R16 the right-hand pool: the one water cell that reaches both lanes
+  - {do: upgrade, id: b1, to: 2-0-0}                                                    # R19 Double Shot
+  - {do: upgrade, id: b1, to: 2-2-0}                                                    # R23 Hot Shot: round 28's leads
+  - {do: place, id: v1, kind: village, role: support, near: [b1], at: [0.462, 0.317]}   # R28 by the boat
+  - {do: upgrade, id: v1, to: 0-2-0}                                                    # R33 Radar Scanner: camo for the boat and the dart
+  - {do: upgrade, id: d1, to: 1-3-0}                                                    # R35 Druid of the Jungle, Hard Thorns: rounds 36-37
+  - {do: place, id: w1, kind: wizard, role: dps, at: [0.206, 0.181]}                    # R37 top left, by the entrance
+  - {do: upgrade, id: w1, to: 1-2-0}                                                    # Fireball, Guided Magic: round 40's MOAB
+  - {do: upgrade, id: b1, to: 3-2-0}                                                    # Destroyer
+  - {do: upgrade, id: v1, to: 2-2-0}                                                    # Jungle Drums
+  - {do: upgrade, id: b1, to: 4-2-0}                                                    # Aircraft Carrier
+  - {do: upgrade, id: s1, to: 0-2-2}                                                    # Shrapnel, Semi-Automatic
+  - {do: upgrade, id: s2, to: 3-2-0}                                                    # Deadly Precision
+  - {do: upgrade, id: b1, to: 5-2-0}                                                    # Carrier Flagship
+  - {do: upgrade, id: s2, to: 4-2-0}                                                    # Maim MOAB
+  - {do: upgrade, id: s2, to: 5-2-0}                                                    # Cripple MOAB: the BAD
+  - {do: upgrade, id: v1, to: 2-3-0}                                                    # MIB: camo DDTs for every tower by the village
+  - {do: place, id: r1, kind: boomerang, role: dps, at: [0.655, 0.436]}                 # right of the pool, both lanes
+  - {do: upgrade, id: r1, to: 5-0-2}                                                    # Glaive Lord: rounds 96-100
+answers:
+  camo: [{do: upgrade, id: v1, to: 0-2-0}]
+  lead: [{do: upgrade, id: b1, to: 2-2-0}]
+  ceramic: [{do: upgrade, id: b1, to: 3-2-0}]
+  moab: [{do: upgrade, id: w1, to: 1-2-0}, {do: upgrade, id: b1, to: 3-2-0}]
+  camo_ceramic: [{do: upgrade, id: v1, to: 0-2-0}]
+  camo_lead: [{do: upgrade, id: v1, to: 0-2-0}]
+  bfb: [{do: upgrade, id: b1, to: 4-2-0}]
+  rush: [{do: upgrade, id: d1, to: 1-3-0}]
+  zomg: [{do: upgrade, id: b1, to: 5-2-0}]
+  ddt: [{do: upgrade, id: v1, to: 2-3-0}]
+  bad: [{do: upgrade, id: s2, to: 5-2-0}]

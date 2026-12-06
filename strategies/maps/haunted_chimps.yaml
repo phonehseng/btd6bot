@@ -166,7 +166,40 @@
 # 1.31, 93 0.71 -> 1.26, 94 0.97 -> 1.13, 95 0.40 -> 0.83, 96 0.84 -> 1.08,
 # 97 1.33 -> 1.41, 98 0.73 -> 0.85, 99 0.86 -> 0.71, 100 0.61 -> 1.03.
 # Rounds 95, 98 and 99 stay under 1.0, and Cripple MOAB now comes at round
-# 100 instead of 98 (tests/test_haunted_chimps_sticky_ninjas_offline.py).
+# 100 instead of 98 (that test was replaced on 2026-12-06, see below).
+#
+# Cripple MOAB first (2026-12-06, loss cases 20261205_022629 and
+# 20261113_110409, both round 94 on the board of "Two Sticky Bomb ninjas":
+# 25 BFBs and 6 ZOMGs, rated 1.10 live, blimp check 0.15x; the life went
+# eight seconds after Play, $4,680 in hand). The plan saved rounds 83-91
+# ($26k idle) for the Eliminator's last tier ($28,080) and then bought the
+# second ninja. The recording (round 94) shows the BFBs popped as they come
+# in and their MOABs and ceramics running up the stairs and out.
+#   What the eight lost games of this map say, board by board (journals in
+# the cases): the two boards with the guide's Bloon Solver and an Arcane
+# Spike wizard (2026-11-12) lost round 93; the four with the Eliminator and
+# the ninjas instead lost rounds 91, 92, 94 and 94; the one board that got
+# past round 95 (case 20261113_011030: the Bloon Solver never bought, an
+# Arcane Spike wizard by round 82 and Cripple MOAB by round 92) held 93, 94
+# and 95 and lost 96 with $45 left. The damage model rated all of these
+# rounds 0.9-1.3 and the blimp check 0.1-0.5x: neither tells the boards
+# apart here (backlog 112), so the order follows the games.
+#   * Cripple MOAB ($34,560) straight after Maim MOAB, by about round 88,
+#     then the wizard to Arcane Spike by round 93, at (0.265, 0.658) in the
+#     village's range: the 96-round game's cell (0.238, 0.607) reaches 28
+#     track cells, under the executor's floor of 74 (backlog 114 (a)), so
+#     live it would be passed over; this one reaches 259 and rates the
+#     same; the Eliminator after them (round 99). One Sticky
+#     Bomb ninja is a fill step (bought only with cash to spare), the second
+#     is dropped: with both the plan cost more than round 100 pays.
+#   Margins (replay_plan, live sight, status effects on) / blimp check
+#   (simulate_threats), before -> after: 87 1.68/0.18 -> 1.27/0.13, 88
+#   1.56/0.22 -> 1.35/0.63, 91 1.72/0.21 -> 1.59/0.54, 92 1.31/0.40 ->
+#   1.15/0.40, 93 1.26/0.46 -> 1.46/0.52, 94 1.13/0.15 -> 1.03/0.21, 95
+#   0.83/0.80 -> 0.82/0.51, 96 1.08/0.19 -> 1.01/0.20, 98 0.85/0.12 ->
+#   0.73/0.13, 99 0.71/0.35 -> 0.87/0.48, 100 1.02/0.17 -> 0.61/0.44.
+#   UNPROVEN beyond round 95: rounds 96-100 need more than any board here
+#   has had (tests/test_haunted_chimps_cripple_first_offline.py).
 #
 # Status: UNTESTED, never played. Untested guide build: base_success 0.5,
 # like the Beginner guide builds before their first games (under the 0.80
@@ -179,8 +212,8 @@ starter: none         # the guide's own opening is the opener: no extra dart (20
 plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys (Executor.plan_first)
 modes: [chimps]
 planner:
-  towers: {dart: [0, 0, 3], sub: [2, 0, 4], buccaneer: [5, 2, 0], village: [4, 2, 0], mermonkey: [4, 2, 0], alchemist: [4, 0, 1], bomb: [0, 5, 0], ninja: [2, 0, 4], sniper: [5, 1, 0], boomerang: [3, 0, 2]}
-  revised: "2026-11-13T06:50"   # two Sticky Bomb ninjas instead of the wizard (see "Two Sticky Bomb ninjas")
+  towers: {dart: [0, 0, 3], sub: [2, 0, 4], buccaneer: [5, 2, 0], village: [4, 2, 0], mermonkey: [4, 2, 0], alchemist: [4, 0, 1], bomb: [0, 5, 0], ninja: [2, 0, 4], sniper: [5, 1, 0], boomerang: [3, 0, 2], wizard: [4, 2, 0]}
+  revised: "2026-12-06T12:00"   # Cripple MOAB and the wizard before the Eliminator (see "Cripple MOAB first")
   maps: [Haunted]
   # an untested guide build: the map builds' lowest rate, as the Beginner CHIMPS
   # guide builds had before their first games (tools/pin_spots.UNTESTED_SUCCESS)
@@ -216,14 +249,20 @@ plan:
   - {do: place, id: a1, kind: alchemist, role: support, near: [s1, v1], at: [0.27, 0.521]}  # by the sniper and the village (was 0.558, 0.589: in reach of no tower)
   - {do: upgrade, id: a1, to: 4-0-1}                                            # Stronger Stimulant
   - {do: upgrade, id: s1, to: 4-1-0}                                            # Night Vision, Maim MOAB
-  - {do: place, id: n1, kind: ninja, role: dps, at: [0.612, 0.709]}               # added: Sticky Bomb by the right-hand exit, before the bomb (rounds 84-96)
-  - {do: upgrade, id: n1, to: 2-0-4}                                              # Sticky Bomb
-  - {do: place, id: e1, kind: bomb, role: dps, at: [0.558, 0.598]}                # added: the round 90-100 blimp answer, by the right-hand exit's branch (see "The Eliminator on the right-hand branch")
+  # Cripple MOAB and the Arcane Spike wizard straight after Maim (case 20261205_022629, see "Cripple
+  # MOAB first"): the board that held rounds 93-95 live (journal of case 20261113_011030) had both by
+  # round 92; every board with the Eliminator and the ninjas instead lost rounds 91-94.
+  - {do: upgrade, id: s1, to: 5-1-0}                                            # Cripple MOAB, about round 88
+  - {do: place, id: w1, kind: wizard, role: dps, at: [0.265, 0.658]}              # in the Radar and the Drums, beside the 96-round game's cell (see "Cripple MOAB first")
+  - {do: upgrade, id: w1, to: 4-2-0}                                              # Arcane Spike
+  - {do: place, id: e1, kind: bomb, role: dps, at: [0.558, 0.598]}                # the rounds 96-100 blimp answer, by the right-hand exit's branch (see "The Eliminator on the right-hand branch")
   - {do: upgrade, id: e1, to: 0-4-0}                                              # MOAB Assassin
-  - {do: upgrade, id: e1, to: 0-5-0}                                              # MOAB Eliminator (round 88)
-  - {do: place, id: n2, kind: ninja, role: dps, at: [0.174, 0.692]}               # added: the second Sticky Bomb, by the left-hand exit, in the Radar; spends the rounds that saved for Cripple MOAB
-  - {do: upgrade, id: n2, to: 2-0-4}                                              # Sticky Bomb
-  - {do: upgrade, id: s1, to: 5-1-0}                                            # added: Cripple MOAB, round 100's BAD
+  - {do: upgrade, id: e1, to: 0-5-0}                                              # MOAB Eliminator
+fill:
+  # the Sticky Bomb ninja by the right-hand exit, if the cash comes: in the plan it took the cost past
+  # what a CHIMPS game pays by round 100 (test_chimps_intermediate_guides_offline)
+  - {do: place, id: n1, kind: ninja, role: dps, at: [0.612, 0.709]}
+  - {do: upgrade, id: n1, to: 2-0-4}                                              # Sticky Bomb
 answers:
   lead: [{do: upgrade, id: b1, to: 2-2-0}]
   camo: [{do: upgrade, id: x1, to: 0-0-3}]

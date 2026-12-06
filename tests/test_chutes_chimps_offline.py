@@ -1,0 +1,112 @@
+"""Chutes CHIMPS: the written guide's opening, a Flagship that reaches both lanes.
+
+Why
+---
+Chutes had no CHIMPS build (2026-12-06). Its rounds take turns on two short
+lanes that cross in an X (an AlternateRoundSplitter), so an opening beside
+one lane loses the first round sent down the other - Water Park and Luminous
+Cove CHIMPS lost rounds 6 and 8 that way on 2026-11-12. The build
+(strategies/maps/chutes_chimps.yaml) opens with the written guide's dart and
+two snipers (https://www.youtube.com/watch?v=xIq0cgJh4nk) and then grows a
+boat on the one water cell that sees both lanes into a Carrier Flagship: the
+guide's druid army replays at 87 of rounds 6-100 under 1.0.
+
+What is tested
+--------------
+  * the opening meets tools/opening_rule as the guide's own;
+  * every damage tower bought by round 10 sees MIN_UNITS of route on each
+    lane, and the boat's cell reaches both lanes;
+  * the replay (live sight, status effects on) has no more than MAX_WEAK
+    rounds of 6-100 under 1.0, rounds 41-91 none, and the MOAB and camo
+    rounds the build was sized for keep their floors.
+
+Run: python tests/test_chutes_chimps_offline.py (no game).
+"""
+import logging
+import sys
+from functools import lru_cache
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tools"))
+
+import opening_rule as OR  # noqa: E402
+import optimize_builds as O  # noqa: E402
+import pin_spots  # noqa: E402
+from btd6bot import dps_model as D  # noqa: E402
+
+logging.getLogger().setLevel(logging.ERROR)
+
+BUILD = ROOT / "strategies" / "maps" / "chutes_chimps.yaml"
+MIN_UNITS = pin_spots.MIN_LANE_UNITS   # route units in sight and range on a lane
+MAX_WEAK = 24        # rounds 6-100 under 1.0 on 2026-12-06 (the guide's druid army: 87)
+FLOORS = {33: 1.2, 36: 1.0, 37: 1.0, 40: 0.75, 60: 1.5, 80: 1.0, 98: 1.0}
+
+
+@lru_cache(maxsize=None)
+def build():
+    return yaml.safe_load(BUILD.read_text(encoding="utf-8"))
+
+
+@lru_cache(maxsize=None)
+def margins():
+    """{round: the worse lane's margin} of the replay, status effects on (as CHIMPS rates live)."""
+    saved, D.STATUS_RATING = D.STATUS_RATING, True
+    try:
+        lanes = O.lane_margins(build(), range(6, 101))
+    finally:
+        D.STATUS_RATING = saved
+    return {r: min(m[r] for m in lanes.values()) for r in range(6, 101)}
+
+
+@lru_cache(maxsize=None)
+def pinner():
+    return pin_spots.Pinner("Chutes", "chimps", build().get("hero"))
+
+
+def test_the_opening_is_the_guides():
+    src, why = OR.opening_source(build())
+    assert src == "guide", why
+
+
+def test_the_opening_and_the_boat_reach_both_lanes():
+    d, p = build(), pinner()
+    bought = pin_spots.buy_rounds(d["plan"], "chimps", d.get("hero"))
+    lanes = tuple(range(len(p.setup.track.scenarios)))
+    assert len(lanes) == 2, lanes
+    for i, st in enumerate(d["plan"]):
+        if st.get("do") != "place" or st["kind"] in ("hero",) + tuple(pin_spots.S.Executor.BUFFERS):
+            continue
+        if bought[i] > 10 and st["id"] != "b1":
+            continue
+        if O.needs_no_reach(st["kind"]):
+            continue        # a sniper fires map-wide
+        cover = p.lane_cover(st["kind"], p.model.frac_to_cell(*st["at"]), None, lanes)
+        assert all(u >= MIN_UNITS for u in cover), (st["id"], cover)
+
+
+def test_the_replay_has_few_weak_rounds():
+    m = margins()
+    weak = {r: round(v, 2) for r, v in m.items() if v < 1.0}
+    assert len(weak) <= MAX_WEAK, weak
+    assert not [r for r in weak if 41 <= r <= 91], weak
+    low = {r: round(m[r], 2) for r, f in FLOORS.items() if m[r] < f}
+    assert not low, low
+
+
+if __name__ == "__main__":
+    import inspect
+    fails = 0
+    for fname, fn in list(globals().items()):
+        if fname.startswith("test_") and inspect.isfunction(fn):
+            try:
+                fn()
+                print("ok  ", fname)
+            except Exception as e:  # noqa: BLE001 - report every failure, then fail the run
+                fails += 1
+                print("FAIL", fname, repr(e)[:1500])
+    print("all passed" if not fails else f"{fails} failed")
+    sys.exit(1 if fails else 0)

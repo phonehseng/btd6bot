@@ -2546,7 +2546,7 @@
      "tier": 4,
      "id": "Glue Strike",
      "name": "Glue Strike",
-     "cost": 4500,
+     "cost": 6000,
      "xp": 8500,
      "model": "GlueGunner-040",
      "range": 58.0,
@@ -4053,7 +4053,7 @@
      "gives_damage_type": false,
      "abilities": [
       {
-       "name": "First Strike Capability",
+       "name": "Preemp First Strike Capability",
        "cooldown": 45.0
       }
      ],
@@ -4256,7 +4256,7 @@
      "tier": 2,
      "id": "Buccaneer-Double Shot",
      "name": "Double Shot",
-     "cost": 425,
+     "cost": 325,
      "xp": 700,
      "model": "MonkeyBuccaneer-200",
      "range": 60.0,
@@ -4283,7 +4283,7 @@
      "tier": 3,
      "id": "Buccaneer-Destroyer",
      "name": "Destroyer",
-     "cost": 3350,
+     "cost": 3450,
      "xp": 3000,
      "model": "MonkeyBuccaneer-300",
      "range": 60.0,
@@ -6532,7 +6532,7 @@
      "tier": 5,
      "id": "M.A.D",
      "name": "M.A.D",
-     "cost": 65000,
+     "cost": 55000,
      "xp": 60000,
      "model": "DartlingGunner-050",
      "range": 20.0,
@@ -7105,7 +7105,7 @@
      "tier": 3,
      "id": "Shimmer",
      "name": "Shimmer",
-     "cost": 1500,
+     "cost": 1300,
      "xp": 2200,
      "model": "WizardMonkey-003",
      "range": 60.0,
@@ -7134,7 +7134,7 @@
      "tier": 4,
      "id": "Necromancer: Unpopped Army",
      "name": "Necromancer: Unpopped Army",
-     "cost": 2800,
+     "cost": 3000,
      "xp": 10000,
      "model": "WizardMonkey-004",
      "range": 60.0,
@@ -10223,12 +10223,19 @@
       "not White/Purple",
       "sharp"
      ],
-     "damage_bonus": {},
+     "damage_bonus": {
+      "Moabs": {
+       "add": 6.0,
+       "mult": 1.0
+      }
+     },
      "decamo": false,
      "gives_camo": false,
      "gives_damage_type": false,
      "abilities": [],
-     "gains": []
+     "gains": [
+      "moab_bonus"
+     ]
     }
    ]
   ]
@@ -10883,7 +10890,7 @@
      "tier": 4,
      "id": "Spike Storm",
      "name": "Spike Storm",
-     "cost": 7000,
+     "cost": 8000,
      "xp": 11000,
      "model": "SpikeFactory-040",
      "range": 34.0,
@@ -10920,7 +10927,7 @@
      "tier": 5,
      "id": "Carpet of Spikes",
      "name": "Carpet of Spikes",
-     "cost": 41000,
+     "cost": 45000,
      "xp": 35000,
      "model": "SpikeFactory-050",
      "range": 50.0,
@@ -12470,6 +12477,529 @@
       },
       "Moabs": {
        "add": 80.0,
+       "mult": 1.0
+      }
+     },
+     "decamo": false,
+     "gives_camo": false,
+     "gives_damage_type": false,
+     "abilities": [],
+     "gains": [
+      "lead",
+      "frozen"
+     ]
+    }
+   ]
+  ]
+ },
+ "bloonscrapper": {
+  "game_id": "Bloonscrapper",
+  "paths": [
+   [
+    {
+     "tier": 1,
+     "id": "Suckier",
+     "name": "Suckier",
+     "cost": 350,
+     "xp": 200,
+     "model": "Bloonscrapper-100",
+     "range": 36.0,
+     "camo": false,
+     "hits_camo": false,
+     "pops": {
+      "lead": false,
+      "black": true,
+      "white": true,
+      "purple": true,
+      "frozen": false
+     },
+     "damage_types": [
+      "sharp"
+     ],
+     "damage_bonus": {
+      "Moabs": {
+       "add": 0.0,
+       "mult": 1.0
+      }
+     },
+     "decamo": false,
+     "gives_camo": false,
+     "gives_damage_type": false,
+     "abilities": [],
+     "gains": []
+    },
+    {
+     "tier": 2,
+     "id": "Heavy Duty Suction",
+     "name": "Heavy Duty Suction",
+     "cost": 450,
+     "xp": 700,
+     "model": "Bloonscrapper-200",
+     "range": 36.0,
+     "camo": false,
+     "hits_camo": false,
+     "pops": {
+      "lead": false,
+      "black": true,
+      "white": true,
+      "purple": true,
+      "frozen": false
+     },
+     "damage_types": [
+      "sharp"
+     ],
+     "damage_bonus": {
+      "Moabs": {
+       "add": 0.0,
+       "mult": 1.0
+      }
+     },
+     "decamo": false,
+     "gives_camo": false,
+     "gives_damage_type": false,
+     "abilities": [],
+     "gains": []
+    },
+    {
+     "tier": 3,
+     "id": "Xenofitted Bloonchipper",
+     "name": "Xenofitted Bloonchipper",
+     "cost": 2500,
+     "xp": 3000,
+     "model": "Bloonscrapper-300",
+     "range": 36.0,
+     "camo": false,
+     "hits_camo": false,
+     "pops": {
+      "lead": false,
+      "black": true,
+      "white": true,
+      "purple": true,
+      "frozen": false
+     },
+     "damage_types": [
+      "sharp"
+     ],
+     "damage_bonus": {
+      "Moabs": {
+       "add": 4.0,
+       "mult": 1.0
+      }
+     },
+     "decamo": false,
+     "gives_camo": false,
+     "gives_damage_type": false,
+     "abilities": [],
+     "gains": []
+    },
+    {
+     "tier": 4,
+     "id": "Super Warp Funnel",
+     "name": "Super Warp Funnel",
+     "cost": 9500,
+     "xp": 15000,
+     "model": "Bloonscrapper-400",
+     "range": 36.0,
+     "camo": false,
+     "hits_camo": false,
+     "pops": {
+      "lead": false,
+      "black": true,
+      "white": true,
+      "purple": true,
+      "frozen": false
+     },
+     "damage_types": [
+      "sharp"
+     ],
+     "damage_bonus": {
+      "Moabs": {
+       "add": 3.0,
+       "mult": 1.0
+      }
+     },
+     "decamo": false,
+     "gives_camo": false,
+     "gives_damage_type": false,
+     "abilities": [],
+     "gains": []
+    },
+    {
+     "tier": 5,
+     "id": "Omni-scrapper",
+     "name": "Omni-Scrapper",
+     "cost": 43210,
+     "xp": 35000,
+     "model": "Bloonscrapper-500",
+     "range": 36.0,
+     "camo": false,
+     "hits_camo": false,
+     "pops": {
+      "lead": false,
+      "black": true,
+      "white": true,
+      "purple": true,
+      "frozen": false
+     },
+     "damage_types": [
+      "sharp"
+     ],
+     "damage_bonus": {
+      "Moabs": {
+       "add": 45.0,
+       "mult": 1.0
+      }
+     },
+     "decamo": false,
+     "gives_camo": false,
+     "gives_damage_type": false,
+     "abilities": [],
+     "gains": []
+    }
+   ],
+   [
+    {
+     "tier": 1,
+     "id": "Wider Maw",
+     "name": "Wider Maw",
+     "cost": 200,
+     "xp": 175,
+     "model": "Bloonscrapper-010",
+     "range": 36.0,
+     "camo": false,
+     "hits_camo": false,
+     "pops": {
+      "lead": false,
+      "black": true,
+      "white": true,
+      "purple": true,
+      "frozen": false
+     },
+     "damage_types": [
+      "sharp"
+     ],
+     "damage_bonus": {
+      "Moabs": {
+       "add": 0.0,
+       "mult": 1.0
+      }
+     },
+     "decamo": false,
+     "gives_camo": false,
+     "gives_damage_type": false,
+     "abilities": [],
+     "gains": []
+    },
+    {
+     "tier": 2,
+     "id": "Metal Muncher",
+     "name": "Metal Muncher",
+     "cost": 500,
+     "xp": 500,
+     "model": "Bloonscrapper-020",
+     "range": 36.0,
+     "camo": false,
+     "hits_camo": false,
+     "pops": {
+      "lead": true,
+      "black": true,
+      "white": true,
+      "purple": true,
+      "frozen": true
+     },
+     "damage_types": [
+      "normal"
+     ],
+     "damage_bonus": {
+      "Moabs": {
+       "add": 0.0,
+       "mult": 1.0
+      }
+     },
+     "decamo": false,
+     "gives_camo": false,
+     "gives_damage_type": false,
+     "abilities": [],
+     "gains": [
+      "lead",
+      "frozen"
+     ]
+    },
+    {
+     "tier": 3,
+     "id": "Scrap Chomper",
+     "name": "Scrap Chomper",
+     "cost": 1200,
+     "xp": 2750,
+     "model": "Bloonscrapper-030",
+     "range": 36.0,
+     "camo": true,
+     "hits_camo": true,
+     "pops": {
+      "lead": true,
+      "black": true,
+      "white": true,
+      "purple": true,
+      "frozen": true
+     },
+     "damage_types": [
+      "normal"
+     ],
+     "damage_bonus": {
+      "Moabs": {
+       "add": 0.0,
+       "mult": 1.0
+      }
+     },
+     "decamo": false,
+     "gives_camo": false,
+     "gives_damage_type": false,
+     "abilities": [],
+     "gains": [
+      "camo",
+      "hits_camo"
+     ]
+    },
+    {
+     "tier": 4,
+     "id": "Scrap Belcher",
+     "name": "Scrap Belcher",
+     "cost": 7200,
+     "xp": 9500,
+     "model": "Bloonscrapper-040",
+     "range": 36.0,
+     "camo": true,
+     "hits_camo": true,
+     "pops": {
+      "lead": true,
+      "black": true,
+      "white": true,
+      "purple": true,
+      "frozen": true
+     },
+     "damage_types": [
+      "normal"
+     ],
+     "damage_bonus": {
+      "Moabs": {
+       "add": 0.0,
+       "mult": 1.0
+      }
+     },
+     "decamo": false,
+     "gives_camo": false,
+     "gives_damage_type": false,
+     "abilities": [
+      {
+       "name": "ScrapProjectile",
+       "cooldown": 75.0
+      },
+      {
+       "name": "ScrapCash",
+       "cooldown": 75.0
+      }
+     ],
+     "gains": []
+    },
+    {
+     "tier": 5,
+     "id": "Molten Maw",
+     "name": "Molten Maw",
+     "cost": 50000,
+     "xp": 32000,
+     "model": "Bloonscrapper-050",
+     "range": 36.0,
+     "camo": true,
+     "hits_camo": true,
+     "pops": {
+      "lead": true,
+      "black": true,
+      "white": true,
+      "purple": true,
+      "frozen": true
+     },
+     "damage_types": [
+      "normal"
+     ],
+     "damage_bonus": {
+      "Ceramic": {
+       "add": 8.0,
+       "mult": 1.0
+      },
+      "Moabs": {
+       "add": 0.0,
+       "mult": 1.0
+      }
+     },
+     "decamo": false,
+     "gives_camo": false,
+     "gives_damage_type": false,
+     "abilities": [
+      {
+       "name": "ScrapT5Projectile",
+       "cooldown": 75.0
+      },
+      {
+       "name": "ScrapT5Cash",
+       "cooldown": 75.0
+      }
+     ],
+     "gains": []
+    }
+   ],
+   [
+    {
+     "tier": 1,
+     "id": "Long Range Suck",
+     "name": "Long Range Suck",
+     "cost": 150,
+     "xp": 175,
+     "model": "Bloonscrapper-001",
+     "range": 45.0,
+     "camo": false,
+     "hits_camo": false,
+     "pops": {
+      "lead": false,
+      "black": true,
+      "white": true,
+      "purple": true,
+      "frozen": false
+     },
+     "damage_types": [
+      "sharp"
+     ],
+     "damage_bonus": {
+      "Moabs": {
+       "add": 0.0,
+       "mult": 1.0
+      }
+     },
+     "decamo": false,
+     "gives_camo": false,
+     "gives_damage_type": false,
+     "abilities": [],
+     "gains": []
+    },
+    {
+     "tier": 2,
+     "id": "Larger Capacity",
+     "name": "Larger Capacity",
+     "cost": 650,
+     "xp": 500,
+     "model": "Bloonscrapper-002",
+     "range": 45.0,
+     "camo": false,
+     "hits_camo": false,
+     "pops": {
+      "lead": false,
+      "black": true,
+      "white": true,
+      "purple": true,
+      "frozen": false
+     },
+     "damage_types": [
+      "sharp"
+     ],
+     "damage_bonus": {
+      "Moabs": {
+       "add": 0.0,
+       "mult": 1.0
+      }
+     },
+     "decamo": false,
+     "gives_camo": false,
+     "gives_damage_type": false,
+     "abilities": [],
+     "gains": []
+    },
+    {
+     "tier": 3,
+     "id": "All-Terrain Vac",
+     "name": "All-Terrain Vac",
+     "cost": 1100,
+     "xp": 2750,
+     "model": "Bloonscrapper-003",
+     "range": 60.0,
+     "camo": false,
+     "hits_camo": false,
+     "pops": {
+      "lead": false,
+      "black": true,
+      "white": true,
+      "purple": true,
+      "frozen": false
+     },
+     "damage_types": [
+      "sharp"
+     ],
+     "damage_bonus": {
+      "Moabs": {
+       "add": 0.0,
+       "mult": 1.0
+      }
+     },
+     "decamo": false,
+     "gives_camo": false,
+     "gives_damage_type": false,
+     "abilities": [],
+     "gains": []
+    },
+    {
+     "tier": 4,
+     "id": "Red-Activated Grind Engine",
+     "name": "Red-Activated Grind Engine",
+     "cost": 3000,
+     "xp": 13500,
+     "model": "Bloonscrapper-004",
+     "range": 60.0,
+     "camo": false,
+     "hits_camo": false,
+     "pops": {
+      "lead": false,
+      "black": true,
+      "white": true,
+      "purple": true,
+      "frozen": false
+     },
+     "damage_types": [
+      "sharp"
+     ],
+     "damage_bonus": {
+      "Moabs": {
+       "add": 4.0,
+       "mult": 1.0
+      }
+     },
+     "decamo": false,
+     "gives_camo": false,
+     "gives_damage_type": false,
+     "abilities": [],
+     "gains": []
+    },
+    {
+     "tier": 5,
+     "id": "Roving Instrument Of Termination",
+     "name": "Roving Instrument Of Termination",
+     "cost": 48000,
+     "xp": 31000,
+     "model": "Bloonscrapper-005",
+     "range": 60.0,
+     "camo": false,
+     "hits_camo": false,
+     "pops": {
+      "lead": true,
+      "black": true,
+      "white": true,
+      "purple": true,
+      "frozen": true
+     },
+     "damage_types": [
+      "normal",
+      "sharp"
+     ],
+     "damage_bonus": {
+      "Moabs": {
+       "add": 4.0,
        "mult": 1.0
       }
      },

@@ -1,0 +1,187 @@
+# Castle Revenge, impoppable: the opening of a game that reached round 98, then four Spectres and Cripple MOAB.
+#
+# Losses after the 2026-12-04 update (chimps_ninja_sun, one life): cases
+# 20261205_100704 (r96), 20261205_124347 (r98), 20261205_150508 (r40),
+# 20261205_173218 (r75), 20261205_195713 (r93), 20261205_224853 (r95),
+# 20261206_025714 (r98). The late ones died to the blimp rounds (r93 10
+# fortified BFBs + 6 camo DDTs, r95 50 fortified MOABs + 30 camo DDTs, r96,
+# r98 30 fortified BFBs + 8 ZOMGs, blimp check 0.21-0.75x) with $273k-359k
+# spread over 35-39 towers (three bare $3,000 super monkeys, 8-12 snipers and
+# darts at tier 0-3); r40 and r75 died to one MOAB and BFBs after the cash went
+# to a $24,000 Sun Avatar step the plan waited on (idle with $22,328, r74).
+#
+# Build (tools/impoppable_builds.py): rounds 6-65 are the purchases of case
+# 20261206_025714 in its own order, each tower on the very spot that game
+# placed it (the game accepted every one; that board held rounds 6-97), minus
+# its three bare blimp-check super monkeys and the two ninjas the bot placed as
+# n2 at 0.398,0.726 and 0.147,0.734 and renamed after they popped nothing in
+# 10-12 rounds (game.log 02:01:57, 02:05:33; the plan's n2 is the third one). From round 66 the money goes to one
+# coherent late game, chosen by rating carries on that game's round-88 board
+# (ace 2-0-4 and sniper 5-2-0 lift rounds 92-100 most per dollar; ace 2-0-5
+# alone lifts round 98 0.28 -> 1.81 but costs $142,560 and comes too late):
+# ff1 Spectre (2-0-4) beside the two MIB villages (village1, v2: camo and
+# every damage type), sniper4 Maim MOAB, ff2 Spectre, sniper4 Cripple MOAB,
+# ff3/ff4 Spectres, ff1 Flying Fortress last. Pins from tools/pin_spots.Pinner
+# with the opening's towers placed (legal, never refused in the live map file).
+# The engine switch (RegenRemovable) is not bought: the bot does not use paid
+# map switches and the model rates the route without it.
+#
+# Replayed as the executor buys (Double Cash, live sight, status effects on;
+# tools/impoppable_builds.py rate), case 20261206_025714's own game -> this build:
+#   r83 0.71 -> 1.53, r88 0.68 -> 1.94, r92 0.78 -> 1.94, r94 0.74 -> 1.59,
+#   r95 0.53 -> 1.45, r96 0.61 -> 1.66, r98 0.46 -> 1.27, r99 0.82 -> 1.46,
+#   r100 0.64 -> 1.48; every round 61-100 at 1.23 or more (r60 0.98 in both).
+# With status effects off the opening rates 0.06-1.0 in many of rounds 6-54 (0.06 at
+# rounds 6-8 and 33), as the model rated that game's own board, which held them.
+# The late margins are relative evidence only: on 85 Impoppable journals the
+# model separates held late rounds from lost ones poorly (AUC ~0.64); the X
+# Factor win rated 0.28-1.16 at rounds 90-100, the Encrypted win 0.86-2.89.
+# This build replays above the Encrypted win's profile from round 92 on.
+# UNTESTED in a live game; base_success is the map builds' lowest (0.5).
+id: castlerevenge_impoppable
+map: Castle Revenge
+hero: obyn
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
+modes: [impoppable]
+planner:
+  towers: {ninja: [4, 0, 4], sniper: [5, 2, 4], dart: [3, 2, 4], alchemist: [3, 2, 0], village: [2, 3, 2], super: [2, 0, 2], ace: [2, 0, 5]}
+  base_success: {impoppable: 0.5}
+  maps: [Castle Revenge]
+optimizer:
+  scenario: {income_multiplier: 2.0}   # Double Cash (tools/impoppable_builds.SCENARIO)
+plan:
+  - {do: place, id: n1, kind: ninja, role: dps, at: [0.607, 0.283]}
+  - {do: upgrade, id: n1, to: 0-0-1}
+  - {do: upgrade, id: n1, to: 1-0-1}
+  - {do: place, id: starter, kind: sniper, role: dps, at: [0.484, 0.479]}
+  - {do: place, id: bonus_dart, kind: dart, role: dps, at: [0.612, 0.743]}
+  - {do: place, id: hero, kind: hero, at: [0.607, 0.683]}
+  - {do: upgrade, id: n1, to: 2-0-1}
+  - {do: upgrade, id: n1, to: 2-0-2}
+  - {do: place, id: a1, kind: alchemist, role: dps, at: [0.607, 0.445]}
+  - {do: upgrade, id: a1, to: 1-0-0}
+  - {do: upgrade, id: a1, to: 2-0-0}
+  - {do: upgrade, id: n1, to: 3-0-2}
+  - {do: upgrade, id: a1, to: 2-1-0}
+  - {do: place, id: ninja2, kind: ninja, role: dps, at: [0.163, 0.334]}
+  - {do: upgrade, id: ninja2, to: 0-0-1}
+  - {do: upgrade, id: ninja2, to: 0-0-2}
+  - {do: upgrade, id: ninja2, to: 1-0-2}
+  - {do: place, id: sniper1, kind: sniper, role: dps, at: [0.302, 0.504]}
+  - {do: upgrade, id: sniper1, to: 1-0-0}
+  - {do: upgrade, id: starter, to: 1-0-0}
+  - {do: place, id: sniper3, kind: sniper, role: dps, at: [0.291, 0.453]}
+  - {do: upgrade, id: starter, to: 1-0-1}
+  - {do: upgrade, id: starter, to: 1-0-2}
+  - {do: place, id: n2, kind: ninja, role: dps, at: [0.382, 0.266]}
+  - {do: upgrade, id: n2, to: 0-0-1}
+  - {do: upgrade, id: n2, to: 1-0-1}
+  - {do: upgrade, id: n2, to: 2-0-1}
+  - {do: upgrade, id: n2, to: 2-0-2}
+  - {do: place, id: sniper4, kind: sniper, role: dps, at: [0.265, 0.513]}
+  - {do: upgrade, id: sniper4, to: 1-0-0}
+  - {do: upgrade, id: ninja2, to: 2-0-2}
+  - {do: upgrade, id: sniper3, to: 0-0-1}
+  - {do: upgrade, id: sniper3, to: 1-0-1}
+  - {do: upgrade, id: sniper3, to: 1-0-2}
+  - {do: place, id: ninja4, kind: ninja, role: dps, at: [0.131, 0.683]}
+  - {do: upgrade, id: ninja4, to: 0-0-1}
+  - {do: upgrade, id: n2, to: 2-0-3}
+  - {do: place, id: ninja5, kind: ninja, role: dps, at: [0.11, 0.743]}
+  - {do: place, id: dart1, kind: dart, role: dps, at: [0.345, 0.734]}
+  - {do: place, id: alchemist1, kind: alchemist, role: dps, at: [0.382, 0.462]}
+  - {do: place, id: alchemist2, kind: alchemist, role: dps, at: [0.371, 0.53]}
+  - {do: upgrade, id: alchemist2, to: 1-0-0}
+  - {do: upgrade, id: alchemist2, to: 2-0-0}
+  - {do: place, id: dart2, kind: dart, role: dps, at: [0.446, 0.726]}
+  - {do: upgrade, id: sniper3, to: 2-0-2}
+  - {do: upgrade, id: a1, to: 2-2-0}
+  - {do: upgrade, id: starter, to: 1-0-3}
+  - {do: upgrade, id: bonus_dart, to: 1-0-0}
+  - {do: upgrade, id: bonus_dart, to: 1-1-0}
+  - {do: upgrade, id: bonus_dart, to: 1-2-0}
+  - {do: upgrade, id: bonus_dart, to: 2-2-0}
+  - {do: upgrade, id: bonus_dart, to: 3-2-0}
+  - {do: upgrade, id: sniper1, to: 1-0-1}
+  - {do: place, id: village1, kind: village, role: dps, at: [0.505, 0.411]}
+  - {do: upgrade, id: village1, to: 0-1-0}
+  - {do: upgrade, id: village1, to: 1-1-0}
+  - {do: upgrade, id: village1, to: 1-2-0}
+  - {do: upgrade, id: starter, to: 2-0-3}
+  - {do: upgrade, id: ninja2, to: 3-0-2}
+  - {do: upgrade, id: village1, to: 2-2-0}
+  - {do: upgrade, id: n2, to: 2-0-4}
+  - {do: upgrade, id: a1, to: 3-2-0}
+  - {do: place, id: v1, kind: village, role: dps, at: [0.575, 0.342]}
+  - {do: upgrade, id: v1, to: 1-0-0}
+  - {do: upgrade, id: v1, to: 1-0-1}
+  - {do: upgrade, id: v1, to: 1-0-2}
+  - {do: upgrade, id: v1, to: 2-0-2}
+  - {do: upgrade, id: n1, to: 4-0-2}
+  - {do: place, id: s1, kind: super, role: dps, at: [0.435, 0.3]}
+  - {do: upgrade, id: s1, to: 1-0-0}
+  - {do: upgrade, id: s1, to: 2-0-0}
+  - {do: upgrade, id: s1, to: 2-0-1}
+  - {do: upgrade, id: s1, to: 2-0-2}
+  - {do: place, id: v2, kind: village, role: dps, at: [0.35, 0.402]}
+  - {do: upgrade, id: v2, to: 0-1-0}
+  - {do: upgrade, id: dart1, to: 0-0-1}
+  - {do: upgrade, id: dart1, to: 0-1-1}
+  - {do: upgrade, id: dart1, to: 0-2-1}
+  - {do: upgrade, id: dart1, to: 0-2-2}
+  - {do: upgrade, id: dart1, to: 0-2-3}
+  - {do: upgrade, id: dart1, to: 0-2-4}
+  - {do: upgrade, id: village1, to: 2-3-0}
+  - {do: upgrade, id: sniper3, to: 2-0-3}
+  - {do: upgrade, id: v2, to: 1-1-0}
+  - {do: upgrade, id: v2, to: 2-1-0}
+  - {do: upgrade, id: v2, to: 2-2-0}
+  - {do: upgrade, id: starter, to: 2-0-4}
+  - {do: upgrade, id: dart2, to: 0-0-1}
+  - {do: upgrade, id: dart2, to: 1-0-1}
+  - {do: upgrade, id: dart2, to: 2-0-1}
+  - {do: upgrade, id: dart2, to: 2-0-2}
+  - {do: upgrade, id: dart2, to: 2-0-3}
+  - {do: upgrade, id: dart2, to: 2-0-4}
+  - {do: place, id: bl_ace, kind: ace, role: dps, at: [0.19, 0.632]}
+  - {do: upgrade, id: sniper1, to: 1-0-2}
+  - {do: upgrade, id: sniper1, to: 2-0-2}
+  - {do: upgrade, id: sniper1, to: 2-0-3}
+  - {do: upgrade, id: sniper4, to: 2-0-0}
+  - {do: upgrade, id: sniper4, to: 2-1-0}
+  - {do: upgrade, id: sniper4, to: 2-2-0}
+  - {do: upgrade, id: sniper4, to: 3-2-0}
+  - {do: place, id: ff1, kind: ace, role: dps, at: [0.441, 0.402]}
+  - {do: upgrade, id: ff1, to: 2-0-0}
+  - {do: upgrade, id: ff1, to: 2-0-3}
+  - {do: upgrade, id: ff1, to: 2-0-4}
+  - {do: upgrade, id: sniper4, to: 4-2-0}
+  - {do: place, id: ff2, kind: ace, role: dps, at: [0.43, 0.521]}
+  - {do: upgrade, id: ff2, to: 2-0-0}
+  - {do: upgrade, id: ff2, to: 2-0-3}
+  - {do: upgrade, id: ff2, to: 2-0-4}
+  - {do: upgrade, id: sniper4, to: 5-2-0}
+  - {do: place, id: ff3, kind: ace, role: dps, at: [0.259, 0.351]}
+  - {do: upgrade, id: ff3, to: 2-0-0}
+  - {do: upgrade, id: ff3, to: 2-0-3}
+  - {do: upgrade, id: ff3, to: 2-0-4}
+  - {do: place, id: ff4, kind: ace, role: dps, at: [0.58, 0.589]}
+  - {do: upgrade, id: ff4, to: 2-0-0}
+  - {do: upgrade, id: ff4, to: 2-0-3}
+  - {do: upgrade, id: ff4, to: 2-0-4}
+  - {do: upgrade, id: ff1, to: 2-0-5}
+fill: []
+panic:
+  - {do: place, kind: ninja, role: exit}
+  - {do: place, kind: spike, role: exit}
+answers:
+  moab:
+    - {do: upgrade, id: n2, to: 2-0-3}
+  bfb:
+    - {do: upgrade, id: n2, to: 2-0-4}
+  zomg:
+    - {do: upgrade, id: sniper4, to: 4-2-0}
+  ddt:
+    - {do: upgrade, id: sniper4, to: 4-2-0}
+  bad:
+    - {do: upgrade, id: sniper4, to: 5-2-0}

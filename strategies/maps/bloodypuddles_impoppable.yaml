@@ -1,0 +1,123 @@
+# Bloody Puddles, impoppable: the sub opening the live games proved, then map-wide snipers and druids.
+#
+# Why (loss cases 20261204_011200, _032657, _055858, _090528 - round 37,
+# chimps_sub_druid_water; _142637 - round 40, the same build; _111902 -
+# round 15, chimps_ninja_sun; one life): Bloody Puddles has five short lanes
+# and every round sends two of them (AlternateRoundMultiPathSplitter), so a
+# tower in range of one lane misses most rounds. chimps_sub_druid_water's
+# board at round 37 - subs 2-0-3 (Triple Guns), darts 0-x-3, druids 1-0-2,
+# an alchemist that "keeps although nothing in its radius to buff" - has no
+# lead popper in the model: rounds 28, 30, 33, 36 and 37 were rated 0.06
+# live, and the replayed board leaks round 37's 15 leads (0.06); the defeat
+# screen shows a yellow leaked (end_032.jpg). Round 40 (case _142637): the
+# lone MOAB, rated 0.63, with the plan's Sticky Bomb still waiting. Round
+# 15 (case _111902): chimps_ninja_sun's ninja and sniper starter, rated 0.50.
+#
+# The build:
+#   * rounds 6-17: the opening of the game of 2026-12-04 09:05 (case
+#     20261204_090528) at the spots the game accepted: subs in the two
+#     ponds, the dart, Obyn. That opening held rounds 6-36 in 9 of 9 games
+#     (the model rates its first rounds 0.06-0.75; it rated those games'
+#     boards the same and they held).
+#   * then bloodypuddles_medium's map-wide snipers (1-2-0: Full Metal Jacket
+#     pops lead, Shrapnel), the first Maim MOAB before round 40, and the
+#     druids that reach two or three lanes each;
+#   * late game: Maim MOAB on four more snipers along the top, Full Auto on
+#     two, Cripple MOAB, Elite Sniper (bloodypuddles_medium) and Elite
+#     Defender. Pins that overlapped an earlier tower or were illegal in
+#     the live map file were moved to the nearest free legal cell (none
+#     above 0.1 of the screen: the HUD).
+# Replayed as the executor buys (Double Cash, status effects on,
+# tools/impoppable_builds.py rate): round 28 3.55 (general board 0.06),
+# round 37 1.35 (0.06), round 40 1.38 (0.63 live); rounds 15-77 all over 1.0
+# but 21 (0.87) and 36 (0.86); rounds 78-100 0.28-2.74 (the model reads every
+# late Impoppable board low: the X Factor win of 2026-12-05 was rated
+# 0.16-0.46 at rounds 90-100).
+# Loss 20261206_091150 (round 63, one life): the plan banked cash for s4's
+# Cripple MOAB (2-4-0, $9,120) and Elite Sniper (2-5-0, $14,400) from round
+# 43 to 62 (idle $4,600-11,800) while blimps got through; those two steps
+# now come after the cheaper 4-2-0 Maim MOAB snipers, so the cash turns
+# into blimp damage earlier. UNTESTED in a live game.
+# tests/test_impoppable_lr_bp_offline.py holds it.
+id: bloodypuddles_impoppable
+map: Bloody Puddles
+hero: obyn
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
+modes: [impoppable]
+planner:
+  towers: {sub: [2, 0, 2], dart: [0, 0, 2], sniper: [5, 5, 5], druid: [2, 3, 1]}
+  base_success: {impoppable: 0.5}
+  maps: [Bloody Puddles]
+optimizer:
+  scenario: {income_multiplier: 2.0}   # Double Cash, the mode's own start (round 6, $650)
+plan:
+  - {do: place, id: sb1, kind: sub, role: dps, at: [0.318, 0.624]}
+  - {do: place, id: dr, kind: dart, role: dps, at: [0.168, 0.164]}
+  - {do: upgrade, id: sb1, to: 1-0-0}
+  - {do: upgrade, id: sb1, to: 1-0-1}
+  - {do: place, id: sb2, kind: sub, role: dps, at: [0.617, 0.164]}
+  - {do: upgrade, id: dr, to: 0-0-1}
+  - {do: upgrade, id: sb1, to: 2-0-1}
+  - {do: place, id: hero, kind: hero, at: [0.628, 0.649]}
+  - {do: upgrade, id: sb1, to: 2-0-2}
+  - {do: upgrade, id: dr, to: 0-0-2}
+  - {do: upgrade, id: sb2, to: 1-0-0}
+  - {do: upgrade, id: sb2, to: 1-0-1}
+  - {do: upgrade, id: sb2, to: 2-0-1}
+  - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.024, 0.129]}
+  - {do: upgrade, id: s1, to: 0-1-0}
+  - {do: place, id: s2, kind: sniper, role: dps, target: strong, at: [0.067, 0.129]}
+  - {do: upgrade, id: s2, to: 1-2-0}
+  - {do: upgrade, id: s1, to: 1-2-0}
+  - {do: place, id: s3, kind: sniper, role: dps, target: strong, at: [0.147, 0.121]}
+  - {do: upgrade, id: s3, to: 1-2-0}
+  - {do: place, id: s4, kind: sniper, role: dps, target: strong, at: [0.195, 0.129]}
+  - {do: upgrade, id: s4, to: 1-2-0}
+  - {do: upgrade, id: s1, to: 4-2-0}
+  - {do: place, id: dr1, kind: druid, role: dps, at: [0.377, 0.845]}
+  - {do: upgrade, id: dr1, to: 0-3-0}
+  - {do: upgrade, id: dr1, to: 0-3-1}
+  - {do: place, id: dr2, kind: druid, role: dps, at: [0.174, 0.658]}
+  - {do: upgrade, id: dr2, to: 0-3-0}
+  - {do: place, id: s5, kind: sniper, role: dps, target: strong, at: [0.281, 0.129]}
+  - {do: upgrade, id: s5, to: 0-2-1}
+  - {do: place, id: dr3, kind: druid, role: dps, at: [0.74, 0.641]}
+  - {do: upgrade, id: dr3, to: 0-3-1}
+  - {do: upgrade, id: dr2, to: 0-3-1}
+  - {do: place, id: dr4, kind: druid, role: dps, at: [0.462, 0.181]}
+  - {do: upgrade, id: dr4, to: 1-3-0}
+  - {do: upgrade, id: s5, to: 0-2-2}
+  - {do: place, id: s6, kind: sniper, role: dps, target: strong, at: [0.323, 0.129]}
+  - {do: upgrade, id: s6, to: 0-2-2}
+  - {do: place, id: s7, kind: sniper, role: dps, target: strong, at: [0.43, 0.129]}
+  - {do: upgrade, id: s7, to: 0-2-2}
+  - {do: upgrade, id: s5, to: 0-3-2}
+  - {do: place, id: dr5, kind: druid, role: dps, at: [0.708, 0.419]}
+  - {do: upgrade, id: dr5, to: 0-3-0}
+  - {do: upgrade, id: s3, to: 2-2-0}
+  - {do: place, id: dr6, kind: druid, role: dps, at: [0.248, 0.419]}
+  - {do: upgrade, id: dr6, to: 2-3-0}
+  - {do: upgrade, id: dr5, to: 1-3-0}
+  - {do: place, id: dr7, kind: druid, role: dps, at: [0.248, 0.351]}
+  - {do: upgrade, id: dr7, to: 0-3-1}
+  - {do: upgrade, id: s2, to: 4-2-0}
+  - {do: upgrade, id: s3, to: 4-2-0}
+  - {do: upgrade, id: s4, to: 2-4-0}
+  - {do: place, id: s8, kind: sniper, role: dps, at: [0.51, 0.138]}
+  - {do: upgrade, id: s8, to: 4-2-0}
+  - {do: upgrade, id: s6, to: 0-2-4}
+  - {do: upgrade, id: s7, to: 0-2-4}
+  - {do: upgrade, id: s1, to: 5-2-0}
+  - {do: place, id: s9, kind: sniper, role: dps, at: [0.516, 0.198]}
+  - {do: upgrade, id: s9, to: 4-2-0}
+  - {do: place, id: s10, kind: sniper, role: dps, at: [0.644, 0.223]}
+  - {do: upgrade, id: s10, to: 4-2-0}
+  - {do: upgrade, id: s7, to: 0-2-5}
+  - {do: place, id: s11, kind: sniper, role: dps, at: [0.724, 0.138]}
+  - {do: upgrade, id: s11, to: 4-2-0}
+  - {do: place, id: s12, kind: sniper, role: dps, at: [0.729, 0.198]}
+  - {do: upgrade, id: s12, to: 4-2-0}
+  - {do: upgrade, id: s4, to: 2-5-0}
+fill: []
+panic:
+  - {do: place, kind: sniper, role: dps}
