@@ -77,6 +77,26 @@
 #   tools/simulate_threats: plan 29/29, no threat gaps; plan_timeline: the
 #   last step by round 94.
 #
+# Opening, 2026-12-06 (no game played yet). The opening search of 2026-11-12
+# had put a druid and a glue before the guide's darts, sub and sniper; that
+# opening does not meet tools/opening_rule (corrected 0.59 at round 9). No
+# searched opening does: the best affordable board (druid + skywarden at
+# round 6, a glue and the druid's 0-1-0) rates round 9 at 1.09 raw, 0.65
+# corrected - round 9's 30 greens on the long lane cannot be met with rounds
+# 6-8's cash. So the build follows the guide's own opening again (the rule's
+# second warrant): dart 1 on Strong at the left top intersection and dart 2 at
+# round 6, the sub at 7, dart 3 at 8, the sniper at 10, on the cells pinned
+# from the guide's words (the hardening had moved them for the searched
+# order, where the guide's order rates 0.21-0.51). Rated 0.41-0.85 on rounds
+# 6-10 - the range of Bazaar's guide opening, which held those rounds live.
+# Then the guide's middle game in its order (Rosalia, the druid to 1-3-0, the
+# sniper's Night Vision before round 24); Rosalia, the druid and the glue
+# re-pinned off the darts' cells. Late: MIB (village 2-3-0) after the
+# Spectre in place of the alchemist, as on Bazaar: rounds 90 and 93 (camo
+# DDTs) 0.21 -> 1.22 and 0.13 -> 0.78, the Fortress still by round 95.
+# Rounds 6-100 under 1.0: 15 (with the searched opening) -> 26; rounds 6-10
+# and 13 are the guide's board, rounds 50-54 and 87-94 as before.
+#
 # Status: UNTESTED, never played. Untested guide build: base_success 0.5,
 # like the Beginner guide builds before their first games (under the 0.80
 # CHIMPS bar: it plays when the NEXT file names it with "!force").
@@ -88,30 +108,30 @@ starter: none         # the guide's own opening is the opener: no extra dart (20
 plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys (Executor.plan_first)
 modes: [chimps]
 planner:
-  towers: {dart: [0, 0, 0], sub: [0, 0, 0], sniper: [0, 2, 2], druid: [1, 3, 0], village: [2, 2, 0], ace: [2, 0, 5], alchemist: [3, 2, 0], spike: [2, 0, 5]}
+  towers: {dart: [0, 0, 0], sub: [0, 0, 0], sniper: [0, 2, 2], druid: [1, 3, 0], village: [2, 3, 0], ace: [2, 0, 5], spike: [2, 0, 5]}
   revised: "2026-11-13T07:00"   # hardened (see "Hardened")
   maps: [Bloonarius Prime]
   # an untested guide build: the map builds' lowest rate, as the Beginner CHIMPS
   # guide builds had before their first games (tools/pin_spots.UNTESTED_SUCCESS)
   base_success: {chimps: 0.5}
 plan:
-  - {do: place, id: x3, kind: dart, role: dps, at: [0.473, 0.845]}              # R8 the bottom-left intersection (moved from 0.163, 0.129: hardening)
-  - {do: place, id: d1, kind: druid, role: dps, at: [0.163, 0.112]}              # R16 on the right (moved from 0.633, 0.76: hardening)
-  - {do: place, id: gl1, kind: glue, role: dps, at: [0.088, 0.181]}               # opening search 2026-11-12
+  - {do: place, id: x1, kind: dart, role: dps, target: strong, at: [0.174, 0.181]}  # R6 the guide's dart 1, on Strong at the left top intersection (2026-12-06: the guide's own cell and order again)
+  - {do: place, id: x2, kind: dart, role: dps, at: [0.088, 0.198]}                # R6 dart 2 between the tracks (the guide's order)
+  - {do: place, id: sb1, kind: sub, role: dps, at: [0.655, 0.504]}                # R7 the sub on the right, splitting the right lane's halves
+  - {do: place, id: x3, kind: dart, role: dps, at: [0.163, 0.129]}                # R8 dart 3 at the bottom-left intersection
+  - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.441, 0.078]}  # R10 the sniper on Strong
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.088, 0.129]}              # R14 Rosalia (re-pinned 2026-12-06: her cell is dart 1's)
+  - {do: place, id: d1, kind: druid, role: dps, at: [0.633, 0.76]}                # R16 the druid on the right (re-pinned 2026-12-06: its cell now under dart 3)
   - {do: upgrade, id: d1, to: 0-1-0}                                            # R17
-  - {do: upgrade, id: gl1, to: 0-1-0}                                             # opening search 2026-11-12
-  - {do: place, id: sb1, kind: sub, role: dps, at: [0.601, 0.266]}              # R7 the right, splitting the right lane's halves (moved from 0.655, 0.504: hardening)
-  - {do: place, id: hero, kind: hero, role: dps, at: [0.174, 0.181]}              # opening search 2026-11-12
   - {do: upgrade, id: d1, to: 0-2-0}                                              # opening search 2026-11-12
   - {do: upgrade, id: d1, to: 0-3-0}                                            # R22
-  - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.494, 0.078]}  # R10 on Strong, at the bottom (moved from 0.441, 0.078: hardening)
-  - {do: place, id: x1, kind: dart, role: dps, target: strong, at: [0.484, 0.794]}  # R6 on Strong, the left top intersection (moved from 0.174, 0.181: hardening)
   - {do: upgrade, id: s1, to: 0-1-0}                                            # R24 Night Vision: camo
   - {do: upgrade, id: d1, to: 1-3-0}                                            # R25 Hard Thorns: lead
   - {do: upgrade, id: s1, to: 0-1-1}                                              # opening search 2026-11-12
-  - {do: place, id: x2, kind: dart, role: dps, at: [0.676, 0.572]}              # R6 between the tracks at the bottom (moved from 0.088, 0.198: hardening)
   - {do: upgrade, id: s1, to: 0-1-2}                                            # R27-28
   - {do: upgrade, id: s1, to: 0-2-2}                                            # R29 on First
+  - {do: place, id: gl1, kind: glue, role: dps, at: [0.655, 0.692]}               # re-pinned 2026-12-06 (its cell now under dart 2); after the guide's druid and sniper tiers
+  - {do: upgrade, id: gl1, to: 0-1-0}                                             # opening search 2026-11-12
   - {do: place, id: v1, kind: village, role: support, near: [hero], at: [0.099, 0.283]}  # R35 above Rosalia
   - {do: place, id: ac1, kind: ace, role: dps, near: [v1], at: [0.142, 0.368]}  # R36
   - {do: upgrade, id: ac1, to: 0-0-2}                                           # R36
@@ -119,9 +139,8 @@ plan:
   - {do: upgrade, id: ac1, to: 2-0-3}                                           # R39
   - {do: upgrade, id: v1, to: 0-2-0}                                            # R42 Radar Scanner
   - {do: upgrade, id: v1, to: 2-2-0}                                            # R43 Jungle Drums
-  - {do: place, id: a1, kind: alchemist, role: support, near: [ac1], at: [0.206, 0.266]}  # R44 (moved from 0.206, 0.215: hardening)
-  - {do: upgrade, id: a1, to: 3-2-0}                                            # R45
   - {do: upgrade, id: ac1, to: 2-0-4}                                           # R56 Spectre
+  - {do: upgrade, id: v1, to: 2-3-0}                                              # MIB (2026-12-06): the ace pops the camo DDTs of rounds 90 and 93 (0.21 -> 1.22, 0.13 -> 0.78), in place of the alchemist
   - {do: upgrade, id: ac1, to: 2-0-5}                                           # R89 Flying Fortress
   - {do: place, id: p1, kind: spike, role: dps, segment: [0.85, 1.0], at: [0.206, 0.138]}  # added: a spike factory at the exit; its Perma-Spike is a fill step (see above)
 fill:
@@ -137,5 +156,5 @@ answers:
   bfb: [{do: upgrade, id: ac1, to: 2-0-4}]
   rush: [{do: upgrade, id: d1, to: 1-3-0}]
   zomg: [{do: upgrade, id: ac1, to: 2-0-5}]
-  ddt: [{do: upgrade, id: ac1, to: 2-0-5}]
+  ddt: [{do: upgrade, id: v1, to: 2-3-0}]
   bad: [{do: upgrade, id: ac1, to: 2-0-5}]

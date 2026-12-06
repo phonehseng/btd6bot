@@ -553,6 +553,16 @@ def planner_specs(strats, account):
     from .strategy import achievement_strategies
     specs = []
     wanted = set(achievement_strategies(strats, Achievements.load()))
+    # Games count toward a build's win chance only on the version it has
+    # now (retry.py): an edit to the build or to the play code starts it
+    # again from its prior. The Impoppable map builds rebuilt on 2026-12-06
+    # kept the ids whose old versions had lost 2-4 games each, and those
+    # losses (with the calibration they fed: x0.3) held them at p 0.005-0.09
+    # (patspond_impoppable: prior 0.68, record 0-4, x0.3), so the rebuilt plans would
+    # rarely have been picked. Like a hand-set `revised` stamp, the version's
+    # birth hides only older games; a later hand stamp still wins.
+    from .retry import version_stamps
+    stamps = version_stamps(strats)
     for s in strats.values():
         p = s.get("planner") or {}
         allow = s["id"] in wanted
@@ -611,7 +621,7 @@ def planner_specs(strats, account):
             # a generated solo XP build: calibrated with the whole family
             "xp_target": s.get("xp_target"),
             # games before the build's last repair do not count (build_record)
-            "revised": p.get("revised"),
+            "revised": max(str(p.get("revised") or ""), stamps.get(s["id"], "")) or None,
             # an achievement plan on a map's proven build (strategy.extends_problems)
             "extends": s.get("extends"),
         }))
