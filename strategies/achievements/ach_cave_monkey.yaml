@@ -1,0 +1,131 @@
+# Achievement "They call me Cave Monkey!" (hidden, "Rhymes with Grug"): hit
+# the Cave Monkey spot on Frozen Over with Mortar shells 50,000 times, across
+# games (the hits keep counting after the Cave Monkey escapes at hit 30).
+#
+# Where the spot is: the game's own map bundle (read-only, as gamefiles.py
+# reads it) has the event CaveMonkeyAchievementTracker (data/map_geometry/
+# frozenover.json, mechanics): an OnProjectileHitTrigger on collision marker
+# 80 with radius 24 world units, action IncrementCaveMonkeyHitsAction. The
+# marker is the scene object "CaveMonkeyCollisionMarker" at world (116.2,
+# -58.3), ground height: screen (0.748, 0.757) on the 16:10 layout, in the
+# bottom-right ice field, 55 units from the nearest track. targetpoint.py
+# keeps it as the named point `cave_monkey` (NAMED_POINTS) and converts it
+# with mapgeom.Projection, so no screen fraction is typed in here.
+#
+# Why every shell counts: a Mortar's shells land uniformly within 18 units of
+# its reticle (dps_model.MORTAR_DEVIATION), inside the marker's 24. The spot
+# is off the track: the Mortars pop nothing, so the defence is
+# frozenover_medium unchanged (won live, model margin 5.19) and the Mortars
+# are extra. Executor._aimed_by_plan keeps them from being judged dead
+# (sold or replaced for reading 0 pops).
+#
+# Mortars stand on the right half (x > 0.43) so their upgrade panel opens on
+# the left and never covers the point; each is at least 0.08 from the point
+# so the point click cannot land on a tower; spots legal in plan order on
+# the map geometry (tests/test_target_point_offline.py).
+#
+# It also carries one Dartling (dg1) whose `do: target, mode: locked` step
+# captures the Dartling's Locked flow that 2TC needs confirmed.
+#
+# The target flow is capture-first (targetpoint.py): until data/
+# target_point_calibration.json confirms the mortar flow, the first games
+# save the panel / armed / after / check frames under
+# logs/achievement_captures/target_mortar_*. The step does not say
+# needs_confirmed: the game is won by the base build whatever the Mortars
+# do, so it is a safe vehicle for the capture.
+#
+# Hits per game (estimate). Shots per second at 1x game speed from
+# dps_model.profile: 0-0-0 0.5, 0-2-0 0.93, 0-3-0 1.23, 0-4-0 Artillery
+# Battery 3.7; per dollar a cheap Mortar is the best buy, so eight of them
+# are spread over the game (spots legal in plan order) and all go 0-2-0
+# before any goes 0-4-0. A Mortar is assumed to fire whenever bloons are on
+# screen: each round's spawn time (data/rounds.json duration_s) plus 10 s.
+# The executor's own game offline (tools/simulate_threats on the map's
+# learned spots, the account's Fast Track + Double Cash economy): 47 of 52
+# steps bought by round 60, no threat gaps, every board rated 3.51 or more
+# (the base build's own rounds), ~7,900 hits; without the boosts ~3,400.
+# 50,000 / 7,900 = 6.3 games: wins_needed 8 (the first game may only
+# capture the flow). About 8 min a game: ~1 h in all.
+id: ach_cave_monkey
+achievement: They call me Cave Monkey!
+map: Frozen Over
+modes: [medium]
+hero: admiral_brickell
+constraints:
+  wins_needed: 8
+planner:
+  towers: {sniper: [4, 2, 0], buccaneer: [3, 2, 2], ace: [2, 3, 0], sub: [2, 0, 4], mortar: [0, 4, 0], dartling: [0, 0, 0]}
+  base_success: {medium: 0.8}
+requires_upgrades: {mortar: 0-4-0}
+notes:
+  - 'Base: frozenover_medium (its 20 plan steps unchanged, in order); Mortars m1-m8 are added between them.'
+  - 'Capture-first: the mortar Set Target flow has not been seen live (targetpoint.py).'
+plan:
+  - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.799, 0.879]}
+  - {do: upgrade, id: s1, to: 1-2-0}
+  - {do: place, id: b1, kind: buccaneer, role: dps, at: [0.473, 0.436]}
+  - {do: upgrade, id: b1, to: 2-0-2}
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.227, 0.385]}
+  # the first Mortars early: every round one stands adds hits
+  - {do: place, id: m1, kind: mortar, role: far, at: [0.6, 0.8]}
+  - {do: target, id: m1, point: cave_monkey}
+  - {do: place, id: m2, kind: mortar, role: far, at: [0.52, 0.8]}
+  - {do: target, id: m2, point: cave_monkey}
+  - {do: place, id: b2, kind: buccaneer, role: dps, at: [0.473, 0.538]}
+  - {do: upgrade, id: b2, to: 2-2-0}
+  - {do: upgrade, id: b1, to: 3-0-2}
+  - {do: place, id: m3, kind: mortar, role: far, at: [0.64, 0.88]}
+  - {do: target, id: m3, point: cave_monkey}
+  - {do: place, id: m4, kind: mortar, role: far, at: [0.68, 0.8]}
+  - {do: target, id: m4, point: cave_monkey}
+  - {do: place, id: a1, kind: ace, role: dps, at: [0.355, 0.743]}
+  - {do: upgrade, id: a1, to: 2-3-0}
+  - {do: place, id: sb1, kind: sub, role: dps, at: [0.441, 0.487]}
+  - {do: upgrade, id: sb1, to: 2-0-3}
+  - {do: upgrade, id: b2, to: 3-2-0}
+  - {do: place, id: m5, kind: mortar, role: far, at: [0.66, 0.62]}
+  - {do: target, id: m5, point: cave_monkey}
+  - {do: place, id: m6, kind: mortar, role: far, at: [0.62, 0.7]}
+  - {do: target, id: m6, point: cave_monkey}
+  - {do: upgrade, id: m1, to: 0-2-0}
+  - {do: upgrade, id: m2, to: 0-2-0}
+  - {do: place, id: s2, kind: sniper, role: dps, target: strong, at: [0.810, 0.828]}
+  - {do: upgrade, id: s2, to: 2-2-0}
+  - {do: upgrade, id: s1, to: 4-2-0}
+  - {do: upgrade, id: sb1, to: 2-0-4}
+  - {do: place, id: a2, kind: ace, role: dps, at: [0.553, 0.274]}
+  - {do: upgrade, id: a2, to: 2-3-0}
+  - {do: upgrade, id: s2, to: 4-2-0}
+  # A Dartling to capture its Locked / Set Target flow for 2TC (capture-first:
+  # put back on Follow Touch afterwards, which the match parks on the track).
+  # Once the flow is confirmed it locks on the densest track point instead,
+  # where the damage model already rates a Dartling. Right half: its panel
+  # opens on the left, away from that point (0.57, 0.50).
+  - {do: place, id: dg1, kind: dartling, role: dps, at: [0.70, 0.32]}
+  - {do: target, id: dg1, mode: locked, point: track}
+  - {do: place, id: m7, kind: mortar, role: far, at: [0.74, 0.62]}
+  - {do: target, id: m7, point: cave_monkey}
+  - {do: place, id: m8, kind: mortar, role: far, at: [0.82, 0.62]}
+  - {do: target, id: m8, point: cave_monkey}
+  - {do: upgrade, id: m3, to: 0-2-0}
+  - {do: upgrade, id: m4, to: 0-2-0}
+  - {do: upgrade, id: m5, to: 0-2-0}
+  - {do: upgrade, id: m6, to: 0-2-0}
+  - {do: upgrade, id: m7, to: 0-2-0}
+  - {do: upgrade, id: m8, to: 0-2-0}
+  - {do: upgrade, id: m1, to: 0-4-0}
+  - {do: upgrade, id: m2, to: 0-4-0}
+  - {do: upgrade, id: m3, to: 0-4-0}
+  - {do: upgrade, id: m4, to: 0-4-0}
+  - {do: upgrade, id: m5, to: 0-4-0}
+  - {do: upgrade, id: m6, to: 0-4-0}
+  - {do: upgrade, id: m7, to: 0-4-0}
+  - {do: upgrade, id: m8, to: 0-4-0}
+fill:
+  - {do: upgrade, kind: sub, to: 2-0-4}
+answers:
+  camo: [{do: upgrade, id: s1, to: 1-2-0}]
+  lead: [{do: upgrade, id: s1, to: 1-2-0}]
+  ceramic: [{do: upgrade, id: s1, to: 2-2-0}]
+  moab: [{do: upgrade, id: s1, to: 3-2-0}]
+  bfb: [{do: upgrade, id: s1, to: 4-2-0}]

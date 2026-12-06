@@ -213,7 +213,9 @@ def test_apply_level_rewards():
     assert acc.pending_tower_choices.count("military") == 6
     assert acc.pending_tower_choices.count("magic") == 5
     assert acc.pending_tower_choices.count("support") == 4
-    assert acc.mk_points == 1 and ev
+    # the MK point is logged, not counted: the unspent count is read from
+    # the Knowledge screen (mk.py), since hand spending made a counter wrong
+    assert acc.mk_points == 0 and "L30: +1 MK point" in ev
 
 
 def test_tower_unlock_order():

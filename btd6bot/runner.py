@@ -23,6 +23,7 @@ from .menus import Menus
 from .scanner import scan_placement, scan_water
 from .screen import GameNotFound, Screen
 from .strategy import PRICE_FAMILY, Executor, coverage, hero_for, invested_cash, load_all, usable
+from .retry import STREAK_LIMIT, StaleCheck, code_fingerprint
 from .vision import norm
 
 log = logging.getLogger("runner")
@@ -63,9 +64,12 @@ FORCE_TAG = "!force"
 # until that changes. In between the bot plays its usual medals instead of
 # replaying a game the model already expects to lose (owner, 2026-11-13:
 # "work on easier medals in between solutions while immediately going for
-# chimps when it updates"). A code fix that leaves the build alone is
-# retried by editing the line, e.g. appending " # rev 2". A beaten line is
-# skipped (never replay) and can be deleted.
+# chimps when it updates"). An edit to the play code (retry.PLAY_CODE_MODULES)
+# retries every line too, since 2026-12-06; a fix elsewhere that leaves the
+# build alone is retried by editing the line, e.g. appending " # rev 2". A
+# beaten line is skipped (never replay) and can be deleted. The same
+# once-per-version idea covers every other mode through retry.py (a build
+# that lost twice in a row unchanged is not picked again).
 CHIMPS_WATCH_FILE = ROOT_DIR / "CHIMPS_WATCH"
 CHIMPS_WATCH_STATE = ROOT_DIR / "logs" / "chimps_watch_tried.json"
 # A build whose base_success for a mode is this or less is parked: kept as a
@@ -296,7 +300,8 @@ def _note_game_started(plan):
     import json
     try:
         GAME_FILE.write_text(json.dumps({"map": plan.map, "mode": plan.mode_key,
-                                         "strategy": plan.strategy_id, "t": time.time()}),
+                                         "strategy": plan.strategy_id, "t": time.time(),
+                                         "version": getattr(plan, "version", None)}),
                              encoding="utf-8")
     except OSError:
         log.warning("could not note the game in progress")
@@ -335,6 +340,16 @@ def _game_in_progress():
         g = json.loads(GAME_FILE.read_text(encoding="utf-8"))
         return g["map"], g["mode"], g["strategy"]
     except (OSError, ValueError, KeyError):
+        return None
+
+
+def _game_version():
+    """The play version (retry.play_version) noted with the game in
+    progress, or None."""
+    import json
+    try:
+        return json.loads(GAME_FILE.read_text(encoding="utf-8")).get("version")
+    except (OSError, ValueError, AttributeError):
         return None
 
 
@@ -454,7 +469,15 @@ def _code_stamp():
     root = Path(__file__).resolve().parents[1]
     files = list((root / "btd6bot").glob("*.py")) + [
         f for f in (root / "strategies").rglob("*.yaml") if f.parent.name not in BATCH_STRATEGY_DIRS]
+    # capture-first calibrations: a person confirming one makes its build
+    # ready, which only a fresh load sees (planner_specs)
+    files += [f for f in (root / "data" / name for name in CALIBRATION_FILES) if f.exists()]
     return max((f.stat().st_mtime for f in files), default=0)
+
+
+# Calibration files of the capture-first achievement routines (goldenticket,
+# paragon, targetpoint): the bot reloads when one changes (_code_stamp).
+CALIBRATION_FILES = ("golden_ticket.json", "paragon_ui.json", "target_point_calibration.json")
 
 
 def _batch_stamp():
@@ -544,6 +567,17 @@ def planner_specs(strats, account):
         # upgrades not yet unlocked (unknown = locked), it no longer blocks.
         reqs = dict(p.get("towers") or {})
         base = {m: v for m, v in (p.get("base_success") or {}).items() if m in modes}
+        bot_ready = s.get("bot_ready")
+        if s.get("achievement") and bot_ready:
+            # an achievement build ready at load can stop being ready between
+            # games without its file changing: a capture-first try was saved
+            # (Cave Monkey then waits for its confirmation), so it is asked
+            # again. (The other way - a calibration file confirmed - takes a
+            # reload: usable() above keeps refusing a build loaded not ready.)
+            from .strategy import readiness
+            bot_ready = not readiness(s)
+            if not bot_ready:
+                continue
         hero = hero_for(s, account)
         if s.get("hero") and hero != s["hero"]:
             # the plan leans on a hero we do not own yet: be less sure of it
@@ -558,7 +592,7 @@ def planner_specs(strats, account):
             "modes": modes,
             "base_success": base,
             "heroes": [hero],
-            "achievement": s.get("achievement"), "bot_ready": s.get("bot_ready"),
+            "achievement": s.get("achievement"), "bot_ready": bot_ready,
             "map": s.get("map"), "constraints": s.get("constraints"),
             "wins_needed": s.get("wins_needed"),
             "maps": p.get("maps"), "excluded_maps": p.get("excluded_maps"),
@@ -629,18 +663,39 @@ def _show_choice(pick, phase, others):
         log.exception("HUD planner note failed - carrying on")
 
 
-def map_title_matches(target, text):
-    """Does a map card's OCR'd title `text` name the map `target` (already
-    norm()ed)? Contained either way (a part over 4 letters), or the same
-    length with at most one letter misread: X Factor's card read "XFAGTOR"
-    on 2026-11-09 (C as G) and the map was benched for 2 hours."""
-    t = norm(text)
+def _title_fits(target, t):
+    """map_title_matches' letter test for norm()ed `target` and title `t`."""
     if not t:
         return False
     if target in t or (t in target and len(t) > 4):
         return True
     return (len(t) == len(target) and len(t) >= 5
             and sum(a != b for a, b in zip(t, target)) <= 1)
+
+
+def map_title_matches(target, text, maps=None):
+    """Does a map card's OCR'd title `text` name the map `target` (already
+    norm()ed)? Contained either way (a part over 4 letters), or the same
+    length with at most one letter misread: X Factor's card read "XFAGTOR"
+    on 2026-11-09 (C as G) and the map was benched for 2 hours.
+
+    ... and no other map fits the title better. One map's name can hold
+    another's: searching "Scrapyard Derby" may list the Scrapyard card too,
+    whose title is inside the target, and searching "Scrapyard" may list
+    Scrapyard Derby, whose title holds it. Each title goes to the map whose
+    name is closest to it in length among those it fits (`maps`: the
+    display names, account.MAPS by default), so neither search opens the
+    other map."""
+    t = norm(text)
+    if not _title_fits(target, t):
+        return False
+    if maps is None:
+        from .account import MAPS
+        maps = MAPS
+    rivals = [norm(m) for m in maps]
+    rivals = [r for r in rivals if r != target and _title_fits(r, t)]
+    mine = abs(len(t) - len(target))
+    return all(abs(len(t) - len(r)) > mine for r in rivals)
 
 
 class Bot:
@@ -667,7 +722,7 @@ class Bot:
         self.uid = None             # signed-in account, read from Settings
         self._games_since_id = 0
         self._mm_before = None
-        self._games_since_mk = 99  # check Monkey Knowledge at session start, then every 3 games
+        self._games_since_mk = 99  # check Monkey Knowledge at session start, then on the badge (or every 99 games)
         self._hero_failed = set()  # heroes the picker could not equip this session
         self._errors = _load_errors()  # error streak, survives restarts (see _game_error)
         self._medals_due = False   # sweep map medals at the next account check (account switched)
@@ -1348,8 +1403,9 @@ class Bot:
         dps_model.STATUS_RATING = dps_model.live_status_rating(plan.mode_key)
         ex = Executor(g, model, strat, plan.mode_key, self.account)
         g.on_hero = lambda hid: setattr(self.account, "selected_hero", hid)
-        # Powers / Instas for their achievements, once before round 1 of a
-        # sure Easy/Medium game while a card wants them (powers.plan_extras)
+        # Powers / Instas for their achievements while a card wants them:
+        # Instas before round 1, Powers in an early round, in every mode
+        # that allows Powers (powers.plan_extras)
         try:
             from . import powers
             extras = powers.plan_extras(plan, strat, self.uid or current_path().stem)
@@ -1515,14 +1571,17 @@ class Bot:
                     log.exception("hero scan failed")
                     self.to_main_menu()
                 # Monkey Knowledge: once per session, then only when the game
-                # puts its "!" badge on the Knowledge button (new points)
+                # puts its "!" badge on the Knowledge button (new points).
+                # Each visit reads the unspent points from the screen; the
+                # first one (and then weekly) also discovers every node's
+                # learned state, with screenshots in logs/mk_capture/ (mk.py)
                 from .mk import KNOWLEDGE_BUTTON
                 mk_due = self._games_since_mk >= 99 or self.menus.has_badge(*KNOWLEDGE_BUTTON)
                 if self.account.player_level >= 30 and mk_due:
                     self._games_since_mk = 0
                     try:  # spend new Monkey Knowledge points (MM / XP boosts first)
-                        set_state("spending Monkey Knowledge points")
-                        got = Knowledge(self.s, self.inp, self.menus, self.account).spend()
+                        set_state("checking Monkey Knowledge")
+                        got = Knowledge(self.s, self.inp, self.menus, self.account).run()
                         if got:
                             log.info("Monkey Knowledge: %s", got)
                     except (FocusLost, Aborted):
@@ -2161,7 +2220,8 @@ class Bot:
             log.exception("could not record the unfinished game")
         self.bench(map_name, mode, hours=12, why="unfinished game")
         from types import SimpleNamespace
-        plan = SimpleNamespace(map=map_name, mode_key=mode, strategy_id=strategy)
+        plan = SimpleNamespace(map=map_name, mode_key=mode, strategy_id=strategy,
+                               version=_game_version())
         res = {"outcome": "defeat", "unfinished": True}
         progress.record_result(plan, res)
         from . import safety
@@ -2321,6 +2381,16 @@ class Bot:
         body = json.dumps(self.strats.get(sid), sort_keys=True, default=str)
         return hashlib.sha1((line + "\n" + body).encode("utf-8")).hexdigest()[:16]
 
+    @staticmethod
+    def _save_watch_state(tried):
+        """Write the CHIMPS_WATCH versions tried ({line key: version})."""
+        import json
+        try:
+            CHIMPS_WATCH_STATE.parent.mkdir(parents=True, exist_ok=True)
+            CHIMPS_WATCH_STATE.write_text(json.dumps(tried, indent=1), encoding="utf-8")
+        except OSError as e:
+            log.warning("CHIMPS_WATCH state not saved (%s) - the line may be played again", e)
+
     def _parked(self, sid, mode):
         """Is build `sid` parked for `mode`: its planner.base_success there
         PARKED_SUCCESS or less, the mark a build gets when a better one
@@ -2331,13 +2401,22 @@ class Bot:
         value = base.get(mode) if isinstance(base, dict) else None
         return value is not None and float(value) <= PARKED_SUCCESS
 
-    def watched_chimps_pick(self, specs):
+    def watched_chimps_pick(self, specs, code=None):
         """The first CHIMPS_WATCH line whose build changed since it was last
         tried, as a forced GamePlan; None when every line was tried as it
         stands (the planner's medals are played meanwhile). The version is
         recorded when the game is picked, so a loss is not replayed until
-        the build or the line changes."""
+        the build, the line or the play code changes.
+
+        `code`: retry.code_fingerprint of the play code (computed here when
+        not given). Since 2026-12-06 a play code edit retries a line too, as
+        it retries every stale build (retry.py); before, a code fix had to
+        be announced by editing the line ("# rev 2"). A state entry from
+        before then (the line hash alone) is taken as tried on the current
+        code, so the change itself replays nothing."""
         import json
+        if code is None:
+            code = code_fingerprint()
         try:
             lines = CHIMPS_WATCH_FILE.read_text(encoding="utf-8").splitlines()
         except OSError:
@@ -2355,8 +2434,13 @@ class Bot:
                 log.warning("CHIMPS_WATCH line ignored: expected 'Map / mode / strategy', got %r", line)
                 continue
             key = " / ".join(parts[:2]).lower()
-            fp = self._watch_fingerprint(raw.strip(), parts[2])
-            if tried.get(key) == fp:
+            fp = f"{self._watch_fingerprint(raw.strip(), parts[2])}.{code}"
+            before = str(tried.get(key) or "")
+            if "." not in before and before and fp.startswith(before + "."):
+                tried[key] = fp      # legacy entry: same line and build, now on this code
+                self._save_watch_state(tried)
+                continue
+            if before == fp:
                 continue
             if self._parked(parts[2], parts[1].lower()):
                 # the line names a build that was parked for a better one:
@@ -2368,17 +2452,75 @@ class Bot:
                 line = " / ".join(parts[:2])
             plan = self._pick_from_line(line, specs, force=True)
             tried[key] = fp      # refused or picked: this version is done either way
-            try:
-                CHIMPS_WATCH_STATE.parent.mkdir(parents=True, exist_ok=True)
-                CHIMPS_WATCH_STATE.write_text(json.dumps(tried, indent=1), encoding="utf-8")
-            except OSError as e:
-                log.warning("CHIMPS_WATCH state not saved (%s) - the line may be played again", e)
+            self._save_watch_state(tried)
             if plan is not None:
                 log.info("CHIMPS_WATCH: %s changed since its last try - playing it now", line)
                 plan.reason = plan.reason.replace("the NEXT file", "CHIMPS_WATCH, its build changed")
                 plan.reasons = [plan.reason]
                 return plan
         return None
+
+    def _plan_for(self, c, phase, reasons, check):
+        """The GamePlan of planner candidate `c` (phase `phase`), with the
+        play version its result will be recorded on (retry.play_version)."""
+        from .planner import GamePlan
+        from .account import MODES
+        mi = MODES[c.mode]
+        hero = (c.s.heroes or (None,))[0]
+        return GamePlan(
+            map=c.map, difficulty=mi.difficulty, mode=mi.ui_mode, mode_key=c.mode,
+            strategy_id=c.s.id, hero=hero,
+            reason=f"[{phase}] {c.map} / {c.mode} with {c.s.id}: score {c.score:,.0f}/min; "
+                   + ", ".join(c.notes),
+            reasons=reasons, phase=phase, p_win=round(c.p, 3),
+            expected_minutes=round(c.minutes, 1), expected_xp=0, expected_mm=0,
+            score=round(c.score, 1), first_time=c.first, version=check.version(c.s.id))
+
+    def _log_stale(self, streaks):
+        """One log line naming the stale builds left out of this pick
+        (retry.STREAK_LIMIT losses in a row on their current version)."""
+        if not streaks:
+            return
+        worst = sorted(streaks.items(), key=lambda kv: -kv[1])
+        log.info("not retried until their build or play code changes (%d stale, lost %d+ in a row "
+                 "unchanged): %s", len(worst), STREAK_LIMIT,
+                 ", ".join(f"{m}/{mode}/{sid} {n}x" for (m, mode, sid), n in worst[:6])
+                 + (" ..." if len(worst) > 6 else ""))
+
+    def _playable_now(self, c):
+        """May candidate `c` be started now as far as benches go: not
+        benched, or benched only after a loss at least BENCH_RETRY_AFTER_H
+        ago (what _retry_benched would retry)? Never a map/mode that failed
+        to start this session."""
+        if (c.map, c.mode) in self.bad:
+            return False
+        key = f"{c.map}|{c.mode}"
+        benches = self._benches()
+        if key not in benches:
+            return True
+        r = self._bench_reasons().get(key) or {}
+        if str(r.get("why", "defeat")) not in RETRYABLE_BENCHES:
+            return False
+        since = r.get("since") or (benches[key] - LOSS_BENCH_HOURS * 3600)
+        return time.time() - since >= BENCH_RETRY_AFTER_H * 3600
+
+    def _best_xp_stale(self, stale):
+        """The fallback when no fresh game can be played: among the stale
+        candidates playable now (_playable_now), the one the planner scores
+        highest - its expected XP and Monkey Money per minute, which for a
+        game it expects to lose is the XP of the rounds it reaches. None
+        when there is none; _retry_due_in then says when a bench ends.
+
+        No beaten map/mode is ever among them (the planner never offers a
+        replay outside achievement plans), so this keeps the owner's rules:
+        no replays, and a lost game is simply lost (no Monkey Money
+        continues)."""
+        ready = [c for c in stale if self._playable_now(c)]
+        if not ready:
+            if stale:
+                self._retry_benched(stale)      # for idle_seconds: when the first bench ends
+            return None
+        return max(ready, key=lambda c: c.score)
 
     def _warn_auto_start(self, plan):
         """Warn when the last game saw BTD6's Auto Start on and `plan` is a
@@ -2392,20 +2534,36 @@ class Bot:
                         "before each round", plan.map, plan.mode_key)
 
     def next_plan(self):
-        """Best plan whose (map, mode) has not failed to start this session."""
-        from .planner import GamePlan, rank_games
-        from .account import MODES
+        """Best plan whose (map, mode) has not failed to start this session.
+
+        Order: the owner's NEXT file, a changed CHIMPS_WATCH line, then the
+        planner's candidates without the stale builds (retry.py: lost
+        STREAK_LIMIT in a row on the version they have now) - the tiered
+        games, the last resorts, a benched loss due for its retry, the
+        struck-out last resorts. With none of those playable, the stale
+        build with the best XP/Monkey Money score (_best_xp_stale) rather
+        than idling; only with nothing at all does the bot nap."""
+        from .planner import rank_games
         from . import safety
         from .planner import EASY_FAMILY, MEDIUM_FAMILY
         specs = planner_specs(self.strats, self.account)
         self._retry_due_in = None     # set again by _retry_benched when it finds none ready
+        # the stale-build rule (retry.py): one check per pick, with the play
+        # code hashed and logs/results.jsonl read once
+        check = StaleCheck(self.strats)
         pick = self.owners_pick(specs) or self.watched_chimps_pick(specs)
         if pick is not None:
+            pick.version = check.version(pick.strategy_id)
             return pick
         # below_bar: after the tiered games come the open medals under every
         # bar (tier LAST, surest first) - the bot never idles while medals
         # are open, it plays the surest of them instead
         phase, reasons, cands = rank_games(self.account, specs, below_bar=True)
+        # builds that lost STREAK_LIMIT games in a row on the version they
+        # have now are not retried until it changes (retry.py); they come
+        # back only as the best-XP fallback below, when nothing else is left
+        cands, stale, streaks = check.split(cands)
+        self._log_stale(streaks)
         if safety.active():
             # loss circuit breaker (safety.py): Easy-family medals, then
             # Medium-family once those are all earned, else anything left -
@@ -2449,7 +2607,7 @@ class Bot:
                 log.warning("safe mode: no confident game left - playing the normal medal order")
             log.info("%s", safety.status())
         retry = None
-        if cands and all(self.benched(c.map, c.mode) for c in cands):
+        if all(self.benched(c.map, c.mode) for c in cands):
             retry = self._retry_benched(cands)
             if retry is None:
                 # None of these benches may be retried (or none yet): look
@@ -2461,6 +2619,10 @@ class Bot:
                 # with none due, a struck-out game that is not benched is
                 # still played rather than napping.
                 _, _, wider = rank_games(self.account, specs, below_bar=True, struck_too=True)
+                wider, more_stale, more = check.split(wider)
+                known = {(c.map, c.mode, c.s.id) for c in stale}
+                stale += [c for c in more_stale if (c.map, c.mode, c.s.id) not in known]
+                streaks.update(more)
                 if len(wider) > len(cands):
                     retry = self._retry_benched(wider)
                     cands = [retry] if retry is not None else wider
@@ -2479,20 +2641,23 @@ class Bot:
                 log.info("achievement replay: %s/%s with %s for %s (p=%.2f)", c.map, c.mode, c.s.id,
                          c.s.achievement, c.p)
                 phase = "ACH"
-            from .planner import next_game  # noqa: F401  (same scoring as next_game)
             if c is retry:
                 phase = "RETRY"
             _show_choice(c, phase, (o for o in cands if o is not c and not self.benched(o.map, o.mode)))
-            mi = MODES[c.mode]
-            hero = (c.s.heroes or (None,))[0]
-            return GamePlan(
-                map=c.map, difficulty=mi.difficulty, mode=mi.ui_mode, mode_key=c.mode,
-                strategy_id=c.s.id, hero=hero,
-                reason=f"[{phase}] {c.map} / {c.mode} with {c.s.id}: score {c.score:,.0f}/min; "
-                       + ", ".join(c.notes),
-                reasons=reasons, phase=phase, p_win=round(c.p, 3),
-                expected_minutes=round(c.minutes, 1), expected_xp=0, expected_mm=0,
-                score=round(c.score, 1), first_time=c.first)
+            return self._plan_for(c, phase, reasons, check)
+        # Every fresh game is benched or there is none: rather than idle, the
+        # stale build that earns the most XP and Monkey Money per minute
+        # (owner, 2026-12-06: "never idle while any medal is playable").
+        xp = self._best_xp_stale(stale)
+        if xp is not None:
+            n = streaks.get((xp.map, xp.mode, xp.s.id), 0)
+            log.warning("every open medal is benched or its build is stale - playing %s/%s with %s for "
+                        "its XP (score %.0f/min; lost %dx in a row on this version)",
+                        xp.map, xp.mode, xp.s.id, xp.score, n)
+            xp.notes.append(f"stale ({n} losses in a row on this version): played for XP, "
+                            "nothing fresher is open")
+            _show_choice(xp, "XP", (o for o in stale if o is not xp))
+            return self._plan_for(xp, "XP", reasons, check)
         # Nothing to play (run() then idles): say why. The planner only offers
         # first-time medals that clear their win-chance bar; its first reason
         # line explains an empty list.

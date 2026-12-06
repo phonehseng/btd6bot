@@ -1770,3 +1770,28 @@
 - Bot status: BTD6Bot task Running, bot.py run (pid 12836) + recorder alive, BTD6 open, state.txt fresh (#Ouch Half Cash r39, 51 lives). No STOP/PAUSE, no developer active; the HUD hold seen at 00:10 is gone and the bot is playing again. Safe mode on (4 trips). Auto Start not flagged.
 - Since the 00:10 entry: 2 defeats and no wins - Dark Dungeons Apopalypse r39 (150 lives lost), Ravine Half Cash r26 (100 lives lost, 1.2 min, the same round as 12-04 and 12-05: a repeat, not new). Impoppable runs still end 1 life short at r94-95.
 - No code edit: check.py needs about 30 min, past the 10 min foreground limit, and no background commands are allowed. Case folders stay 'status: new' (~200); Ravine Half Cash r26 and Dark Dungeons Apopalypse r39-45 are the repeating early losses worth a dedicated session, together with the reinforce stall noted earlier.
+
+## 2026-12-06 01:18
+- Bot status: BTD6Bot task Running, bot.py run (pid 12836) + recorder alive, BTD6 open, state.txt fresh (Castle Revenge Impoppable r53, 1 life, $16k in hand). No STOP file. A PAUSE file (12-06 00:55, "Claude capturing Monkey Knowledge trees, owner asked to spend MK") is a live owner-requested developer marker and the bot is still playing, so I left it and did no code edits this run. Safe mode on (4 trips). Auto Start not flagged.
+- Since 00:25: defeats #Ouch Half Cash r40 and Dark Path Impoppable r95 (1 life short again); no wins. Open case folders: 'in-progress' ones belong to the imp-losses-1206 session (updated 01:10); Dark Dungeons Apopalypse, Ravine and #Ouch Half Cash stay 'new' for a dedicated session.
+- Live game shows the reinforce 6 s look budget being cut short repeatedly at 1 life (rated 1 of 20 purchases) while holding + - still the open reinforce rating-speed issue.
+
+## 2026-12-06 02:20
+- Bot status: BTD6Bot Running, bot.py run (pid 33988) + recorder alive, BTD6 open, state.txt fresh (Castle Revenge Impoppable r49, 1 life, holding Play to spend). No STOP/PAUSE file; safe mode on, 4 trips, streak 0.
+- Since 01:18: no new finished games and no wins (the Castle Revenge Impoppable game is still running). Another session merged to main at 02:08, so I made no code edits.
+- Open 'new' cases: Dark Dungeons Apopalypse r39 (idle_cash: round 39 began with $4240), Ravine Half Cash r26 (twice, same round) and #Ouch Half Cash r40. The 01:16 stale-build commit should now stop retrying the repeated Ravine loss; the cases need a dedicated session with a build change. check.py (about 30 min) is beyond the foreground limit, so nothing was started.
+
+## 2026-12-06 03:20
+- Bot status: BTD6Bot Running, bot.py run + recorder alive, BTD6 open, state.txt fresh (Party Parade Impoppable r34, 1 life, reinforcing with $4k). No STOP/PAUSE file; safe mode on (4 trips, streak 0). Auto Start not flagged.
+- Since 02:20: one defeat, Castle Revenge Impoppable r98 (1 life short, 59.6 min; case folder 20261206_025714 still 'new'); no wins. Impoppable losses are covered by the imp-losses-1206 session; Dark Dungeons Apopalypse, Ravine and #Ouch Half Cash cases stay 'new'.
+- No code edit: check.py needs about 30 min, beyond the foreground limit, and background commands are not allowed. Same open items as before: reinforce rating budget cut short at 1 life, the repeating early Half Cash / Apopalypse losses.
+
+## 2026-12-06 04:20
+- Bot status: BTD6Bot Running, bot.py run + recorder alive, BTD6 open, state.txt fresh (Haunted Mansion CHIMPS r53, 1 life). No STOP/PAUSE; safe mode on (4 trips). Other sessions are active on branches (losses-1206-hc-apop, imp-losses-1206), so no code edits.
+- Since 03:20: one win (Scrapyard Derby Medium, r60) and one defeat, Party Parade Impoppable r78 (case 20261206_034013 stays 'new'). First read of game.log: the bot sat idle with $2334 -> $6714 while plan step 16 (upgrade s1 to 3-0-2) returned wait, and many ninja/bomb spots were reported invalid - a stuck plan step that should fall through to reinforcement. Needs a build/executor change in a dedicated session; check.py (~30 min) exceeds the foreground limit.
+
+## 2026-12-06 05:20
+- Bot status: BTD6Bot Running, bot.py run + recorder alive, BTD6 open, state.txt fresh (Spring Spring CHIMPS r23, 1 life). No STOP/PAUSE; safe mode on (4 trips, streak 0). Auto Start not flagged.
+- Since 04:20: five CHIMPS learning-game defeats, no wins: Haunted r92, Polyphemus r93, Bazaar r9, Lost Crevasse r40, Rake r15 (all benched 12h); case folders 20261206_042954 / 045448 / 045742 / 050739 / 051159 are 'new'.
+- First read: Bazaar's log shows round tracking jumping 6 -> 17 -> 8 (round misread; plan acted on the wrong round, only a dart + boomerang stood at r9). Rake r15: idle with $420 while plan step 9 (spike at 0.505,0.828) returned wait. Same stuck-step pattern as the Party Parade r78 loss. Both need a build/executor change in a dedicated session.
+- No code edit: check.py (~30 min) exceeds the foreground limit and background runs are forbidden; Party Parade Impoppable case 20261206_034013 also still 'new'.

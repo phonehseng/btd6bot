@@ -296,28 +296,49 @@ def test_map_strategies_usable_and_covered():
 #     dart x3 was placed on that very cell in the CHIMPS game of 2026-11-13
 #     11:06 (case 20261113_110931, game.log "placed x3 (dart) at
 #     0.430,0.496").
-# Only the smallest towers may be named here. An accepted cell stays legal in
-# play for footprints up to placement.SHARED_REFUSAL_RADIUS and for no wider
-# one (placement.valid_spots). Bazaar's boomerang was named for that same
-# cell "with a dart's footprint"; it is a unit wider, the executor found
-# nothing legal near its pin and placed it across the map, and round 9 was
-# lost (case 20261113_145054_Bazaar_chimps).
-GAME_ACCEPTED = {"ravine_magic_only": {"nM"}, "bazaar_chimps": {"x4"}}
+#   Cargo's dr2 (0.719, 0.692) and dart1 (0.751, 0.717): the opening of
+#     cargo_impoppable is case 20261204_005825's, whose game.log has "placed dr2
+#     (dart) at 0.719,0.692" and "placed dart1 (dart) at 0.751,0.717"; 17 Cargo
+#     loss cases placed darts on one of those cells. Chutes' bl_blimps_super
+#     (0.414, 0.819), beside the ninja ninja3 (0.452, 0.777): case 20261204_132924
+#     placed it there at 13:15:25 with that ninja standing (placed 13:01:57, never sold).
+# An accepted cell stays legal in play for footprints up to
+# placement.SHARED_REFUSAL_RADIUS and for no wider one (placement.valid_spots).
+# Bazaar's boomerang was named for that same cell "with a dart's footprint";
+# it is a unit wider, the executor found nothing legal near its pin and placed
+# it across the map, and round 9 was lost three times (cases
+# 20261113_145054, 20261113_160008 and 20261205_025133_Bazaar_chimps). So a
+# pin named here is either one of the smallest towers, or a wider tower with
+# a cell legal for its own footprint within EXCUSED_NEAR_CELLS of the pin on
+# the empty map, where the executor's search round its pin stands it.
+GAME_ACCEPTED = {"ravine_magic_only": {"nM"}, "bazaar_chimps": {"x4"}, "cargo_impoppable": {"dr2", "dart1"},
+                 "chutes_impoppable": {"bl_blimps_super"}}
 
 
-def test_game_accepted_pins_are_small_towers():
-    """Every pin excused from the legality check is a tower small enough for
-    the executor to stand on an accepted cell, and exists in its build."""
-    from btd6bot import placement as PL
+EXCUSED_NEAR_CELLS = 3
+
+
+def test_game_accepted_pins_are_small_or_have_legal_ground_beside_them():
+    """Every pin excused from the legality check exists in its build and is a
+    tower small enough for the executor to stand on an accepted cell, or has a
+    cell legal for its own footprint within EXCUSED_NEAR_CELLS of the pin."""
+    import numpy as np
     strategies = map_strategies()
     for sid, ids in GAME_ACCEPTED.items():
-        places = {st.get("id"): st for st in strategies[sid].get("plan") or [] if st.get("do") == "place"}
+        s = strategies[sid]
+        places = {st.get("id"): st for st in s.get("plan") or [] if st.get("do") == "place"}
         for tid in ids:
             assert tid in places, (sid, tid, "no such place step")
             kind = places[tid]["kind"]
-            hero = strategies[sid].get("hero") if kind == "hero" else None
-            radius = PL.footprint_radius(kind, hero)
-            assert radius <= PL.SHARED_REFUSAL_RADIUS, (sid, tid, kind, radius)
+            hero = s.get("hero") if kind == "hero" else None
+            if PL.footprint_radius(kind, hero) <= PL.SHARED_REFUSAL_RADIUS:
+                continue
+            m = model(s["map"])
+            cx, cy = m.frac_to_cell(*places[tid]["at"])
+            ok = PL.valid_spots(m, kind, hero, [])
+            ys, xs = np.nonzero(ok)
+            near = ((xs - cx) ** 2 + (ys - cy) ** 2).min() ** 0.5 if len(xs) else float("inf")
+            assert near <= EXCUSED_NEAR_CELLS, (sid, tid, kind, round(float(near), 1))
 
 
 def test_map_strategy_spots_are_legal():

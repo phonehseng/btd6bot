@@ -15,8 +15,9 @@ is complete: ids 1-165 are the 156 achievements every player has, 6 Legends
 DLC ones (160-165), one removed (#79 Pennies from Heaven, "Use Syphon Funding
 to gain $100,000") and two never added (#12 Extreme Player, #150 Heroic
 Stand). 14 are hidden in-game ("???" until earned); Steam hides 12.
-Status: the main account's (SFYOSHHYV, level 151) in-game scan of
-2026-11-08 22:36 (`data/accounts/SFYOSHHYV.achievements.json`).
+Status: the main account's (SFYOSHHYV) in-game scan of 2026-12-05 02:02
+(`data/accounts/SFYOSHHYV.achievements.json`; summary in the next
+section); the older sections below describe the 2026-11-08 scan.
 
 Names and descriptions follow the in-game text (bloonswiki). Where Steam
 spells a name differently, the entry has a `steam_name` field (5 cases, e.g.
@@ -24,7 +25,55 @@ spells a name differently, the entry has a `steam_name` field (5 cases, e.g.
 (the exact rule where the text is vague or hidden), `reward`, `strategy`
 (YAML id), `steam_api_id`, `steam_unlock_pct` and `dlc`.
 
-## Where the main account stands (scan 2026-11-08 22:36)
+## Where the main account stands (scan 2026-12-05 02:02) and wave 2 (2026-12-06)
+
+The scan reached the end of the list (45 pages) and read 117 cards: 73
+COMPLETE, 41 in progress, 3 unknown. Newly COMPLETE since 11-08: Freaky
+Friday, Apotheosis, Big Spender, Invigoration, Our Powers Combined, So
+Spiiicey Ninja Kiwi, So Shiny!, Ultimate Bloons Master.
+In progress: Glittering Gold 48 %, Power User 36 %, Heavy Investment 26 %, Sapper 36 %, Sticky
+Situation 39 %, Hook Line and Sinker 8 %, Kali Maaaaaaaa / No Harvest /
+Insta Century / Instant Gratification / First Steps 0 %.
+
+**World League Training and Not Lacking Critical Information** (both
+played 2026-12-03: WLT 2 wins, NLCI 3 wins; 4 and 6 wins in all) were not
+read. WLT is done: the account holds 188,405 Beast Handler XP, over the
+150,000. The scan missed it because of its page step (below), not because
+the card is open. NLCI (hidden) is unproven: a hidden card shows its name
+once earned, and the scan that missed WLT can have missed it too.
+
+What changed (branch `feat/achievements-wave2`):
+
+- **Scan** (`achievements.py`): 10 wheel ticks a page instead of 15 (15
+  could skip a whole card row: WLT + Life Experience, You've Got the Power,
+  Decorated Hero, Red and Blue, Infrared, Superior Bloons Master, Super BAD,
+  Team Player, Side Quest were all lost that way); the screen title is
+  never a card ("AcHlevements" had been filed as a COMPLETE card with
+  Sapper's text); a garbled title is matched by its description
+  (`resolve_card`: on the 12-05 OCR, 110 of 111 rightly titled cards match
+  by description alone, none wrongly); unmatched cards go to the file's
+  `unmatched` list; the file records `ended`, `pages`, `total`; every page's
+  frame and OCR words are saved to `logs/achievement_scan/` and the log
+  names the single-player cards not read.
+- **Planner**: catalog `evidence` settles an unread card from the account
+  file (`planner.evidence_complete`: WLT by Beast Handler XP, Life
+  Experience by any tower's XP); an `assume_open` card (hidden) gets
+  another `wins_needed` batch after each scan that walked the whole list
+  without reading it, up to `assume_open_max_wins` (NLCI: 12 wins ever).
+- **Kali Maaaaaaaa**: the build's one loss held it at p 0.22, under the
+  Hard bar, so it was never replayed although the card reads 0 %. Now the
+  Blood Sacrifice fires only in the first 2.5 s of a round
+  (`when.max_seconds_into_round`; all other checks are made before the
+  round, `Executor._ability_ready`) and never while lives fall
+  (`when.calm_rounds: 2`); `planner.revised` drops the old loss: p 0.87,
+  tier ACH, first in line.
+- Agents' work merged on this branch: Powers/Instas (`powers.py`), Heavy
+  Investment (`paragon.py`, `freeplay.py`, `ach_heavy_investment`),
+  Golden Ticket (`goldenticket.py`, two builds), target points
+  (`targetpoint.py`: Cave Monkey, 2TC, Josh's Constant), Cornfield CHIMPS
+  (`cornfield_chimps`, No Harvest). See "Wave 2 details" below.
+
+### The 2026-11-08 scan (kept for reference)
 
 | | count |
 |---|---|
@@ -128,6 +177,57 @@ On the main account's data the planner now ranks, after the first-time
 medals over their bar: `ach_unsung_monkeys` Logs Easy (p 0.93), then
 `ach_freaky_friday` Logs Medium (p 0.92), then the last-resort medals.
 Offline test: `tests/test_achievement_replays_offline.py`.
+
+## Wave 2 details (2026-12-06)
+
+Everything new is **capture-first**: a screen the code has never seen is
+only saved (`logs/achievement_captures/`, a PNG plus a JSON of the OCR
+words) and backed out of with the game's own buttons; a calibration file
+says when a flow is confirmed. Nothing irreversible happens before that.
+
+| Achievement | Code / build | State | Live capture needed |
+|---|---|---|---|
+| Kali Maaaaaaaa | `ach_kali_maaaaaaaa` (Logs Hard), `Executor._try_ability` round-start window | bot-ready, ACH p 0.87 | none (the armed screen is known) |
+| Power User / Empowered | `powers.py`: every mode whose rules allow Powers (not CHIMPS, not achievement or `no_powers` builds), no p threshold; up to 3 in-round tries; each hexagon re-checked on a fresh frame before its click | ready | the Powers panel during a round (`powers_panel_*`): does the Super Monkey Storm un-grey once a round plays? |
+| Insta Century / Instant Gratification | `powers.py`: the tier list is read left of the side panel (`TIER_GRID`, seen 11-08 and 11-11; the old code only read the side panel, so it never placed one); lowest tier, one tier 5 for Instant Gratification; spare spots only; Instas only in multi-life modes and in builds without exact `at:` spots | the first held Insta is captured and put back with the red X (flag `layout_insta_hold` in `logs/achievement_tasks.json` once seen) | `unseen_insta_hold_*.png`: check it is a held tower with the red X, then games place |
+| Golden Ticket (hidden) | `goldenticket.py`, `ach_golden_ticket_capture` / `ach_golden_ticket` (Candy Falls Easy, `extends: candyfalls_easy`), `tools/golden_ticket_points.py` | capture build ready; clicking build waits for `data/golden_ticket.json` `confirmed: true` | `golden_ticket_before_r1_*.png` (+ `_points.png` with the 8 proposed spots drawn): place the 8 Monkey Loompa spots, `confirm` |
+| Heavy Investment | `paragon.py` (`do: paragon`), `freeplay.py`, `ach_heavy_investment` (Ice paragon, Logs Easy, 12 farms, freeplay; ~$740k at round 65-93), `tools/capture_paragon.py` | not bot-ready until `data/paragon_ui.json` is filled | by hand: a tier-5 tower's panel with the Paragon button, the dialog, the slider mid/end, the close button; the Victory screen's Freeplay button and the freeplay HUD; pause menu Home |
+| They call me Cave Monkey! (hidden) | `targetpoint.py` (`do: target`, point `cave_monkey` from the map bundle's CaveMonkeyCollisionMarker), `ach_cave_monkey` (Frozen Over Medium: `frozenover_medium` plus 8 Mortars), ~7,900 hits a game offline | bot-ready (the base build wins whatever the Mortars do), wins_needed 8, assume_open | `target_mortar_m1_{panel,armed,after,check}_*`: confirm the mortar flow in `data/target_point_calibration.json` |
+| 2TC (hidden) | purchase cap (`max_towers_purchased`) on every path that buys a tower | not bot-ready: model margin 0.37 on Resort CHIMPS; M.A.D. not unlocked (Dartling 5-4-5); Dartling Locked flow unconfirmed | `target_dartling_dg1_*` (captured by the Cave Monkey game) |
+| Josh's Constant (hidden) | `min_spend_one_tower`, `keep_out_of_discount` enforced and logged | not bot-ready: no Dark Castle CHIMPS map build (its general build rates 0.07-0.3 in places) | none; needs `darkcastle_chimps` |
+| No Harvest | `strategies/maps/cornfield_chimps.yaml` (BeatbloonsBob's guide, middle plot only, no `clear` step) | below the CHIMPS bar (model worst 0.28, p 0.065): plays only when forced (NEXT / CHIMPS_WATCH) | none |
+| Hook, Line, and Sinker / Sapper | passive (8 % / 36 %) | unchanged: ~2,760 hooks is ~50 Hard games of a 0-5-0 Buccaneer; Sapper accrues in every R80+ game | none |
+| Invigoration, Apotheosis, Big Spender, Our Powers Combined | - | COMPLETE in the 12-05 scan | - |
+
+**Calibrating a capture** (the bot reloads when one of these files
+changes: `runner.CALIBRATION_FILES`):
+- Golden Ticket: `python tools/golden_ticket_points.py show <png>`, `set
+  <name> <px> <py> --capture <png>` for each spot that is off, then
+  `confirm --capture <png>` (`data/golden_ticket.json`).
+- Mortar / Dartling target point: look at the `panel`, `armed`, `after`,
+  `check` frames, then `"confirmed": true` for the kind in
+  `data/target_point_calibration.json` (and `panel_hides_when_armed` if the
+  panel slid away). A Cave Monkey build stops after its first capture
+  until then (`targetpoint.captured`).
+- Paragon: `python tools/capture_paragon.py <name>` with the bot stopped
+  (looks only), then fill `data/paragon_ui.json` stage by stage (panel ->
+  dialog -> slider -> buy); `allow_capture_games: true` lets a normal Logs
+  Easy win save the Victory screen.
+- Insta: after the first `unseen_insta_hold_*.png`, delete the
+  `layout_insta_hold` flag in `logs/achievement_tasks.json` if the picture
+  is not a held tower with the red X.
+
+**Order of achievement games** (planner tier ACH: only when no first-time
+medal clears its bar, before the last-resort games; surest first; each
+bounded by its wins): on the 2026-12-05 data the bot is in the LAST phase,
+so they come next: `ach_golden_ticket_capture` (Candy Falls Easy, p 0.90,
+~6 min, one game), `ach_cave_monkey` (Frozen Over Medium, p 0.88, ~9 min:
+one capture game, then waits for the confirmation, then up to 8),
+`ach_kali_maaaaaaaa` (Logs Hard, p 0.87, ~14 min, one win). After the next
+daily scan: `ach_not_lacking_critical_information` (3 games, if the walk
+reached the end without reading the card), the Golden Ticket clicking game
+once confirmed, Heavy Investment once calibrated. Powers and Instas ride
+along in ordinary games and cost no game of their own.
 
 ## Priority plan: the gap list (2026-11-09)
 
@@ -305,7 +405,7 @@ no recording shows yet to `logs/achievement_captures/`.
 
 | Module | Achievement | What it does | Calibrated from |
 |---|---|---|---|
-| `powers.py` | You've Got the Power, Power User, Empowered, Insta Century, Instant Gratification | An Easy/Medium/Reverse (Powers also Primary/Military Only) game with p >= 0.85, never an `ach_*` build, never CHIMPS. Before round 1: Instas. Powers (2026-11-09): once, in the second round the game plays, 2-8 s after it began, no lives just lost, no crisis (Match._in_round_powers_due) - instant Powers are greyed before round 1; the Insta tab's placed Powers (Totem) stay the fallback. Powers button -> up to 2 owned Powers (track ones dropped late on the track) and up to 2 Instas (lowest tier; one tier 5 while Instant Gratification is wanted) | Button position and lit/crossed-out look: recordings. Panel (live 2026-11-08 00:26): hexagon icons with no names; owned = a GOLD hexagon with an orange count badge (the shop's Powers page, 00:57, shows the same icons: purple/blue = not owned, gold + count = owned: 22, 15, 5, 12, 19, 24 ...; the in-game "22" above the INSTA MONKEYS divider is an owned Power); Insta tab = tower icons with count badges. Powers are used only from a gold badged hexagon that is NOT greyed out (2026-11-09: the visible one is Super Monkey Storm, 22, drawn washed out before round 1 in every capture - click, map click and drag never moved its count; "INSTA MONKEYS" under it is a sticky jump button over the next row (Monkey Boost 15, Thrive 5), not an entry. The Insta tab jumps to the end of the Powers list, where placed Powers - Portable Lake, Tech Bot, Energizing Totem 9 - are in full colour: that view is used when the top one has none); an Insta only when the tower's list shows tier labels (that step not seen yet: captured, nothing placed). Open/closed is told by the button (bolt vs monkey face), not by the panel's blue |
+| `powers.py` | You've Got the Power, Power User, Empowered, Insta Century, Instant Gratification | (Since 2026-12-06: every mode whose rules allow Powers, any p - from 11-12 the bot played no Easy/Medium game at p >= 0.85, so nothing was used; Instas only in multi-life modes, not in one-category modes, builds with `allowed_towers` or exact `at:` spots.) Never an `ach_*` build, never CHIMPS. Before round 1: Instas. Powers (2026-11-09): once, in the second round the game plays, 2-8 s after it began, no lives just lost, no crisis (Match._in_round_powers_due) - instant Powers are greyed before round 1; the Insta tab's placed Powers (Totem) stay the fallback. Powers button -> up to 2 owned Powers (track ones dropped late on the track) and up to 2 Instas (lowest tier; one tier 5 while Instant Gratification is wanted) | Button position and lit/crossed-out look: recordings. Panel (live 2026-11-08 00:26): hexagon icons with no names; owned = a GOLD hexagon with an orange count badge (the shop's Powers page, 00:57, shows the same icons: purple/blue = not owned, gold + count = owned: 22, 15, 5, 12, 19, 24 ...; the in-game "22" above the INSTA MONKEYS divider is an owned Power); Insta tab = tower icons with count badges. Powers are used only from a gold badged hexagon that is NOT greyed out (2026-11-09: the visible one is Super Monkey Storm, 22, drawn washed out before round 1 in every capture - click, map click and drag never moved its count; "INSTA MONKEYS" under it is a sticky jump button over the next row (Monkey Boost 15, Thrive 5), not an entry. The Insta tab jumps to the end of the Powers list, where placed Powers - Portable Lake, Tech Bot, Energizing Totem 9 - are in full colour: that view is used when the top one has none); an Insta only when the tower's list shows tier labels (that step not seen yet: captured, nothing placed). Open/closed is told by the button (bolt vs monkey face), not by the panel's blue |
 | `powershop.py` | Power User, Empowered | Main menu -> INSTAS + POWERS -> a cheap Power -> its MM price (10-500, no cents) -> one confirmation; only when the last game found no owned Power; real MM difference checked | Button position: recording. Shop screens: NOT seen |
 | `heroskin.py` | Lookin fab | HEROES -> Obyn, then Quincy -> each skin icon with no price under it opens the skin's own page; its bottom button decides: UNLOCK FOR / a price = not owned (back arrow), SELECT / EQUIP / USE = clicked until SELECTED. A capture at every step; heroes found with no owned skin are not opened again | Live run 2026-11-07 18:06: Quincy's 2 skins priced; Obyn's 3 "New" skins also cost 2,500 MM each (the ribbon hides the price). So neither hero has an owned skin. The owner then allowed ONE skin bought with Monkey Money (2026-11-07 ~18:37): after both heroes are checked, Quincy's first skin is bought (UNLOCK FOR, whole MM price <= 3,000 within the daily cap, the total must drop by exactly that price, flag `skin_bought` written before the click: once ever), then selected until SELECTED is read |
 | `quests.py` | First Steps | Look only: quest giver -> TUTORIALS tab -> logs every quest card (title, progress, GO button) and whether First Time Tutorial is listed; GO! never clicked | Live run 18:07 (capture `quests_20261107_180710.png`): the scroll monkey opens QUESTS with tabs ALL / TALES / CHALLENGES / TUTORIALS / EXPERIMENTS |
