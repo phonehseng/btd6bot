@@ -296,6 +296,7 @@ def test_map_strategies_usable_and_covered():
 #     dart x3 was placed on that very cell in the CHIMPS game of 2026-11-13
 #     11:06 (case 20261113_110931, game.log "placed x3 (dart) at
 #     0.430,0.496").
+#   ravine_half_cash nM - the same ninja cell as ravine_magic_only (2026-12-06).
 #   Cargo's dr2 (0.719, 0.692) and dart1 (0.751, 0.717): the opening of
 #     cargo_impoppable is case 20261204_005825's, whose game.log has "placed dr2
 #     (dart) at 0.719,0.692" and "placed dart1 (dart) at 0.751,0.717"; 17 Cargo
@@ -318,7 +319,7 @@ def test_map_strategies_usable_and_covered():
 # pin named here is either one of the smallest towers, or a wider tower with
 # a cell legal for its own footprint within EXCUSED_NEAR_CELLS of the pin on
 # the empty map, where the executor's search round its pin stands it.
-GAME_ACCEPTED = {"ravine_magic_only": {"nM"}, "bazaar_chimps": {"x4"}, "cargo_impoppable": {"dr2", "dart1"},
+GAME_ACCEPTED = {"ravine_magic_only": {"nM"}, "ravine_half_cash": {"nM"}, "bazaar_chimps": {"x4"}, "cargo_impoppable": {"dr2", "dart1"},
                  "chutes_impoppable": {"bl_blimps_super"}, "encrypted_chimps": {"sk1"}}
 
 

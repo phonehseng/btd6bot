@@ -1,0 +1,94 @@
+# #Ouch, Half Cash (Hard rules, Fast Track start at round 22 with ~$4,850,
+# Double Cash: the Hard income from round 22 on): the won #Ouch Apopalypse
+# build's boats in the central pond (ouch_apopalypse, the spots of
+# ouch_medium), cut to five boats for the Half Cash income, a glue in the
+# west square, Monkey Pirates, Cannon Ships, Pirate Lord, two map-wide
+# snipers and a Jungle Drums village for the late rounds.
+#
+# Why: #Ouch Half Cash was lost 37 times out of 37 with obyn_druid_poplust
+# (rounds 31-63, most on round 40, the first MOAB; 15 cases since the update
+# of 2026-12-04: 20261204_022836 ... 20261206_001825; the six of 12-04
+# 02:04-16:55 ran without Fast Track, the toggle misclick fixed in 4047d14,
+# and lasted to rounds 40-63). #Ouch sends every round down four short
+# lanes at once (a hash of two vertical and two horizontal roads); the
+# general build's two druids, darts and Obyn stood by one crossing and the
+# forecast rated its rounds 0.06-0.82 (simulate_threats + the live forecast:
+# R24, R28, R30, R36-38 at the 0.06 floor, R40 0.16). Case 20261206_001825:
+# round 40's MOAB left with 51 lives and $152 in hand, the moab answer
+# ($2,215) never paid, the cash spent on a dart and two bare snipers. The
+# only water is the central pond, which touches all four lanes: boats there
+# reach every lane, a land tower in a corner two at most.
+#
+# How: ouch_apopalypse's opening (four boats to 0-2-2 / 2-0-2 / 2-2-0, the
+# fifth boat) kept; then a greedy search over the pond boats, the sub cell,
+# the land squares and the map-wide sniper spots (each step the purchase
+# that adds most round margin per dollar over the next eight rounds; a
+# scratch tool around optimize_builds.replay_plan with the live sight): the
+# glue in the west square for round 34's 160 yellows, Cannon Ships and
+# Monkey Pirates for round 40's MOAB and its ceramics.
+#
+# Evidence (executor-faithful replay: simulate_threats on the learned live
+# map with the live forecast; Fast Track R22 $4,850, Double Cash):
+#   old (obyn_druid_poplust): R22 0.21, R24 0.06, R28 0.06, R34 0.07,
+#        R36-38 0.06, R40 0.16, R41-80 0.06-0.82, R80 0.09
+#   new: worst 0.75 (R78: 150 rainbows and 147 ceramics), R64 0.76, R34,
+#        R60 and R62 0.97, R63 1.02, R40 1.19 (the MOAB); every other round
+#        1.16 or more (the executor's blimp check adds an ace and a bomb at
+#        R73-74). optimize_builds.replay_plan with the live sight (plan only):
+#        R80 0.64 (the ZOMG), R78 0.75, R60 0.96, R40 1.19, R22 1.83.
+# Under the house 2.0 in a handful of rounds: the best measured for this
+# medal. The Grape Shot and Destroyer changes of the 12-04 update are not in
+# the model yet (branch data/game-model-1204). Test:
+# tests/test_half_cash_ravine_ouch_offline.py.
+#
+# Status: written 2026-12-06, not played yet.
+id: ouch_half_cash
+map: "#Ouch"
+hero: quincy
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys (Executor.plan_first)
+modes: [half_cash]
+planner:
+  towers: {buccaneer: [2, 5, 2], glue: [0, 2, 0], sniper: [4, 0, 0], village: [2, 0, 0], wizard: [0, 0, 0], bomb: [0, 0, 0]}
+  base_success: {half_cash: 0.5}
+  maps: ["#Ouch"]
+plan:
+  - {do: place, id: b3, kind: buccaneer, role: dps, at: [0.473, 0.453]}                     # pond: reaches all 4 lanes
+  - {do: place, id: b4, kind: buccaneer, role: dps, at: [0.452, 0.521]}                     # pond: reaches all 4 lanes
+  - {do: place, id: b6, kind: buccaneer, role: dps, at: [0.409, 0.487]}                     # pond: reaches all 4 lanes
+  - {do: place, id: b7, kind: buccaneer, role: dps, at: [0.414, 0.572]}                     # pond: reaches all 4 lanes
+  - {do: upgrade, id: b3, to: 0-2-2}
+  - {do: upgrade, id: b4, to: 2-0-2}
+  - {do: upgrade, id: b6, to: 2-2-0}
+  - {do: upgrade, id: b7, to: 0-2-2}
+  - {do: place, id: b1, kind: buccaneer, role: dps, at: [0.505, 0.521]}                     # pond: lanes 2, 3, 4
+  - {do: upgrade, id: b1, to: 2-2-0}
+  - {do: place, id: g1, kind: glue, role: dps, at: [0.281, 0.624]}                          # west square: glue on lanes 1 and 2
+  - {do: upgrade, id: b7, to: 0-3-2}
+  - {do: upgrade, id: g1, to: 0-1-0}
+  - {do: upgrade, id: b6, to: 2-3-0}
+  - {do: upgrade, id: b3, to: 0-3-2}
+  - {do: upgrade, id: b7, to: 0-4-2}
+  - {do: upgrade, id: b6, to: 2-4-0}
+  - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.024, 0.129]}        # map-wide (ouch_medium's sniper spot)
+  - {do: place, id: s2, kind: sniper, role: dps, target: strong, at: [0.067, 0.129]}        # map-wide
+  - {do: upgrade, id: s1, to: 1-0-0}
+  - {do: upgrade, id: b3, to: 0-4-2}
+  - {do: upgrade, id: b1, to: 2-3-0}
+  - {do: upgrade, id: b7, to: 0-5-2}
+  - {do: place, id: v1, kind: village, role: support, at: [0.601, 0.487]}                   # east of the pond: Jungle Drums for the boats
+  - {do: upgrade, id: v1, to: 1-0-0}
+  - {do: upgrade, id: s2, to: 1-0-0}
+  - {do: place, id: w1, kind: wizard, role: dps, at: [0.281, 0.402]}                        # west square
+  - {do: place, id: bm1, kind: bomb, role: dps, at: [0.281, 0.760]}                         # south-west square
+  - {do: upgrade, id: s1, to: 2-0-0}
+  - {do: upgrade, id: s1, to: 3-0-0}
+  - {do: upgrade, id: g1, to: 0-2-0}
+  - {do: upgrade, id: v1, to: 2-0-0}
+  - {do: place, id: b2, kind: buccaneer, role: dps, at: [0.377, 0.436]}                     # pond: lanes 1, 2, 4
+  - {do: upgrade, id: b1, to: 2-4-0}
+  - {do: upgrade, id: s1, to: 4-0-0}                                     # Maim MOAB: round 80's ZOMG
+answers:
+  lead: [{do: upgrade, id: b3, to: 0-2-2}]
+  camo: [{do: upgrade, id: b4, to: 2-0-2}]
+  moab: [{do: upgrade, id: b7, to: 0-4-2}]
+  zomg: [{do: upgrade, id: s1, to: 4-0-0}]
