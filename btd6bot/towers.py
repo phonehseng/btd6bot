@@ -700,7 +700,7 @@ HEROES: dict[str, dict] = {
         _ab(10, "Wall of Trees", 90, "on_cooldown"),
     ], "buffs magic towers"),
     "rosalia": _hero("Rosalia", 875, "land", 40, "Monkey Money (~4,500 MM)", [  # ? names/cd
-        _ab(3, "Scatter Missile", 45, "on_cooldown"),
+        _ab(3, "Scatter Missile", 60, "on_cooldown"),    # 2026-12-04 update: 45 -> 60
         _ab(7, "Flight Boost", 45, "never"),            # moves her: not modelled
         _ab(10, "Kinetic Charge", 75, "on_cooldown"),
     ]),
@@ -729,7 +729,7 @@ HEROES: dict[str, dict] = {
     "admiral_brickell": _hero("Admiral Brickell", 900, "water", 60, "~4,500 MM", [  # ?
         _ab(3, "Naval Tactics", 50, "on_cooldown"),
         _ab(7, "Blast Chain", 45, "never"),             # not modelled
-        _ab(10, "MEGA Mine", 60, "moab"),
+        _ab(10, "MEGA Mine", 75, "moab"),               # 2026-12-04 update: 60 -> 75
     ], "water placement only"),
     "etienne": _hero("Etienne", 650, "land", 60, "~3,500 MM", [  # ?
         _ab(3, "Drone Swarm", 70, "on_cooldown"),
