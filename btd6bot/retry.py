@@ -191,6 +191,32 @@ def version_birth(sid: str, strats: Mapping[str, Mapping] | None = None,
     return max(times, default=0.0)
 
 
+def version_stamps(strats: Mapping[str, Mapping], folder: Path | str | None = None) -> dict[str, str]:
+    """{strategy id: version_birth as a history time ("YYYY-MM-DDTHH:MM:SS",
+    local)} for every build in `strats` - the stamp from which the planner
+    counts a build's games (runner.planner_specs sets it as the build's
+    `revised`, planner.build_record). The play code's newest modification
+    time is read once; each build adds its own files."""
+    import time as _time
+    folder = Path(folder) if folder else PACKAGE_DIR
+    code = 0.0
+    for m in PLAY_CODE_MODULES:
+        try:
+            code = max(code, (folder / m).stat().st_mtime)
+        except OSError:
+            pass
+    out = {}
+    for sid in strats:
+        t = code
+        for f in build_files(sid, strats):
+            try:
+                t = max(t, f.stat().st_mtime)
+            except OSError:
+                pass
+        out[sid] = _time.strftime("%Y-%m-%dT%H:%M:%S", _time.localtime(t)) if t else ""
+    return out
+
+
 # ---------------------------------------------------------------------------
 # The rule
 # ---------------------------------------------------------------------------
