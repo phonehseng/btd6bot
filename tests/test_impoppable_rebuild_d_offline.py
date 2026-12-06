@@ -50,7 +50,7 @@ GAME_PLACED = {"midnightmansion_impoppable": {"sn1", "n4"}}
 # r76 0.81, r95 0.25, r98 0.12; Enchanted Glade r95 0.81, r99 0.98, r100 0.92;
 # Midnight Mansion r77 0.25, r86 0.34.
 FLOORS = {
-    "sunkencolumns_impoppable": {92: 0.95, 95: 0.42, 98: 1.3, 99: 0.72, 100: 1.6},   # 1.04 0.48 1.46 0.81 1.87
+    "sunkencolumns_impoppable": {92: 1.45, 94: 1.45, 95: 1.55, 96: 1.5, 98: 1.0, 99: 1.1, 100: 1.1},   # 1.65 1.61 1.74 1.70 1.15 1.27 1.24 (2026-12-06: Stickies and Pre-emptive Strike before the Fortress)
     "quad_impoppable": {93: 2.6, 95: 1.5, 97: 1.5, 98: 1.5, 100: 1.2},               # 2.92 1.68 1.65 1.66 1.34
     "muddypuddles_impoppable": {76: 1.15, 95: 1.8, 98: 1.0, 99: 2.7, 100: 1.4},      # 1.28 2.04 1.13 3.02 1.56
     "enchantedglade_impoppable": {95: 1.4, 98: 1.35, 99: 1.45, 100: 1.3},            # 1.58 1.51 1.63 1.46

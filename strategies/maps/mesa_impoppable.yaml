@@ -44,7 +44,17 @@
 # is now the first purchase and the shop's free dart takes the first route's entrance. The
 # replay counts no free dart, so it still rates round 6 at 0.06; rounds 9/10/25: 0.52/0.59/0.62
 # -> 0.69/0.87/0.69, round 7 1.46 -> 0.82. A Flash Bomb ninja on the second route for round
-# 40 (0.28 -> 0.57 on the round-38 board) cost rounds 28-29 in the full replay and was left out.
+# 40 (0.28 -> 0.57 on the round-38 board) cost rounds 28-29 in the full replay and was left out.#
+# 2026-12-06 (round 40 still ~0.6): on the round-39 board only $4k is in hand and
+# every MOAB answer worth having costs $18k or more (heli 2-0-4, ace 2-0-4); the
+# best cheap one is dar521's Sharp Shooter (0-0-4, $3,495: r40 0.30 -> 0.56 on that
+# board), now bought right after dru514 (its later 1-0-x
+# steps become one 1-0-4 step). Replayed (status on), before -> after: r40 0.60 -> 0.78,
+# r43 1.70 -> 1.83; r37 1.40 -> 1.35, r41 1.78 -> 1.63, every other round as before.
+# Placed earlier (before the skywardens) it also lifted r35 (0.64 -> 2.07) but cost
+# rounds 28, 29 and 37 (0.94, 0.51, 0.76); rounds 34-35 stay 0.41/0.64. Round 6 stays 0.06 in the replay: $650 pays one tower and
+# the shop's free dart, which takes the first route live, is not modelled.
+# The late margins are relative evidence only (AUC ~0.64 on 85 Impoppable journals).
 id: mesa_impoppable
 map: Mesa
 hero: etienne
@@ -101,6 +111,7 @@ plan:
   - {do: place, id: dru514, kind: druid, role: support, at: [0.398, 0.436]}
   - {do: upgrade, id: dru514, to: 1-0-0}
   - {do: upgrade, id: sni512, to: 1-0-0}
+  - {do: upgrade, id: dar521, to: 0-0-4}   # Sharp Shooter on the second route, before round 40 (2026-12-06)
   - {do: upgrade, id: sni512, to: 1-0-1}
   - {do: upgrade, id: dru514, to: 1-0-1}
   - {do: place, id: eng515, kind: engineer, role: support, at: [0.644, 0.112]}
@@ -124,8 +135,7 @@ plan:
   - {do: place, id: hel520, kind: heli, role: support, at: [0.815, 0.164]}
   - {do: upgrade, id: hel520, to: 1-0-0}
   - {do: upgrade, id: hel520, to: 3-0-0}
-  - {do: upgrade, id: dar521, to: 1-0-0}
-  - {do: upgrade, id: dar521, to: 1-0-1}
+  - {do: upgrade, id: dar521, to: 1-0-4}
   - {do: upgrade, id: hel520, to: 3-0-2}
   - {do: place, id: hel522, kind: heli, role: support, at: [0.281, 0.896]}
   - {do: upgrade, id: eng511, to: 3-1-0}
@@ -139,7 +149,6 @@ plan:
   - {do: upgrade, id: sni524, to: 1-2-0}
   - {do: place, id: sni525, kind: sniper, role: support, at: [0.494, 0.078]}
   - {do: upgrade, id: sni525, to: 1-2-0}
-  - {do: upgrade, id: dar521, to: 1-0-2}
   - {do: upgrade, id: sky504, to: 1-0-1}
   - {do: upgrade, id: hel522, to: 3-0-2}
   - {do: place, id: dru526, kind: druid, role: support, at: [0.281, 0.334]}
@@ -148,9 +157,7 @@ plan:
   - {do: place, id: dru527, kind: druid, role: support, at: [0.056, 0.709]}
   - {do: upgrade, id: dru527, to: 0-3-0}
   - {do: upgrade, id: sni512, to: 1-0-2}
-  - {do: upgrade, id: dar521, to: 1-0-3}
   - {do: upgrade, id: dru527, to: 0-3-1}
-  - {do: upgrade, id: dar521, to: 1-0-4}
   - {do: upgrade, id: n1, to: 3-0-1}
   - {do: upgrade, id: sni525, to: 1-3-0}
   - {do: place, id: dru528, kind: druid, role: support, at: [0.655, 0.249]}
