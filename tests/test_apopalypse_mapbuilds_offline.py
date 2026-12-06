@@ -11,7 +11,9 @@ apopalypse_apache_spikes lost both maps:
     with $10,856 in hand.
 
 strategies/maps/darkdungeons_apopalypse.yaml and bloodypuddles_apopalypse.yaml
-put the helis first and buy more 3-2-0 helis before the first Apache tier.
+put the helis first and buy more 3-2-0 helis before the first Apache tier
+(Dark Dungeons since 2026-12-06: room ninjas first, two helis; see
+tests/test_darkdungeons_apopalypse_rooms_offline.py).
 Their tools/apopalypse_check.py numbers (minutes per run) are in their
 headers; this test keeps the shape that the numbers came from: the heli
 opening, the cheap helis before the Apache, the map scope, and the general
@@ -57,8 +59,10 @@ def test_builds_are_valid_map_scoped_and_apopalypse_only():
 
 def test_the_first_heli_is_bought_to_3_2_0_before_anything_else():
     """Dark Dungeons 2026-11-12: dart, ninja and hero came before the heli and
-    the opening was 34 s late; the heli 3-2-0 alone rates 1.07-1.20 there."""
-    for sid in BUILDS:
+    the opening was 34 s late; the heli 3-2-0 alone rates 1.07-1.20 there.
+    Bloody Puddles only since 2026-12-06: Dark Dungeons now opens with a
+    ninja in each room (tests/test_darkdungeons_apopalypse_rooms_offline.py)."""
+    for sid in ("bloodypuddles_apopalypse",):
         plan = _plan(sid)
         assert plan[0] == {"do": "place", "id": "h1", "kind": "heli", "role": "dps", "at": plan[0]["at"]}, sid
         assert plan[1] == {"do": "upgrade", "id": "h1", "to": "3-2-0"}, sid
@@ -71,51 +75,8 @@ def test_the_first_heli_is_bought_to_3_2_0_before_anything_else():
         # (Dark Dungeons also its right-room ninja nr since the 21:07 and
         # 23:24 losses: test_dark_dungeons_has_a_ground_tower_in_every_room_
         # before_the_second_heli)
-        want = ["hero", "ninja", "ninja"] if sid == "darkdungeons_apopalypse" else ["hero", "ninja"]
+        want = ["hero", "ninja"]
         assert sorted(st["kind"] for st in plan[2:second] if st["do"] == "place") == want, sid
-
-
-def test_dark_dungeons_has_a_lane_ninja_and_the_hero_before_the_second_heli():
-    """Dark Dungeons 2026-11-12 17:51 (case 20261112_175304): the build's
-    first game was lost on round 18, a minute in. The round-15 start paid
-    for the dart and h1 3-2-0, h2 stood at 0-2-0 and both helis chased the
-    same bloon while the other two lanes leaked; the hero was the plan's
-    last step. The general build's games of 13:13 and 15:55 held rounds
-    15-34 and 17-28 with h1 3-2-0, a ninja at the foot of the middle lane
-    and the hero. So, between h1's 3-2-0 and the second heli:
-      * that ninja is placed where it stood in those games and grown to
-        2-0-2, and the hero is placed;
-      * what the plan buys up to the hero (with the executor's $200 opener
-        dart) costs no more than the hero's price over the Fast Track
-        start, so the hero is the first buy from round 15's own cash."""
-    from btd6bot import towers as T
-    plan = _plan("darkdungeons_apopalypse")
-    second_heli = next(i for i, st in enumerate(plan) if st["do"] == "place" and st["kind"] == "heli" and i > 0)
-    between = plan[2:second_heli]
-    ninja = next(st for st in between if st.get("kind") == "ninja")
-    held_spots = ((0.478, 0.930), (0.473, 0.913))       # n1 on 13:13 and on 15:55
-    assert any(abs(ninja["at"][0] - x) < 0.02 and abs(ninja["at"][1] - y) < 0.02 for x, y in held_spots), ninja
-    assert {"do": "upgrade", "id": ninja["id"], "to": "2-0-2"} in between
-    hero = next(i for i, st in enumerate(plan) if st.get("kind") == "hero")
-    assert hero < second_heli, (hero, second_heli)
-
-    family = S.PRICE_FAMILY.get("apopalypse", "medium")
-    start_cash = 6730                                   # the HUD at 17:51:27, before the first purchase
-    cost = T.tower_cost("dart", family)                 # the executor's opener
-    tiers = {}
-    for st in plan[:hero]:
-        if st["do"] == "place":
-            cost += T.tower_cost(st["kind"], family)
-            tiers[st["id"]] = (st["kind"], [0, 0, 0])
-        else:
-            kind, have = tiers[st["id"]]
-            want = [int(v) for v in st["to"].split("-")]
-            for path in (1, 2, 3):
-                while have[path - 1] < want[path - 1]:
-                    have[path - 1] += 1
-                    cost += T.upgrade_cost(kind, path, have[path - 1], family)
-    assert cost <= start_cash, cost
-    assert cost + T.hero_cost(S.load_all()["darkdungeons_apopalypse"]["hero"], family) > start_cash
 
 
 def test_bloody_puddles_opens_with_the_hero_and_a_right_lane_ninja():
@@ -134,44 +95,15 @@ def test_bloody_puddles_opens_with_the_hero_and_a_right_lane_ninja():
     assert sum(1 for st in plan if st.get("kind") == "hero") == 1
 
 
-def test_dark_dungeons_has_a_ground_tower_in_every_room_before_the_second_heli():
-    """Dark Dungeons 2026-11-12 21:07 (case 20261112_211357): rounds 31-35
-    took all 114 lives while the three Pursuit helis flew over the middle
-    room together (frames end_020, end_026, end_029) and the right room's
-    lane had no tower on its ground. The next game, 23:24 (case
-    20261112_233008), lost the same lane in the opening (rounds 15-18, the
-    green at the right room's foot in end_010, h1 over the middle). Every
-    lane of the three that run at once reaches a ground tower placed before
-    h2 (the left room's is the hero, Obyn); the right room's is a 2-0-2
-    ninja."""
-    sys.path.insert(0, str(ROOT / "tools"))
-    import optimize_builds as O
-    from btd6bot import dps_model as D
-    plan = _plan("darkdungeons_apopalypse")
-    h2 = next(i for i, st in enumerate(plan) if st.get("id") == "h2" and st["do"] == "place")
-    ground = [st for st in plan[:h2] if st["do"] == "place" and st["kind"] not in ("heli", "hero")]
-    setup = O.MapSetup("Dark Dungeons", "apopalypse")
-    names = [p.get("name") for p in setup.track.paths]
-    reached = set()
-    for st in ground:
-        prof = D.profile(st["kind"], (0, 0, 0))
-        x, z, _ = setup.track.frac_to_world(*st["at"])
-        zones = setup.track.zones(x, z, prof.range, sight=setup.sight_for(st["kind"]))
-        reached |= {names[i] for i, zn in enumerate(zones) if zn and zn.length >= 30}
-    assert {"PathMiddle", "PathRight"} <= reached, reached
-    assert any(st.get("kind") == "hero" for st in plan[:h2])          # the left room's
-    nr = next(st for st in ground if st["id"] == "nr")
-    assert nr["kind"] == "ninja" and nr["at"][0] > 0.65, nr
-    assert {"do": "upgrade", "id": "nr", "to": "2-0-2"} in plan[:h2]
-
-
 def test_cheap_helis_stand_before_the_first_apache_tier():
     """Bloody Puddles 2026-11-12: the bank waited 15 rounds for the $20,000
     tier with two helis on the board, and Dark Dungeons 13:13 (case
     20261112_132035_DarkDungeons_apopalypse) lost round 35 with $10.2k waiting
     for it. Every heli of the build is placed and at 3-2-0 before the first
-    Apache Dartship (four on each map)."""
-    for sid, want in (("darkdungeons_apopalypse", 4), ("bloodypuddles_apopalypse", 4)):
+    Apache Dartship (four on Bloody Puddles; Dark Dungeons, two since
+    2026-12-06: its side rooms take Bloonjitsu ninjas instead of the third
+    and fourth heli, tests/test_darkdungeons_apopalypse_rooms_offline.py)."""
+    for sid, want in (("darkdungeons_apopalypse", 2), ("bloodypuddles_apopalypse", 4)):
         plan = _plan(sid)
         first_apache = next(i for i, st in enumerate(plan) if st.get("to") == APACHE)
         before = plan[:first_apache]

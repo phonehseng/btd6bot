@@ -32,7 +32,12 @@
 # round 37 1.35 (0.06), round 40 1.38 (0.63 live); rounds 15-77 all over 1.0
 # but 21 (0.87) and 36 (0.86); rounds 78-100 0.28-2.74 (the model reads every
 # late Impoppable board low: the X Factor win of 2026-12-05 was rated
-# 0.16-0.46 at rounds 90-100). UNTESTED in a live game.
+# 0.16-0.46 at rounds 90-100).
+# Loss 20261206_091150 (round 63, one life): the plan banked cash for s4's
+# Cripple MOAB (2-4-0, $9,120) and Elite Sniper (2-5-0, $14,400) from round
+# 43 to 62 (idle $4,600-11,800) while blimps got through; those two steps
+# now come after the cheaper 4-2-0 Maim MOAB snipers, so the cash turns
+# into blimp damage earlier. UNTESTED in a live game.
 # tests/test_impoppable_lr_bp_offline.py holds it.
 id: bloodypuddles_impoppable
 map: Bloody Puddles
@@ -89,16 +94,15 @@ plan:
   - {do: upgrade, id: s5, to: 0-3-2}
   - {do: place, id: dr5, kind: druid, role: dps, at: [0.708, 0.419]}
   - {do: upgrade, id: dr5, to: 0-3-0}
-  - {do: upgrade, id: s4, to: 2-4-0}
   - {do: upgrade, id: s3, to: 2-2-0}
   - {do: place, id: dr6, kind: druid, role: dps, at: [0.248, 0.419]}
   - {do: upgrade, id: dr6, to: 2-3-0}
   - {do: upgrade, id: dr5, to: 1-3-0}
   - {do: place, id: dr7, kind: druid, role: dps, at: [0.248, 0.351]}
   - {do: upgrade, id: dr7, to: 0-3-1}
-  - {do: upgrade, id: s4, to: 2-5-0}
   - {do: upgrade, id: s2, to: 4-2-0}
   - {do: upgrade, id: s3, to: 4-2-0}
+  - {do: upgrade, id: s4, to: 2-4-0}
   - {do: place, id: s8, kind: sniper, role: dps, at: [0.51, 0.138]}
   - {do: upgrade, id: s8, to: 4-2-0}
   - {do: upgrade, id: s6, to: 0-2-4}
@@ -113,6 +117,7 @@ plan:
   - {do: upgrade, id: s11, to: 4-2-0}
   - {do: place, id: s12, kind: sniper, role: dps, at: [0.729, 0.198]}
   - {do: upgrade, id: s12, to: 4-2-0}
+  - {do: upgrade, id: s4, to: 2-5-0}
 fill: []
 panic:
   - {do: place, kind: sniper, role: dps}
