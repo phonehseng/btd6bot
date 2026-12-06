@@ -970,6 +970,11 @@ def readiness(strat):
     if not [s for s in strat.get("plan") or [] if s.get("do") == "place"]:
         reasons.append("plan places no tower")
     reasons += validate(strat)
+    if strat.get("pre_round"):
+        # a routine run before the opening build (match.Match._pre_round):
+        # it decides itself when it may be played (calibrated clicks)
+        from . import goldenticket
+        reasons += goldenticket.readiness_problems(strat)
     if strat.get("bot_ready") is False and not reasons:
         reasons.append(strat.get("bot_ready_reason") or "marked bot_ready: false in YAML")
     # de-duplicate, keep order
