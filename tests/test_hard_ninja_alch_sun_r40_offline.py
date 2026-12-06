@@ -88,10 +88,7 @@ R37_FLOOR = {"Quad": 0.85}                             # phase 1: Quad 0.90
 # left the list: the build has been excluded from that map since
 # 2026-11-09 (tests/test_trickytracks_excluded_offline.py) and never won
 # there, so its round 40 is no longer held to a bar this build plays to.
-# 2026-12-06: 0.60, since the damage model flies the Pursuit helis as one
-# clump between Castle Revenge's gates (dps_model._pursuit_clump); the won
-# build's floor follows, a little under.
-DOUBLE_HP_MAPS = {"Castle Revenge": 0.55}
+DOUBLE_HP_MAPS = {"Castle Revenge": 0.65}
 
 
 def _replay(mode, map_name):

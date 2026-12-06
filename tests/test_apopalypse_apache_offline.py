@@ -160,12 +160,7 @@ def test_late_rounds_rate_above_the_old_build():
         res = C.check(_strat(sid), "Firing Range", samples=2, drift=0.0, rounds=rounds,
                       learned=False, click_budget=CLICK_BUDGET)
         worst[sid] = min(c.margin for c in res["plain"])
-    # +0.3 until 2026-12-06. Since the damage model plays Pursuit helis as
-    # one clump that flies between lanes (dps_model._pursuit_clump, Dark
-    # Dungeons Apopalypse cases 20261205-06) the Apache build rates 1.01 (1.10
-    # before) here against the old build's 0.71: still the better build (it won
-    # Firing Range Apopalypse live), by less.
-    assert worst[NEW] > worst[OLD] + 0.2, worst
+    assert worst[NEW] > worst[OLD] + 0.3, worst
 
 
 if __name__ == "__main__":

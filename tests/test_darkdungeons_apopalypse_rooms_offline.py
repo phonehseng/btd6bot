@@ -8,7 +8,9 @@ over the middle-right room while round 36's 140 pinks walked out of the
 other lanes, 98 lives on a board the live forecast rated 3.22. The damage
 model credited every Pursuit heli in every room at once (backlog 108(a));
 dps_model._pursuit_clump now plays them as one clump that flies between the
-rooms. The lost boards and the groups those rounds really sent (the
+rooms (switched on here: it is off by default until it is fitted to the
+won builds it under-rates, docs/backlog.md 115(b)). The lost boards and the
+groups those rounds really sent (the
 journals' leak events) are kept below, so the model's verdict on them and
 on the build that replaced them is checked here without the case folders:
 
@@ -64,8 +66,19 @@ def _setup():
     return _SETUP[0]
 
 
-def _rate(board, groups):
-    """(margin, lives lost at full strength) of a board against groups."""
+def _rate(board, groups, clump=True):
+    """(margin, lives lost at full strength) of a board against groups,
+    with the Pursuit clump and locked helis on (dps_model.PURSUIT_RATING,
+    LOCKED_HELI_RATING: off by default, docs/backlog.md 115(b)) or off."""
+    saved = D.PURSUIT_RATING, D.LOCKED_HELI_RATING
+    D.PURSUIT_RATING = D.LOCKED_HELI_RATING = clump
+    try:
+        return _rate_now(board, groups)
+    finally:
+        D.PURSUIT_RATING, D.LOCKED_HELI_RATING = saved
+
+
+def _rate_now(board, groups):
     su = _setup()
     tr = su.track
     placed = [D.Placed(t, k, tuple(int(c) for c in ti.split("-")), *tr.frac_to_world(x, y)[:2])
@@ -93,13 +106,8 @@ def test_the_lost_boards_rate_under_one_on_the_rounds_they_lost():
 def test_the_clump_is_what_brings_them_under_one():
     """Without the clump (every Pursuit heli in every room at once) the same
     boards rated 1.7-2.9: the over-credit the stills contradict."""
-    saved = D.PURSUIT_RATING
-    try:
-        D.PURSUIT_RATING = False
-        for key, (_, groups) in LOST_ROUNDS.items():
-            assert _rate(_lost_board(key), groups)[0] > 1.5, key
-    finally:
-        D.PURSUIT_RATING = saved
+    for key, (_, groups) in LOST_ROUNDS.items():
+        assert _rate(_lost_board(key), groups, clump=False)[0] > 1.5, key
 
 
 def test_side_room_ninjas_instead_of_h3_h4_hold_those_rounds():

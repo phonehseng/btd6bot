@@ -4045,8 +4045,15 @@ def _locked_heli(t):
 # 43, Dark Castle and Pat's Pond Half Cash 10 each) - the clump is too
 # pessimistic where lanes are close or share a stretch. The speed, reach and
 # stay rule are reasoned from the export and the stills, not measured
-# (docs/backlog.md 115(b)); PURSUIT_RATING switches the clump off.
-PURSUIT_RATING = True
+# (docs/backlog.md 115(b)). And builds that WON live rate far lower with it:
+# hard_ninja_alch_sun's Half Cash games on Quad (round 37 0.88 -> 0.30,
+# round 25 0.21), Mesa (opening 0.99 -> 0.48), Castle Revenge (0.62 ->
+# 0.31), Party Parade (round 37 1.48 -> 0.68). So it is OFF by default
+# until it is fitted to both kinds of evidence: the live forecast, the
+# planner and the build tools rate helis as before, and the clump is used
+# where it is switched on by hand (tests/test_darkdungeons_apopalypse_
+# rooms_offline.py, the Dark Dungeons Apopalypse rework).
+PURSUIT_RATING = False      # off by default: see the calibration above and docs/backlog.md 115(b)
 PURSUIT_TIER = 2           # strategy.Executor.HELI_PURSUIT_TIER: Pursuit from 2-x-x
 # How far from a bloon a heli in Pursuit hits it, when its attack range is
 # not in the export (heli_attack_range: 42 world units).
@@ -4056,7 +4063,7 @@ PURSUIT_REACH = 42.0
 # the build search put a bare 1-0-2 heli first on Ravine Half Cash, rated
 # 1.46 for round 22 from a pad that reaches one fork (2026-12-06). Now it is
 # a station on its own pad, with its attack's range (heli_attack_range).
-LOCKED_HELI_RATING = True
+LOCKED_HELI_RATING = False  # off with PURSUIT_RATING until measured (docs/backlog.md 115(b))
 
 
 def _pursuit_clump(stations):

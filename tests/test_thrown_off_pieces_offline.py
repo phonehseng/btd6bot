@@ -121,10 +121,7 @@ def test_winning_sniper_boards_stay_safe():
     m = _margins("Mushroom Grotto", "military_only", MUSHROOM_GROTTO_MILITARY_WIN, (36, 37, 38, 39, 40))
     assert min(m.values()) > 1.5, m         # was 3.0-6.5; now 2.1-4.0 (R39 2.09)
     m = _margins("Party Parade", "military_only", PARTY_PARADE_MILITARY_WIN, (36, 37, 38, 39, 40))
-    # was 3.4-7.8; then 2.9-7.4; 1.38-3.0 since 2026-12-06, when the damage
-    # model began to fly h1 (Pursuit) between Party Parade's two lanes
-    # (dps_model._pursuit_clump). The board won live: still over 1.
-    assert min(m.values()) > 1.25, m
+    assert min(m.values()) > 1.5, m         # was 3.4-7.8; now 2.9-7.4
 
 
 if __name__ == "__main__":

@@ -70,10 +70,7 @@ _SPIKES_DART_BOMB = {"sp1": ("spike", (2, 0, 4)), "sp2": ("spike", (2, 0, 4)),
 # within its reach), before -> after:
 #   workshop_medium: worst R52 1.72 -> 1.46 (R40 2.54 -> 2.11). Won live on
 #     2026-11-10; the floor is today's worst less a little.
-#   workshop_abr: worst 1.02 -> 0.87 (R57); still over its 0.85. 2026-12-06:
-#     0.76 since the damage model flies a Pursuit heli between the lanes
-#     (dps_model._pursuit_clump); the build won live (2026-11-09, round 80,
-#     no life lost), so its floor is today's number less a little: 0.7.
+#   workshop_abr: worst 1.02 -> 0.87 (R57); still over its 0.85.
 #   workshop_primary_only: R40 3.36 -> 1.26, under its 2.5;
 #   workshop_double_hp: worst R80 1.46 -> 0.51 (worst was R34 1.06), under
 #     its 0.9.
@@ -89,7 +86,7 @@ BUILDS = {
                               {"d2": ("dart", (2, 0, 4)), "d5": ("dart", (2, 0, 4)),
                                "bm1": ("bomb", (0, 3, 2)), "d1": ("dart", (0, 2, 4))}),
     "workshop_double_hp": ("double_hp", 0.9, 1.4, _SPIKES_DART_BOMB),
-    "workshop_abr": ("abr", 0.7, 1.4, _SPIKES_DART_BOMB),
+    "workshop_abr": ("abr", 0.85, 1.4, _SPIKES_DART_BOMB),
 }
 
 
