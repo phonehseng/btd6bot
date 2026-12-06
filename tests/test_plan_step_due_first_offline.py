@@ -261,6 +261,71 @@ def test_a_saving_income_delivers_in_time_does_not_keep_the_pick_back():
     assert status == "save", (status, found)
 
 
+# -- a step that has the cash and still waits (stuck) -------------------------------
+def _stuck_tick(ex, cash, rnd):
+    """One tick in which the plan's step answers "wait" whatever the cash
+    (a click that does not take): the threat checks run as live."""
+    real = ex.try_step
+
+    def refuse(st, c, r):
+        if (st.get("id"), st.get("to")) == STEP:
+            return "wait"
+        return real(st, c, r)
+    ex.try_step = refuse
+    try:
+        return ex.tick(cash, rnd)
+    finally:
+        ex.try_step = real
+
+
+def test_a_stuck_step_is_noticed_and_a_dear_one_is_not():
+    """With $7,052 the $6,000 step that answers "wait" is stuck once
+    STUCK_S has passed; with $3,492 it waits for cash, which is no stall."""
+    if not _ready():
+        return
+    ex = _setup()
+    _stuck_tick(ex, 7052, 38)
+    assert ex.plan_step_stuck() == 0.0             # not long enough yet
+    key, _ = ex.stuck_since
+    ex.stuck_since = (key, ex.stuck_since[1] - ex.STUCK_S - 1)
+    _stuck_tick(ex, 7052, 38)
+    assert ex.plan_step_stuck() >= ex.STUCK_S
+    _stuck_tick(ex, 3492, 38)                       # short of the cost: waiting for cash
+    assert ex.plan_step_stuck() == 0.0 and ex.stuck_since is None
+
+
+def test_a_stuck_step_does_not_keep_the_blimp_checks_hold():
+    """Round 37 on the case board: the blimp check holds for plan step 10
+    (saving_for_threat, which keeps reinforce and surplus off the cash).
+    Stuck with the cash there, the step no longer holds it."""
+    if not _ready():
+        return
+    ex = _setup()
+    _stuck_tick(ex, 1826, 37)
+    assert ex.plan_hold_due == (ex.idx, 40) and ex.saving_for_threat     # the live hold
+    ex.stuck_since = ((ex.idx, "upgrade", "n2", "2-0-4"), 0.0)            # long stuck
+    _stuck_tick(ex, 7052, 37)
+    assert ex.plan_hold_due == (ex.idx, 40) and not ex.saving_for_threat
+
+
+def test_a_plan_first_build_yields_for_a_stuck_step():
+    """plan_first_yields lets reinforce in for a step it cannot pay; a stuck
+    step it can pay counts the same - under the same weak-round rules."""
+    ex = S.Executor.__new__(S.Executor)
+    ex.strat = {"plan_first": True}
+    ex.plan, ex.idx, ex.rules, ex.noted = [{"do": "place", "id": "p1", "kind": "spike"}], 0, {"one_life": True}, set()
+    ex._only_free_steps_left = lambda: False
+    ex._first_step_cost = lambda st: 1080
+    ex.near_worst = lambda rnd, horizon: (0.3, rnd + 1)
+    ex.income_until = lambda due, rnd: 0.0
+    assert not ex.plan_first_yields(2000, 15)            # affordable, not stuck: the plan's
+    ex.stuck_since = ((0, "place", "p1", None), 0.0)
+    assert ex.plan_first_yields(2000, 15)                # stuck: reinforce may spend
+    assert not ex.plan_first_yields(2000, 15, deep=False)    # shallow bloons: the plan keeps it
+    ex.near_worst = lambda rnd, horizon: (0.94, rnd)         # Rake round 15's rating: no crisis
+    assert not ex.plan_first_yields(2000, 15)
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
