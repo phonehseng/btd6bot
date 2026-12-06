@@ -1829,3 +1829,8 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Bot running (BTD6Bot task Running, game open, Haunted CHIMPS at round 65 with 1 life); safe mode on (4 trips), no STOP/PAUSE; no developer active.
 - Since 11:25: Polyphemus CHIMPS won (r100, +600 MM); Bazaar CHIMPS lost r14, Lost Crevasse CHIMPS lost r98 with $23k idle.
 - Bazaar: round counter misread (6 -> 17 -> 9) in the opening, wrong ratings and out-of-order buying. Lost Crevasse: same banking-for-an-expensive-step cause as Haunted/Polyphemus. Both marked in-progress with notes in diagnosis.md; no code change (check.py cannot finish within the unattended foreground limit) - needs a developer session: round-jump guard in the round reader, and a "bank only if payable soon" executor rule.
+
+## 2026-12-06 13:25 (unattended caretaker)
+- Bot running (BTD6Bot Running, Quiet Street opening, state.txt fresh); safe mode on (4 trips), no STOP/PAUSE; no developer active.
+- Since 12:25: five CHIMPS defeats: Haunted r89, Bazaar r14, Lost Crevasse r98, Rake r40, Spring Spring r37 (1 life, all banking for a big step or weak build); no wins.
+- Case folders for Rake/Lost Crevasse/Bazaar/Haunted marked in-progress with notes in diagnosis.md; Spring Spring has no folder yet. No code edit (check.py cannot finish in the foreground limit). Open for a developer session: 'bank only if payable soon' executor rule, round-jump guard in the round reader.
