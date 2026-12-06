@@ -17,8 +17,10 @@
 # Track as on the account, which starts at round 22). The proven Medium core
 # of ach_freaky_friday (ninjas carry), the spike factory taken on to 2-0-5
 # Perma-Spike at the exit, then a sacrificial Dartling Gunner (d1, 0-4-0
-# from round 70) taken to 0-5-0 M.A.D. last ($82,675 at Hard prices:
-# 330,700 XP, 39,500 above the worst case). Adora is placed at round 70:
+# from round 70) taken to 0-5-0 M.A.D. and then 2-5-0 last. The 2026-12-04
+# update cut M.A.D. from $65,000 to $55,000 (Medium), so 0-5-0 alone is
+# worth $71,875 at Hard prices, under the $72,795 worst case; 2-5-0 is
+# worth $73,170 (292,680 XP, 1,500 above it). Adora is placed at round 70:
 # round XP alone (account.round_xp x1.08 Monkey Education) brings her to
 # level 7 during round 76 (her panel read 7 live) and she stays under level
 # 10 to round 80.
@@ -82,7 +84,7 @@ planner:
   # round-start window: only games after this count as its record
   revised: "2026-12-06T02:00"
 notes:
-  - 'Round 70: place Adora (hero step below). Once d1 is 0-5-0, Adora is level 7-10 and the board without d1 is rated at least 1.2 for every round left (round 80 in the replay): Blood Sacrifice on d1 (the `do: ability` step).'
+  - 'Round 70: place Adora (hero step below). Once d1 is 2-5-0, Adora is level 7-10 and the board without d1 is rated at least 1.2 for every round left (round 80 in the replay): Blood Sacrifice on d1 (the `do: ability` step).'
   - 'Do not let the fill buy a second Dartling: only d1 is the sacrifice.'
 plan:
   - {do: place, id: n1, kind: ninja, role: dps, segment: [0.0, 0.5]}
@@ -108,7 +110,8 @@ plan:
   - {do: upgrade, id: sp1, to: 2-0-5}
   - {do: place, id: d1, kind: dartling, role: far, round: 60}
   - {do: place, id: hero, kind: hero, role: dps, segment: [0.0, 0.6], round: 70}
-  - {do: upgrade, id: d1, to: 0-5-0}     # M.A.D.: the sacrifice, $82,675
+  - {do: upgrade, id: d1, to: 0-5-0}     # M.A.D.: the sacrifice, $71,875 since 2026-12-04
+  - {do: upgrade, id: d1, to: 2-5-0}     # $73,170: over the worst case below
   # 4 XP a dollar: $72,795 is ten levels from level 10, the worst case
   - {do: ability, name: Blood Sacrifice, target: d1, min_value: 72795,
      when: {round: 74, hero_level_min: 7, hero_level_max: 10, min_margin: 1.2,

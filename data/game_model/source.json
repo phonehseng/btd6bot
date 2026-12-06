@@ -1,15 +1,17 @@
 {
- "bundle": "game_model_assets_all_69b103c64d8d80e0b05c09896f676c56.bundle",
- "game_data_bundle": "game_data_assets_all_2a017725970f506fa345bb24498babd1.bundle",
- "localization_bundle": "localization_assets_all_00465cd62f5a122019c9ddae5a3f4e64.bundle",
- "version": 1,
- "sim_model_sha1": "edb2fd06d305e37817a40087c18438ffbf61d58d",
- "sim_model_bytes": 17076980,
- "objects": 224031,
- "types_in_loader": 1048,
- "towers": 27,
- "upgrades": 390,
+ "bundle": "game_model_assets_all_256f9f057df0657a142d497b86177d74.bundle",
+ "game_data_bundle": "game_data_assets_all_457d6064807a517f0fab4905ba3cf89c.bundle",
+ "localization_bundle": "localization_assets_all_5237e57e586cf2b3a411068c3e66a8e5.bundle",
+ "version": 2,
+ "unity_version": "6000.3.28f1",
+ "game_assembly_sha1": "89fb5e983685e6dd6df35a6a3a834824b1207be8",
+ "sim_model_sha1": "c411586d25461b7318a3752f28f782ffc493dfa6",
+ "sim_model_bytes": 18084054,
+ "objects": 238597,
+ "types_in_loader": 1078,
+ "towers": 28,
+ "upgrades": 405,
  "heroes": 18,
  "bloons": 235,
- "seconds": 6.2
+ "seconds": 10.6
 }

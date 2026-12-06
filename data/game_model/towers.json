@@ -9922,7 +9922,8 @@
     "black",
     "white",
     "purple",
-    "frozen"
+    "frozen",
+    "moab_bonus"
    ],
    "010": [
     "black",
@@ -9955,7 +9956,8 @@
     "lead",
     "black",
     "white",
-    "frozen"
+    "frozen",
+    "moab_bonus"
    ],
    "020": [
     "lead",
@@ -9991,7 +9993,8 @@
     "lead",
     "black",
     "white",
-    "frozen"
+    "frozen",
+    "moab_bonus"
    ],
    "030": [
     "lead",
@@ -10091,7 +10094,8 @@
     "black",
     "white",
     "purple",
-    "frozen"
+    "frozen",
+    "moab_bonus"
    ],
    "110": [
     "black",
@@ -10171,7 +10175,8 @@
     "black",
     "white",
     "purple",
-    "frozen"
+    "frozen",
+    "moab_bonus"
    ],
    "210": [
     "camo",
@@ -12030,11 +12035,532 @@
    ]
   }
  },
+ "bloonscrapper": {
+  "game_id": "Bloonscrapper",
+  "name": "Bloonscrapper",
+  "category": "support",
+  "shop_index": 26,
+  "available": true,
+  "cost": 850.0,
+  "radius": 8.0,
+  "footprint": {
+   "shape": "circle",
+   "radius": 8.0
+  },
+  "placement": [
+   "land"
+  ],
+  "range": 36.0,
+  "global_range": false,
+  "camo": false,
+  "hits_camo": false,
+  "pops": {
+   "lead": false,
+   "black": true,
+   "white": true,
+   "purple": true,
+   "frozen": false
+  },
+  "damage_types": [
+   "sharp"
+  ],
+  "damage_bonus": {
+   "Moabs": {
+    "add": 0.0,
+    "mult": 1.0
+   }
+  },
+  "decamo": false,
+  "gives_camo": false,
+  "gives_damage_type": false,
+  "abilities": [],
+  "max_tiers": [
+   5,
+   5,
+   5
+  ],
+  "crosspaths": {
+   "000": [
+    "black",
+    "white",
+    "purple",
+    "moab_bonus"
+   ],
+   "001": [
+    "black",
+    "white",
+    "purple",
+    "moab_bonus"
+   ],
+   "002": [
+    "black",
+    "white",
+    "purple",
+    "moab_bonus"
+   ],
+   "003": [
+    "black",
+    "white",
+    "purple",
+    "moab_bonus"
+   ],
+   "004": [
+    "black",
+    "white",
+    "purple",
+    "moab_bonus"
+   ],
+   "005": [
+    "lead",
+    "black",
+    "white",
+    "purple",
+    "frozen",
+    "moab_bonus"
+   ],
+   "010": [
+    "black",
+    "white",
+    "purple",
+    "moab_bonus"
+   ],
+   "011": [
+    "black",
+    "white",
+    "purple",
+    "moab_bonus"
+   ],
+   "012": [
+    "black",
+    "white",
+    "purple",
+    "moab_bonus"
+   ],
+   "013": [
+    "black",
+    "white",
+    "purple",
+    "moab_bonus"
+   ],
+   "014": [
+    "black",
+    "white",
+    "purple",
+    "moab_bonus"
+   ],
+   "015": [
+    "lead",
+    "black",
+    "white",
+    "purple",
+    "frozen",
+    "moab_bonus"
+   ],
+   "020": [
+    "lead",
+    "black",
+    "white",
+    "purple",
+    "frozen",
+    "moab_bonus"
+   ],
+   "021": [
+    "lead",
+    "black",
+    "white",
+    "purple",
+    "frozen",
+    "moab_bonus"
+   ],
+   "022": [
+    "lead",
+    "black",
+    "white",
+    "purple",
+    "frozen",
+    "moab_bonus"
+   ],
+   "023": [
+    "lead",
+    "black",
+    "white",
+    "purple",
+    "frozen",
+    "moab_bonus"
+   ],
+   "024": [
+    "lead",
+    "black",
+    "white",
+    "purple",
+    "frozen",
+    "moab_bonus"
+   ],
+   "025": [
+    "lead",
+    "black",
+    "white",
+    "purple",
+    "frozen",
+    "moab_bonus"
+   ],
+   "030": [
+    "camo",
+    "hits_camo",
+    "lead",
+    "black",
+    "white",
+    "purple",
+    "frozen",
+    "moab_bonus"
+   ],
+   "031": [
+    "camo",
+    "hits_camo",
+    "lead",
+    "black",
+    "white",
+    "purple",
+    "frozen",
+    "moab_bonus"
+   ],
+   "032": [
+    "camo",
+    "hits_camo",
+    "lead",
+    "black",
+    "white",
+    "purple",
+    "frozen",
+    "moab_bonus"
+   ],
+   "040": [
+    "camo",
+    "hits_camo",
+    "lead",
+    "black",
+    "white",
+    "purple",
+    "frozen",
+    "moab_bonus"
+   ],
+   "041": [
+    "camo",
+    "hits_camo",
+    "lead",
+    "black",
+    "white",
+    "purple",
+    "frozen",
+    "moab_bonus"
+   ],
+   "042": [
+    "camo",
+    "hits_camo",
+    "lead",
+    "black",
+    "white",
+    "purple",
+    "frozen",
+    "moab_bonus"
+   ],
+   "050": [
+    "camo",
+    "hits_camo",
+    "lead",
+    "black",
+    "white",
+    "purple",
+    "frozen",
+    "moab_bonus"
+   ],
+   "051": [
+    "camo",
+    "hits_camo",
+    "lead",
+    "black",
+    "white",
+    "purple",
+    "frozen",
+    "moab_bonus"
+   ],
+   "052": [
+    "camo",
+    "hits_camo",
+    "lead",
+    "black",
+    "white",
+    "purple",
+    "frozen",
+    "moab_bonus"
+   ],
+   "100": [
+    "black",
+    "white",
+    "purple",
+    "moab_bonus"
+   ],
+   "101": [
+    "black",
+    "white",
+    "purple",
+    "moab_bonus"
+   ],
+   "102": [
+    "black",
+    "white",
+    "purple",
+    "moab_bonus"
+   ],
+   "103": [
+    "black",
+    "white",
+    "purple",
+    "moab_bonus"
+   ],
+   "104": [
+    "black",
+    "white",
+    "purple",
+    "moab_bonus"
+   ],
+   "105": [
+    "lead",
+    "black",
+    "white",
+    "purple",
+    "frozen",
+    "moab_bonus"
+   ],
+   "110": [
+    "black",
+    "white",
+    "purple",
+    "moab_bonus"
+   ],
+   "120": [
+    "lead",
+    "black",
+    "white",
+    "purple",
+    "frozen",
+    "moab_bonus"
+   ],
+   "130": [
+    "camo",
+    "hits_camo",
+    "lead",
+    "black",
+    "white",
+    "purple",
+    "frozen",
+    "moab_bonus"
+   ],
+   "140": [
+    "camo",
+    "hits_camo",
+    "lead",
+    "black",
+    "white",
+    "purple",
+    "frozen",
+    "moab_bonus"
+   ],
+   "150": [
+    "camo",
+    "hits_camo",
+    "lead",
+    "black",
+    "white",
+    "purple",
+    "frozen",
+    "moab_bonus"
+   ],
+   "200": [
+    "black",
+    "white",
+    "purple",
+    "moab_bonus"
+   ],
+   "201": [
+    "black",
+    "white",
+    "purple",
+    "moab_bonus"
+   ],
+   "202": [
+    "black",
+    "white",
+    "purple",
+    "moab_bonus"
+   ],
+   "203": [
+    "black",
+    "white",
+    "purple",
+    "moab_bonus"
+   ],
+   "204": [
+    "black",
+    "white",
+    "purple",
+    "moab_bonus"
+   ],
+   "205": [
+    "lead",
+    "black",
+    "white",
+    "purple",
+    "frozen",
+    "moab_bonus"
+   ],
+   "210": [
+    "black",
+    "white",
+    "purple",
+    "moab_bonus"
+   ],
+   "220": [
+    "lead",
+    "black",
+    "white",
+    "purple",
+    "frozen",
+    "moab_bonus"
+   ],
+   "230": [
+    "camo",
+    "hits_camo",
+    "lead",
+    "black",
+    "white",
+    "purple",
+    "frozen",
+    "moab_bonus"
+   ],
+   "240": [
+    "camo",
+    "hits_camo",
+    "lead",
+    "black",
+    "white",
+    "purple",
+    "frozen",
+    "moab_bonus"
+   ],
+   "250": [
+    "camo",
+    "hits_camo",
+    "lead",
+    "black",
+    "white",
+    "purple",
+    "frozen",
+    "moab_bonus"
+   ],
+   "300": [
+    "black",
+    "white",
+    "purple",
+    "moab_bonus"
+   ],
+   "301": [
+    "black",
+    "white",
+    "purple",
+    "moab_bonus"
+   ],
+   "302": [
+    "black",
+    "white",
+    "purple",
+    "moab_bonus"
+   ],
+   "310": [
+    "black",
+    "white",
+    "purple",
+    "moab_bonus"
+   ],
+   "320": [
+    "lead",
+    "black",
+    "white",
+    "purple",
+    "frozen",
+    "moab_bonus"
+   ],
+   "400": [
+    "black",
+    "white",
+    "purple",
+    "moab_bonus"
+   ],
+   "401": [
+    "black",
+    "white",
+    "purple",
+    "moab_bonus"
+   ],
+   "402": [
+    "black",
+    "white",
+    "purple",
+    "moab_bonus"
+   ],
+   "410": [
+    "black",
+    "white",
+    "purple",
+    "moab_bonus"
+   ],
+   "420": [
+    "lead",
+    "black",
+    "white",
+    "purple",
+    "frozen",
+    "moab_bonus"
+   ],
+   "500": [
+    "black",
+    "white",
+    "purple",
+    "moab_bonus"
+   ],
+   "501": [
+    "black",
+    "white",
+    "purple",
+    "moab_bonus"
+   ],
+   "502": [
+    "black",
+    "white",
+    "purple",
+    "moab_bonus"
+   ],
+   "510": [
+    "black",
+    "white",
+    "purple",
+    "moab_bonus"
+   ],
+   "520": [
+    "lead",
+    "black",
+    "white",
+    "purple",
+    "frozen",
+    "moab_bonus"
+   ]
+  }
+ },
  "sheriff": {
   "game_id": "Sheriff",
   "name": "Sheriff",
   "category": "hero",
-  "shop_index": 26,
+  "shop_index": 27,
   "available": false,
   "cost": 0.0,
   "radius": 6.0,

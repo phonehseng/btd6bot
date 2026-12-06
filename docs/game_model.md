@@ -124,6 +124,20 @@ Strings are .NET `BinaryReader` strings: a 7-bit-encoded byte length, then UTF-8
      stops the decoder instead of producing garbage.
    - `Load` calls the generic helpers by address; the declarations give their
      RVAs, and the cached DLL copy's PE header gives the load address.
+   - Since the 2026-12-04 build `Load` is too long for Cpp2IL: it lists it as
+     0x92C0 bytes, but the code runs on to a `ret` at 0x1795B, so the ISIL
+     stops in the middle of the `Set` sections. When `Load`'s ISIL has no
+     `Return`, the decoder reads `Load` from the cached `GameAssembly.dll`
+     itself, with a small x86-64 decoder that knows the instruction forms of
+     this straight-line code and refuses any other byte, and turns it into
+     the same ISIL statements (`binary_isil`). The loader calls it finds must
+     repeat, in order, the calls Cpp2IL did list.
+   - The same build added `Create_Model_Records`: `Create_Records` for
+     `Model` subclasses (it also numbers each model in memory; the file
+     holds the same single count).
+   - `Cpp2ILOutput` names one Cpp2IL run's files, so an older build's output
+     (`il2cpp/out.old-20261022`) can still be decoded with its own bundle:
+     `tests/test_game_model_update_offline.py` decodes both builds.
 3. **Replaying.** A short Python loop reads the file with these rules. Built-in
    proofs: every one of the 17,076,980 bytes is consumed, and every one of the
    224,031 objects is filled by exactly one `Set` section. The current file
@@ -201,19 +215,35 @@ So Easy Wizard Monkey is 212.5 -> **$210** (not 215), Impoppable Sharp Shots is
 
 ## After a game update
 
-1. Start the bot or run `python tools/decode_sim_model.py`. If the new file
-   still decodes with the old loader description, the JSON is refreshed and
-   nothing else is needed.
-2. If it reports that the format does not match (bytes left over, objects
-   unfilled, a helper pattern changed), the loader changed: copy the new
-   `GameAssembly.dll` and `global-metadata.dat` into
-   `~/.btd6bot_cache/il2cpp/in/`, re-run Cpp2IL (as described in
-   `decompiling_notes.md`) and run the tool again.
-3. `python tools/check.py`: `test_game_model_offline.py` fails when the
-   bot's own tables (`towers.py` costs, `data/placement.json`) no longer match.
-   `python tools/decode_sim_model.py --sync-placement` updates placement.json;
-   `towers.py` costs are edited by hand (the price functions already use the
-   decoded costs meanwhile).
+The bot does this by itself at every start (`runner.Bot._refresh_game_model`,
+which calls `gamemodel.refresh()` and so `decode_sim_model.refresh`):
+
+1. It re-extracts when the game's `game_model` bundle has a new name, its
+   `GameAssembly.dll` a new SHA-1 (both recorded in `source.json`), or the
+   tool's `EXTRACT_VERSION` changed. Otherwise it only hashes the DLL.
+2. When the game's `GameAssembly.dll` differs from the copy in
+   `~/.btd6bot_cache/il2cpp/in/`, it runs the cached Cpp2IL
+   (`~/.btd6bot_cache/tools/cpp2il`) on copies of the new DLL and
+   `global-metadata.dat` (ISIL dump, and diffable C# with
+   `--use-processor attributeinjector`), with the Unity version read from
+   the bundle header, into `il2cpp.new`; that replaces `il2cpp`, and the
+   previous one is kept as `il2cpp.old-<date>`. About 40 s.
+3. It decodes and writes `data/game_model`, then rebuilds what is derived
+   from it: `attacks.json` (`tools/export_attacks.py`), the derived parts of
+   `data/bloons.json` / `data/counters.json` (`tools/build_bloon_kb.py`) and
+   the mirrored numbers of `data/placement.json` (`--sync-placement`).
+4. `source.json` changed, so the bot's code stamp changed: it restarts
+   before its next game and every module starts from the new tables.
+
+If the new file does not decode (the loader changed in a way the decoder
+does not know), the previous data is kept and the log says why. Then fix
+the decoder (the 2026-12-04 case is described above) and run
+`python tools/decode_sim_model.py --force`.
+
+By hand afterwards: `python tools/check.py`. `test_game_model_offline.py`
+fails when `towers.py` costs no longer match the game (they are edited by
+hand; the price functions already use the decoded costs meanwhile). Write
+what changed into `docs/update_<date>.md` (see `docs/update_2026-12-04.md`).
 
 ## Not decoded (yet)
 
