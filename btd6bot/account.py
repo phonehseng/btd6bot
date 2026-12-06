@@ -370,8 +370,19 @@ class AccountState:
     # background) by xpspend.sync_all. A tower missing here has not been read
     # yet, so its paragon state is unknown.
     paragons: dict[str, bool] = field(default_factory=dict)
-    mk_points: int = 0                  # unspent
+    # Monkey Knowledge (mk.py). mk_points is the unspent count as last READ
+    # from the Knowledge screen (mk_points_read_at); it is no longer counted
+    # up on level-ups, because points spent by hand made that count wrong.
+    mk_points: int = 0
+    mk_points_read_at: float | None = None
+    # learned node names; after a discovery pass exactly what the screens showed
     mk_unlocked: list[str] = field(default_factory=list)
+    # the discovery truth table: node name -> {"tree", "view", "pos", "state",
+    # "learned", "needs", "requires", "mm_seen", "seen_at"} (mk.Knowledge.discover)
+    mk_nodes: dict[str, dict[str, Any]] = field(default_factory=dict)
+    mk_discovered_at: float | None = None
+    mk_discovery_version: int = 0
+    mk_discovery_tried_at: float | None = None   # last start of a discovery pass
     medals: dict[str, dict[str, bool]] = field(default_factory=dict)
     map_stats: dict[str, dict[str, Any]] = field(default_factory=dict)
     strategy_stats: dict[str, dict[str, Any]] = field(default_factory=dict)
@@ -441,6 +452,11 @@ class AccountState:
         st.paragons = {k: bool(v) for k, v in raw.get("paragons", {}).items()}
         st.mk_points = int(raw.get("mk_points", 0))
         st.mk_unlocked = list(raw.get("mk_unlocked", []))
+        st.mk_points_read_at = raw.get("mk_points_read_at")
+        st.mk_nodes = {k: dict(v) for k, v in (raw.get("mk_nodes") or {}).items()}
+        st.mk_discovered_at = raw.get("mk_discovered_at")
+        st.mk_discovery_version = int(raw.get("mk_discovery_version", 0))
+        st.mk_discovery_tried_at = raw.get("mk_discovery_tried_at")
         st.medals = {k: dict(v) for k, v in raw.get("medals", {}).items()}
         st.map_stats = raw.get("map_stats", {})
         st.strategy_stats = raw.get("strategy_stats", {})
@@ -474,6 +490,11 @@ class AccountState:
             "paragons": self.paragons,
             "mk_points": self.mk_points,
             "mk_unlocked": self.mk_unlocked,
+            "mk_points_read_at": self.mk_points_read_at,
+            "mk_nodes": self.mk_nodes,
+            "mk_discovered_at": self.mk_discovered_at,
+            "mk_discovery_version": self.mk_discovery_version,
+            "mk_discovery_tried_at": self.mk_discovery_tried_at,
             "medals": self.medals,
             "map_stats": self.map_stats,
             "strategy_stats": self.strategy_stats,
@@ -671,7 +692,8 @@ class AccountState:
                 self.pending_tower_choices.append(cat)
                 events.append(f"L{lvl}: choose a {cat} tower")
             if lvl >= MK_UNLOCK_LEVEL:
-                self.mk_points += 1
+                # logged only: the unspent count is read from the Knowledge
+                # screen (mk.py), since hand spending made a counter wrong
                 events.append(f"L{lvl}: +1 MK point")
         if level > old:
             self.player_level = level
@@ -709,9 +731,9 @@ class AccountState:
         self.unlock_upgrade(tower, path - 1, tier)
 
     def unlock_mk(self, name: str, mm_cost: int = 0) -> None:
+        """Note a learned node (mk_points is left alone: it is read from the screen)."""
         if name not in self.mk_unlocked:
             self.mk_unlocked.append(name)
-            self.mk_points = max(0, self.mk_points - 1)
             self.monkey_money -= mm_cost
 
     def add_tower_xp(self, gains: dict[str, float]) -> None:

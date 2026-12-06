@@ -722,7 +722,7 @@ class Bot:
         self.uid = None             # signed-in account, read from Settings
         self._games_since_id = 0
         self._mm_before = None
-        self._games_since_mk = 99  # check Monkey Knowledge at session start, then every 3 games
+        self._games_since_mk = 99  # check Monkey Knowledge at session start, then on the badge (or every 99 games)
         self._hero_failed = set()  # heroes the picker could not equip this session
         self._errors = _load_errors()  # error streak, survives restarts (see _game_error)
         self._medals_due = False   # sweep map medals at the next account check (account switched)
@@ -1571,14 +1571,17 @@ class Bot:
                     log.exception("hero scan failed")
                     self.to_main_menu()
                 # Monkey Knowledge: once per session, then only when the game
-                # puts its "!" badge on the Knowledge button (new points)
+                # puts its "!" badge on the Knowledge button (new points).
+                # Each visit reads the unspent points from the screen; the
+                # first one (and then weekly) also discovers every node's
+                # learned state, with screenshots in logs/mk_capture/ (mk.py)
                 from .mk import KNOWLEDGE_BUTTON
                 mk_due = self._games_since_mk >= 99 or self.menus.has_badge(*KNOWLEDGE_BUTTON)
                 if self.account.player_level >= 30 and mk_due:
                     self._games_since_mk = 0
                     try:  # spend new Monkey Knowledge points (MM / XP boosts first)
-                        set_state("spending Monkey Knowledge points")
-                        got = Knowledge(self.s, self.inp, self.menus, self.account).spend()
+                        set_state("checking Monkey Knowledge")
+                        got = Knowledge(self.s, self.inp, self.menus, self.account).run()
                         if got:
                             log.info("Monkey Knowledge: %s", got)
                     except (FocusLost, Aborted):
