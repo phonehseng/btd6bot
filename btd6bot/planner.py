@@ -725,6 +725,9 @@ class GamePlan:
     expected_mm: float
     score: float
     first_time: bool         # always True: beaten map/modes are never planned
+    # the build and play code version the game is played on (retry.play_version),
+    # set by the runner and written to logs/results.jsonl with the result
+    version: str | None = None
 
 
 # ---------------------------------------------------------------------------
