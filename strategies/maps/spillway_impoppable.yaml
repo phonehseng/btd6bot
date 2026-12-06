@@ -1,82 +1,222 @@
-# Spillway, impoppable: spillway_draft with an exact spot per tower and plan_first.
+# Spillway, impoppable: the purchases of the game that reached round 98, then Sticky Bombs and Maim MOAB.
 #
-# UNTESTED: written by tools/pin_spots.py, never played as it stands. The plan
-# is spillway_draft's; each tower's `at` is the best legal spot for its kind on this map
-# (the geometry minus the spots the live game refused), and a tower with `near`
-# stands at the legal spot closest to the towers it names. plan_first: the
-# plan's late answers are bought before any off-plan reinforce buy (on
-# 2026-11-11 such buys outweighed the plan's own towers on these maps and its
-# MOAB Eliminator / Perma-Spike were still waiting when the game was lost).
-# base_success is the map builds' lowest (0.5); the record sets it from here.
+# The build on main before (spillway_draft pinned by tools/pin_spots.py) rated 0.06 in every
+# round to 65 when replayed with Double Cash and status effects on (tools/impoppable_builds.py
+# rate): some part of the route no pinned tower reached until round 66. It had lost rounds 98
+# and 7 on earlier versions (cases 20261112_072317, 20261112_120735).
 #
-# Spillway round 98 (2026-11-12, loss 20261112_041202): chimps_ninja_sun, placed by
-# role, had no legal spot in n1's and n2's parts of the track, bought ten cheap off-plan
-# towers by round 30 and gave up the exit spike factory; from round 91 the blimp check
-# read 0.2-0.8x and the Eliminator ($31,200) could not be paid before the DDTs. This is
-# Firing Range's winning plan (2026-11-12 01:18) on Spillway's own spots: the MOAB
-# answer (n2 2-0-3, 2-0-4) before the alchemist, plan_first, every tower pinned.
+# Rebuilt 2026-12-06 (tools/impoppable_builds.py opening): the plan is case 20261112_072317's
+# purchases in that game's own order, each tower on the spot the game placed it (the live
+# game accepted every one, and the board held rounds 6-97), its blimp-check towers renamed
+# bl_* (the executor's blimp check owns ans_* ids). Before the aces' Ground Zero (rounds 92-94
+# in that game) come two Sticky Bomb ninjas and a Maim MOAB sniper: rated on the game's
+# round-90 board they lift the DDT rounds 90-100 most per dollar.
+#
+# Replayed (Double Cash, status effects on), the game's own purchases -> this build:
+#   r95 0.44 -> 0.53, r97 0.78 -> 0.91, r98 0.53 -> 0.67 (the round that game lost), r99 0.45 -> 0.79;
+#   r94 0.83 -> 0.70, r96 0.64 -> 0.59 and r100 0.65 -> 0.39 (Bloon Crush, b1 0-5-0, comes after
+#   the new towers). Rounds 6-85 as that game: 0.06 at rounds 6-8, 0.27 at round 40 - held live.
+# The model rates that game's board low in many rounds it held (rounds 6-8 at 0.06, round
+# 40 at 0.27): the margins are relative evidence only (on 85 Impoppable journals the model
+# separates held late rounds from lost ones with an AUC of about 0.64).
+# UNTESTED as a whole; base_success is the map builds' lowest (0.5).
 id: spillway_impoppable
 map: Spillway
 hero: obyn
 plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
 modes: [impoppable]
 planner:
-  towers: {ninja: [4, 4, 4], alchemist: [4, 2, 0], village: [2, 3, 2], super: [3, 0, 2], spike: [2, 0, 5], bomb: [2, 5, 0], ace: [2, 4, 0], heli: [5, 0, 2], sniper: [4, 0, 2]}
+  towers: {ninja: [4, 4, 4], sniper: [4, 4, 4], dart: [0, 3, 2], alchemist: [3, 2, 0], village: [2, 3, 2], super: [3, 3, 3], bomb: [0, 5, 2], spike: [3, 2, 4], ace: [2, 4, 0]}
   base_success: {impoppable: 0.5}
   maps: [Spillway]
+optimizer:
+  scenario: {income_multiplier: 2.0}
 plan:
-  - {do: place, id: n1, kind: ninja, role: dps, segment: [0.0, 0.5], at: [0.238, 0.129]}
+  - {do: place, id: n1, kind: ninja, role: dps, at: [0.238, 0.129]}
+  - {do: upgrade, id: n1, to: 0-0-1}
   - {do: upgrade, id: n1, to: 1-0-1}
-  - {do: place, id: hero, kind: hero, role: dps, segment: [0.0, 0.6]}
+  - {do: place, id: starter, kind: sniper, role: dps, at: [0.665, 0.504]}
+  - {do: place, id: bonus_dart, kind: dart, role: dps, at: [0.639, 0.888]}
+  - {do: place, id: hero, kind: hero, at: [0.633, 0.351]}
   - {do: upgrade, id: n1, to: 2-0-1}
-  - {do: place, id: n2, kind: ninja, role: dps, segment: [0.2, 0.8], at: [0.291, 0.811]}
+  - {do: place, id: n2, kind: ninja, role: dps, at: [0.291, 0.811]}
+  - {do: upgrade, id: n2, to: 0-0-1}
+  - {do: upgrade, id: n2, to: 1-0-1}
+  - {do: upgrade, id: n2, to: 2-0-1}
   - {do: upgrade, id: n2, to: 2-0-2}
+  - {do: place, id: dart1, kind: dart, role: dps, at: [0.772, 0.811]}
+  - {do: place, id: dart2, kind: dart, role: dps, at: [0.697, 0.743]}
+  - {do: upgrade, id: starter, to: 0-1-0}
+  - {do: upgrade, id: starter, to: 0-2-0}
+  - {do: upgrade, id: starter, to: 0-2-1}
   - {do: upgrade, id: n2, to: 2-0-3}
-  - {do: upgrade, id: n2, to: 2-0-4}
-  - {do: place, id: a1, kind: alchemist, role: support, near: [n1], near_radius: 6, at: [0.163, 0.283]}
-  - {do: upgrade, id: a1, to: 2-0-0}
+  - {do: place, id: sniper1, kind: sniper, role: dps, at: [0.671, 0.564]}
+  - {do: upgrade, id: sniper1, to: 1-0-0}
+  - {do: upgrade, id: starter, to: 0-2-2}
+  - {do: place, id: dart3, kind: dart, role: dps, at: [0.633, 0.112]}
+  - {do: upgrade, id: dart3, to: 0-0-1}
+  - {do: upgrade, id: dart3, to: 0-1-1}
+  - {do: upgrade, id: dart3, to: 0-2-1}
+  - {do: upgrade, id: dart3, to: 0-2-2}
+  - {do: place, id: sniper2, kind: sniper, role: dps, at: [0.558, 0.785]}
+  - {do: place, id: dart4, kind: dart, role: dps, at: [0.665, 0.7]}
+  - {do: place, id: ninja2, kind: ninja, role: dps, at: [0.751, 0.768]}
+  - {do: place, id: ninja3, kind: ninja, role: dps, at: [0.607, 0.146]}
+  - {do: upgrade, id: sniper2, to: 1-0-0}
+  - {do: upgrade, id: sniper1, to: 1-0-1}
+  - {do: upgrade, id: sniper1, to: 1-0-2}
+  - {do: upgrade, id: n1, to: 2-0-2}
   - {do: upgrade, id: n1, to: 3-0-2}
+  - {do: place, id: sniper3, kind: sniper, role: dps, at: [0.692, 0.47]}
+  - {do: upgrade, id: sniper3, to: 0-1-0}
+  - {do: upgrade, id: sniper3, to: 0-2-0}
+  - {do: upgrade, id: sniper3, to: 1-2-0}
+  - {do: upgrade, id: n2, to: 2-0-4}
+  - {do: place, id: a1, kind: alchemist, role: dps, at: [0.168, 0.3]}
+  - {do: upgrade, id: a1, to: 1-0-0}
+  - {do: upgrade, id: a1, to: 2-0-0}
+  - {do: upgrade, id: a1, to: 2-1-0}
+  - {do: upgrade, id: a1, to: 2-2-0}
   - {do: upgrade, id: a1, to: 3-2-0}
-  - {do: place, id: v1, kind: village, role: support, near: [n1, a1], near_radius: 7, at: [0.12, 0.249]}
+  - {do: place, id: v1, kind: village, role: dps, at: [0.115, 0.249]}
+  - {do: upgrade, id: v1, to: 1-0-0}
+  - {do: upgrade, id: v1, to: 1-0-1}
+  - {do: upgrade, id: v1, to: 1-0-2}
   - {do: upgrade, id: v1, to: 2-0-2}
+  - {do: place, id: b1, kind: bomb, role: dps, at: [0.131, 0.709]}
+  - {do: upgrade, id: dart3, to: 0-3-2}
   - {do: upgrade, id: n1, to: 4-0-2}
-  - {do: place, id: s1, kind: super, role: support, near: [v1], near_radius: 7, at: [0.184, 0.385]}
-  - {do: upgrade, id: s1, to: 3-0-2}
-  - {do: place, id: v2, kind: village, role: support, near: [s1], near_radius: 7, at: [0.131, 0.538]}
+  - {do: place, id: s1, kind: super, role: dps, at: [0.184, 0.385]}
+  - {do: upgrade, id: s1, to: 1-0-0}
+  - {do: upgrade, id: s1, to: 2-0-0}
+  - {do: upgrade, id: s1, to: 2-0-1}
+  - {do: upgrade, id: s1, to: 2-0-2}
+  - {do: upgrade, id: sniper2, to: 1-1-0}
+  - {do: upgrade, id: sniper2, to: 1-2-0}
+  - {do: place, id: sniper4, kind: sniper, role: dps, at: [0.639, 0.538]}
+  - {do: upgrade, id: ninja2, to: 0-0-1}
+  - {do: upgrade, id: ninja2, to: 1-0-1}
+  - {do: upgrade, id: ninja2, to: 1-0-2}
+  - {do: upgrade, id: bonus_dart, to: 0-0-1}
+  - {do: upgrade, id: bonus_dart, to: 0-0-2}
+  - {do: place, id: super1, kind: super, role: dps, at: [0.756, 0.692]}
+  - {do: place, id: bomb1, kind: bomb, role: dps, at: [0.703, 0.683]}
+  - {do: place, id: bomb2, kind: bomb, role: dps, at: [0.585, 0.828]}
+  - {do: upgrade, id: starter, to: 0-2-3}
+  - {do: upgrade, id: bomb1, to: 0-1-0}
+  - {do: upgrade, id: bomb1, to: 0-1-1}
+  - {do: upgrade, id: bomb1, to: 0-1-2}
+  - {do: upgrade, id: bomb1, to: 0-2-2}
+  - {do: upgrade, id: b1, to: 0-1-0}
+  - {do: place, id: dart6, kind: dart, role: dps, at: [0.633, 0.666]}
+  - {do: upgrade, id: dart6, to: 0-0-1}
+  - {do: upgrade, id: super1, to: 0-1-0}
+  - {do: place, id: super2, kind: super, role: dps, at: [0.681, 0.317]}
+  - {do: upgrade, id: super2, to: 1-0-0}
+  - {do: upgrade, id: sniper2, to: 2-2-0}
+  - {do: place, id: v2, kind: village, role: dps, at: [0.131, 0.538]}
+  - {do: upgrade, id: starter, to: 0-2-4}
+  - {do: upgrade, id: super1, to: 0-2-0}
+  - {do: upgrade, id: super1, to: 0-3-0}
+  - {do: upgrade, id: sniper2, to: 3-2-0}
+  - {do: upgrade, id: super2, to: 2-0-0}
+  - {do: upgrade, id: super2, to: 2-1-0}
+  - {do: upgrade, id: super2, to: 2-2-0}
+  - {do: upgrade, id: sniper3, to: 2-2-0}
+  - {do: place, id: super3, kind: super, role: dps, at: [0.248, 0.888]}
+  - {do: upgrade, id: super3, to: 0-1-0}
+  - {do: place, id: super4, kind: super, role: dps, at: [0.564, 0.112]}
+  - {do: upgrade, id: super4, to: 0-1-0}
+  - {do: place, id: bomb3, kind: bomb, role: dps, at: [0.072, 0.206]}
+  - {do: upgrade, id: v2, to: 0-1-0}
+  - {do: place, id: ninja5, kind: ninja, role: dps, at: [0.206, 0.922]}
+  - {do: upgrade, id: v2, to: 1-1-0}
+  - {do: upgrade, id: v2, to: 2-1-0}
+  - {do: upgrade, id: v2, to: 2-2-0}
+  - {do: upgrade, id: sniper2, to: 4-2-0}
+  - {do: upgrade, id: ninja2, to: 1-0-3}
+  - {do: upgrade, id: super4, to: 0-2-0}
+  - {do: upgrade, id: super4, to: 0-2-1}
+  - {do: upgrade, id: super4, to: 0-2-2}
+  - {do: place, id: ac1, kind: ace, role: dps, at: [0.195, 0.649]}
+  - {do: place, id: sp1, kind: spike, role: dps, at: [0.275, 0.164]}
+  - {do: place, id: ac2, kind: ace, role: dps, at: [0.74, 0.555]}
   - {do: upgrade, id: v2, to: 2-3-0}
-  - {do: place, id: ac1, kind: ace, role: support, near: [v2], near_radius: 7, at: [0.206, 0.658]}
-  - {do: place, id: ac2, kind: ace, role: support, near: [v2], near_radius: 8, at: [0.11, 0.641]}
-  - {do: place, id: sp1, kind: spike, role: exit}
+  - {do: upgrade, id: sp1, to: 0-0-1}
+  - {do: upgrade, id: sp1, to: 1-0-1}
+  - {do: upgrade, id: super3, to: 1-1-0}
+  - {do: upgrade, id: super3, to: 1-2-0}
+  - {do: upgrade, id: sp1, to: 1-0-2}
+  - {do: upgrade, id: super3, to: 1-3-0}
+  - {do: upgrade, id: super3, to: 2-3-0}
+  - {do: upgrade, id: sniper3, to: 2-3-0}
+  - {do: upgrade, id: sp1, to: 2-0-2}
+  - {do: upgrade, id: super2, to: 2-3-0}
+  - {do: upgrade, id: super1, to: 1-3-0}
+  - {do: upgrade, id: super1, to: 2-3-0}
+  - {do: upgrade, id: sniper3, to: 2-4-0}
+  - {do: upgrade, id: s1, to: 3-0-2}
+  - {do: upgrade, id: sp1, to: 2-0-3}
   - {do: upgrade, id: sp1, to: 2-0-4}
-  - {do: place, id: n4, kind: ninja, role: support, near: [v1, v2], near_radius: 8, at: [0.11, 0.368]}
+  - {do: place, id: n4, kind: ninja, role: dps, at: [0.11, 0.368]}
+  - {do: upgrade, id: n4, to: 0-1-0}
+  - {do: upgrade, id: n4, to: 0-2-0}
+  - {do: upgrade, id: n4, to: 0-3-0}
   - {do: upgrade, id: n4, to: 0-4-0}
-  - {do: place, id: b1, kind: bomb, role: support, near: [v2], near_radius: 7, at: [0.142, 0.709]}
+  - {do: upgrade, id: b1, to: 0-2-0}
+  - {do: upgrade, id: b1, to: 0-3-0}
   - {do: upgrade, id: b1, to: 0-4-0}
+  - {do: upgrade, id: ac1, to: 0-1-0}
+  - {do: upgrade, id: ac1, to: 0-2-0}
+  - {do: upgrade, id: ac1, to: 1-2-0}
+  - {do: upgrade, id: ac1, to: 2-2-0}
+  - {do: upgrade, id: ac1, to: 2-3-0}
+  - {do: place, id: spike1, kind: spike, role: dps, at: [0.11, 0.794]}
+  - {do: upgrade, id: spike1, to: 0-0-1}
+  - {do: upgrade, id: spike1, to: 0-0-2}
+  - {do: upgrade, id: spike1, to: 1-0-2}
+  - {do: upgrade, id: spike1, to: 2-0-2}
+  - {do: upgrade, id: spike1, to: 2-0-3}
+  - {do: upgrade, id: spike1, to: 2-0-4}
+  - {do: place, id: ace1, kind: ace, role: dps, at: [0.719, 0.402]}
+  - {do: upgrade, id: ace1, to: 0-1-0}
+  - {do: upgrade, id: ace1, to: 0-2-0}
+  - {do: upgrade, id: ace1, to: 1-2-0}
+  - {do: upgrade, id: ace1, to: 2-2-0}
+  - {do: upgrade, id: ace1, to: 2-3-0}
+  - {do: upgrade, id: super4, to: 0-2-3}
+  - {do: upgrade, id: ninja2, to: 1-0-4}
+  # 2026-12-06: before the aces' Ground Zero (r92-94 in the game, which then lost round 98):
+  # two Sticky Bomb ninjas and a Maim MOAB sniper, the best lift per dollar on its
+  # round-90 board for the DDT rounds 90-100
+  - {do: place, id: st1, kind: ninja, role: dps, at: [0.152, 0.777]}
+  - {do: upgrade, id: st1, to: 2-0-4}
+  - {do: place, id: st2, kind: ninja, role: dps, at: [0.665, 0.93]}
+  - {do: upgrade, id: st2, to: 2-0-4}
+  - {do: place, id: cm1, kind: sniper, role: dps, at: [0.323, 0.078]}
+  - {do: upgrade, id: cm1, to: 4-2-0}
   - {do: upgrade, id: ac1, to: 2-4-0}
+  - {do: upgrade, id: ac2, to: 0-1-0}
+  - {do: upgrade, id: ac2, to: 0-2-0}
+  - {do: upgrade, id: ac2, to: 1-2-0}
+  - {do: upgrade, id: ac2, to: 2-2-0}
+  - {do: upgrade, id: ac2, to: 2-3-0}
+  - {do: place, id: spike2, kind: spike, role: dps, at: [0.596, 0.896]}
+  - {do: upgrade, id: spike2, to: 0-1-0}
+  - {do: upgrade, id: spike2, to: 1-1-0}
+  - {do: upgrade, id: spike2, to: 2-1-0}
+  - {do: upgrade, id: spike2, to: 2-2-0}
+  - {do: upgrade, id: spike2, to: 3-2-0}
   - {do: upgrade, id: ac2, to: 2-4-0}
   - {do: upgrade, id: b1, to: 0-5-0}
-  - {do: upgrade, id: sp1, to: 2-0-5}
-fill:
-  - {do: upgrade, id: a1, to: 4-2-0}
-  - {do: place, kind: ace, role: support, near: [v2], near_radius: 9, max: 3}
-  - {do: upgrade, kind: ace, to: 2-4-0}
-  - {do: upgrade, id: b1, to: 2-5-0}
-  - {do: place, kind: spike, role: exit, max: 3}
-  - {do: upgrade, kind: spike, to: 2-0-4}
-  - {do: place, id: h1, kind: heli, role: support, near: [v2], near_radius: 9, at: [0.088, 0.76]}
-  - {do: upgrade, id: h1, to: 4-0-2}
-  - {do: upgrade, id: h1, to: 5-0-2}
-  - {do: place, id: sn1, kind: sniper, role: support, near: [v2], near_radius: 9, at: [0.152, 0.453]}
-  - {do: upgrade, id: sn1, to: 4-0-2}
-  - {do: target, id: sn1, mode: strong}
-  - {do: upgrade, id: sp1, to: 2-0-5}
+fill: []
 panic:
   - {do: place, kind: ninja, role: exit}
   - {do: place, kind: spike, role: exit}
 answers:
   lead:
     - {do: upgrade, id: a1, to: 1-0-0}
-    - {do: place, id: a1, kind: alchemist, role: support, near: [n1], near_radius: 6, at: [0.163, 0.283]}
+    - {do: place, id: a1, kind: alchemist, role: dps, at: [0.168, 0.3]}
   ceramic:
     - {do: upgrade, id: n1, to: 3-0-2}
   moab:
@@ -87,10 +227,10 @@ answers:
     - {do: upgrade, id: n1, to: 4-0-2}
   zomg:
     - {do: upgrade, id: ac1, to: 2-4-0}
-    - {do: place, id: ac1, kind: ace, role: support, near: [v2], near_radius: 7, at: [0.206, 0.658]}
+    - {do: place, id: ac1, kind: ace, role: dps, at: [0.195, 0.649]}
   ddt:
-    - {do: upgrade, id: b1, to: 0-5-0}
-    - {do: place, id: b1, kind: bomb, role: support, near: [v2], near_radius: 7, at: [0.142, 0.709]}
+    - {do: upgrade, id: st1, to: 2-0-4}
+    - {do: place, id: st1, kind: ninja, role: dps, at: [0.152, 0.777]}
   bad:
     - {do: upgrade, id: b1, to: 0-5-0}
-    - {do: place, id: b1, kind: bomb, role: support, near: [v2], near_radius: 7, at: [0.142, 0.709]}
+    - {do: place, id: b1, kind: bomb, role: dps, at: [0.131, 0.709]}
