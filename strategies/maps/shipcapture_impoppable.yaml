@@ -1,0 +1,102 @@
+# Ship Capture, impoppable: a centre opening (free dart, Kylie boomerang), hard_ninja_alch_sun's
+# middle game where all four lanes meet, then a MOAB late game.
+#
+# Why (cases 20261106_121728 r40, 20261110_212709 r40, 20261111_123424 r6, all
+# chimps_ninja_sun): the four entrances (PathBottomRight/BottomLeft/TopRight/TopLeft) run
+# at once and meet in the middle of the map. The r6 loss had one ninja that reached two
+# lanes; the two r40 losses (Fast Track starts at r29, before it was switched off for
+# Impoppable) lost the lone MOAB to a $32k board of nine ninjas rated 0.96-1.22.
+# No Impoppable game here passed r40; hard_ninja_alch_sun won Hard (r80, no life lost).
+#
+# Build (2026-12-06): the shop's free dart and a boomerang on the cells that reach all four
+# lanes (min lane 36-56 units), a second dart, then the boomerang to Kylie (0-2-3) - per
+# dollar the strongest early purchase on the round-9 board (r9 0.39 -> 7.8 in the model).
+# Then hard_ninja_alch_sun's plan with n1 on the centre cell, pinned by tools/pin_spots.py
+# and moved to the nearest legal, never-refused cell in plan order. From round ~70 a MOAB
+# late game chosen by rating purchases on the round-70 board: a MIB village beside v1,
+# h1 to Apache Prime, a Cripple MOAB sniper, a Dark Champion, a Spy Plane Spectre.
+#
+# Replayed as the executor buys (Double Cash, status effects on; tools/impoppable_builds
+# rate; the free dart counted as $240 of start cash): r6-12 0.71-0.92 (the opening is the
+# weakest part), r13-93 all >= 0.95 (r40 1.06, r78 1.37, r92 1.14, r93 1.98); r94 0.99,
+# r95 0.52 (camo DDTs), r96 0.90, r97 0.95, r98 0.59, r99 0.74, r100 0.56. The late margins are relative
+# evidence only (on 85 Impoppable journals the model separates held and lost late rounds
+# poorly, AUC ~0.64; the X Factor win rated 0.28-1.16 at r90-100). Round 95 is this build's
+# known weak point. UNTESTED live; base_success is the map builds' lowest (0.5).
+# Prices: no upgrade whose price the 2026-12-04 update changed.
+id: shipcapture_impoppable
+map: Ship Capture
+hero: obyn
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
+modes: [impoppable]
+planner:
+  towers: {dart: [0, 0, 0], boomerang: [0, 2, 3], ninja: [4, 0, 4], alchemist: [4, 2, 0], heli: [5, 2, 2], village: [2, 3, 2], spike: [2, 0, 4], sniper: [5, 2, 0], super: [2, 0, 4], ace: [0, 2, 4]}
+  base_success: {impoppable: 0.5}
+  maps: [Ship Capture]
+optimizer:
+  scenario: {income_multiplier: 2.0}
+plan:
+  - {do: place, id: o1, kind: dart, role: dps, at: [0.43, 0.726]}
+  - {do: place, id: r1, kind: boomerang, role: dps, at: [0.425, 0.649]}
+  - {do: place, id: o2, kind: dart, role: dps, at: [0.462, 0.666]}
+  - {do: upgrade, id: r1, to: 0-0-1}
+  - {do: upgrade, id: r1, to: 0-0-2}
+  - {do: upgrade, id: r1, to: 0-1-2}
+  - {do: upgrade, id: r1, to: 0-2-2}
+  - {do: upgrade, id: r1, to: 0-2-3}
+  - {do: place, id: n1, kind: ninja, role: dps, at: [0.398, 0.709]}
+  - {do: place, id: hero, kind: hero, role: dps}
+  - {do: upgrade, id: n1, to: 2-0-1}
+  - {do: place, id: n2, kind: ninja, role: dps, at: [0.366, 0.726]}
+  - {do: upgrade, id: n2, to: 0-0-1}
+  - {do: place, id: a1, kind: alchemist, role: support, at: [0.387, 0.504]}
+  - {do: place, id: h1, kind: heli, role: dps, at: [0.462, 0.564]}
+  - {do: upgrade, id: h1, to: 0-2-0}
+  - {do: upgrade, id: a1, to: 2-0-0}
+  - {do: upgrade, id: h1, to: 3-2-0}
+  - {do: upgrade, id: n1, to: 3-0-2}
+  - {do: place, id: h2, kind: heli, role: dps, at: [0.254, 0.726]}
+  - {do: upgrade, id: h2, to: 3-0-0}
+  - {do: upgrade, id: h2, to: 3-0-2}
+  - {do: upgrade, id: n2, to: 2-0-3}
+  - {do: upgrade, id: a1, to: 3-2-0}
+  - {do: place, id: v1, kind: village, role: support, at: [0.43, 0.462]}
+  - {do: upgrade, id: v1, to: 2-0-2}
+  - {do: upgrade, id: n1, to: 4-0-2}
+  - {do: upgrade, id: n2, to: 2-0-4}
+  - {do: upgrade, id: a1, to: 4-2-0}
+  - {do: upgrade, id: h1, to: 4-2-0}
+  - {do: upgrade, id: h2, to: 4-0-2}
+  - {do: place, id: sp1, kind: spike, role: dps, at: [0.403, 0.589]}
+  - {do: upgrade, id: sp1, to: 2-0-4}
+  - {do: place, id: n3, kind: ninja, role: support, at: [0.489, 0.479]}
+  - {do: upgrade, id: n3, to: 4-0-2}
+  - {do: place, id: mib, kind: village, role: dps, at: [0.366, 0.649]}
+  - {do: upgrade, id: mib, to: 2-3-0}
+  - {do: upgrade, id: h1, to: 5-2-0}
+  - {do: place, id: cm1, kind: sniper, role: dps, at: [0.366, 0.274]}
+  - {do: upgrade, id: cm1, to: 4-2-0}
+  - {do: upgrade, id: cm1, to: 5-2-0}
+  - {do: place, id: dc1, kind: super, role: dps, at: [0.361, 0.905]}
+  - {do: upgrade, id: dc1, to: 2-0-4}
+  - {do: place, id: sp2, kind: ace, role: dps, at: [0.596, 0.692]}
+  - {do: upgrade, id: sp2, to: 0-2-4}
+fill: []
+panic:
+  - {do: place, kind: ninja, role: exit}
+  - {do: place, kind: spike, role: exit}
+answers:
+  lead:
+    - {do: upgrade, id: a1, to: 1-0-0}
+    - {do: place, id: a1, kind: alchemist, role: support, at: [0.387, 0.504]}
+  ceramic:
+    - {do: upgrade, id: n1, to: 3-0-2}
+  moab:
+    - {do: upgrade, id: h1, to: 3-2-0}
+    - {do: upgrade, id: h2, to: 3-0-0}
+  bfb:
+    - {do: upgrade, id: n2, to: 2-0-4}
+  rush:
+    - {do: upgrade, id: n1, to: 4-0-2}
+  zomg:
+    - {do: upgrade, id: n2, to: 2-0-4}
