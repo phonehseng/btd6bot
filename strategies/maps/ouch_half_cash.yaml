@@ -48,7 +48,7 @@ hero: quincy
 plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys (Executor.plan_first)
 modes: [half_cash]
 planner:
-  towers: {buccaneer: [2, 5, 2], glue: [0, 2, 0], sniper: [3, 0, 0], village: [2, 0, 0], wizard: [0, 0, 0], bomb: [0, 0, 0]}
+  towers: {buccaneer: [2, 5, 2], glue: [0, 2, 0], sniper: [4, 0, 0], village: [2, 0, 0], wizard: [0, 0, 0], bomb: [0, 0, 0]}
   base_success: {half_cash: 0.5}
   maps: ["#Ouch"]
 plan:
@@ -86,7 +86,9 @@ plan:
   - {do: upgrade, id: v1, to: 2-0-0}
   - {do: place, id: b2, kind: buccaneer, role: dps, at: [0.377, 0.436]}                     # pond: lanes 1, 2, 4
   - {do: upgrade, id: b1, to: 2-4-0}
+  - {do: upgrade, id: s1, to: 4-0-0}                                     # Maim MOAB: round 80's ZOMG
 answers:
   lead: [{do: upgrade, id: b3, to: 0-2-2}]
   camo: [{do: upgrade, id: b4, to: 2-0-2}]
   moab: [{do: upgrade, id: b7, to: 0-4-2}]
+  zomg: [{do: upgrade, id: s1, to: 4-0-0}]

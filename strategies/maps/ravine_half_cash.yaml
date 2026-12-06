@@ -55,8 +55,8 @@ hero: obyn
 plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys before it is done
 modes: [half_cash]
 planner:
-  towers: {wizard: [4, 2, 0], ninja: [4, 2, 3], bomb: [1, 2, 4], sniper: [3, 2, 0], druid: [1, 1, 1], spike: [1, 0, 1], alchemist: [2, 0, 0]}
-  base_success: {half_cash: 0.35}
+  towers: {wizard: [4, 2, 0], ninja: [4, 2, 3], bomb: [1, 2, 4], sniper: [4, 2, 0], druid: [1, 1, 1], spike: [1, 0, 1], alchemist: [2, 0, 0]}
+  base_success: {half_cash: 0.5}
   maps: [Ravine]
 plan:
   - {do: place, id: wM, kind: wizard, role: dps, at: [0.302, 0.777]}                        # middle: both Path2 forks
@@ -118,6 +118,8 @@ plan:
   - {do: upgrade, id: s1, to: 3-2-0}
   - {do: place, id: bA, kind: bomb, role: dps, at: [0.403, 0.164]}                          # A: Path1-split2
   - {do: upgrade, id: bA, to: 1-0-0}
+  - {do: upgrade, id: s1, to: 4-2-0}                                     # Maim MOAB: round 80's ZOMG
 answers:
   camo: [{do: place, id: nM, kind: ninja, role: dps, at: [0.377, 0.743]}]
   lead: [{do: place, id: bT, kind: bomb, role: dps, at: [0.355, 0.112]}]
+  zomg: [{do: upgrade, id: s1, to: 4-2-0}]

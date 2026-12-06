@@ -296,7 +296,8 @@ def test_map_strategies_usable_and_covered():
 # r1 (0.43, 0.496): the dart x3 was placed on that very cell in the CHIMPS
 # game of 2026-11-13 11:06 (case 20261113_110931, game.log "placed x3 (dart)
 # at 0.430,0.496"); the boomerang has the same small footprint as a dart.
-GAME_ACCEPTED = {"ravine_magic_only": {"nM"}, "bazaar_chimps": {"r1"}}
+#   ravine_half_cash nM - the same ninja cell (2026-12-06).
+GAME_ACCEPTED = {"ravine_magic_only": {"nM"}, "ravine_half_cash": {"nM"}, "bazaar_chimps": {"r1"}}
 
 
 def test_map_strategy_spots_are_legal():
