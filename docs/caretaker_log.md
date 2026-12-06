@@ -1824,3 +1824,8 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Since 10:25: defeats Polyphemus CHIMPS (r93) and Haunted CHIMPS (r92). Both lost holding cash for one big step (Superstorm $64.8k; sniper 5-1-0 $34.6k) while the model rated the next rounds under 1.0. Case folders marked in-progress with notes; 11110a4 already moved Superstorm earlier, the live Polyphemus game tests it.
 - No code edit (check.py does not fit the foreground limit). Next developer session: executor rule that stops banking for a step not payable within ~3 rounds when the model warns.
 
+
+## 2026-12-06 12:25 (unattended caretaker)
+- Bot running (BTD6Bot task Running, game open, Haunted CHIMPS at round 65 with 1 life); safe mode on (4 trips), no STOP/PAUSE; no developer active.
+- Since 11:25: Polyphemus CHIMPS won (r100, +600 MM); Bazaar CHIMPS lost r14, Lost Crevasse CHIMPS lost r98 with $23k idle.
+- Bazaar: round counter misread (6 -> 17 -> 9) in the opening, wrong ratings and out-of-order buying. Lost Crevasse: same banking-for-an-expensive-step cause as Haunted/Polyphemus. Both marked in-progress with notes in diagnosis.md; no code change (check.py cannot finish within the unattended foreground limit) - needs a developer session: round-jump guard in the round reader, and a "bank only if payable soon" executor rule.
