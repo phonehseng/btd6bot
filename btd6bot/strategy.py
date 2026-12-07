@@ -834,7 +834,28 @@ def usable(strat, mode, account, map_name=None, allow_achievement=False):
     return True, "ok"
 
 
-class Executor(ObstaclesMixin, AimMixin, SurplusMixin, PlanFirstMixin, PlanQueueMixin, HoldsMixin, BlimpMixin, EconomyMixin, AnswersMixin, DecisionMixin, UpkeepMixin, StepsMixin, ClockMixin, SpotRulesMixin, SpotsMixin, CoverMixin, RefusalsMixin, PermissionsMixin):
+# The executor is one class in several files (docs/consolidation_plan.md): each mixin is a
+# group of its methods. What to buy next is decided in DecisionMixin.tick (executor_decision.py).
+class Executor(
+    ObstaclesMixin,
+    AimMixin,
+    SurplusMixin,
+    PlanFirstMixin,
+    PlanQueueMixin,
+    HoldsMixin,
+    BlimpMixin,
+    EconomyMixin,
+    AnswersMixin,
+    DecisionMixin,
+    UpkeepMixin,
+    StepsMixin,
+    ClockMixin,
+    SpotRulesMixin,
+    SpotsMixin,
+    CoverMixin,
+    RefusalsMixin,
+    PermissionsMixin,
+):
     def __init__(self, game, model, strat, mode, account=None):
         self.g = game
         self.m = model
