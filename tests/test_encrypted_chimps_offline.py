@@ -44,8 +44,12 @@ BUILD = ROOT / "strategies" / "maps" / "encrypted_chimps.yaml"
 CENTRE = (0.43, 0.419)       # the crypt's centre octagon (map area 4868)
 SPOT_TOL = 0.02
 OPENING_FLOOR = 0.95         # corrected (x0.6) margin of rounds 6-10; see the build header
-MAX_WEAK = 12                # rounds of 6-100 under 1.0 in the replay (see the header)
-HELD_ROUNDS = (40, 60)       # the first MOAB and BFB rounds
+# 2026-12-07 (SKYWARDEN_ONE_WEAPON, backlog 116: the model counts one skywarden weapon, not two) the
+# replay has 14 rounds under 1.0 (37 .53, 40 .95, 42 .75, 50 .8, 51 .75, 52 .59, 53 .49, 54 .55, 88 .92,
+# 90 .7, 93 .89, 95 .49, 99 .57, 100 .62); MAX_WEAK was 12 and round 40 (first MOAB) held at 1.0 or more.
+# A downgrade: the bot will not pick this build on the model's word, the pinned numbers follow the model.
+MAX_WEAK = 14                # rounds of 6-100 under 1.0 in the replay (see the header)
+HELD_FLOORS = {40: 0.9, 60: 1.0}   # the first MOAB and BFB rounds (40 was 1.0 before 2026-12-07)
 
 
 @lru_cache(maxsize=None)
@@ -88,7 +92,7 @@ def test_the_plan_is_paid_for_and_holds_most_rounds():
     m = margins()
     weak = {r: round(v, 2) for r, v in m.items() if v < 1.0}
     assert len(weak) <= MAX_WEAK, weak
-    assert all(m[r] >= 1.0 for r in HELD_ROUNDS), {r: m[r] for r in HELD_ROUNDS}
+    assert all(m[r] >= f for r, f in HELD_FLOORS.items()), {r: m[r] for r in HELD_FLOORS}
 
 
 if __name__ == "__main__":

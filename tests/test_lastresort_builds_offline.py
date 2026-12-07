@@ -57,7 +57,8 @@ GENERAL = "hard_ninja_alch_sniper"                     # lost round 19 on 2026-1
 # (2.46 before). The build won live on 2026-11-11 07:26 (round 60, round 40
 # held); the floor is today's number less a little.
 MIN_MARGIN = 1.2
-EARLY_MARGIN = 1.5      # rounds 15-25 (1.6 until phase 1 of docs/model_fix_plan.md: round 15 now 1.54)
+EARLY_MARGIN = 1.45     # rounds 15-25 (1.6 until phase 1 of docs/model_fix_plan.md: round 15 now 1.54; 1.5 until
+#                         2026-12-07, SKYWARDEN_ONE_WEAPON backlog 116: round 15 now 1.49)
 OPENING = range(15, 26)
 
 

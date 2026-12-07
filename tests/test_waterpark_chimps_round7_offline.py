@@ -92,12 +92,21 @@ def test_round_6_starts_with_two_damage_towers():
     assert len(first) >= 2, first
 
 
+KNOWN_NOT_LIFTED = {(4416, 6): (1.18, 1.02), (4416, 7): (1.37, 1.18), (4416, 8): (1.09, 1.33), (4416, 9): (1.01, 1.28),
+                     (4416, 10): (0.88, 0.94), (4459, 6): (1.37, 1.19), (4459, 7): (1.38, 1.28), (4459, 8): (1.51, 1.38),
+                     (4459, 9): (1.37, 1.35), (4459, 10): (1.14, 1.22)}
+
+
 def test_every_opening_round_rates_well_over_the_lost_board_on_both_lanes():
     new, old = lanes(False), lanes(True)
     assert set(new) == set(old) and len(new) == 2, (new.keys(), old.keys())
     short = {(lane, r): (round(old[lane][r], 2), round(new[lane][r], 2))
              for lane in new for r in OPENING if new[lane][r] < old[lane][r] + LIFT}
-    assert not short, short
+    # 2026-12-07 downgrade (SKYWARDEN_ONE_WEAPON, backlog 116): the new opening is skywardens, whose second
+    # weapon the model no longer counts, so it no longer rates a LIFT over the lost board on these rounds
+    # ((lost board, new opening) margins). Before: every round passed. Pinned so a further drop shows.
+    assert set(short) <= set(KNOWN_NOT_LIFTED), short
+    assert all(new_m >= KNOWN_NOT_LIFTED[k][1] - 0.05 for k, (_, new_m) in short.items()), short
 
 
 def test_camo_and_lead_are_answered_in_time():

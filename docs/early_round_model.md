@@ -143,3 +143,38 @@ one change at a time):
 | test_reinforce, test_reinforce_goal | none (load timing, pass alone) | |
 
 These tests hold a build to the old model's ratings; I did not loosen their floors.
+
+### Bar status under the new model (2026-12-07)
+
+Opening rule (`opening_source`, all 46 CHIMPS builds): no build changes between trusted
+(proven/guide/model) and refused. The ones the tests pin as downgraded, with the new numbers:
+
+| Build | Old | New | Status |
+|---|---|---|---|
+| Luminous Cove CHIMPS | opening rounds 6-10 corrected worst 0.93 | 0.68 (6 .71, 7 .89, 8 .80, 9 .97, 10 .68) | downgrade, was refused (NONE), stays refused |
+| Encrypted CHIMPS | 12 weak rounds, round 40 held at 1.0 | 14 weak rounds, round 40 at 0.95 (37 .53 ... 100 .62) | downgrade, refused (80% skywarden) |
+| Erosion Impoppable | rounds 6 / 19 / 24 at 2.13 / 1.37 / 4.22 | 1.13 / 1.18 / 2.11 | downgrade |
+| Last Resort CHIMPS (map build) | round 15 at 1.54 | 1.49 | small downgrade |
+| Water Park CHIMPS | new opening rated above the lost board on every round 6-10 | not above it on both lanes (rounds 6, 7 and 10 below) | downgrade, already refused on main |
+
+Planner win chance and CEILING_PLAYABLE: `model_ceiling` reads stored numbers
+(`data/model_ceiling.json` and each `strategies/optimized/*.yaml` `optimizer.worst_margin`), which
+do not move until `optimize_builds.py --restate` rewrites them, so the planner's chances are
+unchanged by this branch. Replayed lowest margins that would change a ceiling band
+(edges 0.2, 0.5, 1.0, 1.5) after a restate:
+
+| Build | Lowest margin old -> new | Band change |
+|---|---|---|
+| optimized/trickytracks_easy | 1.48 -> 1.66 | reaches CEILING_PLAYABLE 1.5 |
+| cargo_easy | 1.02 -> 1.65 | reaches 1.5 |
+| downstream_chimps, lotusisland_chimps, optimized/quad_primary_only | 0.92 / 0.79 / 0.97 -> 1.00 / 1.02 / 1.00 | reach 1.0 |
+| anotherbrick_primary_only, bazaar_deflation, chutes_chimps, darkpath_impoppable, enchantedglade_deflation, encrypted_chimps, geared_easy, luminouscove_chimps, streambed_deflation | 0.18-0.49 -> 0.51-0.83 | reach 0.5 |
+| sulfursprings_chimps_guide, waterpark_deflation | 0.19 / 0.18 -> 0.21 / 0.22 | reach 0.2 |
+| rake_deflation | 0.50 -> 0.48 | the only drop (falls under 0.5) |
+
+Test pins changed for this (each dated in the test, old value named): luminous cove floor
+0.93 -> 0.68; encrypted MAX_WEAK 12 -> 14 and round 40 floor 1.0 -> 0.9; erosion_impoppable
+floors 6 / 19 / 24: 1.9 / 1.2 / 3.8 -> 1.1 / 1.15 / 2.0; lastresort round 15 floor 1.5 -> 1.45;
+water park lift pinned per lane and round; apopalypse side-room ninjas 1.1 -> 1.0 (still needs
+no leak); military round 53 short again (0.88); firingrange sniper gain +0.03 -> +0.02;
+partyparade round 92 floor 1.2 -> 1.15; underground weak rounds 16 -> 18.

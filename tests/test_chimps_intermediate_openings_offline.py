@@ -60,7 +60,10 @@ SOURCE = {"luminouscove_chimps": "model", "balance_chimps": "model", "bloonarius
 # opening rates 0.95 corrected on rounds 6 and 10, and a new beam search finds
 # nothing over 0.91: it keeps the best board and is listed in the guide test's
 # OPENING_KNOWN; here its corrected worst must stay at the UNDER_RULE floor or more.
-UNDER_RULE = {"luminouscove_chimps": 0.93}
+# 2026-12-07 downgrade (SKYWARDEN_ONE_WEAPON, backlog 116): the opening is mostly skywardens, whose second
+# weapon the model no longer counts. Corrected rounds 6-10 now {6: 0.71, 7: 0.89, 8: 0.8, 9: 0.97, 10: 0.68};
+# the floor was 0.93. Luminous Cove stays under the rule (and the rule refuses skywarden stacks): the bot will not pick it.
+UNDER_RULE = {"luminouscove_chimps": 0.68}
 
 
 def _load(sid):

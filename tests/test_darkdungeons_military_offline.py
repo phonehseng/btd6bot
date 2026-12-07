@@ -70,6 +70,9 @@ KNOWN_SHORT.update({50: 0.8, 52: 0.7, 53: 0.93, 54: 0.87, 60: 0.48})
 # today's number less a little.
 KNOWN_SHORT[40] = 0.35
 del KNOWN_SHORT[53], KNOWN_SHORT[54]
+# 2026-12-07 (LOTS_PER_GROUP 6 -> 12, finer time slices): round 53 rates 0.92 (1.0 or more before), so it is
+# short again, a little under today's number.
+KNOWN_SHORT[53] = 0.88
 
 _SETUP = {}
 

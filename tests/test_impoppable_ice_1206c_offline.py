@@ -41,7 +41,9 @@ FLOORS = {
     # round 40 is the first MOAB: 0.41 with the first heli frozen in it (bought in 31)
     # since case 20261206_200004 (one ninja on Floor4, n1 Flash Bomb, first heli ungated): 4.04 0.93 2.23 6.30 1.74 2.48 2.77 2.77 0.99
     "glacialtrail_impoppable": {24: 3.5, 26: 0.85, 28: 2.0, 30: 2.0, 40: 1.5, 50: 2.2, 60: 1.3, 75: 1.8, 93: 0.9},
-    "erosion_impoppable": {6: 1.9, 19: 1.2, 24: 3.8, 40: 1.25, 50: 2.7, 60: 2.2},
+    # 2026-12-07 (SKYWARDEN_ONE_WEAPON, backlog 116) rounds 6, 19 and 24 replay at 1.13, 1.18 and 2.11;
+    # the floors were 1.9, 1.2 and 3.8. Erosion Impoppable is a downgrade; the other rounds are unchanged.
+    "erosion_impoppable": {6: 1.1, 19: 1.15, 24: 2.0, 40: 1.25, 50: 2.7, 60: 2.2},
     #                      2.13    1.37     4.22     1.41      3.02     2.54
 }
 
