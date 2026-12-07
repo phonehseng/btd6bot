@@ -79,7 +79,7 @@
 # when this was committed (one run takes over an hour on the loaded machine). The plan
 # is the CHIMPS copy's (rating above: 92 of 95 rounds under 1.0 on CHIMPS cash); with
 # Double Cash the same plan is bought by round 80 instead of 99, so the Impoppable
-# ratings can only be better; the existing bloodypuddles_impoppable was not rated
+# ratings should be better; the existing bloodypuddles_impoppable was not rated
 # against it
 # tools/simulate_threats (Double Cash, income x2): plan 93/93, no threat gaps. Plan timeline on the
 # Impoppable curve with Double Cash: the last step (bomb 19) lands in round 80.
