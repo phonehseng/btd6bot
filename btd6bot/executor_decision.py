@@ -1,4 +1,31 @@
-"""WHAT TO BUY NEXT: the order of the layers (Executor.tick). See docs/consolidation_plan.md."""
+"""WHAT TO BUY NEXT: the order of the layers, in Executor.tick.
+
+The bot spends cash in three places, in this order (docs/consolidation_plan.md has the full
+table, the state the layers share, and who owns each rule):
+
+  1. Executor.tick (this module) - the plan. Each step ends the tick as soon as it spends or
+     holds the cash:
+       panic        lives dropped: the build's panic towers (_panic_grow, _panic_buys)
+       threats      a bloon signature the board cannot pop is due: its answer beats the plan
+                    (_threat_tick -> executor_answers, holds in executor_holds)
+       blimp check  blimp damage short of its bar before a blimp round (_threat_tick ->
+                    executor_blimp)
+       holds        cash kept for a far threat (held_cash) or for what reinforce saves for
+                    (reinforce_hold) is taken off what the plan may spend
+       deferred     plan steps set aside after refused spots
+       quicker      under a click budget a cheaper later step may go first (executor_plan_queue)
+       plan         the build's steps in order; a waiting step ends the tick
+       fill         the build's generic growth once the plan is done, unless _fill_yields
+       idle blimp   one-life modes: idle cash into blimp damage (_idle_blimp_damage)
+  2. Match._reinforce (reinforce.buy_best) when tick bought nothing and the look-ahead is weak.
+  3. Executor.surplus (executor_surplus) - spare cash, last of all.
+
+`plan_first` builds (executor_plan_first) let the plan own the bank: reinforce and surplus keep
+off it except where plan_first_yields says a waiting step cannot come in time.
+
+The order is pinned by tests/test_buy_decision_order_offline.py: change it on purpose and the
+test and the plan document change in the same commit.
+"""
 from . import clicktime as CT
 from . import threats as TH
 from .strategy_tables import PANIC_KINDS
