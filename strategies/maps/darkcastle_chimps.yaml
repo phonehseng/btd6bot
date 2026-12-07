@@ -1,0 +1,106 @@
+# Dark Castle, CHIMPS: Yoboi3li's Obyn + seven druids guide (Poplust, Avatar of
+# Wrath, Permanent Brew), step by step with plan_first.
+#
+# Why: the owner's goal is every CHIMPS black border; Dark Castle (Expert) has
+# no CHIMPS build. The written guides that won the Beginner and Intermediate
+# maps were followed step by step with exact spots (docs/chimps_map_guides.md).
+#
+# Guide: Yoboi3li, "Safe Black Border Guide (No Abilities, No Micro)",
+# https://www.youtube.com/watch?v=YUR_SIL0trE (2026-08-22, ~v57), rounds written
+# in the description (confidence: video-description, written steps). Strategy 1
+# of docs/chimps_map_guides.md. No abilities, no tree removal.
+# Hero: Obyn (R10, left of the merge).
+# Core towers: Sub 0-0-0, Skywarden 0-0-0, Boomerang 0-0-0, Sniper 0-2-1, six
+# druids 0-1-4 (Poplust) -> one 0-1-5 (Avatar of Wrath), Druid 4-0-2,
+# Alchemist 5-0-1 (Permanent Brew), Village 2-0-2.
+# Order, the guide's: R6 sub + skywarden; R7 boomerang; R10 Obyn; R13 sniper on
+# Strong; R15 two druids; R20 sniper 0-2-1; R27 village 0-0-2; R30 druids
+# 0-1-1; R31-35 one druid 1-0-1 -> 3-0-1; R37 druids to seven at 0-1-1 + the
+# alchemist; R39 alchemist 3-0-1; R44 druid 4-0-2; R48-49 three Poplusts; R50
+# village 2-0-2, alchemist 4-0-1; after R78 Permanent Brew; R81 the other three
+# Poplusts; R94 the centre one to Avatar of Wrath.
+#
+# Adapted, and why:
+#   * spots: the guide's are on video only. The four entrances are under trees
+#     (bloons cannot be hit there) and the castle hides them from x 0.70 on
+#     (dps_model.Track: the hittable part of every route is x 0.18-0.70), so
+#     the druids stand in a cluster above the merge (0.25-0.51, 0.16-0.40),
+#     within reach of the merged lane and the top entrance's last stretch,
+#     and round Obyn at (0.387, 0.334), every Poplust within 0.17 of him; pinned
+#     by tools/pin_spots.py
+#     (legal for each tower with the ones before it standing, never refused);
+#   * a spike factory to Perma-Spike follows the guide's last step (ApexZ's
+#     Strategy 2 ends with one): leak insurance for 95-100 if the cash comes,
+#     and the answer the bot's threat tables know for BFB/ZOMG/DDT/BAD (they
+#     know no Poplust or Avatar of Wrath);
+#   * the bot's damage model does not count Poplust's or Obyn's buffs to
+#     druids (dps_model has no Poplust), so it rates this build as it would
+#     rate seven plain druids: 93 rounds of 6-100 under 1.0. Those ratings
+#     say nothing here; the build rests on the guide, which is the newest
+#     no-ability guide for the map. The model rates the guide's opening
+#     (rounds 6-10) 0.48-0.87; tools/opening_rule accepts it as the guide's.
+#
+# Status: UNTESTED, never played. Untested guide build: base_success 0.5
+# (under the 0.80 CHIMPS bar: it plays when CHIMPS_WATCH or the NEXT file
+# names it). tests/test_expert_chimps_builds_offline.py.
+id: darkcastle_chimps
+map: Dark Castle
+hero: obyn
+starter: none         # the guide's sub + skywarden open
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys (Executor.plan_first)
+modes: [chimps]
+planner:
+  towers: {sub: [0, 0, 0], skywarden: [0, 0, 0], boomerang: [0, 0, 0], sniper: [0, 2, 1], druid: [4, 1, 5], village: [2, 0, 2], alchemist: [5, 0, 1], spike: [2, 0, 5]}
+  maps: [Dark Castle]
+  base_success: {chimps: 0.5}
+plan:
+  - {do: place, id: sb1, kind: sub, role: dps, at: [0.569, 0.658]}                # R6
+  - {do: place, id: sk1, kind: skywarden, role: dps, at: [0.398, 0.641]}          # R6
+  - {do: place, id: r1, kind: boomerang, role: dps, at: [0.419, 0.402]}           # R7
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.387, 0.334]}              # R10 Obyn
+  - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.323, 0.078]}  # R13 on Strong
+  - {do: place, id: d1, kind: druid, role: dps, near: [hero], at: [0.387, 0.232]}  # R15
+  - {do: place, id: d2, kind: druid, role: dps, near: [d1], at: [0.345, 0.232]}   # R15
+  - {do: upgrade, id: s1, to: 0-2-1}
+  - {do: place, id: v1, kind: village, role: support, near: [d1, d2], at: [0.441, 0.232]}
+  - {do: upgrade, id: v1, to: 0-0-2}
+  - {do: upgrade, id: d1, to: 0-1-1}                                              # R30
+  - {do: upgrade, id: d2, to: 0-1-1}                                              # R30
+  - {do: place, id: d3, kind: druid, role: dps, near: [d1, v1], at: [0.334, 0.164]}
+  - {do: upgrade, id: d3, to: 1-0-1}
+  - {do: upgrade, id: d3, to: 2-0-1}
+  - {do: upgrade, id: d3, to: 3-0-1}
+  - {do: place, id: d4, kind: druid, role: dps, near: [d1, v1], at: [0.462, 0.402]}
+  - {do: upgrade, id: d4, to: 0-1-1}
+  - {do: place, id: d5, kind: druid, role: dps, near: [d1, v1], at: [0.505, 0.402]}
+  - {do: upgrade, id: d5, to: 0-1-1}
+  - {do: place, id: d6, kind: druid, role: dps, near: [d1, v1], at: [0.259, 0.317]}
+  - {do: upgrade, id: d6, to: 0-1-1}
+  - {do: place, id: d7, kind: druid, role: dps, near: [d1, v1], at: [0.248, 0.249]}
+  - {do: upgrade, id: d7, to: 0-1-1}
+  - {do: place, id: a1, kind: alchemist, role: support, near: [d1, d2, d4], at: [0.419, 0.3]}
+  - {do: upgrade, id: a1, to: 3-0-1}
+  - {do: upgrade, id: d3, to: 4-0-2}
+  - {do: upgrade, id: d1, to: 0-1-4}                                              # R48-49
+  - {do: upgrade, id: d2, to: 0-1-4}                                              # R48-49
+  - {do: upgrade, id: d4, to: 0-1-4}
+  - {do: upgrade, id: v1, to: 2-0-2}
+  - {do: upgrade, id: a1, to: 4-0-1}
+  - {do: upgrade, id: a1, to: 5-0-1}
+  - {do: upgrade, id: d5, to: 0-1-4}
+  - {do: upgrade, id: d6, to: 0-1-4}
+  - {do: upgrade, id: d7, to: 0-1-4}
+  - {do: upgrade, id: d1, to: 0-1-5}                                              # R94 Avatar of Wrath
+  - {do: place, id: p1, kind: spike, role: dps, at: [0.462, 0.641]}     # after the guide's last step: Perma-Spike insurance (ApexZ's Strategy 2)
+  - {do: upgrade, id: p1, to: 2-0-4}
+  - {do: upgrade, id: p1, to: 2-0-5}
+answers:
+  camo: [{do: upgrade, id: s1, to: 0-2-1}]
+  lead: [{do: upgrade, id: d3, to: 1-0-1}]
+  ceramic: [{do: upgrade, id: d1, to: 0-1-4}]
+  moab: [{do: upgrade, id: d1, to: 0-1-4}]
+  bfb: [{do: upgrade, id: d4, to: 0-1-4}, {do: upgrade, id: p1, to: 2-0-5}]
+  zomg: [{do: upgrade, id: d1, to: 0-1-5}, {do: upgrade, id: p1, to: 2-0-5}]
+  ddt: [{do: upgrade, id: v1, to: 2-0-2}, {do: upgrade, id: p1, to: 2-0-5}]
+  bad: [{do: upgrade, id: d1, to: 0-1-5}, {do: upgrade, id: p1, to: 2-0-5}]
+  rush: [{do: upgrade, id: d3, to: 4-0-2}]

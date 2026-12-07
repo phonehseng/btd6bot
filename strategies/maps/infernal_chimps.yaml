@@ -1,0 +1,100 @@
+# Infernal, CHIMPS: ApexZ's Quincy + 5-0-2 heli / village / alchemist guide,
+# step by step with plan_first.
+#
+# Why: the owner's goal is CHIMPS black borders in tier order; Infernal
+# (Expert) has its Impoppable medal and no CHIMPS medal, so CHIMPS is open and
+# no Impoppable copy is needed (docs/chimps_map_guides.md style).
+#
+# Guide: ApexZ, Infernal CHIMPS (https://www.youtube.com/watch?v=bJHJBN9QHmI;
+# confidence: verified-video, the order was read off the recording, not from
+# a written list). Hero: Quincy (R6, bottom-centre rock).
+# Core towers: Dart, Sub 2-0-2, Heli 5-0-2, Village 2-2-0, Alchemist 4-2-0 x3,
+# Wizard 5-0-2 (late).
+# Placements, in the guide's words and the pins that stand for them: Quincy on
+# the bottom-centre rock (0.441, 0.675); the dart on the upper pillar
+# (0.452, 0.317); the sub in the top-right pond (0.612, 0.249). INFERRED, not
+# in the guide's words: the wizard (0.248, 0.249), alchemists a2 / a3, and the
+# heli + village + alchemist cluster on the right-hand strip (heli
+# (0.815, 0.598), village (0.826, 0.462), alchemist (0.788, 0.513): the strip
+# holds only these three, found with a search, not pin_spots' scarce-first
+# order, which put the village far from the heli).
+#
+# Adapted, and why:
+#   * the spots are the bot's (legal in plan order, never refused);
+#   * the guide's abilities are pressed by AbilityPlanner, not plan steps;
+#   * answers for every threat name the guide's own towers.
+#
+# Patch drift: v58.0 (2026-12-04) / v58.1 are newer than the guide; no tier
+# this build buys is listed in docs/update_2026-12-04.md, not rechecked live.
+#
+# Ratings (2026-12-07): the damage model (optimize_builds.replay_plan, live sight, status effects
+# on) puts 23 rounds of 6-100 under 1.0; worst 7 (0.32), 99 (0.35), 95
+# (0.39), 13 (0.41), 9 (0.44), 54 (0.44); rounds 6-10: 1.03 / 0.32 / 0.72 /
+# 0.44 / 0.67. The map's Impoppable build was not rated for comparison.
+# The opening meets tools/opening_rule as the guide's own
+# (GUIDE["Infernal"]: hero, dart, sub, sub 1-0-0).
+#
+# Risk: medium; the right strip is small and the inferred spots (wizard,
+# alchemists) are the least certain part.
+# needs-live-check: w1, a2, a3 because the guide gives no spot for them.
+#
+# Status: UNTESTED, never played. base_success 0.5 (under the 0.80 CHIMPS
+# bar: it plays when the NEXT file or CHIMPS_WATCH names it).
+id: infernal_chimps
+map: Infernal
+hero: quincy
+starter: none         # the guide's own first towers open: no extra dart (Executor._lone_opener)
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
+modes: [chimps]
+planner:
+  towers: {dart: [0, 0, 0], sub: [2, 0, 2], alchemist: [4, 2, 0], heli: [5, 0, 2], village: [2, 2, 0], wizard: [5, 0, 2]}
+  revised: "2026-12-07T12:00"
+  maps: [Infernal]
+  base_success: {chimps: 0.5}
+plan:
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.441, 0.675]}
+  - {do: place, id: x1, kind: dart, role: dps, at: [0.452, 0.317]}
+  - {do: target, id: x1, mode: strong}
+  - {do: place, id: u1, kind: sub, role: dps, at: [0.612, 0.249]}
+  - {do: upgrade, id: u1, to: 1-0-0}
+  - {do: upgrade, id: u1, to: 2-0-0}
+  - {do: upgrade, id: u1, to: 2-0-1}
+  - {do: upgrade, id: u1, to: 2-0-2}
+  - {do: place, id: h1, kind: heli, role: dps, at: [0.815, 0.598]}
+  - {do: place, id: a1, kind: alchemist, role: support, at: [0.788, 0.513]}
+  - {do: upgrade, id: a1, to: 2-0-0}
+  - {do: upgrade, id: h1, to: 1-0-0}
+  - {do: upgrade, id: h1, to: 2-0-0}
+  - {do: upgrade, id: h1, to: 3-0-0}
+  - {do: upgrade, id: h1, to: 3-0-2}
+  - {do: place, id: v1, kind: village, role: support, at: [0.826, 0.462]}
+  - {do: upgrade, id: v1, to: 0-2-0}
+  - {do: upgrade, id: v1, to: 2-2-0}
+  - {do: upgrade, id: a1, to: 3-2-0}
+  - {do: upgrade, id: a1, to: 4-2-0}
+  - {do: upgrade, id: h1, to: 4-0-2}
+  - {do: upgrade, id: h1, to: 5-0-2}
+  - {do: place, id: w1, kind: wizard, role: dps, at: [0.248, 0.249]}
+  - {do: upgrade, id: w1, to: 4-0-2}
+  - {do: upgrade, id: w1, to: 5-0-2}
+  - {do: place, id: a2, kind: alchemist, role: support, near: [w1], at: [0.227, 0.198]}
+  - {do: upgrade, id: a2, to: 4-2-0}
+  - {do: place, id: a3, kind: alchemist, role: support, near: [w1], at: [0.409, 0.317]}
+  - {do: upgrade, id: a3, to: 4-2-0}
+answers:
+  camo:
+    - {do: upgrade, id: u1, to: 2-0-0}
+  lead:
+    - {do: upgrade, id: h1, to: 3-0-2}
+  ceramic:
+    - {do: upgrade, id: h1, to: 3-0-2}
+  moab:
+    - {do: upgrade, id: h1, to: 3-0-2}
+  bfb:
+    - {do: upgrade, id: h1, to: 4-0-2}
+  zomg:
+    - {do: upgrade, id: h1, to: 5-0-2}
+  ddt:
+    - {do: upgrade, id: w1, to: 5-0-2}
+  bad:
+    - {do: upgrade, id: h1, to: 5-0-2}

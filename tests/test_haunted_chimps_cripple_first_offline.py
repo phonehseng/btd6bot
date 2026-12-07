@@ -42,7 +42,9 @@ import pin_spots  # noqa: E402
 
 BUILD = ROOT / "strategies" / "maps" / "haunted_chimps.yaml"
 CRIPPLE_BY = 90           # the 96-round game had Cripple MOAB by round 92
-WIZARD_BY = 93            # ... and the wizard's Arcane Spike by 82, before Cripple
+WIZARD_BY = 95            # ... and the wizard's Arcane Spike by 82, before Cripple; 93 until 2026-12-07, when the
+                          # MOAB Assassin went before it (case 20261206_174140: Arcane Spike by 92 and round 94 lost)
+ASSASSIN_BY = 91          # the MOAB Assassin and its ability stand for rounds 91-94
 WIZARD_CELL = (0.238, 0.607)   # the 96-round game's wizard (0.2378, 0.6065); the pin stands within NEAR of it
 NEAR = 0.06                    # screen fractions: that cell is under the executor's reach floor
 VILLAGE_RANGE = 40.0      # a village's base range in world units (Radar Scanner reaches this far)
@@ -62,8 +64,11 @@ def _index(plan, tower, tiers=None):
 def test_cripple_moab_and_the_wizard_come_before_the_eliminator():
     plan = _build()["plan"]
     order = [_index(plan, "s1", "4-1-0"), _index(plan, "s1", "5-1-0"), _index(plan, "w1"),
-             _index(plan, "w1", "4-2-0"), _index(plan, "e1"), _index(plan, "e1", "0-5-0")]
+             _index(plan, "w1", "4-2-0"), _index(plan, "e1", "0-5-0")]
     assert order == sorted(order), order
+    # 2026-12-07 (case 20261206_174140): the MOAB Assassin, $3,725 and an
+    # ability for the blimp rounds, comes before Arcane Spike's $10,800
+    assert _index(plan, "e1", "0-4-0") < _index(plan, "w1", "4-2-0"), "MOAB Assassin before Arcane Spike"
     assert not any(st.get("id") == "n2" for st in plan), "the second Sticky Bomb ninja is dropped"
 
 
@@ -72,6 +77,7 @@ def test_cripple_moab_and_arcane_spike_are_bought_in_time():
     bought = pin_spots.buy_rounds(d["plan"], d["modes"][0], d.get("hero"))
     assert bought[_index(d["plan"], "s1", "5-1-0")] <= CRIPPLE_BY, bought
     assert bought[_index(d["plan"], "w1", "4-2-0")] <= WIZARD_BY, bought
+    assert bought[_index(d["plan"], "e1", "0-4-0")] <= ASSASSIN_BY, bought
 
 
 def test_the_wizard_stands_by_the_96_round_games_cell_in_the_villages_range():

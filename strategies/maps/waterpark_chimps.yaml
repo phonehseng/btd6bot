@@ -149,6 +149,26 @@
 # Status: six games, all lost on rounds 6-7, none with the skywarden opening
 # (2026-12-06). base_success 0.5, the untested guide builds' rate, until the
 # new opening has a game of its own.
+#
+# 2026-12-07: NO CREDIBLE OPENING YET (cases 20261206_154353 and
+# 20261206_184015, lost round 7 both, as the skywarden opening's first two
+# games). sk2's pin (0.526, 0.589), beside sk1 on the centre floaty, was
+# refused by the game both times ("spot 0.526,0.589 refused the click"; the
+# legality check passes two skywardens there) and sk2 went "by role anywhere"
+# to (0.184, 0.232), the top left; round 6 then came 97% along the route and
+# round 7's green left through the bottom of the pool (frames end_030), the
+# spot every one of the eight losses here leaked from. The skywardens earned
+# 154 XP in two rounds: they popped next to nothing, where the model rated
+# rounds 6-10 at 1.96-2.38 (the over-rating the Advanced fork measures too).
+# Openings tried live: the guide's dart + boomerang (6 games), boomerang + two
+# darts, skywardens (2) - none proven, the guide's lost. Left unchanged on
+# purpose (the retry rule keeps an unchanged build that lost twice off), and
+# it plays again only once one of these is done:
+#   * a water tower in the bottom pool, where the odd rounds' lane runs and
+#     leaks (a 0-0-0 sub rates 0.55-0.66 on that lane alone, the slide lane
+#     0.06), with slide towers for the even rounds - proven by a learning game
+#     the owner allows, since no rule of tools/opening_rule admits it;
+#   * or the model's skywarden rating corrected, and a new search on it.
 id: waterpark_chimps
 map: Water Park
 hero: rosalia

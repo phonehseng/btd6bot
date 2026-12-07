@@ -170,7 +170,8 @@ ANSWERS = {
              ("druid", 2, 4),
              ("wizard", 2, 4), ("ace", 0, 0), ("sub", 3, 3), ("buccaneer", 2, 4)],
     "bfb": [("tack", 1, 5), ("bomb", 2, 4), ("sniper", 1, 4), ("heli", 1, 4), ("boomerang", 1, 4), ("dart", 3, 4),
-            ("super", 1, 3), ("ninja", 3, 4), ("spike", 3, 4), ("druid", 2, 4), ("tack", 1, 4)],
+            ("super", 1, 3), ("ninja", 3, 4), ("spike", 3, 4), ("druid", 2, 4), ("tack", 1, 4),
+            ("druid", 3, 5)],   # Avatar of Wrath 0-x-5 (the Dark Castle guide's druid line)
     # druid 2-3: Druid of the Jungle - its vines take whole non-MOAB bloons
     # anywhere on the map (bazaar_half_cash's round-63 answer, 2026-11-09)
     "rush": [("tack", 1, 4), ("bomb", 3, 3), ("ninja", 1, 4), ("super", 0, 0), ("wizard", 2, 3),
@@ -178,7 +179,7 @@ ANSWERS = {
     "zomg": [("tack", 1, 5), ("bomb", 2, 4), ("sniper", 1, 4), ("super", 1, 3), ("heli", 1, 4), ("spike", 3, 4),
              ("boomerang", 1, 5), ("druid", 2, 4), ("ninja", 3, 4)],
     "ddt": [("sniper", 1, 4), ("bomb", 2, 4), ("heli", 1, 4), ("super", 1, 3), ("spike", 3, 4),
-            ("ninja", 3, 4), ("boomerang", 1, 4), ("dart", 3, 4)],
+            ("ninja", 3, 4), ("boomerang", 1, 4), ("dart", 3, 4), ("druid", 3, 5)],
     # spike 5-x-x Super Mines and ace x-x-5 Flying Fortress: the damage model
     # (phase 2, 2026-11-12) rates one Super Mines alone at 2-9 on Impoppable
     # rounds 95-100 on Sunset Gulch, Sunken Columns and Bloonarius Prime, and
@@ -186,7 +187,7 @@ ANSWERS = {
     # late-game Impoppable map builds carry one of them (an answer to the
     # BAD answers the ZOMGs inside it too).
     "bad": [("super", 1, 4), ("bomb", 2, 5), ("sniper", 1, 5), ("ninja", 3, 5), ("spike", 3, 5), ("spike", 1, 5),
-            ("ace", 3, 5)],
+            ("ace", 3, 5), ("druid", 3, 5)],
 }
 ANSWERS["zomg"] += [a for a in ANSWERS["bad"] if a not in ANSWERS["zomg"]]
 
@@ -6155,18 +6156,17 @@ class Executor:
 
     def _dps_options(self, load):
         """Blimp damage to buy, most damage per dollar first: a placed tower
-        upgraded to a crosspath listed in counters.json blimp_dps (on its plan
+        upgraded to a crosspath listed in TH.blimp_rows (on its plan
         path), or a new tower at such a crosspath - unless the towers this
         check placed before speak against another one (_copy_speaks_against)."""
         fam = PRICE_FAMILY.get(self.mode, "hard")
         track, rng, reach = self._track_length(), self._range_units, self._reach_fn()
-        table = TH.counters().get("blimp_dps") or {}
         opts = []
         for p in self._towers():
             plan_t = self.targets.get(p.tid) or self.kind_targets.get(p.kind)
             caps = self._caps(p.kind, p)
             before = TH.blimp_capacity([p], load, track, rng, reach)
-            for cross, _ in table.get(p.kind) or ():
+            for cross, _ in TH.blimp_rows(p.kind):
                 t = [max(a, b) for a, b in zip(p.tiers, TH._tiers(cross))]
                 if t == list(p.tiers) or any(a > c for a, c in zip(t, caps)) or not TH.legal(t) or \
                         (plan_t is not None and not TH.legal([max(a, b) for a, b in zip(t, plan_t)])):
@@ -6181,11 +6181,11 @@ class Executor:
                     opts.append({"gain": gain, "cost": cost, "desc": f"upgrade {p.tid} to {cross}",
                                  "steps": [{"do": "upgrade", "id": p.tid, "to": cross}]})
         if not self.at_tower_cap():
-            for kind, entries in (TH.counters().get("blimp_dps") or {}).items():
+            for kind in (TH.counters().get("blimp_dps") or {}):
                 if kind not in T.TOWERS or not self._answer_kind_ok(kind):
                     continue
                 caps = self._caps(kind)
-                for cross, _ in entries:
+                for cross, _ in TH.blimp_rows(kind):
                     t = TH._tiers(cross)
                     if any(a > c for a, c in zip(t, caps)) or (self.no_income and self._is_income(kind, list(t))):
                         continue
@@ -6297,8 +6297,15 @@ class Executor:
         # that left the reading at 0.1x, while the damage model had its own
         # purchases for round 40 waiting. That cash now stays with the plan
         # and with reinforce.
+        #
+        # Only options the cash before round R can pay are saved for: since the
+        # tier-5 blimp figures (data/counters.json blimp_dps_tier5) a $167,040
+        # Super Mines "closed" Workshop round 40's shortfall with $6,036 to come
+        # (tests/test_blimp_answer_copies_offline), and saving for it would
+        # have bought nothing at all before the MOAB.
         opts = self._dps_options(load)
-        closing = sorted((o for o in opts if o["gain"] >= short), key=lambda o: o["cost"])
+        closing = sorted((o for o in opts if o["gain"] >= short and o["cost"] <= money),
+                         key=lambda o: o["cost"])
         fits = [o for o in closing if o["cost"] <= money] or             [o for o in opts if o["cost"] <= money and o["gain"] >= self.RAMP_MIN_GAIN_SHARE * short]
         rest = closing or sorted((o for o in opts if self._worth_ramping(o, money, short)),
                                  key=lambda o: o["cost"])
@@ -6359,7 +6366,11 @@ class Executor:
         it. Workshop Impoppable round 40 (2026-11-11 17:30): 496 HP missing,
         about $5,500 before the round; a 0-3-0 bomb adds 16 for $2,430 - the
         whole cash at that rate adds 36, under the 50 that would be a tenth:
-        not worth it."""
+        not worth it. An option dearer than `money` is never worth starting:
+        it cannot stand before the blimp round, and its damage per dollar
+        (a tier 5's above all) is not had a part at a time."""
+        if opt["cost"] > money:
+            return False
         return opt["gain"] / max(opt["cost"], 1) * money >= self.RAMP_MIN_GAIN_SHARE * short
 
     def _plan_step_out_of_reach(self, st, money, R):
