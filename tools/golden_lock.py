@@ -539,6 +539,21 @@ def _diff(a, b, path="", out=None, limit=40):
     return out
 
 
+# Differences that are the point of a stage, each with its reason: a path
+# pattern (fnmatch on the difference's path) -> why it may differ.
+ACCEPTED = {
+    "/members/btd6bot.retry/PLAY_CODE_MODULES":
+        "retry.PLAY_CODE_MODULES lists the split-off strategy files too (they are play code)",
+    "/resolved/btd6bot.retry/*/PLAY_CODE_MODULES":
+        "retry.PLAY_CODE_MODULES lists the split-off strategy files too (they are play code)",
+}
+
+
+def _accepted(diff):
+    path = diff.split(":", 1)[0]
+    return any(fnmatch.fnmatchcase(path, pat) for pat in ACCEPTED)
+
+
 def compare(parts, golden, jobs):
     """Capture again and diff with the golden files; True when identical."""
     ok = True
@@ -548,10 +563,9 @@ def compare(parts, golden, jobs):
             old = json.loads((golden / f"{part}.json").read_text(encoding="utf-8"))
             new = json.loads((Path(tmp) / f"{part}.json").read_text(encoding="utf-8"))
             diffs = _diff(old, new)
-            if part == "structure":
-                # the lock's own bookkeeping may only grow: new import errors
-                # or duplicates are findings, the rest must match exactly
-                pass
+            for d in [d for d in diffs if _accepted(d)]:
+                print("    accepted:", d.split(":", 1)[0])
+            diffs = [d for d in diffs if not _accepted(d)]
             if diffs:
                 ok = False
                 print(f"DIFFERENT {part}:")
