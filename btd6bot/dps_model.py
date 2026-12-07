@@ -123,7 +123,7 @@ ROUNDS_FILE = ROOT / "data" / "rounds.json"
 TOWER_EFFICIENCY = 1.0
 
 # --- modelling constants (assumptions, documented in docs/optimizer.md) -----
-LOTS_PER_GROUP = 6          # time slices a spawn group is split into
+LOTS_PER_GROUP = 12         # time slices a spawn group is split into (6 -> 12: AUC +0.015 on CHIMPS 6-39, every held-out fold up, guards not worse; docs/early_round_model.md)
 TRACK_STEP = 2.0            # world units between sampled path points
 CONTACTS_PER_CARRIER = 2.0  # bloons a carrier projectile touches in a crowd (spawn-on-contact chains)
 TRAVEL_OVERLAP = 0.35       # share of a flying projectile's path that runs along the lane
