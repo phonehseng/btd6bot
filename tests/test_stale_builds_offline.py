@@ -143,7 +143,7 @@ class Bench:
         (self.tmp / "b.json").write_text(json.dumps(benches or {}))
         (self.tmp / "w.json").write_text(json.dumps(reasons or {}))
         bot.owners_pick = lambda specs: None
-        bot.watched_chimps_pick = lambda specs, code=None: None
+        bot.watched_chimps_pick = lambda specs, code=None, death=None: None
         self.bot = bot
 
     def results(self, rows):
@@ -161,6 +161,8 @@ def plan_with(b, cands, rows, wider=None):
     with mock.patch.object(P, "rank_games", rank), \
             mock.patch.object(R, "planner_specs", lambda strats, account: []), \
             mock.patch.object(retry, "RESULTS_FILE", b.results(rows)), \
+            mock.patch.object(retry, "DEATH_RATINGS_FILE", b.tmp / "death.json"), \
+            mock.patch.object(retry, "rate_round", lambda *a: None), \
             mock.patch("btd6bot.safety.active", lambda: False), \
             mock.patch.object(R, "_show_choice", lambda *a: None):
         return b.bot.next_plan()
@@ -278,7 +280,11 @@ def test_the_result_row_carries_the_version():
 # CHIMPS_WATCH now follows the play code too
 # ---------------------------------------------------------------------------
 
-def test_chimps_watch_entries_from_before_replay_nothing_and_code_edits_retry():
+def test_chimps_watch_entries_from_before_replay_nothing_and_code_edits_do_not_retry():
+    """Since the second change of 2026-12-06 only the line and the build
+    count: entries in either older format replay nothing, and a play code
+    edit replays nothing either (CHIMPS openings came back with every
+    landing that day)."""
     import test_achievement_strats_offline as F
     from btd6bot.strategy import load_all
     bot = R.Bot.__new__(R.Bot)
@@ -286,19 +292,16 @@ def test_chimps_watch_entries_from_before_replay_nothing_and_code_edits_retry():
     bot.account.medals = {"Alpine Run": {"impoppable": True}}
     bot.strats = load_all()
     line = "Alpine Run / chimps / alpinerun_chimps"
+    fp = bot._watch_fingerprint(line, "alpinerun_chimps")
     with tempfile.TemporaryDirectory() as tmp:
         watch, state = Path(tmp) / "CHIMPS_WATCH", Path(tmp) / "tried.json"
         watch.write_text(line + "\n", encoding="utf-8")
-        # the state as the bot wrote it before 2026-12-06: the line hash alone
-        state.write_text(json.dumps({"alpine run / chimps": bot._watch_fingerprint(line, "alpinerun_chimps")}))
         with mock.patch.object(R, "CHIMPS_WATCH_FILE", watch), mock.patch.object(R, "CHIMPS_WATCH_STATE", state):
             specs = R.planner_specs(bot.strats, bot.account)
-            assert bot.watched_chimps_pick(specs, "code1") is None, "an old entry is not replayed"
-            assert json.loads(state.read_text())["alpine run / chimps"].endswith(".code1")
-            assert bot.watched_chimps_pick(specs, "code1") is None
-            plan = bot.watched_chimps_pick(specs, "code2")
-            assert plan is not None and plan.strategy_id == "alpinerun_chimps"
-            assert bot.watched_chimps_pick(specs, "code2") is None
+            for old in (fp, fp + ".code1"):          # the line hash alone; with the code hash
+                state.write_text(json.dumps({"alpine run / chimps": old}))
+                assert bot.watched_chimps_pick(specs, "code1") is None
+                assert bot.watched_chimps_pick(specs, "code2") is None, "a code edit retries nothing"
 
 
 if __name__ == "__main__":

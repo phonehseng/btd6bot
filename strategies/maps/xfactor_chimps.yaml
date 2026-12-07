@@ -1,0 +1,117 @@
+# X Factor, CHIMPS: OneEyedDeacon's no-ability Sauda + Axis of Havoc + Prince
+# of Darkness guide, step by step with plan_first.
+#
+# Why: the owner's goal is CHIMPS black borders in tier order; X Factor
+# (Advanced) has no CHIMPS medal and had no map build (docs/medal_coverage.md:
+# only chimps_ninja_sun fits, p=0.06). Every Beginner CHIMPS map and Cracked
+# were won by following a written guide step by step with exact spots and
+# plan_first (docs/chimps_map_guides.md, "X Factor", Strategy 1).
+#
+# Guide: OneEyedDeacon, "X Factor CHIMPS - no abilities, no micro" (v54.1,
+# after the Elite Defender nerf; https://www.youtube.com/watch?v=IRdVGDWzArY),
+# the order written round by round in the description (confidence:
+# verified-written-steps). Hero: Sauda (R12, above the middle).
+# Core towers: Sniper 2-0-5 (Elite Defender), Sniper 0-5-2 (Elite Sniper),
+# Sniper 5-2-0 (Cripple MOAB), Druid 1-3-0, Village 4-2-0, Alchemist 4-2-0
+# x2, Wizard 2-0-5 (Prince of Darkness), Glue 0-2-4, Tack 2-0-4, two darts.
+# Placements, in the guide's words: Dart1 on the right "top-left as possible"
+# - the right-hand grass at (0.644, 0.419); Dart2 on the left by the second
+# circle, low; Sauda above the middle, top left on the platform; the snipers,
+# village and alchemists on the top platform with her. The guide puts the
+# druid below the middle; that ground reaches no lane in the bot's map data
+# (pin_spots), so the druid stands on the left grass, where it reaches four.
+#
+# Adapted, and why:
+#   * the guide's targeting changes are `do: target` steps: snipers on Strong
+#     when placed, Sniper2 to First at 0-2-2 and 0-5-2, Sniper1 to First at
+#     2-0-4, the glue on Strong;
+#   * the spots are the bot's (tools/pin_spots.py: legal, never refused, on
+#     the live map), chosen inside the guide's areas;
+#   * answers for every threat name the guide's own towers.
+#
+# Ratings (2026-12-06): neither of the bot's checks credits this build. The
+# damage model (optimize_builds.replay_plan, live sight, status effects on)
+# rates every round on all eight of the map's lanes and puts 71 rounds of
+# 6-100 under 1.0 (round 6 0.18, 76-100 0.2-0.5); the blimp check of the
+# offline executor (tools/simulate_threats: plan 44/44, no threat gaps, no
+# off-plan buys) reads 0.03-0.4x on rounds 81-100. Both under-count it:
+# data/counters.json's blimp table has no Elite Sniper (0-5-x), Elite
+# Defender (0-0-5) or Prince of Darkness, and the tunnels hide 31-44% of each
+# path from the model's towers but not the game's snipers. The opening meets
+# tools/opening_rule as the guide's own (GUIDE["X Factor"]).
+#
+# Status: UNTESTED, never played. Untested guide build: base_success 0.5,
+# like the Beginner guide builds before their first games (under the 0.80
+# CHIMPS bar: it plays when the NEXT file or CHIMPS_WATCH names it).
+id: xfactor_chimps
+map: X Factor
+hero: sauda
+starter: none         # the guide's two darts open
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys (Executor.plan_first)
+modes: [chimps]
+planner:
+  towers: {dart: [0, 0, 0], sniper: [5, 5, 5], druid: [1, 3, 0], village: [4, 2, 0], alchemist: [4, 2, 0], wizard: [2, 0, 5], glue: [0, 2, 4], tack: [2, 0, 4]}
+  revised: "2026-12-06T14:00"
+  maps: [X Factor]
+  base_success: {chimps: 0.5}
+plan:
+  - {do: place, id: x1, kind: dart, role: dps, at: [0.644, 0.419]}
+  - {do: place, id: x2, kind: dart, role: dps, at: [0.099, 0.658]}
+  - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.323, 0.078]}
+  - {do: place, id: s2, kind: sniper, role: dps, target: strong, at: [0.366, 0.078]}
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.302, 0.198]}
+  - {do: place, id: d1, kind: druid, role: dps, at: [0.174, 0.436]}
+  - {do: upgrade, id: d1, to: 0-1-0}
+  - {do: upgrade, id: d1, to: 0-2-0}
+  - {do: upgrade, id: d1, to: 0-3-0}
+  - {do: upgrade, id: d1, to: 1-3-0}
+  - {do: upgrade, id: s2, to: 0-1-0}
+  - {do: upgrade, id: s2, to: 0-1-1}
+  - {do: upgrade, id: s2, to: 0-1-2}
+  - {do: upgrade, id: s2, to: 0-2-2}
+  - {do: target, id: s2, mode: first}                                          # R28 on First (the guide)
+  - {do: upgrade, id: s1, to: 1-0-0}
+  - {do: upgrade, id: s1, to: 1-0-1}
+  - {do: upgrade, id: s1, to: 1-0-2}
+  - {do: upgrade, id: s1, to: 1-0-3}
+  - {do: upgrade, id: s1, to: 2-0-3}
+  - {do: upgrade, id: s1, to: 2-0-4}
+  - {do: target, id: s1, mode: first}                                          # R41 on First (the guide)
+  - {do: upgrade, id: s2, to: 0-3-2}
+  - {do: place, id: v1, kind: village, role: support, near: [s1, s2], at: [0.419, 0.095]}
+  - {do: upgrade, id: v1, to: 2-2-0}
+  - {do: place, id: a1, kind: alchemist, role: support, near: [s2], at: [0.462, 0.129]}
+  - {do: upgrade, id: a1, to: 3-2-0}
+  - {do: upgrade, id: s2, to: 0-4-2}
+  - {do: upgrade, id: s2, to: 0-5-2}
+  - {do: target, id: s2, mode: first}                                          # R58 Elite Sniper on First (the guide)
+  - {do: upgrade, id: s1, to: 2-0-5}
+  - {do: upgrade, id: a1, to: 4-2-0}
+  - {do: place, id: s3, kind: sniper, role: dps, target: strong, near: [v1], at: [0.473, 0.078]}
+  - {do: upgrade, id: s3, to: 3-2-0}
+  - {do: upgrade, id: s3, to: 4-2-0}
+  - {do: place, id: w1, kind: wizard, role: dps, near: [v1], at: [0.377, 0.266]}
+  - {do: upgrade, id: w1, to: 2-0-4}
+  - {do: upgrade, id: w1, to: 2-0-5}
+  - {do: place, id: a2, kind: alchemist, role: support, near: [w1], at: [0.452, 0.181]}
+  - {do: upgrade, id: a2, to: 4-2-0}
+  - {do: upgrade, id: v1, to: 3-2-0}
+  - {do: upgrade, id: v1, to: 4-2-0}
+  - {do: place, id: gl1, kind: glue, role: dps, target: strong, at: [0.227, 0.436]}
+  - {do: upgrade, id: gl1, to: 0-1-3}
+  - {do: upgrade, id: s3, to: 5-2-0}
+  - {do: upgrade, id: gl1, to: 0-2-4}
+  - {do: place, id: t1, kind: tack, role: dps, at: [0.697, 0.521]}
+  - {do: upgrade, id: t1, to: 2-0-4}
+answers:
+  camo: [{do: upgrade, id: s2, to: 0-1-0}]
+  lead: [{do: upgrade, id: d1, to: 1-3-0}]
+  ceramic: [{do: upgrade, id: s2, to: 0-2-2}]
+  moab: [{do: upgrade, id: s1, to: 2-0-4}]
+  camo_lead: [{do: upgrade, id: s2, to: 0-1-2}]
+  camo_ceramic: [{do: upgrade, id: s2, to: 0-2-2}]
+  rush: [{do: upgrade, id: s2, to: 0-3-2}]
+  bfb: [{do: upgrade, id: s2, to: 0-4-2}]
+  zomg: [{do: upgrade, id: s2, to: 0-5-2}]
+  ddt: [{do: upgrade, id: s1, to: 2-0-5}]
+  bad: [{do: upgrade, id: s3, to: 5-2-0}]

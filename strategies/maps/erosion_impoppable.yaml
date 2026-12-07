@@ -23,6 +23,21 @@
 # from round 66-80 changed that. Its BAD answer is a Cripple MOAB sniper placed by the
 # executor. The threat simulation (with the phases, as the live match plays them) finds no
 # gap and one tower off its pin.
+#
+# 2026-12-06 (branch imp-ice-1206c): the planner never offered this build. It placed
+# eight buccaneers and planner._water_towers_have_no_spot measures room for seven on
+# Erosion (data/map_fit.json, the map's water at the start; the melting ice adds
+# water later, where the optimizer pinned the later boats), so medal_coverage listed
+# Erosion as general-only and chimps_ninja_sun kept losing it (rounds 40, 40, 40, 54,
+# 54, 72). The fourth boat (buc21, R28, 0.270, 0.760) is now a sub (sub21, same cell,
+# same tiers): seven boats, and the gate lets the build through. Replayed now (Double
+# Cash, live sight, status effects on, the 2026-12-04 game model): rounds 6-69 at 1.4
+# or more but for 34 (0.70; was 0.82 with the boat) and 63 (0.79); rounds 70-89
+# 0.11-2.1 and the last ice phase, 90-100, at 0.07-0.62. A land build was tried and
+# rejected: land that lasts the game holds 109 small cells, 6 village/super cells and
+# one ace cell, none for a heli, and snipers and subs/boats pinned there replayed under
+# 1.0 in 70 of rounds 6-100. The late game is the open part of this build; the early
+# and middle game are what the general builds lost.
 id: erosion_impoppable
 map: Erosion
 hero: benjamin
@@ -77,8 +92,8 @@ plan:
   - {do: upgrade, id: buc20, to: 0-2-1}   # R27: $1,260, secures round 27; cash left $228
   - {do: upgrade, id: sky16, to: 1-0-0}   # R27: $165, ahead of round 32; cash left $63
   - {do: upgrade, id: sky16, to: 1-0-1}   # R28: $180, ahead of round 32; cash left $1,207
-  - {do: place, id: buc21, kind: buccaneer, role: dps, segment: [0.4, 1.0], at: [0.270, 0.760]}   # R28: $720, ahead of round 32; cash left $487
-  - {do: upgrade, id: buc21, to: 0-0-1}
+  - {do: place, id: sub21, kind: sub, role: dps, segment: [0.4, 1.0], at: [0.270, 0.760]}   # R28: $720, ahead of round 32; cash left $487
+  - {do: upgrade, id: sub21, to: 0-0-1}
   - {do: place, id: buc22, kind: buccaneer, role: dps, segment: [0.19, 0.77], at: [0.088, 0.504]}   # R29: $720, ahead of round 33; cash left $299
   - {do: upgrade, id: buc22, to: 0-0-1}
   - {do: upgrade, id: buc20, to: 0-2-2}   # R30: $420, ahead of round 33; cash left $657
@@ -87,15 +102,15 @@ plan:
   - {do: upgrade, id: sky16, to: 2-0-1}   # R30: $210, ahead of round 33; cash left $27
   - {do: upgrade, id: sky15, to: 1-0-0}   # R31: $165, ahead of round 34; cash left $536
   - {do: upgrade, id: buc22, to: 0-1-1}   # R32: $660, ahead of round 34; cash left $950
-  - {do: upgrade, id: buc21, to: 0-1-1}   # R32: $660, ahead of round 34; cash left $290
-  - {do: upgrade, id: buc21, to: 0-2-1}   # R33: $600, ahead of round 34; cash left $944
+  - {do: upgrade, id: sub21, to: 0-1-1}   # R32: $660, ahead of round 34; cash left $290
+  - {do: upgrade, id: sub21, to: 0-2-1}   # R33: $600, ahead of round 34; cash left $944
   - {do: upgrade, id: buc22, to: 0-2-1}   # R33: $600, ahead of round 34; cash left $344
   - {do: upgrade, id: sky18, to: 1-0-1}   # R33: $180, ahead of round 34; cash left $164
   - {do: place, id: sni23, kind: sniper, role: dps, at: [0.697, 0.078]}   # R34: $420, secures round 34; cash left $154
   - {do: target, id: sni23, mode: strong}   # single-target: MOAB-class first (as modelled)
   - {do: upgrade, id: buc20, to: 0-3-2}   # R35: $1,080, secures round 35; cash left $898
   - {do: upgrade, id: buc22, to: 0-3-1}   # R36: $1,080, ahead of round 38; cash left $2,118
-  - {do: upgrade, id: buc21, to: 0-3-1}   # R36: $1,080, ahead of round 38; cash left $1,038
+  - {do: upgrade, id: sub21, to: 0-3-1}   # R36: $1,080, ahead of round 38; cash left $1,038
   - {do: upgrade, id: sni23, to: 0-2-0}   # R36: $840, ahead of round 38; cash left $198
   - {do: place, id: sky24, kind: skywarden, role: dps, segment: [0.46, 0.75], at: [0.462, 0.504]}   # R37: $245, ahead of round 39; cash left $1,745
   - {do: place, id: sky25, kind: skywarden, role: dps, segment: [0.39, 0.68], at: [0.398, 0.419]}   # R37: $245, ahead of round 39; cash left $1,500

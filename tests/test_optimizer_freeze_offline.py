@@ -58,7 +58,9 @@ def _two_tacks(start_cash):
 
 
 def test_towers_bought_together_are_frozen_together():
-    margins = O.replay_plan(_two_tacks(SCENARIO["start_cash"]))
+    # as the lost game bought them: since then the executor holds a cheap
+    # tower that would freeze with the defence (freeze_hold, ff34fb0)
+    margins = O.replay_plan(_two_tacks(SCENARIO["start_cash"]), freeze_hold=False)
     for rnd in LOST_ROUNDS:
         assert margins[rnd] <= FLOOR, (rnd, margins[rnd])
     # between the freezes the same board holds
@@ -87,10 +89,17 @@ def test_towers_bought_rounds_apart_cover_for_each_other():
 def test_either_round_of_a_purchase_counts():
     """A tower bought before round p starts may be counted from p - 1: the
     round before its first frozen round is rated without it too."""
-    margins = O.replay_plan(_two_tacks(SCENARIO["start_cash"]))
+    margins = O.replay_plan(_two_tacks(SCENARIO["start_cash"]), freeze_hold=False)
     first_frozen = SCENARIO["start_round"] + D.FREEZE_FIRST_OFFSET
     assert margins[first_frozen - 1] <= FLOOR, margins[first_frozen - 1]
     assert margins[first_frozen - 2] > FLOOR
+
+
+def test_the_executor_would_not_buy_the_second_tack_with_the_first():
+    """Replayed as the executor buys today (freeze_clash), the second tack
+    waits a round and rounds 19-20 are no longer both at the floor."""
+    margins = O.replay_plan(_two_tacks(SCENARIO["start_cash"]))
+    assert max(margins[19], margins[20]) > 1.0, (margins[19], margins[20])
 
 
 def test_a_map_without_a_freeze_is_rated_as_before():
@@ -116,14 +125,14 @@ def test_restate_rewrites_the_numbers_the_runner_reads():
     try:
         was = yaml.safe_load(tmp.read_text(encoding="utf-8"))
         assert S._optimized_prior(dict(was), {}) == []          # played on its promise
-        before, worst = O.restate_plan(tmp)
+        before, worst = O.restate_plan(tmp, freeze_hold=False)     # as the lost game bought it
         now = yaml.safe_load(tmp.read_text(encoding="utf-8"))
         assert before == 2.2 and worst <= FLOOR
         assert now["optimizer"]["worst_margin"] == worst
         assert set(LOST_ROUNDS) <= set(now["optimizer"]["unsafe_rounds"])
         assert now["plan"] == was["plan"] and now["fill"] == was["fill"]
         assert S._optimized_prior(dict(now), {}), "a plan with frozen rounds must not be played"
-        O.restate_plan(tmp)                                      # a second run leaves one note
+        O.restate_plan(tmp, freeze_hold=False)                   # a second run leaves one note
         assert sum(ln.startswith("# Restated ") for ln in tmp.read_text(encoding="utf-8").splitlines()) == 1
     finally:
         shutil.rmtree(tmp.parent, ignore_errors=True)

@@ -37,7 +37,11 @@ LAYOUTS = {
             "target_text": (0.66, 0.34, 0.82, 0.385),
             "sell": (0.799, 0.856),
             "name": (0.64, 0.065, 0.835, 0.11),
-            "pops": (0.735, 0.103, 0.80, 0.14),   # pop counter under the name
+            # the line under the name: pop icon and count, centred together,
+            # so the count's x depends on its length (popcount.py). The old
+            # fixed box (0.735-0.80) clipped counts over 9,999 and caught the
+            # icon's rim on short ones (recordings of 2026-12-05/06).
+            "pop_line": (0.645, 0.100, 0.83, 0.143),
         },
     },
 }
