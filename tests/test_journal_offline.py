@@ -200,6 +200,21 @@ def bare_match():
     return m
 
 
+def test_round_events_carry_each_towers_pop_count():
+    """A round event lists every tower with its crosspath, cash spent and
+    the pop count last read from its panel (None before any read): the
+    per-tower counts the damage model is checked against."""
+    with TempJournalDir():
+        jr = chimps_game()
+        m = bare_match()
+        m._journal_round(43, 491, 1)
+        m.g.towers["n1"].pops = 1234
+        m._journal_round(44, 600, 1)
+        rounds = [e for e in jr.events if e["ev"] == "round"]
+        assert rounds[0]["towers"][0][4] is None
+        assert rounds[1]["towers"][0] == ["n1", "ninja", "2-0-1", 900, 1234]
+
+
 def test_one_life_defeat_without_a_leak_gets_an_inferred_one():
     with TempJournalDir():
         jr = chimps_game()
