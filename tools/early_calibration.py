@@ -122,8 +122,11 @@ def _model_version():
     return h.hexdigest()[:10]
 
 
+RATING_REV = 2      # bumped when the way rows are rated here changes (2: status effects as live per mode)
+
+
 def variant_key(settings):
-    return hashlib.sha1(json.dumps([_model_version(), sorted(map(str, settings))]).encode()).hexdigest()[:12]
+    return hashlib.sha1(json.dumps([RATING_REV, _model_version(), sorted(map(str, settings))]).encode()).hexdigest()[:12]
 
 
 def _rate_game(args):
@@ -137,10 +140,10 @@ def _rate_game(args):
     from btd6bot import maplearn as ML
     from btd6bot.forecast import RoundForecast
     from btd6bot.layout import LAYOUTS
-    D.STATUS_RATING = D.LIVE_STATUS_RATING
+    first = rows[0]
+    D.STATUS_RATING = D.live_status_rating(first["mode"])     # as the live bot sets it for the game's mode (runner.py)
     IB.use_live_maps()
     L._apply(settings)
-    first = rows[0]
     try:
         m = ML.MapModel.load(first["map"], LAYOUTS["16:10"]["playfield"])
         G.apply(m, G.load(first["map"]))
