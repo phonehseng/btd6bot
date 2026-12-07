@@ -239,6 +239,18 @@ GUIDE = {
     # OneEyedDeacon's X Factor guide (v54.1, IRdVGDWzArY): R6 two darts, R7 and R9
     # the snipers, R12 Sauda (docs/chimps_map_guides.md, "X Factor")
     "X Factor": ("dart", "dart", "sniper", "sniper", "hero"),
+    # Yoboi3li's Dark Castle guide (https://www.youtube.com/watch?v=YUR_SIL0trE, 2026-08-22):
+    # R6 sub + skywarden, R7 boomerang, R10 Obyn
+    "Dark Castle": ("sub", "skywarden", "boomerang", "hero"),
+    # ApexZ's Infernal guide (https://www.youtube.com/watch?v=bJHJBN9QHmI, 2026-08-07):
+    # R6 Quincy, R7 dart, R10 sub 1-0-0 (the sub itself comes no later than R10)
+    "Infernal": ("hero", "dart", "sub", "sub 1-0-0"),
+    # OneEyedDeacon's Sanctuary Perma-Spike guide (https://www.youtube.com/watch?v=auCq92xN0nk,
+    # 2026-02-16): R6 two desperados, R8 and R10 the snipers, R14 Obyn
+    "Sanctuary": ("desperado", "desperado", "sniper", "sniper", "hero"),
+    # OneEyedDeacon's Ravine guide (https://www.youtube.com/watch?v=JtP8VQc5Leo, 2026-04-17):
+    # R6 three darts, R7 dart 0-1-0, R8 and R9 darts, R10 the first dart to 0-2-0
+    "Ravine": ("dart", "dart", "dart", "dart 0-1-0", "dart", "dart", "dart 0-2-0"),
 }
 # maps whose guide opening has lost live in its own rounds: the guide is no
 # warrant there (journals)
