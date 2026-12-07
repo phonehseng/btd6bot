@@ -30,8 +30,18 @@
 # comes at round 100; MIB and Cripple MOAB were tried and do not lift 95-100).
 # tests/test_advanced_chimps_builds_offline.py.
 #
-# Status: UNTESTED, never played. Untested guide build: base_success 0.5
-# (under the 0.80 CHIMPS bar: it plays when CHIMPS_WATCH or the NEXT file names it).
+# Round 54, 2026-12-06 (case 20261206_185616_OffTheCoast_chimps, the first
+# game): the opening held (rounds 6-53, the guide's dart + sub); from round 48
+# the plan waited for the heli's 4-0-2 ($21,600) with plan_first and bought
+# nothing else while the cash grew to $14,303 and the forecast rated rounds
+# 50-54 at 0.79-0.94; round 54's 35 ceramics and two MOABs leaked. The Radar
+# / Jungle Drums village now comes before the heli's 4-0-2 (about round 50
+# instead of 60): replayed, rounds 50-57 0.79-0.99 -> 0.87 at round 54 and
+# 1.0 or more else; rounds 6-100 under 1.0 18 -> 14 (the rest are the guide's
+# opening rounds 8-18 and the late 95-100). A sub 2-0-4 there too drops 61-62
+# and 83 under 1.0; it is not taken. tests/test_advanced_chimps_builds_offline.py.
+#
+# Status: lost round 54 in its one game (2026-12-06). base_success 0.5.
 id: offthecoast_chimps
 map: Off The Coast
 hero: quincy
@@ -63,12 +73,12 @@ plan:
   - {do: upgrade, id: s2, to: 4-2-0}   # Maim MOAB
   - {do: upgrade, id: h1, to: 3-0-2}
   - {do: place, id: a1, kind: alchemist, role: support, near: [h1], at: [0.163, 0.3]}
-  - {do: upgrade, id: h1, to: 4-0-2}   # Comanche Defense, earlier than the guide's R59
-  - {do: upgrade, id: a1, to: 3-0-0}
-  - {do: upgrade, id: a1, to: 3-2-0}
   - {do: place, id: v1, kind: village, role: support, near: [h1, a1], at: [0.12, 0.266]}
   - {do: upgrade, id: v1, to: 0-2-0}
   - {do: upgrade, id: v1, to: 2-2-0}
+  - {do: upgrade, id: h1, to: 4-0-2}   # Comanche Defense, earlier than the guide's R59
+  - {do: upgrade, id: a1, to: 3-0-0}
+  - {do: upgrade, id: a1, to: 3-2-0}
   - {do: upgrade, id: h1, to: 5-0-2}   # Apache Prime, earlier than the guide's R88
   - {do: upgrade, id: a1, to: 4-2-0}
   - {do: place, id: w1, kind: wizard, role: dps, near: [v1], at: [0.077, 0.368]}

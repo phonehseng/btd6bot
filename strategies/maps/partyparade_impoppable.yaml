@@ -41,6 +41,16 @@
 # r99 0.44 -> 0.89, r100 0.24 -> 0.66; no round 76-100 lower. Round 99's camo
 # fortified DDTs: nothing under $277k (Anti-Bloon) lifts it past 0.9.
 # The late margins are relative evidence only (AUC ~0.64 on 85 Impoppable journals).
+#
+# 2026-12-06 (loss case 20261206_204123, round 94, 25 BFBs + 6 ZOMGs, $28,821 in
+# hand): the plan waited at snpc -> 5-2-0 (Cripple MOAB, $38,400) from round 90;
+# each round the blimp check read the round short, found the step out of reach
+# and gave the plan's turn to off-plan blimp damage (three aces to 3-0-0, a bare
+# super, a $37,770 bomb 0-5-0), which the replay never buys. Now the Sticky ninja
+# stk3 (2-0-4, about $5k in all) comes before the Cripple MOAB: blimp damage the
+# plan can pay at once, on the board before the long wait. Replayed (status on),
+# before -> after: r93 1.45 -> 1.51, r94 1.40 -> 1.43, r95 0.73 -> 0.81; worse
+# r96 1.30 -> 1.08.
 id: partyparade_impoppable
 map: Party Parade
 hero: obyn
@@ -206,7 +216,6 @@ plan:
   - {do: upgrade, id: snpc, to: 4-0-0}
   - {do: upgrade, id: snpc, to: 4-1-0}
   - {do: upgrade, id: snpc, to: 4-2-0}
-  - {do: upgrade, id: snpc, to: 5-2-0}
   - {do: place, id: stk3, kind: ninja, role: dps, at: [0.152, 0.232]}
   - {do: upgrade, id: stk3, to: 0-0-1}
   - {do: upgrade, id: stk3, to: 1-0-1}
@@ -214,6 +223,7 @@ plan:
   - {do: upgrade, id: stk3, to: 2-0-2}
   - {do: upgrade, id: stk3, to: 2-0-3}
   - {do: upgrade, id: stk3, to: 2-0-4}
+  - {do: upgrade, id: snpc, to: 5-2-0}
   - {do: place, id: bb1, kind: bomb, role: dps, at: [0.099, 0.555]}
   - {do: upgrade, id: bb1, to: 4-0-2}
   - {do: upgrade, id: bl_blimps_boomerang, to: 5-0-0}

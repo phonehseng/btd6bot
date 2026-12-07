@@ -75,8 +75,16 @@ BOTH_UNITS = 50.0       # the dart in the middle sees at least this much of eith
 ROUND_7_CELL = (0.115, 0.487)
 OPENING = range(6, 21)  # the rounds replayed: the opening and the first rounds with the middle dart
 MIDDLE_DART = "x4"      # the dart on the middle cell; the lost board had none
-LOST_ROUND_LIFT = 0.2   # the lost round 12 rises at least this much with the middle dart before Rosalia
+# the lost round 12 rises at least this much with the middle dart before Rosalia: 0.2 when
+# written (0.71 -> 0.97); on the re-extracted 2026-12-04 tower model (3917f49) the lost board
+# rates 0.85 and this one 0.97, so the lift asked is 0.1 (the round itself still 0.97)
+LOST_ROUND_LIFT = 0.1
 HELD_FLOOR = 0.8        # a round the lost board rated 1.0 or more stays at least this
+# Rounds allowed to rate lower than on the 06:51 board, with their floor: since
+# 2026-12-07 (case 20261206_175025, round 14 lost four times with $700+ held
+# for Rosalia) the druid's first tier comes before her, and she a round later.
+ACCEPTED_DROPS = {15: 0.5}
+ROUND_14_FLOOR = 0.93
 
 
 @lru_cache(maxsize=None)
@@ -173,7 +181,8 @@ def test_no_weak_round_rates_worse_and_the_lost_round_rises():
     # RATING_NOISE: on the tower model of the 2026-12-04 update (glue lasts
     # 9 s, not 11) both boards move, and round 15 came out 0.78 -> 0.77 on a
     # board that buys the same towers there - not a weaker opening.
-    worse = {r: (old[r], new[r]) for r in OPENING if old[r] < 1.0 and new[r] < old[r] - RATING_NOISE}
+    worse = {r: (old[r], new[r]) for r in OPENING if old[r] < 1.0 and new[r] < old[r] - RATING_NOISE
+             and not new[r] >= ACCEPTED_DROPS.get(r, 99)}
     assert not worse, worse
     sunk = {r: (old[r], new[r]) for r in OPENING if old[r] >= 1.0 and new[r] < HELD_FLOOR}
     assert not sunk, sunk
@@ -192,6 +201,16 @@ def test_the_moab_and_the_camo_ddts_are_answered_in_time():
     finally:
         D.STATUS_RATING = saved
     assert m[40] >= 1.0 and m[90] >= 1.0 and m[93] >= 0.8, m
+
+
+def test_round_14_gets_the_druids_first_tier_before_rosalia():
+    """Round 14 (lost four times on 2026-12-06, $700+ waiting for Rosalia's
+    $945): the druid's 0-1-0 is bought before her, and round 14 rates
+    ROUND_14_FLOOR or more (0.84 on the board that lost it)."""
+    d = _build()
+    ids = [(st["id"], st.get("to")) for st in d["plan"]]
+    assert ids.index(("d1", "0-1-0")) < ids.index(("hero", None)), ids[:10]
+    assert _margins(False)[14] >= ROUND_14_FLOOR, _margins(False)[14]
 
 
 if __name__ == "__main__":

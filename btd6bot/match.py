@@ -69,6 +69,23 @@ BANANA_EVERY = 2.0   # seconds between passes over the bananas around farms
 # while the bot has nothing to click, the cursor rests on the busiest stretch
 # of track instead of wherever its last click left it.
 PARK_EVERY = 1.5     # seconds between checks of where the cursor rests
+# Scheduled pop reads (Match._read_stale_pops): between rounds, while the
+# bot has nothing to buy, it opens the panels of the towers whose pop
+# counts are stalest and closes them again, so each tower's count is known
+# round by round - what the damage model's per-tower credit is checked
+# against (tools/late_calibration.py; Balance's late pessimism and Water
+# Park's round-7 false hold could not be explained without it, 2026-12-06).
+POP_READS_PER_WINDOW = 2       # towers read in one between-rounds window at most
+POP_READ_EVERY = 2.0           # seconds between two reads: purchases always come first
+# One-life games: the coming round and the one just played must rate at
+# least this. It was 1.5, and on Balance Impoppable (2026-12-07 00:23) that
+# stopped the reads after round 30 (12 reads in 95 rounds): 53 of the 70
+# rounds after it rated under 1.5, the rounds the reads are for. A read
+# happens with Play held, so the next round cannot start during it; the
+# crisis rules (_pop_read_ok) already keep reads out of rounds rated in doubt.
+POP_READ_ONE_LIFE_MARGIN = 1.0
+# kinds whose panel shows no pop counter of their own
+POP_READ_SKIP = {"hero", "village", "farm"}
 PARK_WINDOW = 15     # grid cells: the track density is measured over this square
 PARK_SLACK = 12      # pixels: closer than this to the spot, the cursor stays put
 
@@ -467,6 +484,9 @@ class Match:
         self._last_wait_log = 0.0
         self._t_bananas = 0.0      # last pass over the farms' bananas
         self._t_park = 0.0         # last cursor park (PARK_EVERY)
+        self._t_pop_read = 0.0     # last scheduled pop read (POP_READ_EVERY)
+        self._pop_window = (None, 0)  # (round, reads made in its between-rounds window)
+        self._pop_journaled = {}   # tid -> (pops, round) as the last round event recorded them
         self._park = None          # (heat grid, where the cursor rests on it: the busiest track)
         self.abil = AbilityPlanner(getattr(game, "hero", None), getattr(executor, "rules", None))
         # a plan's `do: ability` step takes its hotkey guesses and the hero's
@@ -1148,13 +1168,17 @@ class Match:
                 self._mark("Play button")
                 self._hud_update(cash, last_round)
                 st = self.g.button_state()
+                # a pass that read a pop count does not press Play: the next
+                # pass looks at the purchases first again
+                reading = (st == "play_idle" and not bought
+                           and self._read_stale_pops(now, last_round, cash))
                 if st in ("play_idle", "play_run", "play_fast"):
                     self._in_round = st != "play_idle"
                     self._idle_seen = self._idle_seen or st == "play_idle"
                 if st == "play_run":
                     self.g.go_fast(allow_start=False)
-                elif st == "play_idle" and self.ex.defended() and not self._hold_round(last_round, cash) \
-                        and not self._hold_for_clear(last_round, f, now):
+                elif st == "play_idle" and not reading and self.ex.defended() \
+                        and not self._hold_round(last_round, cash) and not self._hold_for_clear(last_round, f, now):
                     self.g.go_fast(allow_start=True)
                     self._in_round = True
                 if self._in_round_powers_due(now, last_round, dropped):
@@ -1879,7 +1903,8 @@ class Match:
                           depth=last_depth.get("deepest") if last_depth else None,
                           waiting=getattr(self.ex, "waiting", None),
                           towers=[[p.tid, p.kind, p.crosspath, p.spent, getattr(p, "pops", None)]
-                                  for p in self.g.towers.values()])
+                                  for p in self.g.towers.values()],
+                          pop_deltas=self._pop_deltas(rnd))
             if lives is not None and confirmed is not None and lives != confirmed:
                 fields["lives_read"] = lives
             if reset:
@@ -2132,6 +2157,92 @@ class Match:
 
     def _in_crisis(self, rnd):
         return rnd is not None and self._crisis_round == rnd
+
+    def _pop_read_ok(self, rnd, now):
+        """May a scheduled pop read happen now, between rounds `rnd` and the
+        next (the caller has seen the Play button idle and nothing bought)?
+
+        Not under continuous sends, not while Play is held for a crisis, not
+        when the coming round or the one after is a crisis round, not more
+        than POP_READS_PER_WINDOW times in one window or more often than
+        POP_READ_EVERY; in a one-life game only when both rounds are rated
+        and rate at least POP_READ_ONE_LIFE_MARGIN, so no read ever stands
+        before a round in doubt (Play is held during a read: the next round
+        cannot start before the panel is closed again)."""
+        if rnd is None or self.ex.rules.get("continuous") or now - self._t_pop_read < POP_READ_EVERY:
+            return False
+        if self._pop_window[0] == rnd and self._pop_window[1] >= POP_READS_PER_WINDOW:
+            return False
+        if self._crisis_hold.get(rnd) or self._crisis_hold.get(rnd + 1):
+            return False
+        if any(self._in_crisis(r) for r in (rnd, rnd + 1)):
+            return False
+        towers = list(self.g.towers.values())
+        for r in (rnd, rnd + 1):
+            margin, crisis, _ = self._crisis_margin(towers, r)
+            if crisis:
+                return False
+            # the HUD shows the coming round, or still the one just played:
+            # in a one-life game both must rate clear of doubt
+            if self.ex.rules.get("one_life") and (margin is None or margin < POP_READ_ONE_LIFE_MARGIN):
+                return False
+        return True
+
+    def _stalest_tower(self):
+        """The tower whose pop count is stalest: never read first, then the
+        oldest read (Placed.pops_read_at, set by Game._read_pops); None when
+        no tower has a counter (POP_READ_SKIP)."""
+        towers = [p for p in self.g.towers.values() if p.kind not in POP_READ_SKIP]
+        if not towers:
+            return None
+        return min(towers, key=lambda p: getattr(p, "pops_read_at", 0.0) or 0.0)
+
+    def _read_stale_pops(self, now, rnd, cash):
+        """Open the stalest tower's panel to read its pop count, and close it
+        again with its close button (Game.close_panels, never Esc). True
+        when a read was made (the caller then does not press Play in this
+        pass). Never raises: a read must not cost a game."""
+        try:
+            if not self._pop_read_ok(rnd, now):
+                return False
+            p = self._stalest_tower()
+            if p is None:
+                return False
+            self._t_pop_read = now
+            count = self._pop_window[1] if self._pop_window[0] == rnd else 0
+            self._pop_window = (rnd, count + 1)
+            self._mark("pop read")
+            opened = self.g.select(p)          # select reads the count (Game._read_pops)
+            self.g.close_panels()
+            if opened:
+                log.info("pop read: %s (%s %s) %s pops", p.tid, p.kind, getattr(p, "crosspath", ""),
+                         getattr(p, "pops", None))
+            return True
+        except Exception:
+            log.exception("scheduled pop read failed - going on")
+            return False
+
+    def _pop_deltas(self, rnd):
+        """{tid: [pops, change, rounds]} for the towers whose pop count was
+        read since the last round event: the count, its change since the
+        count the journal last recorded for that tower, and the rounds
+        between the two (None for a first count)."""
+        out = {}
+        journaled = self.__dict__.setdefault("_pop_journaled", {})
+        for p in self.g.towers.values():
+            pops = getattr(p, "pops", None)
+            if pops is None:
+                continue
+            before = journaled.get(p.tid)
+            if before is not None and before[0] == pops:
+                continue
+            if before is None:
+                out[p.tid] = [pops, None, None]
+            else:
+                out[p.tid] = [pops, pops - before[0], None if rnd is None or before[1] is None
+                              else rnd - before[1]]
+            journaled[p.tid] = (pops, rnd)
+        return out
 
     def _abilities(self, rnd, dropped=False):
         """Press the ability hotkeys the planner picks (see abilities.py)."""

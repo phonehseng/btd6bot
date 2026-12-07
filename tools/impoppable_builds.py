@@ -329,6 +329,43 @@ def rate(build, rounds=None, live_sight=True):
     return O.replay_plan(b, rounds=rounds, live_sight=live_sight)
 
 
+def waits(build, min_blimp_rounds=3):
+    """[(step index, step, round it became the plan's next step, round bought,
+    blimp rounds passed meanwhile)] of a plan_first build's steps that wait
+    through at least `min_blimp_rounds` blimp rounds, replayed with Double
+    Cash (rate's economy).
+
+    Why: while a plan_first build waits for a step it cannot pay before a
+    blimp round the blimp check reads short, the executor gives the plan's
+    turn away and buys off-plan blimp damage (Executor._plan_first_gives_up_
+    ramp, kept for Pat's Pond's round-91 losses with $57-101k idle). The
+    replay buys in order and never sees those buys, so such a wait is where
+    a build's rating and its game part: Chutes Impoppable (2026-12-06, loss
+    case 20261206_094333) waited from round 71 for a $60,000 Wizard Lord
+    Phoenix while about $100,000 went off plan. A build should not wait
+    there; this lists where it does."""
+    from btd6bot import threats as TH
+    b = dict(build)
+    b["optimizer"] = {**(b.get("optimizer") or {}), "scenario": {**SCENARIO, **((b.get("optimizer") or {})
+                                                                               .get("scenario") or {})}}
+    b["modes"] = [MODE]
+    bought = {}
+    O.replay_plan(b, rounds=set(), live_sight=True, bought=bought)
+    blimp = {r for r in range(6, 101) if TH.round_blimp_load("standard", r)}
+    steps = b.get("plan") or []
+    out, became = [], 6
+    for i, st in enumerate(steps):
+        got = bought.get(i)
+        end = got if got is not None else 101
+        passed = len([r for r in blimp if became <= r < end])
+        if passed >= min_blimp_rounds:
+            out.append((i, st, became, got, passed))
+        if got is None:
+            break
+        became = got
+    return out
+
+
 def _flow(step):
     body = ", ".join(f"{k}: {json.dumps(v) if isinstance(v, list) else v}" for k, v in step.items()
                      if not k.startswith("_"))
@@ -351,6 +388,9 @@ def main():
                    help="rounds ahead the greedy also buys for once the next ones are safe "
                         f"(optimize_builds uses {O.SURPLUS_WINDOW}; fewer is faster)")
     a.add_argument("--status", choices=("on", "off"), default="off", help="status effects in the search")
+    a = sub.add_parser("waits")
+    a.add_argument("build")
+    a.add_argument("--blimp-rounds", type=int, default=3)
     a = sub.add_parser("rate")
     a.add_argument("build")
     a.add_argument("--rounds", default="6-100")
@@ -370,6 +410,10 @@ def main():
                         ahead=args.ahead, status=args.status == "on")
         for st in new:
             print(_flow(st))
+    elif args.cmd == "waits":
+        build = yaml.safe_load(Path(args.build).read_text(encoding="utf-8"))
+        for i, st, became, got, passed in waits(build, args.blimp_rounds):
+            print(f"step {i} {st}: next from round {became}, bought {got or 'never'}, {passed} blimp rounds")
     else:
         build = yaml.safe_load(Path(args.build).read_text(encoding="utf-8"))
         D.STATUS_RATING = args.status == "on"

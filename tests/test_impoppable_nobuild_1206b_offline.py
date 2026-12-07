@@ -34,7 +34,9 @@ BUILDS = {"workshop_impoppable": "Workshop", "geared_impoppable": "Geared",
 # Replayed margins (status effects on), held a little under what each build
 # replays at when written (in the comments).
 FLOORS = {
-    "workshop_impoppable": {40: 1.1, 66: 1.9, 92: 1.3, 93: 1.9, 95: 0.5, 97: 1.4, 99: 0.7},   # 1.26 2.16 1.43 2.11 0.61 1.56 0.82 (2026-12-06: Cripple MOAB earlier)
+    # 2026-12-06 evening: Benjamin, three Marketplaces, the Super Mines saved for earlier
+    "workshop_impoppable": {40: 1.1, 66: 1.5, 84: 0.85, 87: 0.7, 92: 1.25, 93: 2.7, 94: 1.05, 95: 1.05,
+                            99: 1.1, 100: 1.0},   # 1.26 1.65 0.92 0.78 1.37 3.02 1.18 1.18 1.22 1.13
     "geared_impoppable": {8: 0.8, 28: 7.0, 40: 1.7, 92: 2.1, 98: 1.4, 100: 1.1},      # 0.92 8.18 1.96 2.35 1.63 1.31
     "floodedvalley_impoppable": {6: 1.2, 40: 1.1, 90: 1.7, 93: 1.6, 95: 1.45, 99: 1.3},  # 1.38 1.22 1.96 1.87 1.66 1.54
 }

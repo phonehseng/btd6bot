@@ -69,7 +69,10 @@ def _model_for(map_name):
 #    ninjas measured 0.61 of the early track, nearly all of it on the three
 #    loops (a quarter of the rounds each), while the top straight every round
 #    runs along is out of their reach; weighted, 0.39.
-FIT_VERSION = 5
+# 6: a water tower's room is the most the water holds from any phase of the
+#    game on (water_room): Erosion's ice melts into water, from 221 cells of
+#    lasting water at the start (room 7) to 998 from round 19 (room 20+).
+FIT_VERSION = 6
 
 # A water tower's entry also counts the towers of its kind that fit on the
 # map's water at once (room_for), up to this many: a plan placing more subs
@@ -124,8 +127,40 @@ def kind_coverage(model, kind, last_round=None):
     seen = visible_track(model, ok, rng) if rng is not None and needs_sight(kind) else None
     cover = _coverage(model, kind, ok, rng, visible=seen)
     if cover is not None and T.TOWERS[kind].get("placement") == "water":
-        cover["room"] = room_for(model, kind, ok, limit=WATER_ROOM_MAX)
+        cover["room"] = water_room(model, kind, ok, last_round)
     return cover
+
+
+def water_room(model, kind, ok, last_round=None):
+    """How many towers of a water kind the map's water holds at once (up to
+    WATER_ROOM_MAX): the most over the phases of the game, each phase's
+    water that lasts from its first round to the game's end.
+
+    `ok` (the water that lasts the whole game) was all that counted until
+    2026-12-06. On Erosion the ice melts into water at the path phases' ends
+    (mapgeom.phase_end: rounds 18, 36, 54, 72, 90), so the lasting water of
+    round 1 holds 7 buccaneers and that of round 19 more than 20; the water
+    build erosion_impoppable (eight boats) was refused by
+    planner._water_towers_have_no_spot and never played, while
+    chimps_ninja_sun lost the map six times. A plan's boats beyond the
+    first phase's room stand on the newer water when they are bought."""
+    from . import mapgeom as G
+    from .placement import valid_spots
+    room = room_for(model, kind, ok, limit=WATER_ROOM_MAX)
+    geom = G.load(getattr(model, "name", None)) if getattr(model, "name", None) else None
+    if geom is None or room >= WATER_ROOM_MAX:
+        return room
+    end = last_round or 100
+    rnd = 1
+    while rnd <= end:
+        last = G.phase_end(geom, rnd)
+        if last is None or last >= end:
+            break
+        rnd = last + 1
+        later = valid_spots(model, kind, now_round=rnd, last_round=end)
+        if later is not None:
+            room = max(room, room_for(model, kind, later, limit=WATER_ROOM_MAX))
+    return room
 
 
 def visible_track(model, ok, rng):

@@ -1,0 +1,218 @@
+# The sandbox lab's experiment queue (btd6bot/sandbox_queue.py, docs/sandbox_lab.md).
+#
+# One entry per experiment. Lower `priority` runs first; `needs` lists the ids
+# that must have finished (`done`) before this one starts. What the lab did
+# with each entry is in data/sandbox/state.json (not committed); every run's
+# result file is in data/sandbox/results/, stamped with the game version.
+#
+# The idle hook (Bot.run, when the planner has nothing to play) runs entries
+# only while the file SANDBOX_LAB exists in the project folder, and never while
+# a medal game is playable. `python tools/sandbox_lab.py list` shows the queue
+# with its state; `... run <id>` runs one by hand (the game must be on the main
+# menu).
+#
+# Params by kind (defaults in sandbox_queue.KINDS):
+#   probe_ui    map
+#   crossing    map, bloons [..], rounds [..]
+#   sight       map, kind, tiers, spots [[x, y] | auto_blocked], control [x, y] | auto,
+#               bloon, count, spacing, repeats
+#   throughput  map, tower {kind, tiers, at [x, y] | auto, on_gear, target, hero}, support [towers],
+#               bloon, count (None: the model designs it), spacing, camo/regrow/fortified, max_runs
+#   opening     strategy (id of a build), rounds [..], difficulty (None: the build's price family)
+#   placement   map, kinds [..], step, area, mode probe|both, spots [[x, y]..], max_clicks
+# `at: auto` / `control: auto` pick a legal spot near the track from the model's
+# placement grid; `auto_blocked` picks the legal spot the model sees the LEAST
+# track from, to test the model's "sight is blocked" claims directly.
+#
+# Maps: the Sandbox of a map opens only after its Easy / Hard (or Medium +
+# Reverse) medal (tracklearn.SANDBOX_UNLOCKED_BY); an experiment on a map whose
+# Sandbox is locked is `blocked` and tried again a day later.
+
+experiments:
+
+  # --- 1. what the Sandbox screen is like (first, once per game version) -------
+  - id: probe_ui_meadow
+    kind: probe_ui
+    priority: 0
+    est_minutes: 12
+    why: >
+      Learn this game version's Sandbox screen: bloon grid colours, the SPACING
+      unit, whether Set Round pays the end-of-round cash, the pop line, which
+      tiers Sandbox leaves locked, what Reset Damage does. Every other
+      experiment waits for it.
+    params: {map: Monkey Meadow}
+
+  # --- 2. does the clock agree (cheap, validates the bloon watcher) ------------
+  - id: crossing_meadow
+    kind: crossing
+    priority: 1
+    needs: [probe_ui_meadow]
+    est_minutes: 14
+    why: >
+      Seconds a lone bloon takes to cross Monkey Meadow, and the last-exit time
+      of rounds 6, 15 and 28, against the model's route length / speed. Checks
+      the model's bloon speeds and that BloonPresence (the pixel watcher every
+      other experiment relies on) sees what it should.
+    params:
+      map: Monkey Meadow
+      bloons: [red, blue, green, yellow, pink, ceramic, moab]
+      rounds: [6, 15, 28]
+
+  # --- 3. Balance's hedges and trees: how much does a sniper see? --------------
+  - id: sight_balance_sniper
+    kind: sight
+    priority: 1
+    needs: [probe_ui_meadow]
+    est_minutes: 12
+    why: >
+      The model gives the starter sniper 17% of Balance's track (hedge and tree
+      ring); live pops say far more. A dense stream of 40 reds at 0.6 s against
+      one sniper at the CHIMPS build's global sniper spot, at the legal spot
+      the model sees least from, and at the spot it sees most from (control).
+    params:
+      map: Balance
+      kind: sniper
+      tiers: [0, 0, 0]
+      spots: [[0.045, 0.589], auto_blocked]
+      control: auto
+      bloon: red
+      count: 40
+      spacing: 6
+      repeats: 2
+
+  # --- 4. a single-target tower with no sight question: the baseline ------------
+  - id: tp_sniper_meadow
+    kind: throughput
+    priority: 2
+    needs: [probe_ui_meadow]
+    est_minutes: 8
+    why: >
+      Baseline for the lab itself: a plain sniper in the open on Monkey Meadow
+      against a stream the model says it cannot quite pop. Live over model
+      here should be 1.0; if it is not, the stream, the reload or the pop
+      counter is off and every other throughput number is suspect.
+    params:
+      map: Monkey Meadow
+      tower: {kind: sniper, tiers: [0, 0, 0], at: auto, target: strong}
+      bloon: red
+
+  # --- 5. skywardens: the model rates them about twice the live pop rate -------
+  - id: tp_skywarden_balance
+    kind: throughput
+    priority: 2
+    needs: [probe_ui_meadow]
+    est_minutes: 10
+    why: >
+      Skywardens (the Balance CHIMPS opening's sk1) are rated about 2x what the
+      live pops show. One skywarden at its plan spot, stream sized by the model;
+      the ratio is the calibration factor for dps_model.
+    params:
+      map: Balance
+      tower: {kind: skywarden, tiers: [0, 0, 0], at: [0.505, 0.521]}
+      bloon: red
+
+  # --- 6. druids ----------------------------------------------------------------
+  - id: tp_druid_balance
+    kind: throughput
+    priority: 2
+    needs: [probe_ui_meadow]
+    est_minutes: 10
+    why: >
+      Druid of the Jungle 1-0-0 at the Balance opening's dr1 spot (the model
+      gives druids Hard Thorns and vine digests that the CHIMPS openings rely
+      on): live pops against the model for a stream of reds.
+    params:
+      map: Balance
+      tower: {kind: druid, tiers: [1, 0, 0], at: [0.772, 0.453]}
+      bloon: red
+
+  # --- 7. an opening that lost rounds 6-8 in real games --------------------------
+  - id: opening_anotherbrick_chimps
+    kind: opening
+    priority: 2
+    needs: [probe_ui_meadow]
+    est_minutes: 20
+    why: >
+      anotherbrick_chimps (druid + dart opening) lost round 6 in 1-2 minutes
+      (caretaker log 2026-12-07 01:30, loss case 20261206_190033) although the
+      model rated it 1.4-1.96. Runs the board the economy affords at rounds 6-15
+      against the game's own rounds with Set Round, with no one-life risk.
+    params:
+      strategy: anotherbrick_chimps
+      rounds: [6, 7, 8, 9, 10, 12, 15]
+
+  # --- 8. placement the game refuses -----------------------------------------------
+  - id: placement_shipcapture_heli
+    kind: placement
+    priority: 3
+    needs: [probe_ui_meadow]
+    est_minutes: 15
+    why: >
+      Ship Capture's heli h2 at [0.254, 0.726] is refused by the live game; the
+      plan had to move it (strategies/maps/shipcapture_impoppable.yaml). Which
+      other cells does the model call legal that the game refuses (and the
+      reverse)? Probes a 0.03 grid for a heli, then clicks every cell where the
+      probe and the model disagree and the listed spots.
+    params:
+      map: Ship Capture
+      kinds: [heli]
+      mode: both
+      step: 0.03
+      spots: [[0.254, 0.726], [0.227, 0.828]]
+
+  # --- 9. heli pursuit ------------------------------------------------------------
+  - id: tp_heli_pursuit_meadow
+    kind: throughput
+    priority: 3
+    needs: [probe_ui_meadow]
+    est_minutes: 10
+    why: >
+      A heli 2-0-0 on Pursuit (the model leaves PURSUIT_RATING / LOCKED_HELI_RATING
+      off "until measured", docs/backlog.md 115b): how many pops a pursuing heli
+      really makes against a stream of reds.
+    params:
+      map: Monkey Meadow
+      tower: {kind: heli, tiers: [2, 0, 0], at: auto, target: pursuit}
+      bloon: red
+
+  # --- 10. ninja with an alchemist's brew -------------------------------------------
+  - id: tp_ninja_alch_meadow
+    kind: throughput
+    priority: 3
+    needs: [probe_ui_meadow]
+    est_minutes: 10
+    why: >
+      Ninja 2-0-0 with an alchemist (Stronger Stimulant range) beside it: does
+      the model's brew and ninja rate match live pops?
+    params:
+      map: Monkey Meadow
+      tower: {kind: ninja, tiers: [2, 0, 0], at: auto}
+      support:
+        - {kind: alchemist, tiers: [1, 0, 0], at: auto}
+      bloon: red
+
+  # --- later: not in the first ten ---------------------------------------------------
+  - id: opening_ascent_chimps
+    kind: opening
+    priority: 4
+    needs: [probe_ui_meadow]
+    est_minutes: 20
+    why: >
+      ascent_chimps (druid + dart + ninja opening) lost round 8 on 2026-12-07.
+    params:
+      strategy: ascent_chimps
+      rounds: [6, 7, 8, 9, 10, 12, 15]
+
+  - id: tp_ninja_geared_carried
+    kind: throughput
+    priority: 4
+    needs: [probe_ui_meadow]
+    est_minutes: 12
+    why: >
+      Geared carries towers around on gears; the model counts only the share of
+      the time a carried tower covers the track. Pops of a ninja on a gear
+      against the model (on_gear: every legal cell of Geared is a gear).
+    params:
+      map: Geared
+      tower: {kind: ninja, tiers: [0, 0, 0], at: auto, on_gear: true}
+      bloon: red

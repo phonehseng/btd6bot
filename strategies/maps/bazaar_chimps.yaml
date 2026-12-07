@@ -203,6 +203,21 @@
 #   Rounds 6-100 under 1.0: 28 -> 26; rounds 9-10 (0.35) stay the guide's
 #   board, which held them live twice. tests/test_bazaar_chimps_opening_offline.py.
 #
+# 2026-12-07 (case 20261206_175025_Bazaar_chimps, lost round 14; the
+# caretaker's case 20261206_142827 and the games of 11:29 and 12:26 the same):
+# the opening of 2026-12-06 held rounds 6-13 in all four games, then round 14
+# (49 reds, 15 blues, greens - the lower lane) let a blue out eight seconds in
+# while $741 waited for Rosalia's $945 (plan_first buys nothing else while a
+# step waits; game.log "idle with $611: plan step 6 ... hero"). The druid's
+# first tier ($270) now comes before her. Worse lane, before -> after: 13 0.57
+# -> 0.66, 14 0.84 -> 0.96; the price is round 15, 0.72 -> 0.53 (Rosalia a
+# round later); rounds 6-100 under 1.0 stay 26. Tried and not used: a fifth
+# dart before her - on the cell that sees most of the lower lane (0.227,
+# 0.504; 14 -> 1.01) the map geometry refuses a dart, and on the legal cells
+# it lifts round 14 to 0.91 only, with round 15 at 0.47; Quincy, Sauda or Obyn
+# in Rosalia's place rate 34-37 rounds under 1.0 against 26.
+# tests/test_bazaar_chimps_opening_offline.py.
+#
 # Status: UNTESTED, never played. Untested guide build: base_success 0.5,
 # like the Beginner guide builds before their first games (under the 0.80
 # CHIMPS bar: it plays when the NEXT file names it with "!force").
@@ -215,7 +230,7 @@ plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus bu
 modes: [chimps]
 planner:
   towers: {dart: [0, 1, 0], boomerang: [0, 0, 0], glue: [0, 0, 0], druid: [1, 3, 0], sniper: [0, 2, 2], village: [2, 3, 0], ace: [2, 0, 5], spike: [2, 0, 5]}
-  revised: "2026-12-06T12:00"   # the boomerang back on the left end, a fourth dart in the middle after the hero (cases 20261113_145054, 20261205_025133)
+  revised: "2026-12-07T10:00"   # the boomerang back on the left end, a fourth dart in the middle after the hero (cases 20261113_145054, 20261205_025133)
   maps: [Bazaar]
   # an untested guide build: the map builds' lowest rate, as the Beginner CHIMPS
   # guide builds had before their first games (tools/pin_spots.UNTESTED_SUCCESS)
@@ -231,8 +246,8 @@ plan:
   - {do: place, id: r1, kind: boomerang, role: dps, target: strong, at: [0.104, 0.428]}  # R7 where it stood in the game that held rounds 8-14 (2026-11-12)
   - {do: place, id: d1, kind: druid, role: dps, near: [x2], at: [0.751, 0.47]}  # R10 right of the middle dart
   - {do: place, id: x4, kind: dart, role: dps, at: [0.43, 0.496]}               # R11, before Rosalia (2026-12-06: round 12 0.71 -> 0.97, the round lost live at 06:51): the middle of the strip, 62 / 58 units of the two lanes; a dart stood on this cell live (2026-11-13 11:06)
+  - {do: upgrade, id: d1, to: 0-1-0}                                            # R15 - before Rosalia since 2026-12-07 (round 14 lost four times with $700+ held for her)
   - {do: place, id: hero, kind: hero, role: dps, at: [0.687, 0.181]}              # opening search 2026-11-12
-  - {do: upgrade, id: d1, to: 0-1-0}                                            # R15
   - {do: upgrade, id: d1, to: 0-2-0}                                              # opening search 2026-11-12
   - {do: upgrade, id: d1, to: 0-3-0}                                            # R26
   - {do: place, id: s1, kind: sniper, role: dps, at: [0.11, 0.56]}              # R17 lined up with the top row; one cell below 0.538, which is too close to x3 on its proven cell (363 / 376 units of the two lanes in sight)
