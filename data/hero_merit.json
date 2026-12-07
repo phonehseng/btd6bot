@@ -1,6 +1,6 @@
 {
  "about": "Heroes ranked on merit by tools/rank_heroes.py: each hero alone at its best spot, at the bot's estimated level, mean log2(damage-model margin) over the sample rounds. Read by towers.hero_merit_order (fallbacks, generated builds). Corvus is not rated.",
- "made": "2026-12-06",
+ "made": "2026-12-07",
  "maps": [
   "Monkey Meadow",
   "Logs"
@@ -25,20 +25,20 @@
   "corvus"
  ],
  "scores": {
-  "churchill": 0.398,
-  "admiral_brickell": -0.811,
-  "dan_dmonke": -1.141,
-  "psi": -1.657,
-  "sauda": -1.813,
-  "ezili": -2.094,
-  "rosalia": -2.172,
-  "pat_fusty": -2.182,
-  "quincy": -2.402,
-  "gwendolin": -2.444,
-  "obyn": -2.722,
-  "adora": -2.886,
-  "striker_jones": -2.991,
-  "geraldo": -3.183,
+  "churchill": 0.421,
+  "admiral_brickell": -0.787,
+  "dan_dmonke": -1.101,
+  "psi": -1.648,
+  "sauda": -1.718,
+  "ezili": -2.069,
+  "pat_fusty": -2.111,
+  "rosalia": -2.162,
+  "quincy": -2.372,
+  "gwendolin": -2.426,
+  "obyn": -2.703,
+  "adora": -2.868,
+  "striker_jones": -2.984,
+  "geraldo": -3.163,
   "benjamin": -4.0,
   "etienne": -4.0,
   "silas": -4.0
