@@ -229,6 +229,27 @@ def auc_of(rows, rts, lo, hi, mode=None, folds=None):
     return auc(hd, lk), len(lk), len(hd)
 
 
+def within_round_auc(rows, rts, lo, hi, mode=None, folds=None):
+    """AUC counting only pairs of a leaked and a held round of the same round
+    number (and mode): the choice between boards for one round - what an
+    opening search makes - with the rounds' own difficulty out of it."""
+    conc = pairs = 0.0
+    by = defaultdict(lambda: ([], []))
+    for r in rows:
+        if not lo <= r["rnd"] <= hi or (mode and r["mode"] != mode) or (folds is not None and r["fold"] not in folds):
+            continue
+        m = margin_of(rts.get(L._row_key(r)))
+        if m is None:
+            continue
+        by[(r["mode"], r["rnd"])][0 if r["leaked"] else 1].append(m)
+    for lk, hd in by.values():
+        if lk and hd:
+            a = auc(hd, lk)
+            conc += a * len(lk) * len(hd)
+            pairs += len(lk) * len(hd)
+    return conc / pairs if pairs else None
+
+
 def fmt(a):
     return "  -  " if a is None else f"{a:.3f}"
 
@@ -679,6 +700,36 @@ def errors(rows, rts):
                 print(f"{str(k):24s} {len(v):6d} leaked, median margin {v[len(v) // 2]:.2f}, rated >= 1: {sum(x >= 1 for x in v)}")
 
 
+# -- scanning settings ------------------------------------------------------------
+def parse_variant(text):
+    """"M.A=1;M.B=2" -> [("M.A", 1), ("M.B", 2)] (values are Python literals)."""
+    out = []
+    for part in text.split(";"):
+        if part.strip():
+            name, value = part.split("=", 1)
+            out.append((name.strip(), ast.literal_eval(value)))
+    return out
+
+
+def scan(rows, variants, workers, scope):
+    """One line of AUCs per variant of settings, over the rows in `scope`
+    ("chimps_early": the CHIMPS rounds 6-39 only; "all": every row), the
+    base variant first."""
+    if scope == "chimps_early":
+        rows = [r for r in rows if r["mode"] == "chimps" and r["rnd"] <= EARLY[1]]
+    print(f"{'variant':60s} {'6-39':>6s} {'6-10':>6s} {'11-39':>6s} {'imp 6-39':>8s} {'40-100':>6s} {'w/in rnd 6-9':>12s} {'w/in 6-39':>9s}  per-fold 6-39")
+    for text in [""] + variants:
+        settings = parse_variant(text)
+        rts = rate(rows, settings, workers)
+        cells = [auc_of(rows, rts, 6, 39, "chimps")[0], auc_of(rows, rts, 6, 10, "chimps")[0],
+                 auc_of(rows, rts, 11, 39, "chimps")[0], auc_of(rows, rts, 6, 39, "impoppable")[0],
+                 auc_of(rows, rts, 40, 100)[0]]
+        per = [auc_of(rows, rts, 6, 39, "chimps", {f})[0] for f in range(FOLDS)]
+        within = [within_round_auc(rows, rts, 6, 9, "chimps"), within_round_auc(rows, rts, 6, 39, "chimps")]
+        print(f"{text or 'base':60s} " + " ".join(f"{fmt(c):>6s}" for c in cells) + f" {fmt(within[0]):>12s} {fmt(within[1]):>9s}  "
+              + " ".join(fmt(x) for x in per), flush=True)
+
+
 # -- comparing two variants ----------------------------------------------------
 def compare(rows, base, other, boot=300, seed=5):
     """AUC of `other` against `base` (rating dicts) over the early rounds and
@@ -690,6 +741,9 @@ def compare(rows, base, other, boot=300, seed=5):
     for r in rows:
         games[r["game"]].append(r)
     names = sorted(games)
+    for lo, hi in ((6, 9), (6, 39)):
+        w0, w1 = within_round_auc(rows, base, lo, hi, "chimps"), within_round_auc(rows, other, lo, hi, "chimps")
+        print(f"within-round AUC, chimps {lo}-{hi}: {fmt(w0)} -> {fmt(w1)}")
     bands = {"6-39 chimps": (6, 39, "chimps"), "6-10 chimps": (6, 10, "chimps"), "11-39 chimps": (11, 39, "chimps"),
              "6-39 impoppable": (6, 39, "impoppable"), "40-100 chimps": (40, 100, "chimps"),
              "40-100 impoppable": (40, 100, "impoppable")}
@@ -716,11 +770,13 @@ def compare(rows, base, other, boot=300, seed=5):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("cmd", choices=("rate", "report", "fit", "pops", "errors", "compare", "credits"))
+    ap.add_argument("cmd", choices=("rate", "report", "fit", "pops", "errors", "compare", "credits", "scan"))
     ap.add_argument("--set", action="append", default=[], help="module.NAME=VALUE (Python literal)")
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) // 3))
     ap.add_argument("--affects", action="append", default=[], help="tower kind the variant changes")
     ap.add_argument("--mode", choices=MODES, help="fit: only this mode's rounds (impoppable games have Monkey Knowledge, CHIMPS none)")
+    ap.add_argument("--variant", action="append", default=[], help='scan: "M.A=1;M.B=2" (repeatable)')
+    ap.add_argument("--scope", choices=("chimps_early", "all"), default="chimps_early", help="scan: the rows rated")
     ap.add_argument("--no-kinds", action="store_true", help="credits: fit the round offsets alone")
     ap.add_argument("--l2", type=float, default=3.0, help="fit: ridge on the credits")
     ap.add_argument("--base-set", action="append", default=[], help="compare: settings of the reference variant")
@@ -730,6 +786,9 @@ def main(argv=None):
         name, value = s.split("=", 1)
         settings.append((name, ast.literal_eval(value)))
     rows = dataset()
+    if args.cmd == "scan":
+        scan(rows, args.variant, args.workers, args.scope)
+        return
     print(f"{len(rows)} rounds in {len({r['journal'] for r in rows})} games; variant {variant_key(settings)} {settings}",
           file=sys.stderr, flush=True)
     rts = ratings(rows, settings, args.workers, args.affects)
