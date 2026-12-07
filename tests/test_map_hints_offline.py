@@ -112,8 +112,10 @@ def illegal_spots(map_name, spots, last_round):
         # a spot under a cycling pane (Covered Garden) is built in that
         # pane's round (Executor._pane_shut): check it for that round
         pane_round = _pane_round(m, fx, fy)
+        # a village or alchemist may ride moving ground (Geared's gears) beside the
+        # towers it buffs, as Executor._legal_cells asks for it (moving=True)
         ok = PL.valid_spots(m, kind, hero, placed, last_round=last_round, removed=tuple(removed),
-                            now_round=pane_round)
+                            now_round=pane_round, moving=True if kind in S.Executor.BUFFERS else None)
         cx, cy = m.frac_to_cell(fx, fy)
         inside = 0 <= cy < ok.shape[0] and 0 <= cx < ok.shape[1]
         if not (inside and ok[cy, cx]):

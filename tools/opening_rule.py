@@ -335,6 +335,10 @@ GUIDE = {
     # ApexZ / OneEyedDeacon Bloody Puddles, Striker Jones guide (PoilgyLevgQ, kRpOZgXz1Eo):
     # R6 two desperados, R8 dart, R9 dart, R10 sniper
     "Bloody Puddles": ("desperado", "desperado", "dart", "dart", "sniper"),
+    # G-Horizon's Geared CHIMPS guide (https://www.youtube.com/watch?v=6QOiPh3CY1w, v53): R6 dart + sniper,
+    # then a sniper at R8, 10, 12, 13 and 15, Psi at R19. Its R6 dart has no legal cell on the gears (all
+    # of Geared's land turns), so the build opens with the guide's snipers alone, in the guide's order.
+    "Geared": ("sniper", "sniper", "sniper", "sniper", "sniper", "sniper", "hero"),
 }
 # maps whose guide opening has lost live in its own rounds: the guide is no
 # warrant there (journals)
