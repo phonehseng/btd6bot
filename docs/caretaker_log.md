@@ -1849,3 +1849,19 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Bot running (BTD6Bot Running, game open, Geared impoppable r18, state.txt fresh); safe mode on (4 trips), no STOP/PAUSE. A developer session is active (dev_active.txt 16:17), so health check only, no code edits.
 - Since 15:20: wins Spring Spring CHIMPS (r100) and Last Resort deflation; defeats Quiet Street CHIMPS r40, Water Park CHIMPS r7, Encrypted CHIMPS r7, Ravine half_cash r36, #Ouch half_cash r40 (the two half_cash ones lost 100 lives).
 - Loss folders left for the developer session. Water Park and Encrypted both died at r7 (opening placement stalls, as Bazaar/Rake earlier); the hero 'no spot found' retry also shows in the Geared log.
+
+## 2026-12-06 17:18 (unattended caretaker)
+- Bot running (BTD6Bot Running, game open, Haunted CHIMPS r19 with 1 life, state.txt fresh); safe mode on (4 trips), no STOP/PAUSE; dev_active.txt absent.
+- Since 16:20: Geared impoppable lost r95 and Flooded Valley impoppable lost r99 (both 1 life; Flooded Valley journal: idle_cash, round 99 started with $3634 vs a $3000 purchase). No wins.
+- New folders (Flooded Valley, Geared, Ouch/Ravine half_cash, Encrypted/Water Park/Quiet Street CHIMPS) left status new: check.py needs ~12 min, over this run's foreground limit, so no code edit. Open for a developer session: late-game idle cash on Impoppable (buy the $3000 step before r99), half_cash 100-life leaks, opening hero/boomerang placement stalls (r7 losses).
+
+## 2026-12-06 18:20 (unattended caretaker)
+- Bot running (BTD6Bot Running, game open, Lost Crevasse CHIMPS r97 with 1 life, state.txt fresh); safe mode on (4 trips), no STOP/PAUSE; dev_active.txt absent.
+- Since 17:18: Haunted CHIMPS lost r94 (1 life), Bazaar CHIMPS lost r14. No wins.
+- Live game is banking again: 'idle with $21788: plan step 34 upgrade x1 to 2-0-5 -> wait', blimp check 0.1x of the 2.5x wanted - the same stalled-step/bank-for-expensive-answer cause as Haunted/Lost Crevasse earlier. No code edit: check.py needs ~12 min, over this run's foreground limit. Loss folders left status new for a developer session. Open: pay a stalled upgrade step when idle cash is large (steps wait on None), opening placement stalls (Bazaar r14), round-jump guard.
+
+## 2026-12-06 19:20 (unattended caretaker)
+- Bot running (BTD6Bot Running, game open, Sunken Columns impoppable r38 with 1 life, state.txt fresh); safe mode on (4 trips), no STOP/PAUSE; dev_active.txt absent.
+- Since 18:20: only CHIMPS defeats - Quiet Street r40, Off The Coast r54, and r6-r14 opening losses on Water Park, Encrypted, Underground, Another Brick, X Factor, Ascent. No wins.
+- Opening losses: CHIMPS starts at r6 with 1 life; X Factor placed two darts (no hero) and leaked r6 (idle_cash  vs  dart); Another Brick placed 2 skywardens, the third spot was refused and the HUD vanished at r6; Ascent reached r? with weak early defence. Same opening-stall/placement family as the Bazaar/Rake cases.
+- No code edit: check.py needs ~12 min, over this run's foreground limit. Loss folders left status new for a developer session. Open: opening-round defence for CHIMPS (hero + enough towers before the first r6 leak), bank-for-expensive-step rule, Impoppable late idle cash.

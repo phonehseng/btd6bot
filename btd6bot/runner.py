@@ -23,7 +23,7 @@ from .menus import Menus
 from .scanner import scan_placement, scan_water
 from .screen import GameNotFound, Screen
 from .strategy import PRICE_FAMILY, Executor, coverage, hero_for, invested_cash, load_all, usable
-from .retry import STREAK_LIMIT, StaleCheck, code_fingerprint
+from .retry import STREAK_LIMIT, DeathRoundCheck, StaleCheck
 from .vision import norm
 
 log = logging.getLogger("runner")
@@ -64,9 +64,11 @@ FORCE_TAG = "!force"
 # until that changes. In between the bot plays its usual medals instead of
 # replaying a game the model already expects to lose (owner, 2026-11-13:
 # "work on easier medals in between solutions while immediately going for
-# chimps when it updates"). An edit to the play code (retry.PLAY_CODE_MODULES)
-# retries every line too, since 2026-12-06; a fix elsewhere that leaves the
-# build alone is retried by editing the line, e.g. appending " # rev 2". A
+# chimps when it updates"). Only the line and the build count - not the play
+# code, which lands many times a day; a code fix that leaves the build alone
+# is retried by editing the line, e.g. appending " # rev 2" - and a changed
+# line is played only if the round it last died on now rates 1.0 or more
+# (retry.DeathRoundCheck). A
 # beaten line is skipped (never replay) and can be deleted. The same
 # once-per-version idea covers every other mode through retry.py (a build
 # that lost twice in a row unchanged is not picked again).
@@ -341,6 +343,12 @@ def _game_in_progress():
         return g["map"], g["mode"], g["strategy"]
     except (OSError, ValueError, KeyError):
         return None
+
+
+def _one_life(mode):
+    """Is `mode` a one-life mode (Impoppable, CHIMPS: strategy rules "one_life")?"""
+    from .strategy import rules
+    return bool(rules(mode).get("one_life"))
 
 
 def _game_version():
@@ -2431,22 +2439,26 @@ class Bot:
         value = base.get(mode) if isinstance(base, dict) else None
         return value is not None and float(value) <= PARKED_SUCCESS
 
-    def watched_chimps_pick(self, specs, code=None):
+    def watched_chimps_pick(self, specs, code=None, death=None):
         """The first CHIMPS_WATCH line whose build changed since it was last
         tried, as a forced GamePlan; None when every line was tried as it
         stands (the planner's medals are played meanwhile). The version is
         recorded when the game is picked, so a loss is not replayed until
         the build, the line or the play code changes.
 
-        `code`: retry.code_fingerprint of the play code (computed here when
-        not given). Since 2026-12-06 a play code edit retries a line too, as
-        it retries every stale build (retry.py); before, a code fix had to
-        be announced by editing the line ("# rev 2"). A state entry from
-        before then (the line hash alone) is taken as tried on the current
-        code, so the change itself replays nothing."""
+        Only the build's own content and the line count, never the play
+        code (owner's coordinator, 2026-12-06): code lands many times a day,
+        and for a few hours that day every CHIMPS line came back with each
+        landing - Bazaar, Rake and Moon Landing replayed openings the model
+        already rated lost on the round they died. A code fix that should
+        retry a line is announced by editing the line ("# rev 2"). A state
+        entry written while the code counted ("<line hash>.<code hash>")
+        is read by its line hash, so this change replays nothing either.
+
+        A changed line is played only if the round its last game was lost
+        on now rates DEATH_ROUND_BAR or more (death: retry.DeathRoundCheck;
+        None skips the check). `code` is no longer used."""
         import json
-        if code is None:
-            code = code_fingerprint()
         try:
             lines = CHIMPS_WATCH_FILE.read_text(encoding="utf-8").splitlines()
         except OSError:
@@ -2464,12 +2476,8 @@ class Bot:
                 log.warning("CHIMPS_WATCH line ignored: expected 'Map / mode / strategy', got %r", line)
                 continue
             key = " / ".join(parts[:2]).lower()
-            fp = f"{self._watch_fingerprint(raw.strip(), parts[2])}.{code}"
-            before = str(tried.get(key) or "")
-            if "." not in before and before and fp.startswith(before + "."):
-                tried[key] = fp      # legacy entry: same line and build, now on this code
-                self._save_watch_state(tried)
-                continue
+            fp = self._watch_fingerprint(raw.strip(), parts[2])
+            before = str(tried.get(key) or "").split(".", 1)[0]
             if before == fp:
                 continue
             if self._parked(parts[2], parts[1].lower()):
@@ -2481,6 +2489,9 @@ class Bot:
                             parts[2], PARKED_SUCCESS, parts[0], parts[1])
                 line = " / ".join(parts[:2])
             plan = self._pick_from_line(line, specs, force=True)
+            if plan is not None and death is not None and death.blocks(plan.map, plan.mode_key,
+                                                                       plan.strategy_id):
+                plan = None          # still dies where it died: this version is done
             tried[key] = fp      # refused or picked: this version is done either way
             self._save_watch_state(tried)
             if plan is not None:
@@ -2545,12 +2556,16 @@ class Bot:
         replay outside achievement plans), so this keeps the owner's rules:
         no replays, and a lost game is simply lost (no Monkey Money
         continues)."""
-        ready = [c for c in stale if self._playable_now(c)]
+        death = getattr(self, "_death", None)
+        ready = sorted((c for c in stale if self._playable_now(c)), key=lambda c: -c.score)
         if not ready:
             if stale:
                 self._retry_benched(stale)      # for idle_seconds: when the first bench ends
             return None
-        return max(ready, key=lambda c: c.score)
+        for c in ready:     # best first; a one-life game is rated only when its turn comes
+            if not (death is not None and _one_life(c.mode) and death.blocks(c.map, c.mode, c.s.id)):
+                return c
+        return None
 
     def _warn_auto_start(self, plan):
         """Warn when the last game saw BTD6's Auto Start on and `plan` is a
@@ -2581,7 +2596,11 @@ class Bot:
         # the stale-build rule (retry.py): one check per pick, with the play
         # code hashed and logs/results.jsonl read once
         check = StaleCheck(self.strats)
-        pick = self.owners_pick(specs) or self.watched_chimps_pick(specs)
+        # one-life retries: the round the last game died on is rated first
+        # (retry.DeathRoundCheck); the owner's NEXT pick is never checked
+        death = DeathRoundCheck(self.strats, check.version, self.account, rows=check.rows)
+        self._death = death
+        pick = self.owners_pick(specs) or self.watched_chimps_pick(specs, death=death)
         if pick is not None:
             pick.version = check.version(pick.strategy_id)
             return pick
@@ -2662,6 +2681,8 @@ class Bot:
                             BENCH_RETRY_AFTER_H)
         for c in cands:
             if self.benched(c.map, c.mode) and c is not retry:
+                continue
+            if _one_life(c.mode) and death.blocks(c.map, c.mode, c.s.id):
                 continue
             if getattr(c, "tier", None) == "LAST":   # every tiered game is benched or used up
                 log.warning("last resort: no open medal clears its bar - playing the surest, "

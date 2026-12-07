@@ -1,0 +1,103 @@
+# Underground, CHIMPS: retrogaming fun's Churchill + glue / village / alchemist /
+# sniper guide, step by step with plan_first.
+#
+# Why: the owner's goal is every CHIMPS black border, Advanced maps after the
+# Intermediate ones, and Underground had no CHIMPS build (docs/medal_coverage.md,
+# 2026-12-06: only chimps_ninja_sun, p=0.05, unplayed).
+#
+# Guide: retrogaming fun, "Underground CHIMPS" (https://www.youtube.com/watch?v=eXTI3EzbFgc,
+# tested on v50), written round by round in the description, "no abilities, no
+# mid-round actions" (docs/chimps_map_guides.md, Underground, Strategy 1).
+# Hero: Captain Churchill (R27, top right).
+# Core towers: two Desperados 0-0-0 in the ring, Dart 0-3-2, two Snipers (5-2-0
+# Cripple MOAB and 4-2-0), two Villages, two Glues (5-2-0 Bloon Solver and 4-2-0),
+# Alchemist 4-2-0, Wizard 5-2-0 (Archmage), a second Alchemist 4-0-0.
+#
+# Adapted, and why (each change is the plan's replay, tools/optimize_builds.replay_plan,
+# live sight, status effects on, CHIMPS cash):
+#   * the guide's village line is impossible on one tower (0-0-2, 3-0-2, then 0-2-2
+#     and 4-2-0): read as village 1 to 3-0-2 then 4-0-2, village 2 to 0-2-2 (its
+#     Radar Scanner; the bot has no 4-2-0 after 0-0-2);
+#   * the wizard keeps its default Wall of Fire target (the guide retargets it by
+#     hand, which the bot does not do);
+#   * order: a reorder search moved the first glue and the first village's 3-0-2
+#     ahead of the second village, and the Archmage ahead of the alchemist's 4-2-0
+#     (rounds 6-100 under 1.0: 27 -> 18; the opening, rounds 6-10, is the guide's
+#     own, tools/opening_rule.GUIDE);
+#   * spots pinned legal and never refused on the live map (tools/pin_spots.py), the
+#     desperados inside the ring where both lanes pass.
+# Replay, rounds still under 1.0: the guide's opening rounds 9 0.91, 10 0.81, 15
+# 0.97; 31 0.95, 40 0.76, 43 0.95, 54 0.76, 56 0.90, 58 0.95, 67 0.67, 74 0.55,
+# 77-80 0.91-0.99, 93 0.92, 95 0.43, 99 0.72, 100 0.70.
+# tests/test_advanced_chimps_builds_offline.py.
+#
+# Status: UNTESTED, never played. Untested guide build: base_success 0.5
+# (under the 0.80 CHIMPS bar: it plays when CHIMPS_WATCH or the NEXT file names it).
+#
+# 2026-12-06, after main's re-extract of the 2026-12-04 game model (3917f49):
+# round 40's MOAB rates 0.76 (rounds 6-100 under 1.0: 18 -> 19). A sniper tier
+# before the second village lifts it to 0.87 but drops round 78 to 0.31, so the
+# order stays; watch round 40 in the first game.
+id: underground_chimps
+map: Underground
+hero: churchill
+starter: none         # the plan's own opening is the opener: no extra dart
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys (Executor.plan_first)
+modes: [chimps]
+planner:
+  towers: {desperado: [0, 0, 0], dart: [0, 3, 2], sniper: [5, 2, 0], village: [4, 2, 2], glue: [5, 2, 0], alchemist: [4, 2, 0], wizard: [5, 2, 0]}
+  revised: "2026-12-06T18:00"
+  maps: [Underground]
+  # an untested guide build: the map builds' lowest rate (tools/pin_spots.UNTESTED_SUCCESS)
+  base_success: {chimps: 0.5}
+plan:
+  - {do: place, id: e1, kind: desperado, role: dps, at: [0.398, 0.504]}   # R6 the guide's desperado, inside the ring, left
+  - {do: place, id: e2, kind: desperado, role: dps, at: [0.43, 0.555]}   # R6 the second, inside the ring
+  - {do: place, id: x1, kind: dart, role: dps, at: [0.516, 0.487]}   # R8-9 the guide's dart
+  - {do: upgrade, id: x1, to: 0-2-0}
+  - {do: upgrade, id: x1, to: 0-3-0}   # R11
+  - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.323, 0.078]}   # R13 top sniper on Strong
+  - {do: place, id: s2, kind: sniper, role: dps, target: strong, at: [0.259, 0.709]}   # R15 bottom sniper on Strong
+  - {do: upgrade, id: x1, to: 0-3-2}   # R16
+  - {do: upgrade, id: s1, to: 1-0-0}
+  - {do: upgrade, id: s2, to: 1-0-0}
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.623, 0.385]}   # R27 Churchill, top right
+  - {do: place, id: v1, kind: village, role: support, near: [e1, e2, x1], at: [0.441, 0.453]}   # R30 the guide's first village, by the ring
+  - {do: place, id: g1, kind: glue, role: dps, near: [v1, v2], at: [0.484, 0.538]}   # the guide's R39 glue, moved before the villages' tiers (reorder search)
+  - {do: upgrade, id: v1, to: 0-0-2}
+  - {do: upgrade, id: v1, to: 3-0-2}   # the guide's R39, earlier
+  - {do: upgrade, id: s1, to: 1-1-0}
+  - {do: place, id: v2, kind: village, role: support, near: [hero, x1], at: [0.623, 0.47]}   # R36 the second village, covering Churchill
+  - {do: upgrade, id: v2, to: 0-0-2}
+  - {do: upgrade, id: v2, to: 0-2-2}   # Radar Scanner (the guide's R42)
+  - {do: upgrade, id: g1, to: 2-1-0}
+  - {do: place, id: a1, kind: alchemist, role: support, near: [x1, g1], at: [0.537, 0.658]}
+  - {do: upgrade, id: a1, to: 3-0-0}
+  - {do: upgrade, id: g1, to: 3-2-0}
+  - {do: place, id: g2, kind: glue, role: dps, near: [v1, v2], at: [0.526, 0.351]}
+  - {do: upgrade, id: g2, to: 3-2-0}
+  - {do: upgrade, id: g1, to: 4-2-0}
+  - {do: upgrade, id: g2, to: 4-2-0}
+  - {do: place, id: w1, kind: wizard, role: dps, near: [v1], at: [0.345, 0.487]}
+  - {do: upgrade, id: w1, to: 4-2-0}
+  - {do: upgrade, id: w1, to: 5-2-0}   # Archmage, before the alchemist's 4-2-0 (reorder search); its Wall of Fire keeps the default target
+  - {do: upgrade, id: a1, to: 4-2-0}
+  - {do: upgrade, id: v1, to: 4-0-2}
+  - {do: upgrade, id: g1, to: 5-2-0}   # Bloon Solver
+  - {do: upgrade, id: s2, to: 4-2-0}
+  - {do: upgrade, id: s2, to: 5-2-0}   # Cripple MOAB
+  - {do: place, id: a2, kind: alchemist, role: support, near: [w1, s2], at: [0.227, 0.538]}
+  - {do: upgrade, id: a2, to: 4-0-0}
+  - {do: upgrade, id: s1, to: 4-2-0}   # the guide's R99 Maim MOAB
+answers:
+  camo: [{do: upgrade, id: s1, to: 1-1-0}]
+  lead: [{do: upgrade, id: s1, to: 1-0-0}]
+  ceramic: [{do: upgrade, id: g1, to: 3-2-0}]
+  moab: [{do: upgrade, id: g1, to: 3-2-0}]
+  camo_ceramic: [{do: upgrade, id: v2, to: 0-2-2}]
+  camo_lead: [{do: upgrade, id: v2, to: 0-2-2}]
+  bfb: [{do: upgrade, id: w1, to: 4-2-0}]
+  rush: [{do: upgrade, id: g1, to: 4-2-0}]
+  zomg: [{do: upgrade, id: w1, to: 5-2-0}]
+  ddt: [{do: upgrade, id: w1, to: 5-2-0}]
+  bad: [{do: upgrade, id: s2, to: 5-2-0}]

@@ -14,6 +14,7 @@ import numpy as np
 from . import journal
 from . import towers as T
 from .hud import Hud, parse_int, rec_text
+from .popcount import PopCapture, read_pop_count
 from .templates import brightness_ratio, classify
 from .vision import crop
 
@@ -801,8 +802,16 @@ class Game:
         p.select_fails = getattr(p, "select_fails", 0) + 1
         return False
 
+    # live pop-line crops kept for checking the reader (popcount.PopCapture)
+    pop_capture = PopCapture()
+
     def _read_pops(self, p):
         """Pop counter shown under the tower's name (used to learn good spots).
+
+        popcount.read_pop_count finds the count beside the pop icon and
+        accepts only a well-formed count that fits its width on screen; a
+        misread leaves p.pops as it was (unknown on a new tower), never 0.
+        Reads are kept in logs/pop_capture/ for checking (PopCapture).
 
         A count of 0 is believed only from a panel that is p's own - its
         prices fit p's kind and tiers (_panel_fits, or one purchase the bot
@@ -816,23 +825,15 @@ class Game:
         unproven 0 now leaves the count unknown (None) instead."""
         try:
             f = self.fresh()
-            img = crop(f, self.panel(p)["pops"])
-            if not getattr(Game, "_pops_crop_saved", False):
-                Game._pops_crop_saved = True  # one crop per session, for calibration
-                from .vision import save
-                save(img, "logs/pops_crop.png")
-            text = rec_text(img)[0]
-            v = parse_int(text)
+            img = crop(f, self.panel(p)["pop_line"])
+            v, text = read_pop_count(img, rec_text)
+            self.pop_capture.keep(img, text, v, p.tid, p.kind, getattr(p, "crosspath", ""))
             if v is None:
+                if text:
+                    log.info("%s (%s %s): pop counter text %r is not a count - ignored",
+                             p.tid, p.kind, getattr(p, "crosspath", ""), text)
                 return
             if v == 0 and p.kind != "hero":
-                # every zero read leaves its crop behind, for checking the reader
-                try:
-                    from .vision import save
-                    save(img, f"logs/pops_zero_{p.tid}.png")
-                    log.info("%s (%s %s): pop counter read %r as 0", p.tid, p.kind, p.crosspath, text)
-                except Exception:
-                    pass
                 costs = self.path_costs(p, f)
                 kind_prices = all(self._tier_for_price(p.kind, i + 1, v) is not None
                                   for i, (k, v) in enumerate(costs) if k == "cash" and v)

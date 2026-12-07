@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from btd6bot import game as G  # noqa: E402
 from btd6bot import layout as L  # noqa: E402
+from btd6bot import popcount  # noqa: E402
 from btd6bot import towers as T  # noqa: E402
 from btd6bot.game import Game, Placed  # noqa: E402
 
@@ -563,17 +564,16 @@ def test_roster_probe_stops_after_three_failures():
 def _pops_read(panel, tiers, kind="boomerang", text="0"):
     """Game._read_pops on a scripted panel: (pops after the read)."""
     g = upgrade_game(panel)
-    saved_crop, saved_rec = G.crop, G.rec_text
+    saved_crop, saved_read = G.crop, G.read_pop_count
     G.crop = lambda f, reg: None
-    G.rec_text = lambda img: (text, 0.9)
-    Game._pops_crop_saved = True
+    G.read_pop_count = lambda img, ocr: (popcount.parse_pop_count(text), text)
     try:
         p = Placed("r1", kind, 0.5, 0.7)
         p.tiers = list(tiers)
         g._read_pops(p)
         return getattr(p, "pops", None)
     finally:
-        G.crop, G.rec_text = saved_crop, saved_rec
+        G.crop, G.read_pop_count = saved_crop, saved_read
 
 
 def test_a_zero_pop_count_counts_only_from_the_towers_own_panel():
@@ -587,6 +587,17 @@ def test_a_zero_pop_count_counts_only_from_the_towers_own_panel():
     blank = [(None, None)] * 3
     assert _pops_read(blank, [4, 0, 2]) is None, "an unreadable panel proves nothing"
     assert _pops_read(foreign, [4, 0, 2], text="671") == 671, "a count above 0 is read as before"
+
+
+def test_a_misread_pop_counter_is_never_a_zero():
+    """The old reader turned 'MO' (the pop icon's rim read as M, plus the
+    0) into 0 with parse_int: 1,596 times in one log. Text that is not a
+    count now leaves the count unknown."""
+    glaive_lord = T.upgrade_cost("boomerang", 1, 5, "hard")
+    own = [("cash", glaive_lord), (None, None), (None, None)]
+    for junk in ("MO", "G00", "\u7f8e241", "1638", "", "."):
+        assert _pops_read(own, [4, 0, 2], text=junk) is None, junk
+    assert _pops_read(own, [4, 0, 2], text="29,322") == 29322
 
 if __name__ == "__main__":
     for name, fn in list(globals().items()):

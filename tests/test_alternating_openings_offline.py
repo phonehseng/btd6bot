@@ -90,6 +90,12 @@ IMPOPPABLE_KNOWN = {
                          "20261204_132924's, which held rounds 6-94",
     "lastresort_impoppable": "rounds 8-16 on lanes 1715/1674 at 0.28-0.67; the dart-starter opening "
                              "held rounds 6-19 in all 13 games that played it (12-02 to 12-04)",
+    # X Factor's map data sends every round down all eight of its lanes
+    # (Track.scenarios_in), where the game sends two; the build is
+    # OneEyedDeacon's written guide, opening included (opening_rule GUIDE),
+    # until a live game says otherwise (2026-12-06, branch chimps/advanced-2)
+    "xfactor_chimps": "the guide's two darts reach 4-6 of the eight lanes the map data gives round 6 "
+                      "(0.18-0.33 on the others); the opening is the written guide's own",
     # (2026-12-06, branch imp-rebuild-d-1206b: same kind of opening)
     "muddypuddles_impoppable": "rounds 7 and 10 on lanes 3019/2982 at 0.06/0.32; the opening is case "
                                "20261111_232618's, which held rounds 6-75 live",
