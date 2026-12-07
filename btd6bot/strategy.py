@@ -2478,6 +2478,7 @@ class Executor:
     # Failed selections in a row after which a tower is taken to be absent.
     MAX_SELECT_FAILS = 2
     PLATFORM_SELECT_SPARE = 2   # ... more for a tower riding a moving platform
+    GEAR_SELECT_ROUNDS = 3      # ... on a turning gear: failures in this many different rounds
     # Freezing maps (_freeze_clash): a new tower is held back while less than
     # this share of the defence's cash would be awake in a round it is frozen ...
     FREEZE_AWAKE_SHARE = 0.5
@@ -2682,6 +2683,31 @@ class Executor:
             grid &= ~ground
         for p in self.g.towers.values():
             self._block(*self.m.frac_to_cell(p.x, p.y), 3)
+
+    def _fail_rounds(self, p):
+        """The rounds in which tower p failed a selection in its current
+        streak of failures, this round included. A streak ends with a
+        successful selection, which resets p.select_fails to 0
+        (Game.select): a count no higher than the last one seen starts a
+        new streak."""
+        last, rounds = getattr(p, "gear_fail_streak", (0, set()))
+        if getattr(p, "select_fails", 0) <= last:
+            rounds = set()
+        rounds.add(getattr(self, "now_round", None))
+        p.gear_fail_streak = (getattr(p, "select_fails", 0), rounds)
+        return rounds
+
+    def _on_gear(self, p):
+        """True when tower p stands on ground a gear turns over (Geared)."""
+        from . import mapgeom
+        try:
+            ground = mapgeom.rotor_ground(self.m)
+        except Exception:
+            return False
+        if ground is None:
+            return False
+        cx, cy = (int(round(v)) for v in self.m.frac_to_cell(p.x, p.y))
+        return 0 <= cy < ground.shape[0] and 0 <= cx < ground.shape[1] and bool(ground[cy, cx])
 
     def _on_platform(self, p):
         """True when tower p stands on a moving platform's ground."""
@@ -4786,6 +4812,17 @@ class Executor:
         more tries: its spot follows the platform (carried.py), but a click
         in the second the platforms slide at a round's start misses.
 
+        A tower on a turning gear (Geared) is forgotten only once it has
+        failed in GEAR_SELECT_ROUNDS different rounds. The match turns its
+        remembered spot when the Play button comes back (Match._follow_round_
+        end), but the gear turns when the round's last bloons are gone; with
+        bloons still on the track the click lands where the tower will be,
+        not where it is. Geared Impoppable (2026-12-06 16:13, loss case
+        20261206_164050): o1 failed at rounds 45 and 46 ("bloons still seen
+        after 41 s"), s3 twice in round 94's long BFB tail, one select after
+        a success; each was forgotten, bought again and its tiers re-bought,
+        and the plan was ten steps behind when round 95 leaked.
+
         Nor a tower on ground a cycling pane covers (Covered Garden), while
         its pane is shut (_reachable): a click there hits the glass. Audit
         2026-11-12: the pop-count read, sell_useless and _recheck_doubtful
@@ -4796,6 +4833,8 @@ class Executor:
             return True
         if not self._reachable(p):
             return False   # Covered Garden: the glass over it, not its absence, failed the click
+        if p.kind != "hero" and self._on_gear(p) and len(self._fail_rounds(p)) < self.GEAR_SELECT_ROUNDS:
+            return False
         limit = self.MAX_SELECT_FAILS + (self.PLATFORM_SELECT_SPARE if self._on_platform(p) else 0)
         if p.kind == "hero" or getattr(p, "select_fails", 0) < limit:
             return False
