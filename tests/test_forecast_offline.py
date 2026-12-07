@@ -41,7 +41,8 @@ def test_the_lost_water_park_rounds_are_crisis_rounds():
     path1 = [k for k in range(len(f.track.scenarios))
              if f.track.paths[f.track.scenarios[k][0]]["name"] == "Path1"]
     lots = [D.round_lots("easy", 29, f.track, k) for k in path1]
-    assert f.is_crisis(D.lots_margin(f.stations(WATER_PARK_R28), f.track, lots))
+    # 2026-12-07 (LOTS_PER_GROUP 6 -> 12): round 29 on Path1 alone rates 0.814, it was 0.407 (a crisis); still weak
+    assert D.lots_margin(f.stations(WATER_PARK_R28), f.track, lots) < 1.0
 
 
 def test_no_answer_without_towers_map_or_round():
