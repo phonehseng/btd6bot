@@ -281,12 +281,438 @@ def depth_report(rows, rts):
               f"mean observed {sum(ys) / len(ys):.3f}")
 
 
+# -- fitting credits ------------------------------------------------------------
+ROUND_BANDS = ((6, 6), (7, 7), (8, 8), (9, 9), (10, 12), (13, 20), (21, 39))   # rounds that share a fitted offset
+MIN_KIND_ROWS = 25              # a kind on fewer boards than this is not given a credit of its own
+
+
+def kind_of(row, tid, kind):
+    """The model's name of a board tower: the hero as "hero:<id>"."""
+    return f"hero:{row['hero']}" if kind == "hero" else kind
+
+
+def shares(row, rt, by="pops"):
+    """{model kind: share of the board's weight}, the weight of a tower being
+    the layers the model has it pop in the round at full strength (by="pops";
+    towers of one kind add up) or the cash in it (by="spent")."""
+    w = defaultdict(float)
+    for tid, kind, *_ in row["board"]:
+        k = kind_of(row, tid, kind)
+        w[k] += float((rt.get("pops") or {}).get(tid, 0.0)) if by == "pops" else float(row["spent"].get(tid) or 0.0)
+    tot = sum(w.values())
+    if tot <= 0:
+        return {}
+    return {k: v / tot for k, v in w.items()}
+
+
+def band_index(rnd):
+    return next((i for i, (a, b) in enumerate(ROUND_BANDS) if a <= rnd <= b), None)
+
+
+def design(rows, rts, kinds, by="pops", with_rounds=True):
+    """(X, y, w, rows kept): X = [log margin | share per kind | round band
+    dummies], y = leaked, w = 1 / (rows with the same map, round and board)."""
+    import numpy as np
+    keep, X, y = [], [], []
+    sig = defaultdict(int)
+
+    def key(r):
+        return (r["map"], r["rnd"], tuple(sorted((t[1], t[2]) for t in r["board"])), r["leaked"])
+    for r in rows:
+        sig[key(r)] += 1
+    ki = {k: i for i, k in enumerate(kinds)}
+    for r in rows:
+        rt = rts.get(L._row_key(r))
+        m = margin_of(rt)
+        if m is None or band_index(r["rnd"]) is None:
+            continue
+        f = [math.log(min(max(m, 1 / 16), 16.0))] + [0.0] * len(kinds) + [0.0] * (len(ROUND_BANDS) if with_rounds else 0)
+        for k, v in shares(r, rt, by).items():
+            if k in ki:
+                f[1 + ki[k]] = v
+        if with_rounds:
+            f[1 + len(kinds) + band_index(r["rnd"])] = 1.0
+        keep.append(r)
+        X.append(f)
+        y.append(1.0 if r["leaked"] else 0.0)
+    w = np.array([1.0 / sig[key(r)] for r in keep])
+    return np.array(X), np.array(y), w, keep
+
+
+def logistic(X, y, w, l2, free=1):
+    """Ridge logistic fit; the intercept and the first `free` columns (the
+    log margin) are not shrunk. Returns the coefficients (intercept first)."""
+    import numpy as np
+    Xb = np.hstack([np.ones((len(X), 1)), X])
+    pen = np.ones(Xb.shape[1]) * l2
+    pen[:1 + free] = 1e-6
+    beta = np.zeros(Xb.shape[1])
+    for _ in range(60):
+        p = 1 / (1 + np.exp(-Xb @ beta))
+        grad = Xb.T @ (w * (p - y)) + pen * beta
+        hess = (Xb * (w * p * (1 - p))[:, None]).T @ Xb + np.diag(pen)
+        step = np.linalg.solve(hess, grad)
+        beta -= step
+        if np.abs(step).max() < 1e-7:
+            break
+    return beta
+
+
+def adjusted(beta, X, kinds):
+    """Log margin of each row after the fitted credits: log m + sum share x
+    gamma (+ the round offset), gamma = coefficient / log-margin slope."""
+    import numpy as np
+    b = beta[1]
+    gamma = beta[2:] / b
+    return X[:, 0] + X[:, 1:] @ gamma
+
+
+def split_of(row, by):
+    """Fold of a row: "game" (fold_of) or "map" (a stable hash of the map)."""
+    if by == "map":
+        return int(hashlib.sha1(row["map"].encode()).hexdigest(), 16) % FOLDS
+    return row["fold"]
+
+
+def cv_fit(rows, rts, kinds, l2, by="pops", split="map", with_rounds=True):
+    """Cross-validated AUC of the credited margins: fit on the other folds,
+    adjust the held-out fold's margins with that fit, pool. Returns (AUC of
+    the credited margins, AUC of the plain margins) over the same rows."""
+    import numpy as np
+    X, y, w, keep = design(rows, rts, kinds, by, with_rounds)
+    f = np.array([split_of(r, split) for r in keep])
+    adj = np.zeros(len(keep))
+    for k in range(FOLDS):
+        tr = f != k
+        beta = logistic(X[tr], y[tr], w[tr], l2)
+        adj[~tr] = adjusted(beta, X[~tr], kinds)
+    plain = X[:, 0]
+    lk, hd = y > 0, y == 0
+    return auc(list(adj[hd]), list(adj[lk])), auc(list(plain[hd]), list(plain[lk]))
+
+
+def fit_report(rows, rts, l2=3.0, by="pops", boot=200, seed=7, mode=None):
+    """Print the fitted credits per kind with bootstrap intervals (games are
+    resampled whole), and the cross-validated AUC of the fit by game and by map."""
+    import numpy as np
+    sel = [r for r in rows if EARLY[0] <= r["rnd"] <= EARLY[1] and margin_of(rts.get(L._row_key(r)))
+           and (mode is None or r["mode"] == mode)]
+    count = defaultdict(int)
+    for r in sel:
+        for k in {kind_of(r, t[0], t[1]) for t in r["board"]}:
+            count[k] += 1
+    kinds = sorted(k for k, n in count.items() if n >= MIN_KIND_ROWS)
+    print(f"== credits fitted on {len(sel)} early rounds, {len(kinds)} kinds, weights by {by}, ridge {l2}")
+    for split in ("game", "map"):
+        for rounds in (False, True):
+            a, base = cv_fit(sel, rts, kinds, l2, by, split, rounds)
+            print(f"  held out by {split:4s}, round offsets {'on ' if rounds else 'off'}: AUC {a:.3f} (plain margin {base:.3f})")
+    X, y, w, keep = design(sel, rts, kinds, by, True)
+    beta = logistic(X, y, w, l2)
+    games = sorted({r["game"] for r in keep})
+    gi = {g: [i for i, r in enumerate(keep) if r["game"] == g] for g in games}
+    rng = np.random.default_rng(seed)
+    draws = []
+    for _ in range(boot):
+        pick = rng.choice(len(games), len(games))
+        idx = np.concatenate([gi[games[i]] for i in pick])
+        b = logistic(X[idx], y[idx], w[idx], l2)
+        draws.append(b[2:] / b[1])
+    draws = np.array(draws)
+    gamma = beta[2:] / beta[1]
+    print(f"log-margin slope {beta[1]:.2f}; credit = exp(gamma): below 1 = the model over-credits the kind")
+    print(f"{'kind':16s} {'rounds':>6s} {'credit':>7s}   95% interval")
+    for i, k in enumerate(kinds):
+        lo, hi = np.percentile(draws[:, i], [2.5, 97.5])
+        flag = "  *" if lo > 0 or hi < 0 else ""
+        print(f"{k:16s} {count[k]:6d} {math.exp(gamma[i]):7.2f}   {math.exp(lo):5.2f} .. {math.exp(hi):5.2f}{flag}")
+    off = len(kinds)
+    for j, (a, b) in enumerate(ROUND_BANDS):
+        lo, hi = np.percentile(draws[:, off + j], [2.5, 97.5])
+        flag = "  *" if lo > 0 or hi < 0 else ""
+        print(f"round {a:>2d}-{b:<3d}       {'':6s} {math.exp(gamma[off + j]):7.2f}   {math.exp(lo):5.2f} .. {math.exp(hi):5.2f}{flag}")
+
+
+# -- credits as model settings ---------------------------------------------------
+def fit_credits(rows, rts, l2=1.0, by="pops", boot=100, seed=3, ref_band=-1, supported_only=True):
+    """The settings (dps_model.EARLY_KIND_CREDIT, EARLY_ROUND_CREDIT) the first-
+    order fit gives, from the CHIMPS early rounds among `rows`.
+
+    The fit leaves the level of the credits open (a share-weighted sum of
+    kind credits plus a round offset: add a constant to one, take it from the
+    other), so it is fixed here: the offset of the last round band
+    (ROUND_BANDS[ref_band], rounds 21-39) is 1 and the kinds' credits are
+    shifted so that the rounds of that band average 1 - the later early
+    rounds are rated as before and the first rounds and the kinds are rated
+    against them. With supported_only a kind keeps its credit only when the
+    bootstrap interval (games resampled whole) of its log credit leaves 0."""
+    import numpy as np
+    sel = [r for r in rows if EARLY[0] <= r["rnd"] <= EARLY[1] and r["mode"] == "chimps"
+           and margin_of(rts.get(L._row_key(r)))]
+    count = defaultdict(int)
+    for r in sel:
+        for k in {kind_of(r, t[0], t[1]) for t in r["board"]}:
+            count[k] += 1
+    kinds = sorted(k for k, n in count.items() if n >= MIN_KIND_ROWS)
+    X, y, w, keep = design(sel, rts, kinds, by, True)
+    beta = logistic(X, y, w, l2)
+    gamma = beta[2:] / beta[1]
+    nk = len(kinds)
+    ref = ref_band % len(ROUND_BANDS)
+    # fix the level: ref band's offset to 0, then the kinds so that ref-band rounds average 0
+    gamma = gamma.copy()
+    shift = gamma[nk + ref]
+    gamma[nk:] -= shift
+    gamma[:nk] += shift
+    in_ref = np.array([band_index(r["rnd"]) == ref for r in keep])
+    mean_ref = float(np.average((X[in_ref, 1:1 + nk] @ gamma[:nk]), weights=w[in_ref])) if in_ref.any() else 0.0
+    gamma[:nk] -= mean_ref
+    gamma[nk:] += mean_ref
+    keepk = np.ones(nk, bool)
+    if supported_only:
+        games = sorted({r["game"] for r in keep})
+        gi = {g: [i for i, r in enumerate(keep) if r["game"] == g] for g in games}
+        rng = np.random.default_rng(seed)
+        draws = []
+        for _ in range(boot):
+            idx = np.concatenate([gi[games[i]] for i in rng.choice(len(games), len(games))])
+            b = logistic(X[idx], y[idx], w[idx], l2)
+            draws.append(b[2:2 + nk] / b[1])
+        lo, hi = np.percentile(np.array(draws), [2.5, 97.5], axis=0)
+        keepk = (lo > 0) | (hi < 0)
+        # a kind left at 1 is read against the mean of the others: re-centre nothing, the rest stays as fitted
+    kind_credit = {k: round(math.exp(gamma[i]), 2) for i, k in enumerate(kinds) if keepk[i]}
+    round_credit = {}
+    for j, (a, b) in enumerate(ROUND_BANDS):
+        c = round(math.exp(gamma[nk + j]), 2)
+        for rnd in range(a, b + 1):
+            round_credit[rnd] = c
+    return {"dps_model.EARLY_KIND_CREDIT": kind_credit, "dps_model.EARLY_ROUND_CREDIT": round_credit}
+
+
+def as_settings(credits):
+    """fit_credits' answer as the settings list rate() takes."""
+    return [(k, v) for k, v in credits.items() if v]
+
+
+def credit_cv(rows, base_rts, workers, split="game", l2=1.0, supported_only=True):
+    """Held-out check of the whole procedure: for each fold, fit the credits
+    on the CHIMPS rounds of the other folds, rate the fold's rounds with the
+    credits set in the model, and pool. Returns {row key: rating} for the
+    CHIMPS rows (the rest keep the base ratings)."""
+    out = dict(base_rts)
+    for k in range(FOLDS):
+        train = [r for r in rows if split_of(r, split) != k]
+        test = [r for r in rows if split_of(r, split) == k and r["mode"] == "chimps"]
+        credits = fit_credits(train, base_rts, l2, supported_only=supported_only)
+        print(f"fold {k}: kinds {credits['dps_model.EARLY_KIND_CREDIT']}", file=sys.stderr, flush=True)
+        out.update(rate(test, as_settings(credits), workers))
+    return out
+
+
+# -- pops: what a tower really popped against what the model has it pop -------------
+def pop_intervals(rows, rts):
+    """[(game, kind, tid, first round, last round, observed pops, model pops)]:
+    for each tower, the pops between two reads of its counter (the journal's
+    towers[4], fresh when it changed; the read at a round event counts the
+    rounds before it) and what the model has it pop over the same rounds,
+    each round rated on its own board at full strength (RoundResult.pops).
+    Only stretches over which the tower's crosspath did not change, every
+    round of them rated, and the model had the tower pop something."""
+    by_game = defaultdict(dict)
+    for r in rows:
+        by_game[r["game"]][r["rnd"]] = r
+    out = []
+    for game, byr in by_game.items():
+        last = {}
+        for rnd in sorted(byr):
+            r = byr[rnd]
+            for tid, pops in r["pops"].items():
+                if tid in last and last[tid][1] != pops:
+                    a, before = last[tid]
+                    tiers, kinds, model, ok = set(), set(), 0.0, True
+                    for k in range(a, rnd):
+                        rk = byr.get(k)
+                        rt = rts.get(L._row_key(rk)) if rk else None
+                        tower = [t for t in rk["board"] if t[0] == tid] if rk else []
+                        if not rt or not tower:
+                            ok = False
+                            break
+                        tiers.add(tower[0][2])
+                        kinds.add(kind_of(rk, tid, tower[0][1]))
+                        model += (rt.get("pops") or {}).get(tid, 0.0)
+                    if ok and len(tiers) == 1 and model > 0 and pops > before:
+                        out.append((game, kinds.pop(), tid, a, rnd - 1, pops - before, model))
+                if tid not in last or last[tid][1] != pops:
+                    last[tid] = (rnd, pops)
+    return out
+
+
+def pop_report(rows, rts, boot=400, seed=11):
+    """Observed pops over the model's, per tower kind, with a bootstrap
+    interval over games (a game's intervals stay together). The ratio is
+    sum(observed) / sum(model) over a kind's intervals: long stretches
+    weigh more, as they hold more pops."""
+    import numpy as np
+    iv = pop_intervals(rows, rts)
+    print(f"== pops: {len(iv)} counter intervals over {len({i[0] for i in iv})} games (observed / model)")
+    rng = np.random.default_rng(seed)
+    print(f"{'kind':14s} {'intervals':>9s} {'games':>5s} {'observed':>8s} {'model':>8s} {'ratio':>6s}   95% interval")
+    for kind in sorted({i[1] for i in iv}):
+        rs = [i for i in iv if i[1] == kind]
+        games = sorted({i[0] for i in rs})
+        obs, mod = sum(i[5] for i in rs), sum(i[6] for i in rs)
+        draws = []
+        by = {g: [i for i in rs if i[0] == g] for g in games}
+        for _ in range(boot):
+            pick = [games[j] for j in rng.choice(len(games), len(games))]
+            o = sum(i[5] for g in pick for i in by[g])
+            m = sum(i[6] for g in pick for i in by[g])
+            draws.append(o / m)
+        lo, hi = np.percentile(draws, [2.5, 97.5])
+        star = "  *" if (lo > 1 or hi < 1) and len(rs) >= 5 and len(games) >= 3 else ""
+        print(f"{kind:14s} {len(rs):9d} {len(games):5d} {obs:8.0f} {mod:8.0f} {obs / mod:6.2f}   {lo:5.2f} .. {hi:5.2f}{star}")
+
+
+# -- where is the margin wrong? ---------------------------------------------------
+def expected_leaks(rows, rts):
+    """{row key: the chance the pooled margin-only fit gives a round of that
+    margin of leaking}: a logistic fit of leaked on log margin over `rows`
+    (no kinds, no rounds), so that groups of rounds can be told apart by how
+    many leaks the margin alone would predict for them."""
+    import numpy as np
+    keep = [r for r in rows if margin_of(rts.get(L._row_key(r))) is not None]
+    X = np.array([[math.log(min(max(margin_of(rts[L._row_key(r)]), 1 / 16), 16.0))] for r in keep])
+    y = np.array([1.0 if r["leaked"] else 0.0 for r in keep])
+    beta = logistic(X, y, np.ones(len(keep)), 1e-3)
+    p = 1 / (1 + np.exp(-(beta[0] + beta[1] * X[:, 0])))
+    return {L._row_key(r): float(pi) for r, pi in zip(keep, p)}, beta
+
+
+def group_table(title, rows, rts, exp, key, min_rows=40):
+    """Leaked against expected leaks by `key(row)` (None skips the row): where
+    the margin alone misses the leaks. z = (leaked - expected) / sqrt(variance)."""
+    groups = defaultdict(list)
+    for r in rows:
+        k = key(r)
+        if k is not None and L._row_key(r) in exp:
+            groups[k].append(r)
+    print(f"-- {title}")
+    print(f"{'':24s} {'rounds':>6s} {'leaked':>6s} {'expected':>8s} {'z':>6s} {'AUC':>6s}")
+    for k, rs in sorted(groups.items(), key=lambda kv: -len(kv[1])):
+        if len(rs) < min_rows:
+            continue
+        e = sum(exp[L._row_key(r)] for r in rs)
+        v = sum(exp[L._row_key(r)] * (1 - exp[L._row_key(r)]) for r in rs)
+        n = sum(r["leaked"] for r in rs)
+        a = auc([margin_of(rts[L._row_key(r)]) for r in rs if not r["leaked"]],
+                [margin_of(rts[L._row_key(r)]) for r in rs if r["leaked"]])
+        print(f"{str(k):24s} {len(rs):6d} {n:6d} {e:8.1f} {(n - e) / math.sqrt(max(v, 1e-9)):+6.1f} {fmt(a):>6s}")
+
+
+def bloon_class(groups):
+    """What the leaked round was made of, from its leak event's top groups:
+    the properties of the largest group ("camo", "lead" ...)."""
+    if not groups:
+        return None
+    top = max(groups, key=lambda g: g.get("share") or 0)
+    name = top["bloon"]
+    tags = [t for t, on in (("camo", top.get("camo")), ("regrow", top.get("regrow")), ("fortified", top.get("fortified"))) if on]
+    return "+".join([name] + tags)
+
+
+def routes_of(map_name):
+    """Number of routes bloons take on a map (its lanes), 0 when unknown."""
+    try:
+        from btd6bot import dps_model as D
+        return len(D.Track(map_name).paths)
+    except Exception:
+        return 0
+
+
+def errors(rows, rts):
+    """The error analysis of the margin over the early rounds: leaked against
+    expected by tower kind, hero, map, number of lanes, round and bloon."""
+    early = [r for r in rows if EARLY[0] <= r["rnd"] <= EARLY[1]]
+    for mode in MODES:
+        sel = [r for r in early if r["mode"] == mode]
+        exp, beta = expected_leaks(sel, rts)
+        print(f"==== {mode}: margin-only fit P(leak) = sigmoid({beta[0]:.2f} + {beta[1]:.2f} log margin), {len(sel)} rounds")
+        group_table("by round", sel, rts, exp, lambda r: f"{r['rnd']:02d}" if r["rnd"] <= 14 else ("15-19" if r["rnd"] < 20 else
+                    ("20-29" if r["rnd"] < 30 else "30-39")), min_rows=10)
+        group_table("by tower kind on the board", sel, rts, exp, lambda r: None, min_rows=1)
+        kinds = defaultdict(list)
+        for r in sel:
+            for k in {kind_of(r, t[0], t[1]) for t in r["board"]}:
+                kinds[k].append(r)
+        print("-- by tower kind on the board (a round counts under every kind on it)")
+        print(f"{'':24s} {'rounds':>6s} {'leaked':>6s} {'expected':>8s} {'z':>6s}")
+        for k, rs in sorted(kinds.items(), key=lambda kv: -len(kv[1])):
+            if len(rs) < 40 or not any(r["leaked"] for r in rs):
+                continue
+            e = sum(exp[L._row_key(r)] for r in rs if L._row_key(r) in exp)
+            v = sum(exp[L._row_key(r)] * (1 - exp[L._row_key(r)]) for r in rs if L._row_key(r) in exp)
+            n = sum(r["leaked"] for r in rs)
+            print(f"{k:24s} {len(rs):6d} {n:6d} {e:8.1f} {(n - e) / math.sqrt(max(v, 1e-9)):+6.1f}")
+        group_table("by map", sel, rts, exp, lambda r: r["map"], min_rows=60)
+        lanes = {m: routes_of(m) for m in {r["map"] for r in sel}}
+        group_table("by number of routes", sel, rts, exp, lambda r: f"{lanes.get(r['map'], 0)} routes", min_rows=40)
+        group_table("by towers on the board", sel, rts, exp,
+                    lambda r: f"{min(len([t for t in r['board'] if t[1] != 'hero']), 6)} towers", min_rows=40)
+        leaked = [r for r in sel if r["leaked"]]
+        cls = defaultdict(list)
+        for r in leaked:
+            cls[bloon_class(r["groups"])].append(margin_of(rts.get(L._row_key(r))))
+        print("-- leaked rounds by the largest bloon group of the round")
+        for k, v in sorted(cls.items(), key=lambda kv: -len(kv[1])):
+            v = sorted(x for x in v if x is not None)
+            if v:
+                print(f"{str(k):24s} {len(v):6d} leaked, median margin {v[len(v) // 2]:.2f}, rated >= 1: {sum(x >= 1 for x in v)}")
+
+
+# -- comparing two variants ----------------------------------------------------
+def compare(rows, base, other, boot=300, seed=5):
+    """AUC of `other` against `base` (rating dicts) over the early rounds and
+    the later guard rounds: overall, by held-out fold, and a bootstrap
+    interval of the difference with whole games resampled. Rows of one game
+    stay together; a change is called a gain only when its interval clears 0."""
+    import numpy as np
+    games = defaultdict(list)
+    for r in rows:
+        games[r["game"]].append(r)
+    names = sorted(games)
+    bands = {"6-39 both": (6, 39, None), "6-39 chimps": (6, 39, "chimps"), "6-10 chimps": (6, 10, "chimps"),
+             "40-100 both": (40, 100, None)}
+    print(f"{'rounds':14s} {'base':>6s} {'variant':>7s} {'delta':>7s}   {'95% interval of delta':>22s}   per fold delta")
+    rng = np.random.default_rng(seed)
+    picks = [rng.choice(len(names), len(names)) for _ in range(boot)]
+    for label, (lo, hi, mode) in bands.items():
+        a0 = auc_of(rows, base, lo, hi, mode)[0]
+        a1 = auc_of(rows, other, lo, hi, mode)[0]
+        deltas = []
+        for pick in picks:
+            sample = [r for i in pick for r in games[names[i]]]
+            x0, x1 = auc_of(sample, base, lo, hi, mode)[0], auc_of(sample, other, lo, hi, mode)[0]
+            if x0 is not None and x1 is not None:
+                deltas.append(x1 - x0)
+        ci = np.percentile(deltas, [2.5, 97.5]) if deltas else (float("nan"),) * 2
+        per = []
+        for f in range(FOLDS):
+            f0, f1 = auc_of(rows, base, lo, hi, mode, {f})[0], auc_of(rows, other, lo, hi, mode, {f})[0]
+            per.append("  -  " if f0 is None or f1 is None else f"{f1 - f0:+.3f}")
+        print(f"{label:14s} {fmt(a0):>6s} {fmt(a1):>7s} {(a1 - a0) if a0 is not None and a1 is not None else float('nan'):+7.3f}"
+              f"   {ci[0]:+8.3f} .. {ci[1]:+8.3f}   {' '.join(per)}")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("cmd", choices=("rate", "report", "errors", "compare"))
+    ap.add_argument("cmd", choices=("rate", "report", "fit", "pops", "errors", "compare", "credits"))
     ap.add_argument("--set", action="append", default=[], help="module.NAME=VALUE (Python literal)")
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) // 3))
     ap.add_argument("--affects", action="append", default=[], help="tower kind the variant changes")
+    ap.add_argument("--mode", choices=MODES, help="fit: only this mode's rounds (impoppable games have Monkey Knowledge, CHIMPS none)")
+    ap.add_argument("--l2", type=float, default=3.0, help="fit: ridge on the credits")
+    ap.add_argument("--base-set", action="append", default=[], help="compare: settings of the reference variant")
     args = ap.parse_args(argv)
     settings = []
     for s in args.set:
@@ -297,6 +723,30 @@ def main(argv=None):
           file=sys.stderr, flush=True)
     rts = ratings(rows, settings, args.workers, args.affects)
     if args.cmd == "rate":
+        return
+    if args.cmd == "fit":
+        fit_report(rows, rts, l2=args.l2, mode=args.mode)
+        return
+    if args.cmd == "credits":
+        # the fitted credits, checked on held-out folds (game, then map), then fitted on everything
+        for split in ("game", "map"):
+            cv = credit_cv(rows, rts, args.workers, split, args.l2)
+            print(f"== credits fitted on {FOLDS - 1} folds by {split}, rated on the fifth (CHIMPS rounds):")
+            compare(rows, rts, cv)
+        credits = fit_credits(rows, rts, args.l2)
+        print("== fitted on all games:", json.dumps(credits))
+        final = rate([r for r in rows if r["mode"] == "chimps"], as_settings(credits), args.workers)
+        compare(rows, rts, {**rts, **{k: v for k, v in final.items() if v}})
+        return
+    if args.cmd == "errors":
+        errors(rows, rts)
+        return
+    if args.cmd == "compare":
+        base_settings = [(n, ast.literal_eval(v)) for n, v in (x.split("=", 1) for x in args.base_set)]
+        compare(rows, ratings(rows, base_settings, args.workers, args.affects), rts)
+        return
+    if args.cmd == "pops":
+        pop_report(rows, rts)
         return
     report(rows, rts, f"variant {settings or 'base'}")
     depth_report(rows, rts)

@@ -1598,12 +1598,17 @@ def _timing_factor(src, st, stay=None):
 EARLY_KIND_CREDIT = {}
 EARLY_ROUND_CREDIT = {}
 EARLY_LAST = 39
+# Only the modes played without Monkey Knowledge are fitted (a CHIMPS game
+# has none; an Impoppable game has the account's, which the model leaves
+# out, and holds early rounds the model rates under 1).
+EARLY_CREDIT_MODES = ("chimps",)
 
 
-def _credit_of(kind, rnd):
-    """The strength credit of a station of `kind` in round `rnd` (None: not a
-    round of the mode's own) - EARLY_KIND_CREDIT and EARLY_ROUND_CREDIT."""
-    if rnd is None or rnd > EARLY_LAST:
+def _credit_of(kind, rnd, mode=None):
+    """The strength credit of a station of `kind` in round `rnd` of `mode`
+    (EARLY_KIND_CREDIT and EARLY_ROUND_CREDIT); 1 outside EARLY_CREDIT_MODES,
+    after EARLY_LAST, or for a round that is not known."""
+    if rnd is None or rnd > EARLY_LAST or mode not in EARLY_CREDIT_MODES:
         return 1.0
     return EARLY_KIND_CREDIT.get(kind, 1.0) * EARLY_ROUND_CREDIT.get(rnd, 1.0)
 
@@ -1620,7 +1625,7 @@ def _set_windows(stations, lots_by_scenario, mode=None, rnd=None):
     it. Popped layers' children are left out: they come later, and the
     window stays the shorter, safer one."""
     for st in with_parts(stations):
-        st.credit = _credit_of(st.kind, rnd)
+        st.credit = _credit_of(st.kind, rnd, mode)
     info = {"slow": False, "blimp_s": None}
     if rnd is not None and mode is not None:
         from .abilities import is_slow_round
