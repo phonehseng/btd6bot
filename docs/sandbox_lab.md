@@ -94,7 +94,7 @@ cash and pop counters instead (below).
   bot's menu code treats as forbidden (Store, prices, passwords), with a
   budget of 80 clicks per phase. Outside both phases nothing is clicked.
 * **Keys**: digits, backspace, tower and hero hotkeys, the upgrade hotkeys.
-  Esc is refused everywhere (it ends the Claude session). Dragging is
+  Esc is refused everywhere (the owner's standing rule). Dragging is
   refused; scrolling only in the menu phase.
 * **Never**: Store / real money, Monkey Money, passwords, XP spending (upgrade
   tiers locked in Sandbox are left locked and flagged), the Powers button.
