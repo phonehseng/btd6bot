@@ -254,6 +254,9 @@ GUIDE = {
     # OneEyedDeacon's Mesa guide (v54.1, CVxEdZq3I2c): R6 three darts, R8 the first
     # sniper, R10 the second, R14 Etienne (docs/guide_transcription.md)
     "Mesa": ("dart", "dart", "dart", "sniper", "sniper"),
+    # OneEyedDeacon's Sunken Columns guide (v54.2, _GHS1QFoyUY): R6 three darts on top, R8 a
+    # fourth, R11 Sauda, R13 the druid (docs/guide_transcription.md)
+    "Sunken Columns": ("dart", "dart", "dart", "dart", "hero"),
 }
 # maps whose guide opening has lost live in its own rounds: the guide is no
 # warrant there (journals)
