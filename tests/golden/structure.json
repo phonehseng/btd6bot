@@ -16973,8 +16973,8 @@
     "5f432f8cf7362500"
    ],
    "ANSWERS": [
-    "50b303d3aae34549",
-    "005e4526c6b01aaa"
+    "7a11f9d7e2a175f0",
+    "161f6806c79e2d8b"
    ],
    "ANSWERS#4": [
     "bc316d554cd2fe34",
@@ -32317,7 +32317,7 @@
     "TH": "mod:btd6bot.threats"
    },
    "Executor._strong_ddt": {
-    "ANSWERS": "val:dict:521d9a536987d589",
+    "ANSWERS": "val:dict:df5f2438c2b1e711",
     "TH": "mod:btd6bot.threats",
     "any": "builtin"
    },
@@ -32525,7 +32525,7 @@
     "log": "val:Logger:055358e94b5d20dd"
    },
    "Executor.has_answer": {
-    "ANSWERS": "val:dict:521d9a536987d589",
+    "ANSWERS": "val:dict:df5f2438c2b1e711",
     "NEEDS_CAMO": "val:set:23ca896dfd151533",
     "STRONG_CAMO": "val:set:2266a1bea3559d57",
     "TH": "mod:btd6bot.threats",
@@ -32742,7 +32742,7 @@
     "reachable_tier": "fn:btd6bot.strategy.reachable_tier"
    },
    "_answers_from_damage_model": {
-    "ANSWERS": "val:dict:521d9a536987d589",
+    "ANSWERS": "val:dict:df5f2438c2b1e711",
     "Exception": "builtin",
     "T": "mod:btd6bot.towers",
     "TH": "mod:btd6bot.threats",
@@ -32751,13 +32751,13 @@
     "set": "builtin"
    },
    "_answers_from_game_model": {
-    "ANSWERS": "val:dict:521d9a536987d589",
+    "ANSWERS": "val:dict:df5f2438c2b1e711",
     "Exception": "builtin",
     "list": "builtin",
     "log": "val:Logger:055358e94b5d20dd"
    },
    "_camo_backups_from_data": {
-    "ANSWERS": "val:dict:521d9a536987d589",
+    "ANSWERS": "val:dict:df5f2438c2b1e711",
     "CAMO_BACKUPS": "val:list:f78791c2ade2d752",
     "INCOME_TOWERS": "val:set:074bc09a564769db",
     "T": "mod:btd6bot.towers",
@@ -32862,8 +32862,8 @@
     "set": "builtin"
    },
    "buyable_answers": {
-    "ANSWERS": "val:dict:521d9a536987d589",
-    "HAND_ANSWERS": "val:dict:a021761bb8a86f0e"
+    "ANSWERS": "val:dict:df5f2438c2b1e711",
+    "HAND_ANSWERS": "val:dict:eb827a48486ecaa5"
    },
    "camo_backup": {
     "CAMO_BACKUPS": "val:list:f78791c2ade2d752",
@@ -32880,7 +32880,7 @@
     "dict": "builtin"
    },
    "coverage": {
-    "ANSWERS": "val:dict:521d9a536987d589",
+    "ANSWERS": "val:dict:df5f2438c2b1e711",
     "NEEDS_CAMO": "val:set:23ca896dfd151533",
     "STRONG_CAMO": "val:set:2266a1bea3559d57",
     "TH": "mod:btd6bot.threats",
@@ -32985,7 +32985,7 @@
     "MODE_RULES": "val:dict:ca994bc768be4a58"
    },
    "strong_camo": {
-    "ANSWERS": "val:dict:521d9a536987d589",
+    "ANSWERS": "val:dict:df5f2438c2b1e711",
     "RADAR": "val:tuple:0a540310b1426946",
     "max": "builtin"
    },
