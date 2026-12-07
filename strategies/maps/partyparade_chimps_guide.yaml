@@ -1,0 +1,269 @@
+# Party Parade, CHIMPS: OneEyedDeacon's no-micro Sauda + Tack Zone guide,
+# mirrored lane by lane, step by step with plan_first.
+#
+# UNTESTED. Why: the owner's goal is CHIMPS black borders in tier order;
+# Party Parade (Advanced) has no CHIMPS build (its only build,
+# strategies/maps/partyparade_impoppable.yaml, lost at rounds 78 and 94 in the
+# Impoppable games). Every Beginner CHIMPS map and Cracked were won by following a
+# written guide step by step with plan_first (docs/chimps_map_guides.md,
+# "Party Parade", Strategy 1).
+#
+# Guide: OneEyedDeacon, "Party Parade Chimps is EASY with Sauda and Tack Zone"
+# (v53.0, 2026-02-14; https://www.youtube.com/watch?v=FgmIs2s7cL0), the text
+# guide in the video description, round by round (confidence:
+# verified-written-steps). Re-read on 2026-12-07; a search for newer written
+# Party Parade CHIMPS guides found none.
+# Hero: Sauda (R12, right lane).
+# Core towers: Tack 2-0-5 (left, Tack Zone), two Spikes 4-2-0 and a third 2-4-0,
+# two Villages 3-0-2, three Alchemists (4-2-0, 3-0-0 x2), Wizard 0-3-2, two Ice
+# 4-1-0, Glue 0-2-4 x2 and a third, six Boomerangs 0-2-4 on Strong, an
+# Engineer 0-3-1 (the guide has two), a Desperado 0-0-0 and a Dart 0-0-0 per lane, two Snipers 1-1-0.
+# Mirrored: the hedge wall blocks placement and sight, so each lane gets its own
+# towers (left lane: desperado, dart, tack, sniper, spike, village, alchemist,
+# ice, glue; right lane: the same plus Sauda).
+#
+# Adapted, and why:
+#   * spots: the text gives only "left" and "right"; each tower stands on a cell
+#     the pinner (tools/pin_spots.py, live map) chose in that half (x < 0.40
+#     left, x > 0.46 right), the villages and alchemists in range of the towers
+#     they serve;
+#   * the guide's Sauda abilities (Leaping Sword, Sword Charge), her target swaps
+#     and the Glue Strike / Spike Storm press at R100 are dropped (the bot cannot
+#     time them to the BAD). The Leaping Sword swaps are not plan steps;
+#   * two guide steps are dropped so the plan fits CHIMPS cash: the second
+#     Engineer 0-3-1 (R91, e2) and the third glue's Glue Strike 2-4-0 (R99; the
+#     58.0 price rise $4,500 to $6,000 alone leaves the plan past round 100).
+#     Spike Storm (sp3 2-4-0) stays as the last step, bought in round 99 ($176k);
+#   * targeting: snipers and glues on Strong, boomerangs on Strong (`target:`);
+#   * answers for every threat name the guide's own towers.
+#
+# Patch: v53.0 (the guide, 2026-02-14); the game is v58.0 (2026-12-04).
+# Changes since: (fandom Balance_changes pages 54.x-58.x, docs/update_2026-12-04.md)
+#   * 54.0: Icicles, Glue Strike 1-4-0/2-4-0, Glaive Ricochet and Desperado
+#     Bounty Hunter changes (none bought: the ice goes 4-1-0, the third glue stops
+#     at 2-3-0, the desperados stay 0-0-0); the village bug fix lets
+#     Primary Mentoring and Expertise work;
+#   * 55.0: Glue Strike soak and cooldown (not bought), Perma Charge +10
+#     (not bought), Desperado pistol (not bought);
+#   * 56.0: Tack More Tacks and Even More Tacks $110 -> $150 (the tack 2-0-5 pays
+#     $80 more), Even Faster Shooting $300 -> $220 (-$80, the net is zero), Hot
+#     Shots damage 2 -> 3 (not bought); Snowstorm price (not bought);
+#   * 57.0: Mini Spike MOAB damage +100 -> +200 (a buff for the spikes), Stickier
+#     Glue 24 s -> 18 s (not bought), Village Call to Arms stacking (not used);
+#   * 58.0: glue effects last 9 s, not 11 s (nerf: glue 0-2-4), Spike Storm
+#     $7,000 -> $8,000 (nerf: sp3's last step; the plan buys it at R100),
+#     Glue Strike $4,500 -> $6,000 (dropped), Carpet price (not bought).
+#   Net: the build is a little weaker than at v53.0; the tack, the boomerangs and
+#   the villages are unchanged.
+#
+# Sources looked at and not used: Strategy 2 (sYnce, v55.2, RcmAOifd91w, Silas +
+# Icicles + Carpet: title only, no steps, and Icicles were nerfed in 54.0);
+# no-ability videos without written steps (FroStee Mate qky5Q-E0dxs, Doreo
+# BhpXTTWP5WI, Vadim X Rosalia, Chom Chom, Kaka); a search on 2026-12-07 for newer
+# guides found none.
+#
+# Ratings (2026-12-07): tools/opening_rule reads the opening as the guide's own
+# (GUIDE["Party Parade"]); the corrected model alone gives margins 0.74, 0.76,
+# 0.64, 0.64, 0.52 for rounds 6-10. Damage model (optimize_builds.replay_plan,
+# live sight, status effects on): 79 rounds of 6-100 under 1.0 (worst: 38 and 100
+# at 0.09, 37 at 0.11, 98 at 0.19, 40 and 94 at 0.20), against 85 for
+# partyparade_impoppable replayed on CHIMPS cash (the model has no hero, no
+# Tack Zone ability and no hedge-wall sight rules for the snipers, so 79 is an
+# indicator only). The offline executor buys all steps with no reach miss; the
+# last step (Spike Storm, $176k) falls in round 99; the threat simulation buys
+# all 151 steps.
+#
+# Status: never played. UNTESTED guide build: base_success 0.5 (no CHIMPS build
+# exists for this map). Pins to confirm live: Sauda and the right desperado
+# (hedge-wall side), the tack, both villages and alchemists, and the second ice.
+id: partyparade_chimps_guide
+map: Party Parade
+hero: sauda
+starter: none         # the opening is the plan's first purchases: a desperado in each lane, then a dart in each
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys (Executor.plan_first)
+modes: [chimps]
+planner:
+  towers: {desperado: [0, 0, 0], dart: [0, 0, 0], tack: [2, 0, 5], sniper: [1, 1, 0], spike: [4, 2, 0], village: [3, 0, 2], alchemist: [4, 2, 0], wizard: [0, 3, 2], ice: [4, 1, 0], glue: [2, 4, 4], boomerang: [0, 2, 4], engineer: [0, 3, 1]}
+  revised: "2026-12-07T20:00"
+  maps: [Party Parade]
+  base_success: {chimps: 0.5}
+plan:
+  - {do: place, id: des1, kind: desperado, role: dps, at: [0.259, 0.47]}   # R6 desperado1, left lane
+  - {do: place, id: des2, kind: desperado, role: dps, at: [0.601, 0.504]}   # R6 desperado2, right lane
+  - {do: place, id: dr1, kind: dart, role: dps, at: [0.612, 0.215]}   # R8 dart1 on the right
+  - {do: place, id: dl1, kind: dart, role: dps, at: [0.248, 0.777]}   # R9 dart2 on the left
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.612, 0.777]}   # R12 Sauda on the right
+  - {do: place, id: t1, kind: tack, role: dps, at: [0.206, 0.589]}   # R13 tack1 on the left
+  - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.099, 0.215]}   # R15 sniper1 on Strong, left
+  - {do: place, id: s2, kind: sniper, role: dps, target: strong, at: [0.676, 0.215]}   # R16 sniper2 on Strong, right
+  - {do: place, id: sp1, kind: spike, role: dps, at: [0.216, 0.419]}   # R20 spike1, left
+  - {do: upgrade, id: s1, to: 1-0-0}   # R22
+  - {do: upgrade, id: s2, to: 1-0-0}   # R23
+  - {do: upgrade, id: t1, to: 0-0-1}   # R24 tack1 1-0-2
+  - {do: upgrade, id: t1, to: 0-0-2}
+  - {do: upgrade, id: t1, to: 1-0-2}
+  - {do: upgrade, id: t1, to: 2-0-2}   # R26
+  - {do: upgrade, id: t1, to: 2-0-3}   # R27
+  - {do: place, id: sp2, kind: spike, role: dps, at: [0.644, 0.572]}   # R30 spike2, right
+  - {do: upgrade, id: t1, to: 2-0-4}   # R36 (Sauda to Close and Leaping Sword: dropped)
+  - {do: place, id: v1, kind: village, role: support, near: [t1, sp1, s1], at: [0.088, 0.334]}   # R38 village1 1-0-2, left
+  - {do: upgrade, id: v1, to: 1-0-0}
+  - {do: upgrade, id: v1, to: 1-0-1}
+  - {do: upgrade, id: v1, to: 1-0-2}
+  - {do: upgrade, id: sp1, to: 1-0-0}   # R39
+  - {do: place, id: a1, kind: alchemist, role: support, near: [s1, sp1], at: [0.184, 0.232]}   # R40 alchemist1 3-0-0
+  - {do: upgrade, id: a1, to: 1-0-0}
+  - {do: upgrade, id: a1, to: 2-0-0}
+  - {do: upgrade, id: a1, to: 3-0-0}
+  - {do: upgrade, id: s1, to: 1-1-0}   # R41
+  - {do: place, id: v2, kind: village, role: support, near: [hero, sp2, s2], at: [0.644, 0.453]}   # R44 village2 1-0-2, right
+  - {do: upgrade, id: v2, to: 1-0-0}
+  - {do: upgrade, id: v2, to: 1-0-1}
+  - {do: upgrade, id: v2, to: 1-0-2}
+  - {do: place, id: w1, kind: wizard, role: dps, near: [hero], at: [0.665, 0.777]}   # R44 wizard1 0-2-0, next to Sauda
+  - {do: upgrade, id: w1, to: 0-1-0}
+  - {do: upgrade, id: w1, to: 0-2-0}
+  - {do: upgrade, id: w1, to: 0-3-0}   # R46
+  - {do: upgrade, id: v1, to: 2-0-2}   # R47
+  - {do: upgrade, id: sp1, to: 1-1-0}   # R48 spike1 1-2-0
+  - {do: upgrade, id: sp1, to: 1-2-0}
+  - {do: upgrade, id: sp1, to: 2-2-0}   # R49 spike1 3-2-0
+  - {do: upgrade, id: sp1, to: 3-2-0}
+  - {do: place, id: a2, kind: alchemist, role: support, near: [sp1], at: [0.259, 0.402]}   # R50 alchemist2 3-0-0, for spike1 (the description reads 'alch1'; alch1 is 3-0-0 since R40)
+  - {do: upgrade, id: a2, to: 1-0-0}
+  - {do: upgrade, id: a2, to: 2-0-0}
+  - {do: upgrade, id: a2, to: 3-0-0}
+  - {do: upgrade, id: sp2, to: 1-0-0}   # R50 spike2 3-0-0
+  - {do: upgrade, id: sp2, to: 2-0-0}
+  - {do: upgrade, id: sp2, to: 3-0-0}
+  - {do: upgrade, id: w1, to: 0-3-1}   # R51 wizard1 0-3-2
+  - {do: upgrade, id: w1, to: 0-3-2}
+  - {do: place, id: i1, kind: ice, role: dps, at: [0.248, 0.232]}   # R51 ice1 3-0-0 (left: glue2 stands next to it)
+  - {do: upgrade, id: i1, to: 1-0-0}
+  - {do: upgrade, id: i1, to: 2-0-0}
+  - {do: upgrade, id: i1, to: 3-0-0}
+  - {do: place, id: a3, kind: alchemist, role: support, near: [sp2], at: [0.761, 0.624]}   # R53 alchemist3 3-0-0, for spike2
+  - {do: upgrade, id: a3, to: 1-0-0}
+  - {do: upgrade, id: a3, to: 2-0-0}
+  - {do: upgrade, id: a3, to: 3-0-0}
+  - {do: upgrade, id: sp2, to: 3-1-0}   # R55 spike2 3-2-0
+  - {do: upgrade, id: sp2, to: 3-2-0}
+  - {do: upgrade, id: i1, to: 4-0-0}   # R56 ice1 4-1-0
+  - {do: upgrade, id: i1, to: 4-1-0}
+  - {do: upgrade, id: v2, to: 2-0-2}   # R56
+  - {do: upgrade, id: a1, to: 4-0-0}   # R58
+  - {do: upgrade, id: a1, to: 4-1-0}   # R59 alchemist1 4-2-0
+  - {do: upgrade, id: a1, to: 4-2-0}
+  - {do: upgrade, id: v1, to: 3-0-2}   # R60
+  - {do: place, id: i2, kind: ice, role: dps, at: [0.644, 0.24]}   # R62 ice2 4-1-0, right
+  - {do: upgrade, id: i2, to: 1-0-0}
+  - {do: upgrade, id: i2, to: 2-0-0}
+  - {do: upgrade, id: i2, to: 3-0-0}
+  - {do: upgrade, id: i2, to: 4-0-0}
+  - {do: upgrade, id: i2, to: 4-1-0}
+  - {do: place, id: g1, kind: glue, role: dps, target: strong, near: [i2], at: [0.59, 0.419]}   # R64 glue1 0-0-3 on Strong, right, above the ice
+  - {do: upgrade, id: g1, to: 0-0-1}
+  - {do: upgrade, id: g1, to: 0-0-2}
+  - {do: upgrade, id: g1, to: 0-0-3}
+  - {do: upgrade, id: v2, to: 3-0-2}   # R65
+  - {do: place, id: g2, kind: glue, role: dps, target: strong, near: [i1], at: [0.238, 0.164]}   # R67 glue2 0-0-3 on Strong, left, next to the ice
+  - {do: upgrade, id: g2, to: 0-0-1}
+  - {do: upgrade, id: g2, to: 0-0-2}
+  - {do: upgrade, id: g2, to: 0-0-3}
+  - {do: upgrade, id: sp2, to: 4-2-0}   # R74
+  - {do: upgrade, id: t1, to: 2-0-5}   # R80 Tack Zone
+  - {do: upgrade, id: sp1, to: 4-2-0}   # R83
+  - {do: upgrade, id: g1, to: 0-1-3}   # R84 glue1 0-2-4
+  - {do: upgrade, id: g1, to: 0-2-3}
+  - {do: upgrade, id: g1, to: 0-2-4}
+  - {do: upgrade, id: g2, to: 0-1-3}   # R85 glue2 0-2-4
+  - {do: upgrade, id: g2, to: 0-2-3}
+  - {do: upgrade, id: g2, to: 0-2-4}
+  - {do: place, id: b1, kind: boomerang, role: dps, target: strong, at: [0.612, 0.845]}   # R86 boomerang1 0-2-4 on Strong, right
+  - {do: upgrade, id: b1, to: 0-1-0}
+  - {do: upgrade, id: b1, to: 0-2-0}
+  - {do: upgrade, id: b1, to: 0-2-1}
+  - {do: upgrade, id: b1, to: 0-2-2}
+  - {do: upgrade, id: b1, to: 0-2-3}
+  - {do: upgrade, id: b1, to: 0-2-4}
+  - {do: place, id: b2, kind: boomerang, role: dps, target: strong, at: [0.612, 0.146]}   # R89 boomerang2 0-2-4 on Strong, right
+  - {do: upgrade, id: b2, to: 0-1-0}
+  - {do: upgrade, id: b2, to: 0-2-0}
+  - {do: upgrade, id: b2, to: 0-2-1}
+  - {do: upgrade, id: b2, to: 0-2-2}
+  - {do: upgrade, id: b2, to: 0-2-3}
+  - {do: upgrade, id: b2, to: 0-2-4}
+  - {do: place, id: e1, kind: engineer, role: dps, at: [0.248, 0.845]}   # R90 engineer1 0-3-1, left
+  - {do: upgrade, id: e1, to: 0-1-0}
+  - {do: upgrade, id: e1, to: 0-2-0}
+  - {do: upgrade, id: e1, to: 0-3-0}
+  - {do: upgrade, id: e1, to: 0-3-1}
+  - {do: place, id: b3, kind: boomerang, role: dps, target: strong, at: [0.195, 0.828]}   # R93 boomerang3 0-2-4 on Strong, left
+  - {do: upgrade, id: b3, to: 0-1-0}
+  - {do: upgrade, id: b3, to: 0-2-0}
+  - {do: upgrade, id: b3, to: 0-2-1}
+  - {do: upgrade, id: b3, to: 0-2-2}
+  - {do: upgrade, id: b3, to: 0-2-3}
+  - {do: upgrade, id: b3, to: 0-2-4}
+  - {do: place, id: b4, kind: boomerang, role: dps, target: strong, at: [0.099, 0.555]}   # R94 boomerang4 0-2-4 on Strong, left
+  - {do: upgrade, id: b4, to: 0-1-0}
+  - {do: upgrade, id: b4, to: 0-2-0}
+  - {do: upgrade, id: b4, to: 0-2-1}
+  - {do: upgrade, id: b4, to: 0-2-2}
+  - {do: upgrade, id: b4, to: 0-2-3}
+  - {do: upgrade, id: b4, to: 0-2-4}
+  - {do: place, id: g3, kind: glue, role: dps, target: strong, at: [0.665, 0.164]}   # R95 glue3 2-3-0, right
+  - {do: upgrade, id: g3, to: 1-0-0}
+  - {do: upgrade, id: g3, to: 2-0-0}
+  - {do: upgrade, id: g3, to: 2-1-0}
+  - {do: upgrade, id: g3, to: 2-2-0}
+  - {do: upgrade, id: g3, to: 2-3-0}
+  - {do: place, id: sp3, kind: spike, role: dps, at: [0.099, 0.487]}   # R96 spike3 2-3-0, left
+  - {do: upgrade, id: sp3, to: 1-0-0}
+  - {do: upgrade, id: sp3, to: 2-0-0}
+  - {do: upgrade, id: sp3, to: 2-1-0}
+  - {do: upgrade, id: sp3, to: 2-2-0}
+  - {do: upgrade, id: sp3, to: 2-3-0}
+  - {do: place, id: b5, kind: boomerang, role: dps, target: strong, at: [0.655, 0.845]}   # R97 boomerang5 0-2-4 on Strong, right
+  - {do: upgrade, id: b5, to: 0-1-0}
+  - {do: upgrade, id: b5, to: 0-2-0}
+  - {do: upgrade, id: b5, to: 0-2-1}
+  - {do: upgrade, id: b5, to: 0-2-2}
+  - {do: upgrade, id: b5, to: 0-2-3}
+  - {do: upgrade, id: b5, to: 0-2-4}
+  - {do: place, id: b6, kind: boomerang, role: dps, target: strong, at: [0.761, 0.692]}   # R97 boomerang6 0-2-4 on Strong, right
+  - {do: upgrade, id: b6, to: 0-1-0}
+  - {do: upgrade, id: b6, to: 0-2-0}
+  - {do: upgrade, id: b6, to: 0-2-1}
+  - {do: upgrade, id: b6, to: 0-2-2}
+  - {do: upgrade, id: b6, to: 0-2-3}
+  - {do: upgrade, id: b6, to: 0-2-4}
+  - {do: upgrade, id: sp3, to: 2-4-0}   # R99 Spike Storm (the R100 ability press is left to the bot's ability planner)
+answers:
+  camo: [{do: upgrade, id: s1, to: 1-1-0}]
+  lead: [{do: upgrade, id: s1, to: 1-0-0}]
+  ceramic: [{do: upgrade, id: t1, to: 2-0-3}]
+  moab: [{do: upgrade, id: g1, to: 0-2-4}]
+  rush: [{do: upgrade, id: t1, to: 2-0-4}]
+  bfb: [{do: upgrade, id: b1, to: 0-2-4}]
+  zomg: [{do: upgrade, id: b2, to: 0-2-4}]
+  ddt: [{do: upgrade, id: sp1, to: 4-2-0}]
+  bad: [{do: upgrade, id: sp3, to: 2-4-0}]
+
+guide:
+  tier: advanced
+  patch: "v53.0 (2026-02-14)"
+  sources:
+    - {url: "https://www.youtube.com/watch?v=FgmIs2s7cL0", author: OneEyedDeacon, date: "2026-02-14", patch: "v53.0", confidence: verified-written-steps}
+  changes_since:
+    - "54.0 Icicles, Glue Strike 1-4-0/2-4-0, Glaive Ricochet and Desperado Bounty Hunter changes (none bought); village Primary Mentoring/Expertise bug fixed"
+    - "56.0 More Tacks/Even More Tacks $110 -> $150, Even Faster Shooting $300 -> $220 (tack 2-0-5 net +$80); Snowstorm price (not bought)"
+    - "57.0 Mini Spike MOAB damage +100 -> +200 (buff for spikes); Stickier Glue 24 -> 18 s (not bought)"
+    - "58.0 glue effects 11 -> 9 s (nerf: glue 0-2-4), Spike Storm $7,000 -> $8,000 (last step), Glue Strike $4,500 -> $6,000 (dropped)"
+  opening: guide
+  weak_rounds: 79
+  needs_live_check:
+    - "des2, hero: the right lane beside the hedge wall (the cells the pinner found, not the guide's)"
+    - "t1: the tack on the left; Tack Zone reach over both halves of the left lane"
+    - "v1, v2, a1, a2, a3: the villages and alchemists, placed by range to the towers they serve"
+    - "i2: the second ice on the right, top of the lane beside dart and sniper"

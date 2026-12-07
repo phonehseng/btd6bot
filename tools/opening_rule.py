@@ -255,6 +255,10 @@ GUIDE = {
     # R7 a dart, R9 the sub's 0-0-1, R11 its 1-0-1; Brickell comes mid-round 14
     # (docs/guide_transcription.md)
     "Peninsula": ("sub", "dart", "sub 0-0-1", "sub 1-0-1"),
+    # retrogaming fun's Pat's Pond guide (v50, 2025-09-14, CPBKQYUTSsU, no abilities): R6 two
+    # desperados, R9 a sub (0-0-1 on R11), R12 a sniper, R14 the second sub
+    # (docs/guide_transcription.md)
+    "Pat's Pond": ("desperado", "desperado", "sub", "sub 0-0-1", "sniper", "sub"),
     # OneEyedDeacon's Mesa guide (v54.1, CVxEdZq3I2c): R6 three darts, R8 the first
     # sniper, R10 the second, R14 Etienne (docs/guide_transcription.md)
     "Mesa": ("dart", "dart", "dart", "sniper", "sniper"),
