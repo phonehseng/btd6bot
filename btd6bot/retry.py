@@ -49,8 +49,10 @@ play code modules and of the build's own files (version_birth). That is
 conservative: an edit only ever makes a build fresh sooner.
 
 The owner's NEXT file is never blocked (an owner's pick is a decision, not
-a retry); a CHIMPS_WATCH line is played once per version as before, now
-including the code version (runner.Bot.watched_chimps_pick).
+a retry); a CHIMPS_WATCH line is played once per version of its line and
+build, never again for a play code edit (runner.Bot.watched_chimps_pick).
+A one-life retry is also checked against the round it died on (see
+DeathRoundCheck at the end).
 """
 from __future__ import annotations
 
@@ -339,3 +341,128 @@ class StaleCheck:
         fresh = [c for c in cands if (c.map, c.mode, c.s.id) not in streaks]
         stale = [c for c in cands if (c.map, c.mode, c.s.id) in streaks]
         return fresh, stale, streaks
+
+
+# ---------------------------------------------------------------------------
+# One-life retries: the round that killed the last game, rated first
+# ---------------------------------------------------------------------------
+#
+# Most early CHIMPS losses are the same opening played again, and the damage
+# model already rated each as lost on the round it died (model-calibration
+# review, 2026-12-06): Bazaar round 9 (rated 0.22) and 14 (0.84), three or
+# four games each; Rake round 15 (0.65-0.77), four games; Moon Landing round
+# 8 (0.69), two. A one-life game (CHIMPS, Impoppable) whose build lost round R
+# is played again only when the build's own plan board, replayed with the
+# current model (optimize_builds.replay_plan, live sight; status effects on
+# in CHIMPS), rates round R at DEATH_ROUND_BAR or more. A build that cannot be
+# rated that way (a general build without `at` spots: replay_plan leaves its
+# towers off the board) is left to the stale rule above.
+
+DEATH_ROUND_BAR = 1.0
+DEATH_RATINGS_FILE = ROOT_DIR / "logs" / "death_round_ratings.json"
+
+
+def death_round(rows: Iterable[Mapping], key: tuple[str, str, str]) -> int | None:
+    """The round the last counted game (counts) of (map, mode, strategy)
+    `key` was lost on, or None when that game was won, gave no round, or
+    there is none."""
+    last = None
+    for r in rows:
+        if (r.get("map"), r.get("mode"), r.get("strategy")) == key and counts(r):
+            last = r
+    if last is None or last.get("outcome") not in LOSS_OUTCOMES:
+        return None
+    try:
+        return int(last.get("round") or 0) or None
+    except (TypeError, ValueError):
+        return None
+
+
+def rate_round(strat: Mapping, map_name: str, mode: str, rnd: int, account=None) -> float | None:
+    """The margin the build's own plan board has at round `rnd` with the
+    current model: optimize_builds.replay_plan on the account's economy
+    (Double Cash and Fast Track where they apply), live sight, status
+    effects on in CHIMPS (the live forecast's way there). None when the
+    build places nothing at an exact spot or cannot be replayed."""
+    import sys
+    steps = [st for st in (strat or {}).get("plan") or [] if isinstance(st, Mapping)]
+    if not any(st.get("do") == "place" and st.get("at") and st.get("kind") != "hero" for st in steps):
+        return None
+    tools = str(ROOT_DIR / "tools")
+    if tools not in sys.path:
+        sys.path.insert(0, tools)
+    import optimize_builds as OB
+    from . import dps_model as D
+    boosts = dict(getattr(account, "boosts", None) or {}) if account is not None else {}
+    econ = OB.economy(mode, boosts)
+    plan = dict(strat)
+    plan["map"], plan["modes"] = map_name, [mode]
+    plan["optimizer"] = {"scenario": {"start_round": econ.start_round, "start_cash": econ.start_cash,
+                                      "income_multiplier": econ.cash_mult}}
+    if not econ.start_round <= rnd <= econ.end_round:
+        return None
+    saved = D.STATUS_RATING
+    try:
+        if mode == "chimps":
+            D.STATUS_RATING = True
+        return OB.replay_plan(plan, rounds={rnd}, account=account, live_sight=True).get(rnd)
+    except Exception:          # a build the replay cannot read must not stop the pick
+        log.exception("death-round rating of %s on %s %s failed", strat.get("id"), map_name, mode)
+        return None
+    finally:
+        D.STATUS_RATING = saved
+
+
+class DeathRoundCheck:
+    """The death-round rule for the live runner (see the section comment).
+    Ratings are kept in logs/death_round_ratings.json by (map, mode,
+    strategy, version, round), so a build is replayed offline once per
+    version, not once per pick.
+
+    version_of: sid -> play_version (StaleCheck.version)."""
+
+    def __init__(self, strats: Mapping[str, Mapping], version_of: Callable[[str], str], account=None,
+                 rows: Iterable[Mapping] | None = None, path: Path | str | None = None,
+                 rate: Callable | None = None):
+        self.strats = strats
+        self.version_of = version_of
+        self.account = account
+        self.rows = list(rows) if rows is not None else read_results()
+        self.path = Path(path) if path else DEATH_RATINGS_FILE
+        self.rate = rate or (lambda *a: rate_round(*a))   # looked up when used (tests patch it)
+        try:
+            self.cache = json.loads(self.path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            self.cache = {}
+
+    def rating(self, map_name: str, mode: str, sid: str) -> tuple[int, float] | None:
+        """(death round, its margin now) for a one-life build whose last game
+        was lost; None when it was not, or the build cannot be rated."""
+        rnd = death_round(self.rows, (map_name, mode, sid))
+        if rnd is None:
+            return None
+        key = f"{map_name}|{mode}|{sid}|{self.version_of(sid)}|{rnd}"
+        if key not in self.cache:
+            try:      # the supervisor's watchdog wants a fresh status during long work
+                from .status import set_state
+                set_state(f"rating {map_name} {mode} round {rnd} for {sid} before a one-life retry")
+            except Exception:
+                pass
+            margin = self.rate(self.strats.get(sid) or {}, map_name, mode, rnd, self.account)
+            self.cache[key] = None if margin is None else round(float(margin), 3)
+            try:
+                self.path.parent.mkdir(parents=True, exist_ok=True)
+                self.path.write_text(json.dumps(self.cache, indent=1), encoding="utf-8")
+            except OSError:
+                pass
+        margin = self.cache[key]
+        return None if margin is None else (rnd, margin)
+
+    def blocks(self, map_name: str, mode: str, sid: str) -> bool:
+        """Is this one-life retry still expected to die where it died?"""
+        got = self.rating(map_name, mode, sid)
+        if got is None or got[1] >= DEATH_ROUND_BAR:
+            return False
+        log.info("one-life retry skipped: %s %s with %s lost round %d and the model still rates "
+                 "that round %.2f (under %.1f)", map_name, mode, sid, got[0], got[1], DEATH_ROUND_BAR)
+        return True
