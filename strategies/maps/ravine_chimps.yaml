@@ -1,0 +1,128 @@
+# Ravine, CHIMPS: OED's dart opening + druid / spike / wizard guide, step by
+# step with plan_first.
+#
+# Why: the owner's goal is CHIMPS black borders in tier order; Ravine
+# (Expert) has its Impoppable medal and no CHIMPS medal, so CHIMPS is open and
+# no Impoppable copy is needed. No other session's Ravine build was found.
+#
+# Guide: OED, Ravine CHIMPS (https://www.youtube.com/watch?v=JtP8VQc5Leo;
+# confidence: verified-video). Hero: Ezili (R19, bottom left).
+# Core towers: six darts (0-2-0 and 0-3-0 early), Druid x2, Spike Factory
+# 4-0-2 x2, Bomb 4-2-0 x2, Wizard 2-0-5, Boomerang 0-2-5, Village x2, Alchemist
+# x2, Ninja 0-4-0.
+# Placements: the opening darts stand where the guide says in pixel-tight
+# words (x5 is not "bottom right" but the nearest legal cell, (0.815, 0.521)).
+#
+# Adapted, and why:
+#   * the guide's abilities are pressed by AbilityPlanner, not plan steps;
+#   * the spots are the bot's (legal in plan order, never refused);
+#   * the ninja stands at (0.206, 0.751), the nearest legal cell
+#     because the planned cell was illegal in plan order.
+#
+# Patch drift: v58.0 (2026-12-04) / v58.1 are newer than the guide; not
+# rechecked live.
+#
+# Ratings (2026-12-07): the damage model (optimize_builds.replay_plan, live sight, status effects
+# on) puts 91 rounds of 6-100 under 1.0; worst 0.06 on rounds 24, 28, 30,
+# 34, 36, 40; rounds 6-10: 0.63 / 0.81 / 0.30 / 0.39 / 0.15. The lane notion
+# mis-reports Ravine's lanes (known model gap), so the rate is a floor. No
+# existing Ravine build was rated for comparison.
+# The opening meets tools/opening_rule as the guide's own
+# (GUIDE["Ravine"]: dart x4, dart 0-1-0, dart x2, dart 0-2-0).
+# The model reports "reaches no spot on lane(s) ..." for Ravine; that is the
+# known lane-model gap, not a build fault.
+#
+# Risk: medium-high; the opening pins are approximate.
+# needs-live-check: x1, x2, x3, x4, x5, x6 because the guide's words are
+# pixel-tight and the legal cells are only the nearest ones.
+#
+# Status: UNTESTED, never played. base_success 0.5 (under the 0.80 CHIMPS
+# bar: it plays when the NEXT file or CHIMPS_WATCH names it).
+id: ravine_chimps
+map: Ravine
+hero: ezili
+starter: none         # the guide's own first towers open: no extra dart (Executor._lone_opener)
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
+modes: [chimps]
+planner:
+  towers: {dart: [0, 3, 0], druid: [3, 3, 0], spike: [4, 0, 2], bomb: [4, 2, 0], village: [3, 2, 0], wizard: [2, 0, 5], alchemist: [3, 2, 0], boomerang: [0, 2, 5], ninja: [0, 4, 0]}
+  revised: "2026-12-07T12:00"
+  maps: [Ravine]
+  base_success: {chimps: 0.5}
+plan:
+  - {do: place, id: x1, kind: dart, role: dps, target: strong, at: [0.077, 0.436]}
+  - {do: place, id: x2, kind: dart, role: dps, target: last, at: [0.441, 0.232]}
+  - {do: place, id: x3, kind: dart, role: dps, at: [0.302, 0.777]}
+  - {do: upgrade, id: x3, to: 0-1-0}
+  - {do: place, id: x4, kind: dart, role: dps, target: strong, at: [0.772, 0.913]}
+  - {do: place, id: x5, kind: dart, role: dps, target: strong, at: [0.815, 0.521]}
+  - {do: upgrade, id: x1, to: 0-2-0}
+  - {do: target, id: x1, mode: first}
+  - {do: upgrade, id: x1, to: 0-3-0}
+  - {do: place, id: x6, kind: dart, role: dps, near: [x3], at: [0.27, 0.76]}
+  - {do: upgrade, id: x3, to: 0-2-0}
+  - {do: upgrade, id: x3, to: 0-3-0}
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.238, 0.777]}
+  - {do: place, id: x8, kind: dart, role: dps, near: [x6], at: [0.227, 0.709]}
+  - {do: upgrade, id: x8, to: 0-1-0}
+  - {do: place, id: dr1, kind: druid, role: dps, target: strong, at: [0.687, 0.283]}
+  - {do: place, id: p1, kind: spike, role: dps, segment: [0.85, 1.0], at: [0.056, 0.368]}
+  - {do: place, id: dr2, kind: druid, role: dps, target: strong, at: [0.59, 0.368]}
+  - {do: place, id: bo1, kind: bomb, role: dps, near: [x6, x8], at: [0.206, 0.862]}
+  - {do: upgrade, id: dr2, to: 1-0-0}
+  - {do: upgrade, id: dr2, to: 2-0-0}
+  - {do: upgrade, id: p1, to: 0-0-2}
+  - {do: upgrade, id: dr1, to: 1-1-0}
+  - {do: upgrade, id: dr1, to: 1-3-0}
+  - {do: place, id: v1, kind: village, role: support, at: [0.633, 0.112]}
+  - {do: upgrade, id: dr2, to: 3-0-0}
+  - {do: upgrade, id: v1, to: 0-0-2}
+  - {do: place, id: p2, kind: spike, role: dps, near: [dr2], at: [0.623, 0.3]}
+  - {do: upgrade, id: p2, to: 0-0-2}
+  - {do: upgrade, id: p1, to: 1-0-2}
+  - {do: place, id: w1, kind: wizard, role: dps, at: [0.398, 0.164]}
+  - {do: upgrade, id: w1, to: 1-0-3}
+  - {do: upgrade, id: w1, to: 2-0-3}
+  - {do: upgrade, id: p1, to: 3-0-2}
+  - {do: upgrade, id: w1, to: 2-0-4}
+  - {do: upgrade, id: v1, to: 2-0-2}
+  - {do: upgrade, id: p2, to: 3-0-2}
+  - {do: place, id: a1, kind: alchemist, role: support, near: [w1], at: [0.366, 0.112]}
+  - {do: upgrade, id: a1, to: 3-2-0}
+  - {do: place, id: a2, kind: alchemist, role: support, near: [p1], at: [0.024, 0.317]}
+  - {do: upgrade, id: a2, to: 3-0-0}
+  - {do: upgrade, id: bo1, to: 3-2-0}
+  - {do: place, id: bo2, kind: bomb, role: dps, at: [0.708, 0.436]}
+  - {do: upgrade, id: bo2, to: 3-2-0}
+  - {do: upgrade, id: bo2, to: 4-2-0}
+  - {do: upgrade, id: w1, to: 2-0-5}
+  - {do: place, id: r1, kind: boomerang, role: dps, target: strong, at: [0.794, 0.47]}
+  - {do: upgrade, id: r1, to: 0-1-4}
+  - {do: upgrade, id: r1, to: 0-2-4}
+  - {do: upgrade, id: r1, to: 0-2-5}
+  - {do: place, id: v2, kind: village, role: support, at: [0.12, 0.811]}
+  - {do: upgrade, id: v2, to: 2-0-0}
+  - {do: upgrade, id: v1, to: 3-2-0}
+  - {do: place, id: n1, kind: ninja, role: dps, at: [0.206, 0.751]}
+  - {do: upgrade, id: n1, to: 0-4-0}
+  - {do: upgrade, id: bo1, to: 4-2-0}
+  - {do: upgrade, id: p1, to: 4-0-2}
+answers:
+  camo:
+    - {do: upgrade, id: v1, to: 0-0-2}
+  lead:
+    - {do: upgrade, id: bo1, to: 3-2-0}
+  ceramic:
+    - {do: upgrade, id: bo1, to: 3-2-0}
+  moab:
+    - {do: upgrade, id: bo2, to: 4-2-0}
+  bfb:
+    - {do: upgrade, id: w1, to: 2-0-5}
+  zomg:
+    - {do: upgrade, id: w1, to: 2-0-5}
+  ddt:
+    - {do: upgrade, id: p1, to: 4-0-2}
+  bad:
+    - {do: upgrade, id: p1, to: 4-0-2}
+  rush:
+    - {do: upgrade, id: r1, to: 0-2-4}
