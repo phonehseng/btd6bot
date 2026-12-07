@@ -409,6 +409,21 @@ def _recording_game(SIM):
     return RecordingGame
 
 
+class _FakeClock:
+    """A clock that moves a millisecond per reading. The executor reads the
+    wall clock for pauses, holds that last a number of seconds and look-ahead
+    budgets; on a busy machine those ran out at different moments in two
+    captures of the same code (chimps_ninja_sun Impoppable, 2026-12-07), so
+    the lock plays on this clock: same code, same readings, same answer."""
+
+    def __init__(self):
+        self.now = 1_000_000.0
+
+    def __call__(self):
+        self.now += 0.001
+        return self.now
+
+
 def _sim_one(args):
     kind, sid, mode = args
     import logging
@@ -441,6 +456,10 @@ def _sim_one(args):
                       round(float(getattr(self, "held_cash", 0) or 0), 2),
                       bool(getattr(self, "firm_hold", False)), getattr(self, "idx", None)])
         return result
+    import time
+    real_clocks = (time.time, time.monotonic, time.perf_counter)
+    clock = _FakeClock()
+    time.time = time.monotonic = time.perf_counter = clock
     own_tick = "tick" in vars(S.Executor)
     SIM.CashGame, S.Executor.tick = made, tick
     try:
@@ -453,6 +472,7 @@ def _sim_one(args):
     except Exception as e:  # noqa: BLE001
         return f"{kind}|{sid}|{mode}", {"error": repr(e)[:300]}
     finally:
+        time.time, time.monotonic, time.perf_counter = real_clocks
         SIM.CashGame = original_game
         if own_tick:
             S.Executor.tick = original_tick
