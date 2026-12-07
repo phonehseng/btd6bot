@@ -29,7 +29,18 @@
 # Prices: uses none of the upgrades whose price the 2026-12-04 update changed
 # (Double Shot, Destroyer, Glue Strike, M.A.D, Shimmer, Unpopped Army, Spike Storm,
 # Carpet of Spikes); branch data/game-model-1204 had not landed when this was rated.
-# UNTESTED in a live game; base_success is the map builds' lowest (0.5).
+# UNTESTED in a live game; base_success is the map builds' lowest (0.5).#
+# 2026-12-06 (late rounds still weak; replay on the 2026-12-04 game model): the plan
+# was done by round 93 and $86k sat unspent to round 100. Rated per dollar on the
+# round-88 and round-95 boards: dart2 to Sharp Shooter (0-0-4, $3,495) after the
+# Sharp Shooters, a Primary Expertise village (pe1, 5-2-0, $40,380, the cell
+# by s1's group the screen found free and never refused) before the Cripple MOAB
+# sniper, and after the last Sticky ninja a bomb (bb1 4-0-2) and the blimp-check
+# boomerang to Glaive Lord (5-0-0). Replayed (status on), before -> after:
+# r78 0.72 -> 0.85, r93 0.73 -> 1.45, r95 0.48 -> 0.73, r98 0.71 -> 0.99,
+# r99 0.44 -> 0.89, r100 0.24 -> 0.66; no round 76-100 lower. Round 99's camo
+# fortified DDTs: nothing under $277k (Anti-Bloon) lifts it past 0.9.
+# The late margins are relative evidence only (AUC ~0.64 on 85 Impoppable journals).
 id: partyparade_impoppable
 map: Party Parade
 hero: obyn
@@ -177,6 +188,7 @@ plan:
   - {do: upgrade, id: shp2, to: 2-0-2}
   - {do: upgrade, id: shp2, to: 2-0-3}
   - {do: upgrade, id: shp2, to: 2-0-4}
+  - {do: upgrade, id: dart2, to: 0-0-4}
   - {do: upgrade, id: wiz1, to: 0-5-2}
   - {do: place, id: stk2, kind: ninja, role: dps, at: [0.248, 0.487]}
   - {do: upgrade, id: stk2, to: 0-0-1}
@@ -185,6 +197,8 @@ plan:
   - {do: upgrade, id: stk2, to: 2-0-2}
   - {do: upgrade, id: stk2, to: 2-0-3}
   - {do: upgrade, id: stk2, to: 2-0-4}
+  - {do: place, id: pe1, kind: village, role: support, at: [0.088, 0.436]}
+  - {do: upgrade, id: pe1, to: 5-2-0}
   - {do: place, id: snpc, kind: sniper, role: dps, at: [0.537, 0.402]}
   - {do: upgrade, id: snpc, to: 1-0-0}
   - {do: upgrade, id: snpc, to: 2-0-0}
@@ -200,6 +214,9 @@ plan:
   - {do: upgrade, id: stk3, to: 2-0-2}
   - {do: upgrade, id: stk3, to: 2-0-3}
   - {do: upgrade, id: stk3, to: 2-0-4}
+  - {do: place, id: bb1, kind: bomb, role: dps, at: [0.099, 0.555]}
+  - {do: upgrade, id: bb1, to: 4-0-2}
+  - {do: upgrade, id: bl_blimps_boomerang, to: 5-0-0}
 fill: []
 panic:
   - {do: place, kind: ninja, role: exit}

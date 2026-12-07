@@ -1859,3 +1859,15 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Bot running (BTD6Bot Running, game open, Lost Crevasse CHIMPS r97 with 1 life, state.txt fresh); safe mode on (4 trips), no STOP/PAUSE; dev_active.txt absent.
 - Since 17:18: Haunted CHIMPS lost r94 (1 life), Bazaar CHIMPS lost r14. No wins.
 - Live game is banking again: 'idle with $21788: plan step 34 upgrade x1 to 2-0-5 -> wait', blimp check 0.1x of the 2.5x wanted - the same stalled-step/bank-for-expensive-answer cause as Haunted/Lost Crevasse earlier. No code edit: check.py needs ~12 min, over this run's foreground limit. Loss folders left status new for a developer session. Open: pay a stalled upgrade step when idle cash is large (steps wait on None), opening placement stalls (Bazaar r14), round-jump guard.
+
+## 2026-12-06 19:20 (unattended caretaker)
+- Bot running (BTD6Bot Running, game open, Sunken Columns impoppable r38 with 1 life, state.txt fresh); safe mode on (4 trips), no STOP/PAUSE; dev_active.txt absent.
+- Since 18:20: only CHIMPS defeats - Quiet Street r40, Off The Coast r54, and r6-r14 opening losses on Water Park, Encrypted, Underground, Another Brick, X Factor, Ascent. No wins.
+- Opening losses: CHIMPS starts at r6 with 1 life; X Factor placed two darts (no hero) and leaked r6 (idle_cash  vs  dart); Another Brick placed 2 skywardens, the third spot was refused and the HUD vanished at r6; Ascent reached r? with weak early defence. Same opening-stall/placement family as the Bazaar/Rake cases.
+- No code edit: check.py needs ~12 min, over this run's foreground limit. Loss folders left status new for a developer session. Open: opening-round defence for CHIMPS (hero + enough towers before the first r6 leak), bank-for-expensive-step rule, Impoppable late idle cash.
+
+## 2026-12-06 20:20 (unattended caretaker)
+- Bot running (BTD6Bot Running, game open, Dark Dungeons/ninja Impoppable r31 with 1 life, state.txt fresh); safe mode on (4 trips), no STOP/PAUSE; dev_active.txt absent. Auto Start not flagged.
+- Since 19:20: Sunken Columns impoppable lost r98 (1 life; commit b9510f1 already moved its sniper cell), Glacial Trail impoppable lost r26, Dark Dungeons impoppable lost r30. No wins.
+- Glacial Trail: plan banked -3378 for a $2700 n2 2-0-3 step and a round-33 heli whose spot stayed unplaced ('idle with ... -> wait (None)'), a druid spot was refused and given up; Dark Dungeons: hero spot invalid, ninja spots refused, 'idle with ' on an unplaced ninja at r24. Same family as the earlier banking and placement-stall cases.
+- No code edit: check.py needs ~12 min, over this run's foreground limit; all loss folders left status new. Open for a developer session: bank only when the step is payable soon, a placement step that cannot find a spot must fall through to a nearby spot instead of waiting, and a cheaper opening before the first r6 leak on CHIMPS.
