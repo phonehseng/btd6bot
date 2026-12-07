@@ -16,17 +16,27 @@ the towers); the boards simply left a route's exit bare:
   * Another Brick: skywardens / a druid and a dart in the first third of a
     single route, nothing in reach of the rest.
 
-The model's average over a round cannot see that: it hands a bloon on to the
-next tower and calls the round held while the bloons that no tower reaches
-leave (and with one life one leaked bloon ends the game). So the test does
+The model's average over a round does not see that: it hands a bloon on to
+the next tower and calls the round held while the bloons that no tower reaches
+leave (and with one life one leaked bloon ends the game). So this test does
 not use the model's margin at all: it asks the model's own zones
 (dps_model.Track.zones, line of sight included) how much of each route's last
 EXIT_SHARE the opening towers reach.
 
+Limits, measured 2026-12-07 over 151 CHIMPS journals (logs/journal and the loss
+cases, the boards bought by round 7): a used route with under MIN_REACH of its
+exit stretch in reach is as common among the games that held to round 12 or
+further (91 of 108, 84%) as among those lost by round 9 (36 of 43, 84%): most
+rounds are popped upstream of the exit. So the check does NOT predict a loss;
+it says where the three leaks happened (the bare stretch) and pins the
+design choice of the 2026-12-07 openings, which put a tower on the stretch
+the last game's bloon left through. It is a constraint on those builds, not a
+rating.
+
 What is tested
 --------------
   * the boards that lost leave at least one route a round used with less than
-    MIN_REACH of its exit stretch in reach (the check would have caught them);
+    MIN_REACH of its exit stretch in reach (where the leak happened);
   * the builds' openings (the towers bought up to OPENING_ROUND) reach at
     least MIN_REACH of the exit stretch of every route that round 6 and 7 use
     (Water Park: both lanes' routes, Encrypted: both exits);
@@ -150,7 +160,7 @@ def opening_board(build_id):
 
 
 def test_the_lost_boards_left_an_exit_bare():
-    """The check would have caught each of the four boards that lost."""
+    """Each of the four boards that lost left a used route's exit stretch bare."""
     for case, (map_name, board) in LOST.items():
         reach = exit_reach(map_name, board)
         worst = min(reach[i] for i in used_routes(map_name))

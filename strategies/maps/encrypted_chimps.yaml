@@ -84,7 +84,8 @@
 # credits fitted on 463 games (branch fix/early-round-model: round 6-9
 # x0.30/0.29/0.36/0.39, skywarden x0.6) it rates 0.61 0.55 0.47 on rounds
 # 6-8. The board that rates best under those credits on $650 with both exits
-# covered is the druid at the left exit and a dart at the right (0.729,
+# covered (a bare exit is where the leak happened, not a predictor: 84% of held
+# and of early-lost CHIMPS games had one, tests/test_early_exits_offline.py) is the druid at the left exit and a dart at the right (0.729,
 # 0.709): 0.81 0.72 0.64 (raw 2.68 2.51 1.78), the last stretch of both
 # routes reached (0.49 / 0.36 of it, lost board 0.49 / 0.00). The centre
 # skywarden follows as the third purchase. Still UNPROVEN, still under 1.0
