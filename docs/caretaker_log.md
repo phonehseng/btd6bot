@@ -1951,3 +1951,8 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Bot Running (recorder and BTD6 up, no STOP/PAUSE, dev_active.txt absent); state.txt fresh (Bloody Puddles impoppable r45, 1 life). Safe mode on (4 trips, streak 0). Auto Start not flagged.
 - Since 10:40: defeats Pat's Pond impoppable r93 and Workshop impoppable r63 (1 life each, case folders status new); no wins. Late-round impoppable leak group keeps growing (Peninsula, Pat's Pond both r93 with chimps_sub_druid_water).
 - No code edit: check.py still cannot finish inside the 10 min foreground limit and background waiting is forbidden. Developer session needed: Ravine half_cash wM spot 0.270,0.777, Dark Dungeons heli-select fix in Executor._aim, impoppable late-round spending order.
+
+## 2026-12-07 12:20
+- Bot Running (pid 38276, recorder and BTD6 up, no STOP/PAUSE, dev_active.txt absent); state.txt fresh (Enchanted Glade impoppable r10, 1 life). Safe mode on (4 trips, streak 0). Auto Start not flagged.
+- Since 11:20: defeats Ravine half_cash x2 (r36, r26), Ouch half_cash x2 (r40, r40), Dark Dungeons apopalypse r56, Bloody Puddles impoppable r63 x2; no wins. Case folders for these stay status new (12 in total with older ones).
+- No code edit again: check.py (11-12 min) cannot finish inside the 10 min foreground limit and background waiting is forbidden. Still open for a developer session: Ravine half_cash wM spot 0.270,0.777, Dark Dungeons heli-select fix in Executor._aim, half_cash MOAB answer affordability, impoppable r63 single-life leaks.
