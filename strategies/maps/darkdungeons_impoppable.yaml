@@ -26,6 +26,15 @@
 # Impoppable journals the model separates held and lost late rounds poorly, AUC ~0.64;
 # the X Factor win rated 0.28-1.16 at r90-100). UNTESTED live; base_success 0.5.
 # Prices: no upgrade whose price the 2026-12-04 update changed.
+# 2026-12-06 (loss case 20261206_200946, round 30, the build's first game): nine
+# leads leaked (live rating 1.23; the stills, frames/end_024.jpg, show leads on the
+# top-left and centre lanes), with three bare $480 ninjas (n3-n5) bought at rounds
+# 26-27 and the centre's Flash Bomb ninja nm only at 0-0-1 when round 30 came. The
+# lead poppers the model counts (the tacks' Ring of Fire, the boomerangs' Red Hot
+# Rangs) stand at the bottom and on the right. Now nm goes to Flash Bomb (2-0-3)
+# right after the camo dart d2 (0-3-2), before the bare ninjas. Replay (status on):
+# r28 1.94, r30 1.98 (unchanged: the model already credited the tacks), r33 1.27
+# (was 2.11: the bare ninjas come later), r34 0.46 (0.52).
 id: darkdungeons_impoppable
 map: Dark Dungeons
 hero: sauda
@@ -68,14 +77,14 @@ plan:
   - {do: upgrade, id: t2, to: 3-0-2}
   - {do: upgrade, id: r2, to: 0-1-2}
   - {do: upgrade, id: r1, to: 0-1-2}
-  - {do: place, id: n3, kind: ninja, role: dps, at: [0.206, 0.743]}
   - {do: upgrade, id: d2, to: 0-0-2}
-  - {do: place, id: n4, kind: ninja, role: dps, at: [0.414, 0.615]}
-  - {do: place, id: n5, kind: ninja, role: dps, at: [0.393, 0.905]}
   - {do: upgrade, id: d2, to: 0-3-2}
   - {do: place, id: nm, kind: ninja, role: dps, at: [0.366, 0.3]}
   - {do: upgrade, id: nm, to: 2-0-1}
   - {do: upgrade, id: nm, to: 2-0-3}
+  - {do: place, id: n3, kind: ninja, role: dps, at: [0.206, 0.743]}
+  - {do: place, id: n4, kind: ninja, role: dps, at: [0.414, 0.615]}
+  - {do: place, id: n5, kind: ninja, role: dps, at: [0.393, 0.905]}
   - {do: upgrade, id: d4, to: 0-0-3}
   - {do: upgrade, id: n3, to: 0-0-1}
   - {do: place, id: dr2, kind: druid, role: dps, at: [0.163, 0.249]}

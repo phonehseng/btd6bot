@@ -35,9 +35,20 @@
 # MIB) at 0.3-0.5 on 83-100 - docs/chimps_map_guides.md notes it under-rates
 # map-wide aircraft here - so the late game is the guide's, not the model's.
 #
-# Status: UNTESTED, never played. Untested guide build: base_success 0.5,
+# Status: lost round 14 in its one game (2026-12-06), opening changed 2026-12-07. Untested guide build: base_success 0.5,
 # like the Beginner guide builds before their first games (under the 0.80
 # CHIMPS bar: it plays when the NEXT file or CHIMPS_WATCH names it).
+#
+# Opening again, 2026-12-07 (case 20261206_190920_Ascent_chimps, lost round
+# 14): every tower stood at its pin (druid, then three skywardens on rounds
+# 6-8, Obyn 11, the wizard 12); live the three skywardens popped 45 a
+# tower-round against the druid's 90 - the model credits them both weapons
+# (backlog 116). The opening is now a druid and a dart (0.174, 0.777) on
+# round 6, a ninja (0.27, 0.232) and a second druid (0.74, 0.521) after it:
+# corrected rounds 6-10 0.87 at worst (no skywarden-free board meets 1.0 here,
+# round 6 tops out near 1.2 raw). Rounds 6-14 raw 1.27-2.04. Rounds 6-100
+# under 1.0: 48 (44 before, on skywardens counted twice). A learning game;
+# tests/test_ascent_chimps_offline.py.
 id: ascent_chimps
 map: Ascent
 hero: obyn
@@ -51,9 +62,9 @@ planner:
   base_success: {chimps: 0.5}
 plan:
   - {do: place, id: d1, kind: druid, role: dps, at: [0.633, 0.181]}                   # R6 the searched opening (see header): druid on the top ground, both lanes
-  - {do: place, id: sk1, kind: skywarden, role: dps, at: [0.377, 0.47]}               # R6 skywarden, top left
-  - {do: place, id: sk2, kind: skywarden, role: dps, at: [0.697, 0.47]}               # R8
-  - {do: place, id: sk3, kind: skywarden, role: dps, at: [0.27, 0.232]}               # R9
+  - {do: place, id: x0, kind: dart, role: dps, at: [0.174, 0.777]}                   # R6 beside the druid: two towers on round 6, not a lone one (2026-12-07)
+  - {do: place, id: n0, kind: ninja, role: dps, at: [0.27, 0.232]}                    # R6-7 top left (2026-12-07, case 20261206_190920: no skywarden stack, see "Opening again")
+  - {do: place, id: d2, kind: druid, role: dps, at: [0.74, 0.521]}                    # R8 the right-hand ground
   - {do: place, id: hero, kind: hero, role: dps, at: [0.548, 0.658]}                  # Obyn on the central island (the guide's hero)
   - {do: place, id: w1, kind: wizard, role: dps, at: [0.537, 0.572]}                  # the guide's first wizard, central island
   - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.516, 0.521]}  # added: Night Vision for round 24's camo (0.06 without it)

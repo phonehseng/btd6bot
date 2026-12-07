@@ -33,6 +33,19 @@
 # The late margins are relative evidence only (on 85 Impoppable journals the model
 # separates held late rounds from lost ones poorly, AUC about 0.64).
 # Prices: the 2026-12-04 game model (main). UNTESTED live; base_success 0.5.
+# 2026-12-06 (loss case 20261206_200004, round 26, the build's first game): Floor4
+# holds one ninja, not two. n2's pin 0.729, 0.692 was refused (the game took it at
+# 0.729, 0.666), n3 (0.719, 0.641) was then refused beside it and given up, and no
+# legal ninja cell beside n2 reaches the track; dr1's druid cell was given up too
+# (no legal druid cell on this map reaches the track). The heli's `round: 33` gate
+# then held every later step from round 20 ($1.6k-3.7k idle), and round 26 (23
+# pinks, 4 zebras) came with n1 frozen (placed 6: 25-26) and n2 alone. Now: n2 on
+# the cell the game accepted, no n3 and no druid; n1 takes Flash Bomb (2-0-3, awake
+# at 28 for the leads; its Sticky Bomb stays the round-40 answer); the first heli
+# is bought next with no gate (it is not frozen in 25-26 and stands awake beside
+# n2 there). Replay (status on): r25 0.91, r26 0.93 (live board 0.75), r28 2.23,
+# r40 1.74; late r95 0.35, r98 0.78, r99 0.40, r100 0.68 (n3's Sticky Bomb is gone).
+# Rounds 6-16 rate as the live opening did (0.32 at 15 with n1 frozen; held live).
 id: glacialtrail_impoppable
 map: Glacial Trail
 hero: obyn
@@ -48,21 +61,17 @@ plan:
   - {do: place, id: n1, kind: ninja, role: dps, at: [0.142, 0.521]}
   - {do: upgrade, id: n1, to: 1-0-1}
   - {do: upgrade, id: n1, to: 2-0-1}
-  - {do: place, id: n2, kind: ninja, role: dps, at: [0.729, 0.692], round: 8}
+  - {do: place, id: n2, kind: ninja, role: dps, at: [0.729, 0.666], round: 8}
   - {do: upgrade, id: n2, to: 1-0-1}
-  - {do: place, id: n3, kind: ninja, role: dps, at: [0.719, 0.641], round: 11}
   - {do: upgrade, id: n2, to: 2-0-1}
-  - {do: place, id: hero, kind: hero, role: dps, at: [0.120, 0.828]}
-  - {do: upgrade, id: n3, to: 2-0-1}
-  - {do: upgrade, id: n2, to: 2-0-3}
-  - {do: place, id: dr1, kind: druid, role: dps, at: [0.158, 0.879]}
-  - {do: upgrade, id: dr1, to: 1-3-0}
-  - {do: place, id: h1, kind: heli, role: dps, at: [0.767, 0.112], round: 33}
+  - {do: upgrade, id: n1, to: 2-0-3}
+  - {do: place, id: h1, kind: heli, role: dps, at: [0.767, 0.112]}
   - {do: upgrade, id: h1, to: 3-2-0}
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.120, 0.828]}
+  - {do: upgrade, id: n2, to: 2-0-3}
   - {do: upgrade, id: n1, to: 2-0-4}
   - {do: place, id: h2, kind: heli, role: dps, at: [0.687, 0.138]}
   - {do: upgrade, id: h2, to: 3-2-0}
-  - {do: upgrade, id: n3, to: 2-0-4}
   - {do: upgrade, id: h1, to: 4-2-0}
   - {do: place, id: v1, kind: village, role: support, at: [0.783, 0.223]}
   - {do: upgrade, id: v1, to: 0-2-0}
@@ -80,5 +89,5 @@ plan:
 answers:
   lead: [{do: upgrade, id: n2, to: 2-0-3}]
   camo_lead: [{do: upgrade, id: h1, to: 3-2-0}]
-  ceramic: [{do: upgrade, id: dr1, to: 1-3-0}]
+  ceramic: [{do: upgrade, id: h1, to: 3-2-0}]
   moab: [{do: upgrade, id: n1, to: 2-0-4}]
