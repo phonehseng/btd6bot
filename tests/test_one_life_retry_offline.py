@@ -97,7 +97,7 @@ def test_next_plan_skips_a_one_life_game_rated_lost_at_its_death_round():
     (tmp / "b.json").write_text("{}")
     (tmp / "w.json").write_text("{}")
     bot.owners_pick = lambda specs: None
-    bot.watched_chimps_pick = lambda specs, code=None, death=None: None
+    bot.watched_chimps_pick = lambda specs, **kw: None
     rows = [{"t": time.time() - 3600, "map": "Mesa", "mode": "impoppable", "strategy": "a_imp",
              "outcome": "defeat", "round": 63}]
     (tmp / "results.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))

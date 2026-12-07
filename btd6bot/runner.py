@@ -23,7 +23,8 @@ from .menus import Menus
 from .scanner import scan_placement, scan_water
 from .screen import GameNotFound, Screen
 from .strategy import PRICE_FAMILY, Executor, coverage, hero_for, invested_cash, load_all, usable
-from .retry import STREAK_LIMIT, DeathRoundCheck, StaleCheck
+from .pick_policy import RetryJudge, SnapshotStore, choose_fallback, read_sandbox_queue, top_lines
+from .retry import STREAK_LIMIT, DeathRoundCheck, StaleCheck, loss_streak, version_birth
 from .vision import norm
 
 log = logging.getLogger("runner")
@@ -2439,7 +2440,7 @@ class Bot:
         value = base.get(mode) if isinstance(base, dict) else None
         return value is not None and float(value) <= PARKED_SUCCESS
 
-    def watched_chimps_pick(self, specs, code=None, death=None):
+    def watched_chimps_pick(self, specs, code=None, death=None, judge=None, peek=False):
         """The first CHIMPS_WATCH line whose build changed since it was last
         tried, as a forced GamePlan; None when every line was tried as it
         stands (the planner's medals are played meanwhile). The version is
@@ -2455,9 +2456,18 @@ class Bot:
         entry written while the code counted ("<line hash>.<code hash>")
         is read by its line hash, so this change replays nothing either.
 
-        A changed line is played only if the round its last game was lost
-        on now rates DEATH_ROUND_BAR or more (death: retry.DeathRoundCheck;
-        None skips the check). `code` is no longer used."""
+        A changed line is played only if the one-life retry rule allows it
+        (judge: pick_policy.RetryJudge, 2026-12-07): the round its last game
+        was lost on rates DEATH_ROUND_BAR or more and better than on the
+        version that lost, the edit touches a step bought by that round, and
+        the map has rested WATCH_COOLDOWN_H hours (or the rating rose by
+        MATERIAL_RISE). A judge that says wait for the cooldown does not use
+        the version up: the line comes back once the rest is over. Without a
+        judge, `death` (retry.DeathRoundCheck) applies the older rating-only
+        check; with neither the line is played. `code` is no longer used.
+
+        peek: do not record the version when a game is picked; the caller
+        decides whether to play it and then calls commit_watch(plan)."""
         import json
         try:
             lines = CHIMPS_WATCH_FILE.read_text(encoding="utf-8").splitlines()
@@ -2489,17 +2499,44 @@ class Bot:
                             parts[2], PARKED_SUCCESS, parts[0], parts[1])
                 line = " / ".join(parts[:2])
             plan = self._pick_from_line(line, specs, force=True)
-            if plan is not None and death is not None and death.blocks(plan.map, plan.mode_key,
-                                                                       plan.strategy_id):
+            wait = False        # a rest that will end: the version is not used up
+            verdict = None
+            if plan is not None and judge is not None:
+                verdict = judge.judge(plan.map, plan.mode_key, plan.strategy_id, line_changed=True)
+                if not verdict.allow:
+                    log.info("CHIMPS_WATCH: %s not played (%s): %s", line, verdict.code, verdict.reason)
+                    wait = verdict.code == "cooldown"
+                    plan = None
+            elif plan is not None and death is not None and death.blocks(plan.map, plan.mode_key,
+                                                                         plan.strategy_id):
                 plan = None          # still dies where it died: this version is done
-            tried[key] = fp      # refused or picked: this version is done either way
-            self._save_watch_state(tried)
+            if not wait and not (peek and plan is not None):
+                tried[key] = fp      # refused or picked: this version is done either way
+                self._save_watch_state(tried)
             if plan is not None:
-                log.info("CHIMPS_WATCH: %s changed since its last try - playing it now", line)
+                log.info("CHIMPS_WATCH: %s changed since its last try - %s", line,
+                         "candidate" if peek else "playing it now")
                 plan.reason = plan.reason.replace("the NEXT file", "CHIMPS_WATCH, its build changed")
+                if verdict is not None:
+                    plan.reason += f" [{verdict.code}: {verdict.reason}]"
                 plan.reasons = [plan.reason]
+                plan.watch_state = (key, fp)
                 return plan
         return None
+
+    def commit_watch(self, plan):
+        """Record the version of the CHIMPS_WATCH line `plan` came from
+        (watched_chimps_pick with peek=True) as tried."""
+        import json
+        stamp = getattr(plan, "watch_state", None)
+        if not stamp:
+            return
+        try:
+            tried = json.loads(CHIMPS_WATCH_STATE.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            tried = {}
+        tried[stamp[0]] = stamp[1]
+        self._save_watch_state(tried)
 
     def _plan_for(self, c, phase, reasons, check):
         """The GamePlan of planner candidate `c` (phase `phase`), with the
@@ -2508,6 +2545,9 @@ class Bot:
         from .account import MODES
         mi = MODES[c.mode]
         hero = (c.s.heroes or (None,))[0]
+        store = getattr(self, "_snapshots", None)
+        if store is not None:      # keep the build this game is played on, for the next diff
+            store.save(self.strats.get(c.s.id))
         return GamePlan(
             map=c.map, difficulty=mi.difficulty, mode=mi.ui_mode, mode_key=c.mode,
             strategy_id=c.s.id, hero=hero,
@@ -2547,23 +2587,27 @@ class Bot:
 
     def _best_xp_stale(self, stale):
         """The fallback when no fresh game can be played: among the stale
-        candidates playable now (_playable_now), the one the planner scores
-        highest - its expected XP and Monkey Money per minute, which for a
-        game it expects to lose is the XP of the rounds it reaches. None
-        when there is none; _retry_due_in then says when a bench ends.
+        candidates playable now (_playable_now), the one with the most
+        expected medals per hour (pick_policy.medals_per_hour) - a one-life
+        build only when it changed since its losses (RetryJudge). None when
+        there is none; _retry_due_in then says when a bench ends.
 
         No beaten map/mode is ever among them (the planner never offers a
         replay outside achievement plans), so this keeps the owner's rules:
         no replays, and a lost game is simply lost (no Monkey Money
         continues)."""
-        death = getattr(self, "_death", None)
-        ready = sorted((c for c in stale if self._playable_now(c)), key=lambda c: -c.score)
+        judge = getattr(self, "_judge", None)
+        ready = sorted((c for c in stale if self._playable_now(c)),
+                       key=lambda c: (-getattr(c, "mph", 0.0), -c.score))
         if not ready:
             if stale:
                 self._retry_benched(stale)      # for idle_seconds: when the first bench ends
             return None
-        for c in ready:     # best first; a one-life game is rated only when its turn comes
-            if not (death is not None and _one_life(c.mode) and death.blocks(c.map, c.mode, c.s.id)):
+        for c in ready:     # best first; a one-life game is judged only when its turn comes
+            # A stale one-life build lost twice on this very version: it is
+            # not played again unchanged (Haunted lost round 89-94 five
+            # times, Bazaar round 14 four times, 2026-12-06, all through here).
+            if not (judge is not None and _one_life(c.mode) and judge.blocks(c.map, c.mode, c.s.id)):
                 return c
         return None
 
@@ -2600,10 +2644,22 @@ class Bot:
         # (retry.DeathRoundCheck); the owner's NEXT pick is never checked
         death = DeathRoundCheck(self.strats, check.version, self.account, rows=check.rows)
         self._death = death
-        pick = self.owners_pick(specs) or self.watched_chimps_pick(specs, death=death)
+        # the retry rule for one-life games (pick_policy.RetryJudge): builds
+        # kept per version so the next edit can be diffed against the one
+        # that lost; the games below consult it, and so does the watch
+        store = SnapshotStore()
+        store.seed_from_current(self.strats, check.rows)
+        self._snapshots = store
+        judge = RetryJudge(self.strats, check.rows, check.version, death, store, self.account)
+        self._judge = judge
+        pick = self.owners_pick(specs)
         if pick is not None:
             pick.version = check.version(pick.strategy_id)
+            store.save(self.strats.get(pick.strategy_id))
             return pick
+        # a changed CHIMPS_WATCH line the judge allows is a candidate, not a
+        # command: it is played if no other game has more medals per hour
+        watch = self.watched_chimps_pick(specs, death=death, judge=judge, peek=True)
         # below_bar: after the tiered games come the open medals under every
         # bar (tier LAST, surest first) - the bot never idles while medals
         # are open, it plays the surest of them instead
@@ -2613,6 +2669,12 @@ class Bot:
         # back only as the best-XP fallback below, when nothing else is left
         cands, stale, streaks = check.split(cands)
         self._log_stale(streaks)
+        if cands:
+            log.info("top by medals/h: %s", " | ".join(top_lines(cands)))
+        if watch is not None:
+            plan = self._watch_or_better(watch, cands, judge, check, store)
+            if plan is not None:
+                return plan
         if safety.active():
             # loss circuit breaker (safety.py): Easy-family medals, then
             # Medium-family once those are all earned, else anything left -
@@ -2656,6 +2718,7 @@ class Bot:
                 log.warning("safe mode: no confident game left - playing the normal medal order")
             log.info("%s", safety.status())
         retry = None
+        wider = None      # the last resorts that struck out too, once asked for
         if all(self.benched(c.map, c.mode) for c in cands):
             retry = self._retry_benched(cands)
             if retry is None:
@@ -2682,7 +2745,7 @@ class Bot:
         for c in cands:
             if self.benched(c.map, c.mode) and c is not retry:
                 continue
-            if _one_life(c.mode) and death.blocks(c.map, c.mode, c.s.id):
+            if _one_life(c.mode) and judge.blocks(c.map, c.mode, c.s.id, allow_unchanged_once=True):
                 continue
             if getattr(c, "tier", None) == "LAST":   # every tiered game is benched or used up
                 log.warning("last resort: no open medal clears its bar - playing the surest, "
@@ -2702,16 +2765,124 @@ class Bot:
         xp = self._best_xp_stale(stale)
         if xp is not None:
             n = streaks.get((xp.map, xp.mode, xp.s.id), 0)
-            log.warning("every open medal is benched or its build is stale - playing %s/%s with %s for "
-                        "its XP (score %.0f/min; lost %dx in a row on this version)",
-                        xp.map, xp.mode, xp.s.id, xp.score, n)
+            log.warning("every open medal is benched or its build is stale - playing %s/%s with %s "
+                        "(%.2f medals/h; lost %dx in a row on this version)",
+                        xp.map, xp.mode, xp.s.id, getattr(xp, "mph", 0.0), n)
             xp.notes.append(f"stale ({n} losses in a row on this version): played for XP, "
                             "nothing fresher is open")
             _show_choice(xp, "XP", (o for o in stale if o is not xp))
             return self._plan_for(xp, "XP", reasons, check)
+        # Nothing fresh, nothing stale worth its minutes: before the bot naps,
+        # the best allowed alternative (pick_policy.choose_fallback)
+        plan = self._idle_fallback(specs, cands, wider, stale, judge, check, reasons)
+        if plan is not None:
+            return plan
         # Nothing to play (run() then idles): say why. The planner only offers
         # first-time medals that clear their win-chance bar; its first reason
         # line explains an empty list.
         log.warning("%s", "nothing to play right now: every winnable first-time medal is "
                           "benched after a recent loss or error" if cands else reasons[0])
         return None
+
+    def _watch_or_better(self, watch, cands, judge, check, store):
+        """The changed CHIMPS_WATCH game `watch` (the judge allows it) or
+        None: it is played unless a game the planner offers has more
+        expected medals per hour (pick_policy.medals_per_hour) - an
+        Impoppable fix on an open map, an easy medal not yet won. The
+        watch's version is recorded as tried only when it is played, so a
+        game that waits is looked at again at the next pick."""
+        from .pick_policy import plan_medals_per_hour
+        mine = plan_medals_per_hour(watch, self.account, check.rows)
+        rivals = [c for c in cands
+                  if not self.benched(c.map, c.mode)
+                  and not (_one_life(c.mode) and judge.blocks(c.map, c.mode, c.s.id, allow_unchanged_once=True))]
+        best = max(rivals, key=lambda c: getattr(c, "mph", 0.0), default=None)
+        if best is not None and getattr(best, "mph", 0.0) > mine:
+            log.info("CHIMPS_WATCH: %s / %s waits - %.2f medals/h against %.2f for %s/%s with %s",
+                     watch.map, watch.mode_key, mine, getattr(best, "mph", 0.0), best.map, best.mode, best.s.id)
+            return None
+        log.info("CHIMPS_WATCH: %s / %s goes first - %.2f medals/h%s", watch.map, watch.mode_key, mine,
+                 "" if best is None else f" against {getattr(best, 'mph', 0.0):.2f} for the best other game")
+        watch.reason += f" [{mine:.2f} medals/h]"
+        watch.reasons = [watch.reason]
+        self.commit_watch(watch)
+        watch.version = check.version(watch.strategy_id)
+        store.save(self.strats.get(watch.strategy_id))
+        return watch
+
+    def _idle_fallback(self, specs, cands, wider, stale, judge, check, reasons):
+        """The planner has nothing the normal order may play: pick the best
+        allowed alternative (pick_policy.choose_fallback) instead of napping
+        30 minutes. A GamePlan, or None after the idle work is done and the
+        bot should nap.
+
+        2026-12-07 01:23: every Impoppable and Half Cash medal had lost
+        within the hour, the CHIMPS lines had just been tried, and the bot
+        napped while Beginner and achievement games were still allowed."""
+        from .planner import rank_games
+        if wider is None:
+            _, _, wider = rank_games(self.account, specs, below_bar=True, struck_too=True)
+            wider, more_stale, more = check.split(wider)
+            stale = list(stale) + more_stale
+        pool, seen = [], set()
+        for c in list(cands) + list(wider) + list(stale):
+            if (c.map, c.mode, c.s.id) not in seen:
+                seen.add((c.map, c.mode, c.s.id))
+                pool.append(c)
+        benches, why = self._benches(), self._bench_reasons()
+
+        def unstartable(c):
+            if (c.map, c.mode) in self.bad:
+                return True
+            key = f"{c.map}|{c.mode}"
+            return key in benches and str((why.get(key) or {}).get("why", "defeat")) not in RETRYABLE_BENCHES
+
+        def fresh_since_loss(c):
+            rows = [r for r in check.rows if (r.get("map"), r.get("mode"), r.get("strategy"))
+                    == (c.map, c.mode, c.s.id)]
+            return loss_streak(rows, check.version(c.s.id), version_birth(c.s.id, self.strats)) == 0
+
+        choice = choose_fallback(pool, unstartable=unstartable, fresh_since_loss=fresh_since_loss,
+                                 one_life_ok=lambda c: judge.judge(c.map, c.mode, c.s.id),
+                                 sandbox=read_sandbox_queue())
+        log.warning("nothing in the normal order is playable - fallback: %s (%s)", choice.kind, choice.reason)
+        if choice.kind in ("easy", "achievement", "one-life"):
+            c = choice.cand
+            c.notes.append(f"fallback ({choice.kind}): {choice.reason}")
+            phase = {"easy": "FALLBACK", "achievement": "ACH", "one-life": "FALLBACK"}[choice.kind]
+            _show_choice(c, phase, (o for o in pool if o is not c))
+            return self._plan_for(c, phase, reasons, check)
+        if choice.kind == "sandbox":
+            e = choice.sandbox
+            line = f"{e.get('map', '')} / {e.get('mode', '')}" + (f" / {e['strategy']}" if e.get("strategy") else "")
+            plan = self._pick_from_line(line, specs, force=False)
+            if plan is not None:
+                plan.phase = "SANDBOX"
+                plan.reason = f"[SANDBOX] {plan.reason}: {choice.reason}"
+                plan.reasons = [plan.reason]
+                plan.version = check.version(plan.strategy_id)
+                return plan
+            log.warning("sandbox queue entry %r cannot be played as a game - skipped", dict(e))
+        self._idle_work(pool)
+        return None
+
+    def _idle_work(self, pool):
+        """Useful things to do before a nap: the next Monkey Knowledge visit
+        is brought forward (its points are read from the screen, and it
+        runs at the top of the next loop), and tower XP is spent on the
+        upgrades of the build the planner would play first - the same
+        unlock a game does before it starts, a nap earlier."""
+        self._games_since_mk = 99
+        if not pool:
+            return
+        best = max(pool, key=lambda c: getattr(c, "mph", 0.0))
+        try:
+            set_state("unlocking upgrades with tower XP while idle")
+            got = unlock_for_strategy(self.s, self.inp, self.menus, self.account, self.strats[best.s.id])
+            if got:
+                log.info("unlocked while idle for %s: %s", best.s.id, got)
+        except (FocusLost, Aborted):
+            raise
+        except Exception:
+            log.exception("idle XP spending failed - carrying on")
+            self.to_main_menu()

@@ -143,7 +143,7 @@ class Bench:
         (self.tmp / "b.json").write_text(json.dumps(benches or {}))
         (self.tmp / "w.json").write_text(json.dumps(reasons or {}))
         bot.owners_pick = lambda specs: None
-        bot.watched_chimps_pick = lambda specs, code=None, death=None: None
+        bot.watched_chimps_pick = lambda specs, **kw: None
         self.bot = bot
 
     def results(self, rows):
