@@ -1936,3 +1936,8 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Bot running (BTD6Bot Running, game open, Quad impoppable r73 in progress with 1 life, state fresh, no STOP/PAUSE, dev_active.txt absent); safe mode on (4 trips). Since 07:20: loss Muddy Puddles impoppable r100 (1 life, one round from the medal); no wins. Auto Start not flagged.
 - Muddy Puddles joins the late-round impoppable leak group (Chutes, Flooded Valley, Castle Revenge, Last Resort): the build is a round or two short at the end, so the next change is spending order/speed earlier. Case folder still status new.
 - No code edit: check.py cannot finish inside the foreground limit and background waiting is forbidden. Top items for a developer session: Dark Dungeons heli-select fix in Executor._aim (lost twice, 05:08 and 07:13), Ravine half_cash wizard spot, Ascent/Rake CHIMPS, the impoppable late-round group.
+
+## 2026-12-07 09:20 (unattended caretaker)
+- Bot running (BTD6Bot Running, Peninsula impoppable starting from the main menu, state fresh, no STOP/PAUSE, dev_active.txt absent); safe mode on (0/64 wins to leave, no game clears the bar so the last-resort pick plays rather than idling). Since 08:20: one win (Quad impoppable r100, +1320 MM) and losses Glacial Trail impoppable r53, Dark Dungeons impoppable r30, Sunken Columns impoppable r40 (1 life each). Auto Start not flagged.
+- Case folders for these three stay status new, with 8 older ones; Dark Dungeons heli-select fix in Executor._aim is still the top code item (apopalypse lost twice, now impoppable too).
+- No code edit this run: check.py (11-12 min) cannot finish inside the foreground limit and waiting in the background is forbidden, so nothing could be committed safely. Needs a developer session.
