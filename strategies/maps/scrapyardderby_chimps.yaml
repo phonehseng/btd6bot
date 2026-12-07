@@ -1,0 +1,115 @@
+# Scrapyard Derby, CHIMPS: a model-built plan (no published guide: the map is
+# new in the 2026-12-04 update; web search found none).
+#
+# Why: the owner's goal is every CHIMPS black border, Intermediate first.
+# Scrapyard Derby opened for the bot on 2026-12-06 (search fix 10dc4b2) and it
+# won 11 of its medals that day, Impoppable with chimps_ninja_sun (journal
+# 20261206_081933, Obyn) - so CHIMPS is unlocked and had no map build.
+#
+# Guide: none published for this map (searched 2026-12-06; the nearest page is
+# the general https://www.bloonswiki.com/Strategy:CHIMPS); the plan comes from
+# the bot's own Impoppable win here and the damage model.
+#
+# Map: one lane; six guard rails ($500 each, removable) block sight and are
+# not bought here. Hero: Obyn (the Impoppable win's hero).
+# Core towers: Druid 1-3-0, Ninja 4-0-2 and 2-0-4, Alchemist 3-2-0, Village
+# 2-0-2 and 2-3-0 (MIB), Sniper 4-2-0 (Maim MOAB), Boomerang 5-0-2 (Glaive
+# Lord), Ace 2-4-0, Bomb 0-5-0.
+#
+# Opening (tools/opening_rule, model rule): the Impoppable win's opening is
+# not affordable here (it spent about $1,500 at round 6 with Monkey Knowledge
+# and Double Cash; CHIMPS starts with $650), and no guide exists. A beam
+# search (10 kinds, 3 cells each, everything by round 10) found a druid and a
+# skywarden at round 6, a second skywarden at 8 and the general build's ninja
+# at 10: raw 1.74-2.20 on rounds 6-10 (corrected worst 1.04).
+#
+# Adapted from chimps_ninja_sun (pinned on this map with tools/pin_spots.py):
+#   * the opening above in place of its lone ninja + starter;
+#   * the druid grows to 1-3-0 by round 26 (rounds 34 and 40: 0.73 -> 1.02,
+#     0.86);
+#   * a Maim MOAB sniper and a Glaive Lord in place of the Sun Avatar super
+#     (its $~30k bought little in the model): rounds 60-100 under 1.0 went
+#     from 24 to 12;
+#   * no exit spike factory in the plan (it stays a fill step);
+#   * the second ninja moves to (0.526, 0.368): the general build's cell is
+#     not legal beside the opening's druid (round 40 0.86 -> 1.04);
+#   * Obyn pinned by the first ninja (0.59, 0.368), and the general build's
+#     id-less fill steps (any ace, an exit spike factory) left out: every
+#     tower has its own legal, never-refused cell.
+# Replay (optimize_builds.replay_plan, live sight, status effects on): rounds
+# 6-100 under 1.0: the pinned general build 49 -> this build 13: 15 0.91,
+# 54 0.96, 60 0.62, 63 0.63, 65 0.49, 68 0.73, 71 0.97, 72 0.59, 73 0.59,
+# 74 0.78, 95 0.51, 96 0.97, 99 0.53. Round 40 1.06, round 90 (camo DDTs)
+# 1.48. tools/simulate_threats: plan 36/36, no
+# threat gaps, lowest blimp ratio 0.13 (an extra ace bought at rounds 96-97). tests/test_scrapyardderby_chimps_offline.py.
+#
+# Status: UNTESTED, never played. base_success 0.5, the untested CHIMPS map
+# builds' rate (under the 0.80 CHIMPS bar: it plays when CHIMPS_WATCH or the
+# NEXT file names it).
+id: scrapyardderby_chimps
+map: Scrapyard Derby
+hero: obyn
+starter: none         # the plan's own opening is the opener
+plan_first: true      # the plan owns the cash (Executor.plan_first)
+modes: [chimps]
+planner:
+  towers: {druid: [1, 3, 0], skywarden: [0, 0, 0], ninja: [4, 0, 4], alchemist: [4, 2, 0], village: [2, 3, 2], sniper: [4, 2, 2], boomerang: [5, 0, 2], ace: [2, 4, 0], bomb: [2, 5, 0], heli: [5, 0, 2], spike: [2, 0, 4]}
+  revised: "2026-12-06T18:00"
+  maps: [Scrapyard Derby]
+  base_success: {chimps: 0.5}
+plan:
+  - {do: place, id: d1, kind: druid, role: dps, at: [0.494, 0.419]}                   # R6 druid by the first bend (opening search 2026-12-06)
+  - {do: place, id: sk1, kind: skywarden, role: dps, at: [0.195, 0.606]}              # R6 skywarden, left
+  - {do: place, id: sk2, kind: skywarden, role: dps, at: [0.227, 0.675]}              # R8 skywarden, left, below it
+  - {do: place, id: n1, kind: ninja, role: dps, segment: [0.0, 0.5], at: [0.633, 0.385]}  # R10 ninja (camo); the general build's first tower, same cell
+  - {do: upgrade, id: n1, to: 1-0-1}
+  - {do: place, id: hero, kind: hero, role: dps, near: [n1], at: [0.59, 0.368]}       # Obyn by the first ninja (2026-12-06): rounds under 1.0 16 -> 13
+  - {do: upgrade, id: n1, to: 2-0-1}
+  - {do: upgrade, id: d1, to: 0-1-0}
+  - {do: upgrade, id: d1, to: 0-2-0}
+  - {do: upgrade, id: d1, to: 0-3-0}
+  - {do: upgrade, id: d1, to: 1-3-0}                                                  # R26 Druid of the Jungle + Hard Thorns: lead and ceramics
+  - {do: place, id: n2, kind: ninja, role: dps, segment: [0.2, 0.8], at: [0.526, 0.368]}
+  - {do: upgrade, id: n2, to: 2-0-2}
+  - {do: place, id: a1, kind: alchemist, role: support, near: [n1], near_radius: 6, at: [0.751, 0.402]}
+  - {do: upgrade, id: a1, to: 2-0-0}
+  - {do: upgrade, id: n1, to: 3-0-2}
+  - {do: upgrade, id: n2, to: 2-0-3}                                                  # MOAB answer (Bloon Sabotage path)
+  - {do: upgrade, id: n2, to: 2-0-4}
+  - {do: upgrade, id: a1, to: 3-2-0}
+  - {do: place, id: v1, kind: village, role: support, near: [n1, a1], near_radius: 7, at: [0.665, 0.3]}
+  - {do: upgrade, id: v1, to: 2-0-2}
+  - {do: upgrade, id: n1, to: 4-0-2}
+  - {do: place, id: s2, kind: sniper, role: dps, target: strong, at: [0.761, 0.351]}  # added 2026-12-06: Maim MOAB sniper, rounds 60-100 (weak rounds 34 -> 22 alone)
+  - {do: upgrade, id: s2, to: 4-2-0}                                                  # Maim MOAB
+  - {do: place, id: r1, kind: boomerang, role: dps, at: [0.644, 0.215]}               # added: Glaive Ricochet then Glaive Lord by the village
+  - {do: upgrade, id: r1, to: 3-0-2}
+  - {do: upgrade, id: r1, to: 5-0-2}                                                  # Glaive Lord
+  - {do: place, id: v2, kind: village, role: support, near: [v1], near_radius: 7, at: [0.804, 0.385]}
+  - {do: upgrade, id: v2, to: 2-3-0}                                                  # MIB: camo DDTs
+  - {do: place, id: ac1, kind: ace, role: support, near: [v2], near_radius: 7, at: [0.74, 0.504]}
+  - {do: place, id: n4, kind: ninja, role: support, near: [v1, v2], near_radius: 8, at: [0.665, 0.402]}
+  - {do: upgrade, id: n4, to: 0-4-0}
+  - {do: place, id: b1, kind: bomb, role: support, near: [v2], near_radius: 7, at: [0.623, 0.453]}
+  - {do: upgrade, id: b1, to: 0-4-0}
+  - {do: upgrade, id: ac1, to: 2-4-0}
+  - {do: upgrade, id: b1, to: 0-5-0}                                                  # MOAB Eliminator: round 100's BAD
+fill:
+  - {do: upgrade, id: a1, to: 4-2-0}
+  - {do: upgrade, id: b1, to: 2-5-0}
+  - {do: place, id: h1, kind: heli, role: support, near: [v2], near_radius: 9, at: [0.719, 0.879]}
+  - {do: upgrade, id: h1, to: 4-0-2}
+  - {do: upgrade, id: h1, to: 5-0-2}
+  - {do: place, id: sn1, kind: sniper, role: support, near: [v2], near_radius: 9, at: [0.772, 0.3]}
+  - {do: upgrade, id: sn1, to: 4-0-2}
+  - {do: target, id: sn1, mode: strong}
+answers:
+  lead: [{do: upgrade, id: a1, to: 1-0-0}, {do: place, id: a1, kind: alchemist, role: support, near: [n1], near_radius: 6, at: [0.751, 0.402]}]
+  ceramic: [{do: upgrade, id: n1, to: 3-0-2}]
+  moab: [{do: upgrade, id: n2, to: 2-0-3}]
+  bfb: [{do: upgrade, id: n2, to: 2-0-4}]
+  rush: [{do: upgrade, id: n1, to: 4-0-2}]
+  zomg: [{do: upgrade, id: ac1, to: 2-4-0}, {do: place, id: ac1, kind: ace, role: support, near: [v2], near_radius: 7, at: [0.74, 0.504]}]
+  ddt: [{do: upgrade, id: v2, to: 2-3-0}, {do: upgrade, id: b1, to: 0-5-0}, {do: place, id: b1, kind: bomb, role: support, near: [v2], near_radius: 7, at: [0.623, 0.453]}]
+  bad: [{do: upgrade, id: b1, to: 0-5-0}, {do: place, id: b1, kind: bomb, role: support, near: [v2], near_radius: 7, at: [0.623, 0.453]}]
+  camo: [{do: upgrade, id: s2, to: 4-2-0}]
