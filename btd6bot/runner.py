@@ -711,6 +711,12 @@ def map_title_matches(target, text, maps=None):
     t = norm(text)
     if not _title_fits(target, t):
         return False
+    if t == target:
+        # An exact read is the best fit there can be. Without this, "DarkPath"
+        # (no space) also fit "Park Path" with one letter misread, tied on
+        # length, and Dark Path was benched as "failed to start" on 2026-12-06
+        # and again 2026-12-07 until the bot had nothing left to play.
+        return True
     if maps is None:
         from .account import MAPS
         maps = MAPS
