@@ -87,8 +87,8 @@ Constants (all in `pick_policy.py`, with the reasons next to them):
 
 `rank_games` sets `mph` on every candidate (the number is in the pick's
 notes and in `top by medals/h:` in the log). It orders the last-resort
-games (multi-life before one-life as before, then mph, then the old
-surest-first) and arbitrates the watch: a changed CHIMPS_WATCH game the
+games (multi-life before one-life as before, then win chance - the
+owner's surest-first rule - with mph only as the tie-break) and arbitrates the watch: a changed CHIMPS_WATCH game the
 judge allows is played unless a playable game has more medals per hour
 (`_watch_or_better`). Impoppable fixes on open maps therefore outrank a
 CHIMPS retry of equal win chance and length; a CHIMPS attempt right after a

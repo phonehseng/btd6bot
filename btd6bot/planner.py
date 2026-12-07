@@ -3080,7 +3080,7 @@ def rank_games(account: AccountState, available_strategies: Iterable[Any] | None
         def surest_first(group: list[_Cand]) -> list[_Cand]:
             group.sort(key=lambda c: (not MODE_RULES.get(c.mode, {}).get("one_life"),
                                       (c.map, c.mode) not in struck_maps,
-                                      c.mph, c.p, c.ease, c.score), reverse=True)
+                                      c.p, c.mph, c.ease, c.score), reverse=True)
             return _own_builds_first(group)
 
         kept = {id(c) for c in rest}
