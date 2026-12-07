@@ -60,11 +60,11 @@ logging.getLogger().setLevel(logging.ERROR)
 
 # build id -> map
 BUILDS = {
-    "lostcrevasse_chimps_guide": "Lost Crevasse",
+    "lostcrevasse_chimps": "Lost Crevasse",
     "sulfursprings_chimps_guide": "Sulfur Springs",
-    "springspring_chimps_guide": "Spring Spring",
+    "springspring_chimps": "Spring Spring",
     "moonlanding_chimps_guide": "Moon Landing",
-    "rake_chimps_guide": "Rake",
+    "rake_chimps": "Rake",
     "luminouscove_chimps": "Luminous Cove",
     "ancientportal_chimps": "Ancient Portal",
     "haunted_chimps": "Haunted",
@@ -76,26 +76,36 @@ BUILDS = {
     "polyphemus_chimps": "Polyphemus",
     "quietstreet_chimps": "Quiet Street",
     "balance_chimps": "Balance",
+    "chutes_chimps": "Chutes",
+    "encrypted_chimps": "Encrypted",
 }
-# the generic builds these guide builds replace (lost many times live)
-PARKED = {"lostcrevasse_chimps": "lostcrevasse_chimps_guide",
+# parked build -> the build that replaces it: the generic builds the guide
+# builds replaced (lost many times live), and a guide build that lost every
+# game to the older build it had replaced (REVIVED)
+PARKED = {"lostcrevasse_chimps_guide": "lostcrevasse_chimps",
           "sulfursprings_chimps": "sulfursprings_chimps_guide",
-          "springspring_chimps": "springspring_chimps_guide",
+          "springspring_chimps_guide": "springspring_chimps",
           "moonlanding_chimps": "moonlanding_chimps_guide",
-          "rake_chimps": "rake_chimps_guide"}
+          "rake_chimps_guide": "rake_chimps"}
+# Older builds that are their map's build again, in place of the guide build
+# that had parked them: they keep their own header (no guide to name).
+# Spring Spring (2026-12-06, case 20261205_030956_SpringSpring_chimps): the
+# guide build lost rounds 37, 33, 31 and 31; springspring_chimps got to round
+# 95-99 in nine of twelve games and now carries the guide's blimp core.
+# Lost Crevasse (2026-12-06, case 20261205_025959_LostCrevasse_chimps): the
+# guide build lost rounds 7, 6, 6, 40 and 40; lostcrevasse_chimps held to
+# 93-95 in its last three games and now has a Pre-emptive Strike late game.
+# Rake (2026-12-06, case 20261205_030321_Rake_chimps): the guide build lost
+# rounds 20, 15, 15 and 15; rake_chimps' opening held rounds 6-39 live and its
+# late game now ends with a Maim MOAB sniper.
+REVIVED = {"springspring_chimps", "lostcrevasse_chimps", "rake_chimps"}
 # builds whose opening does not meet tools/opening_rule yet, with what it
 # needs (the openings of other sessions' builds; test_every_opening_meets_the_opening_rule)
 OPENING_KNOWN = {
-    "springspring_chimps_guide": "the search's tack before the guide's Etienne; the guide's sub + mermonkey "
-                                 "held to round 37 (journal 20261112_154428) with the mermonkey at 0.804, 0.572",
-    "luminouscove_chimps": "the guide's dart + boat lost round 8 twice (rated 2.48, backlog 107): needs a "
-                           "proven opening or 107 fixed",
-    "bloonariusprime_chimps": "the search's druid and glue before the guide's second dart, sub and third dart",
-    "quietstreet_chimps": "the search's second dart before the guide's snipers",
-    "balance_chimps": "the search's druid, dart and tack before the guide's Sauda",
-    "waterpark_chimps": "nothing meets it yet: the guide's dart + boomerang lost twice, no opening is proven, "
-                        "and no affordable one rates over 0.64 corrected; the guide's two towers and a desperado "
-                        "during round 7 play until an opening is proven live",
+    "luminouscove_chimps": "the skywarden + sub opening rated 1.03 corrected; since the 2026-12-04 game model "
+                           "re-extract (3917f49) 0.95, and a new search finds nothing over 0.91: a learning game",
+    "encrypted_chimps": "no written guide and no proven opening; the best searched opening (skywardens and a "
+                        "druid round the crypt) rates round 9 at 0.97 corrected: a learning game (2026-12-06)",
 }
 # tiers the main account cannot buy (docs/chimps_map_guides.md, "Account
 # constraints"): [top, middle, bottom] caps; every other tower is 5-5-5
@@ -123,6 +133,8 @@ def test_each_build_is_an_untested_plan_first_guide_build():
         assert d["plan_first"] is True, sid
         assert d["planner"]["base_success"] == {"chimps": pin_spots.UNTESTED_SUCCESS}, sid
         assert d["planner"]["maps"] == [name], sid
+        if sid in REVIVED:
+            continue
         for word in ("UNTESTED", "Guide:", "https://", "Hero:", "Core towers:", "Adapted"):
             assert word in text, (sid, word)
         assert any(st["do"] == "place" and st["kind"] == "hero" for st in d["plan"]), (sid, "no hero")
@@ -304,9 +316,14 @@ def test_the_lost_openings_fail_the_opening_rule():
         "rake_chimps_guide": ["e1", "e2", "ta1", "gl1", "da1"],       # round 20
         "waterpark_chimps": ["r1", "x1", "r1:0-0-1"],                 # round 7
     }
+    # towers the builds have since dropped, as they stood in the lost games
+    gone = {"waterpark_chimps": {
+        "r1": {"do": "place", "id": "r1", "kind": "boomerang", "role": "dps", "at": [0.526, 0.589]},
+        "x1": {"do": "place", "id": "x1", "kind": "dart", "role": "dps", "at": [0.623, 0.47]}}}
     for sid, order in lost.items():
         _, d = _load(sid)
         places = {st["id"]: st for st in d["plan"] if st["do"] == "place"}
+        places.update(gone.get(sid, {}))
         steps = []
         for item in order:
             tid, _, to = item.partition(":")

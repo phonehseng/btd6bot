@@ -33,13 +33,21 @@
 # round 90, which stays at 0.23 either way; 99 goes 0.06 -> 0.77.
 #
 # The hero stands where the late game was rated with it, off every pin.
+#
+# 2026-12-06 (medal coverage: "loses" - rounds 90-94 on versions before the one-life ramp fix
+# 545d0ff and the Pre-emptive DDT answer; this version was never played): at round 90 the plan
+# held $107k for the $150k Super Mines while rounds 94-96 rated 0.68-1.24. cm1, a Maim MOAB
+# sniper, now comes before sub527 (rated on the round-90 board it lifts rounds 90-100 most per
+# dollar; adding its Cripple MOAB too delayed the mines and cost rounds 98-100). Replayed with
+# Double Cash and status effects on, rounds 94/95/96/98/99/100: 0.68/0.90/1.24/1.15/1.16/1.07 ->
+# 0.88/0.88/0.81/1.24/1.40/1.08; the weakest late round goes 0.68 -> 0.81. Relative evidence only.
 id: patspond_impoppable
 map: Pat's Pond
 hero: quincy
 plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
 modes: [impoppable]
 planner:
-  towers: {ninja: [4, 0, 2], alchemist: [3, 2, 0], buccaneer: [4, 4, 2], sub: [2, 1, 4], bomb: [0, 2, 4], village: [0, 0, 0], spike: [5, 0, 2], skywarden: [2, 0, 1], druid: [1, 3, 1], boomerang: [0, 3, 3], engineer: [3, 2, 0], sniper: [0, 2, 3], mermonkey: [2, 1, 0], heli: [3, 0, 2], wizard: [3, 4, 0]}
+  towers: {ninja: [4, 0, 2], alchemist: [3, 2, 0], buccaneer: [4, 4, 2], sub: [2, 5, 4], bomb: [0, 2, 4], village: [0, 0, 0], spike: [5, 0, 2], skywarden: [2, 0, 1], druid: [1, 3, 1], boomerang: [0, 3, 3], engineer: [3, 2, 0], sniper: [5, 2, 3], mermonkey: [2, 1, 0], heli: [3, 0, 2], wizard: [3, 4, 0]}
   base_success: {impoppable: 0.5}
   maps: [Pat's Pond]
 plan:
@@ -151,6 +159,11 @@ plan:
   - {do: upgrade, id: buc526, to: 0-1-1}
   - {do: upgrade, id: buc526, to: 0-2-1}
   - {do: upgrade, id: buc526, to: 0-3-1}
+  # 2026-12-06: a Maim MOAB sniper before the DDT answer: rounds 94-95 rated 0.68/0.90 while
+  # the plan held $107k at round 90 for the $150k Super Mines; Maim is the best lift per
+  # dollar on the round-90 board (Cripple MOAB on it delays the mines past rounds 98-100)
+  - {do: place, id: cm1, kind: sniper, role: dps, at: [0.826, 0.785]}
+  - {do: upgrade, id: cm1, to: 4-2-0}
   - {do: place, id: sub527, kind: sub, role: support, at: [0.238, 0.266]}
   - {do: upgrade, id: dru512, to: 1-3-0}
   - {do: place, id: mer528, kind: mermonkey, role: support, at: [0.633, 0.76]}

@@ -1795,3 +1795,67 @@
 - Since 04:20: five CHIMPS learning-game defeats, no wins: Haunted r92, Polyphemus r93, Bazaar r9, Lost Crevasse r40, Rake r15 (all benched 12h); case folders 20261206_042954 / 045448 / 045742 / 050739 / 051159 are 'new'.
 - First read: Bazaar's log shows round tracking jumping 6 -> 17 -> 8 (round misread; plan acted on the wrong round, only a dart + boomerang stood at r9). Rake r15: idle with $420 while plan step 9 (spike at 0.505,0.828) returned wait. Same stuck-step pattern as the Party Parade r78 loss. Both need a build/executor change in a dedicated session.
 - No code edit: check.py (~30 min) exceeds the foreground limit and background runs are forbidden; Party Parade Impoppable case 20261206_034013 also still 'new'.
+
+## 2026-12-06 06:20
+- Bot status: BTD6Bot Running, bot.py run + recorder alive, BTD6 open, state.txt fresh (Scrapyard Derby Reverse starting). No STOP/PAUSE; safe mode on (4 trips, streak 4 in file). Auto Start not flagged.
+- Since 05:20: four more CHIMPS learning-game defeats (Rake r15, Spring Spring r27, Quiet Street r49, Water Park r7; all benched 12h) and four wins (Candy Falls Easy, Scrapyard Derby Easy, Frozen Over Medium, Scrapyard Derby Military Only +275 MM). Case folders for all CHIMPS defeats since 04:20 plus Party Parade Impoppable are still 'new'.
+- First read: Water Park CHIMPS lost at r7 with only boomerang + 2 darts standing at r6 (rate 0.28 for r15 flagged, spend too slow for the early rounds); same weak-opening pattern as Rake/Bazaar. Needs a build change in a dedicated session; check.py (~30 min) exceeds the foreground limit, so no code edit this run.
+
+## 2026-12-06 07:20
+- Bot status: BTD6Bot Running, bot.py run + recorder alive, BTD6 open, state.txt fresh (Scrapyard Derby Magic Only r44, 100 lives). No STOP/PAUSE, no developer active; safe mode on (4 trips). Auto Start not flagged.
+- Since 06:20: wins Scrapyard Derby Reverse, Apopalypse (r54) and Hard (r80, 6 lives lost, +440 MM), Logs Hard (r80, +44 MM); no new defeats. Log shows 21 s match-loop hold-ups in reinforce (19 s inside reinforce) - candidate for a backlog fix.
+- No code edit again: check.py takes 11-12 min and cannot be run within the foreground limit without a background run. Still 'new': the CHIMPS case folders since 04:20 (Bazaar, Lost Crevasse, Rake, Spring Spring, Quiet Street, Water Park) and Party Parade Impoppable; they need a dedicated developer session.
+
+## 2026-12-06 08:18
+- Bot status: BTD6Bot Running, bot.py run + recorder alive, BTD6 open, state.txt fresh (Scrapyard Derby Half Cash r79, 100 lives). No STOP/PAUSE, no developer active; safe mode on (4 trips). Auto Start not flagged.
+- Since 07:20: wins Scrapyard Derby Double HP and ABR (r80, 0 lives lost); no new defeats. Last 3 h: 11 wins, 3 defeats (the already-handled CHIMPS cases).
+- No code edit: check.py (~12 min) cannot finish inside the foreground limit. Still 'new': Party Parade Impoppable (20261206_034013) and a large stale batch from 2026-12-02/03 (Chutes, Last Resort, Cargo, Balance, Bloody Puddles, Dark Dungeons, Ouch, Ravine) that needs a dedicated developer session.
+
+## 2026-12-06 09:45
+Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, streak 0). Since last entry: Scrapyard Derby 6 wins in a row (all modes), Bloody Puddles Impoppable lost round 63. Cause: plan_first banked 4.6k-11.8k for two sniper upgrades (9120, 14400) rounds 43-62 while blimps leaked; moved them behind cheaper Maim MOAB snipers. tools/check.py still unfinished after 26 min (slow); only tests/test_impoppable_lr_bp_offline.py ran OK - rerun check.py next run. Working tree has other uncommitted data/map files (not mine, left alone).
+
+## 2026-12-06 10:25
+- Bot Running, recorder alive, BTD6 open, state.txt fresh (Polyphemus CHIMPS r60, 1 life). No STOP/PAUSE, no developer active; safe mode on (4 trips). Auto Start not flagged.
+- Since 09:45: defeats Chutes Impoppable (r94) and Haunted CHIMPS (r63). Both: one expensive plan step (60k wizard 0-5-2; boomerang 5-2-0) blocked while 15-35k cash idled; diagnosis notes written in the case folders (status in-progress). Needs a developer session: bank-toward-blocked-step rule in the executor.
+- No code edit: check.py (~12 min) does not fit the foreground limit.
+
+## 2026-12-06 11:25
+- Bot Running, recorder alive, BTD6 open, state.txt fresh (Polyphemus CHIMPS r83, 1 life, $50k banked for Superstorm). No STOP/PAUSE, no developer active; safe mode on (4 trips). Auto Start not flagged.
+- Since 10:25: defeats Polyphemus CHIMPS (r93) and Haunted CHIMPS (r92). Both lost holding cash for one big step (Superstorm $64.8k; sniper 5-1-0 $34.6k) while the model rated the next rounds under 1.0. Case folders marked in-progress with notes; 11110a4 already moved Superstorm earlier, the live Polyphemus game tests it.
+- No code edit (check.py does not fit the foreground limit). Next developer session: executor rule that stops banking for a step not payable within ~3 rounds when the model warns.
+
+
+## 2026-12-06 12:25 (unattended caretaker)
+- Bot running (BTD6Bot task Running, game open, Haunted CHIMPS at round 65 with 1 life); safe mode on (4 trips), no STOP/PAUSE; no developer active.
+- Since 11:25: Polyphemus CHIMPS won (r100, +600 MM); Bazaar CHIMPS lost r14, Lost Crevasse CHIMPS lost r98 with $23k idle.
+- Bazaar: round counter misread (6 -> 17 -> 9) in the opening, wrong ratings and out-of-order buying. Lost Crevasse: same banking-for-an-expensive-step cause as Haunted/Polyphemus. Both marked in-progress with notes in diagnosis.md; no code change (check.py cannot finish within the unattended foreground limit) - needs a developer session: round-jump guard in the round reader, and a "bank only if payable soon" executor rule.
+
+## 2026-12-06 13:25 (unattended caretaker)
+- Bot running (BTD6Bot Running, Quiet Street opening, state.txt fresh); safe mode on (4 trips), no STOP/PAUSE; no developer active.
+- Since 12:25: five CHIMPS defeats: Haunted r89, Bazaar r14, Lost Crevasse r98, Rake r40, Spring Spring r37 (1 life, all banking for a big step or weak build); no wins.
+- Case folders for Rake/Lost Crevasse/Bazaar/Haunted marked in-progress with notes in diagnosis.md; Spring Spring has no folder yet. No code edit (check.py cannot finish in the foreground limit). Open for a developer session: 'bank only if payable soon' executor rule, round-jump guard in the round reader.
+
+## 2026-12-06 14:18 (unattended caretaker)
+- Bot running (BTD6Bot Running, game open, Haunted CHIMPS r74, state.txt fresh); safe mode on (4 trips), no STOP/PAUSE; no developer active.
+- Since 13:25: Haunted CHIMPS lost r92 ($33k idle), Water Park lost r7 (refused placement), Quiet Street r40, Spring Spring r37; no wins.
+- Three of four share the banking-for-an-expensive-step cause; folders marked in-progress with notes. No code edit (check.py exceeds the foreground limit). Open for a developer session: 'bank only if payable soon' executor rule, round-jump guard, Water Park opening placement.
+
+## 2026-12-06 15:20 (unattended caretaker)
+- Bot running (BTD6Bot Running, Spring Spring CHIMPS r61, state.txt fresh); safe mode on (4 trips), no STOP/PAUSE; no developer active.
+- Since 14:18: Haunted r91, Bazaar r14, Lost Crevasse r98 ($23k idle), Rake r22 - all CHIMPS defeats, no wins.
+- Same banking-for-an-expensive-step cause on Haunted/Lost Crevasse; Bazaar and Rake stalled on an opening placement step (hero/boomerang never placed). Folders marked in-progress with notes. No code edit (check.py exceeds the foreground limit). Open: 'bank only if payable soon' rule, opening placement stalls, round-jump guard.
+
+## 2026-12-06 16:20 (unattended caretaker)
+- Bot running (BTD6Bot Running, game open, Geared impoppable r18, state.txt fresh); safe mode on (4 trips), no STOP/PAUSE. A developer session is active (dev_active.txt 16:17), so health check only, no code edits.
+- Since 15:20: wins Spring Spring CHIMPS (r100) and Last Resort deflation; defeats Quiet Street CHIMPS r40, Water Park CHIMPS r7, Encrypted CHIMPS r7, Ravine half_cash r36, #Ouch half_cash r40 (the two half_cash ones lost 100 lives).
+- Loss folders left for the developer session. Water Park and Encrypted both died at r7 (opening placement stalls, as Bazaar/Rake earlier); the hero 'no spot found' retry also shows in the Geared log.
+
+## 2026-12-06 17:18 (unattended caretaker)
+- Bot running (BTD6Bot Running, game open, Haunted CHIMPS r19 with 1 life, state.txt fresh); safe mode on (4 trips), no STOP/PAUSE; dev_active.txt absent.
+- Since 16:20: Geared impoppable lost r95 and Flooded Valley impoppable lost r99 (both 1 life; Flooded Valley journal: idle_cash, round 99 started with $3634 vs a $3000 purchase). No wins.
+- New folders (Flooded Valley, Geared, Ouch/Ravine half_cash, Encrypted/Water Park/Quiet Street CHIMPS) left status new: check.py needs ~12 min, over this run's foreground limit, so no code edit. Open for a developer session: late-game idle cash on Impoppable (buy the $3000 step before r99), half_cash 100-life leaks, opening hero/boomerang placement stalls (r7 losses).
+
+## 2026-12-06 18:20 (unattended caretaker)
+- Bot running (BTD6Bot Running, game open, Lost Crevasse CHIMPS r97 with 1 life, state.txt fresh); safe mode on (4 trips), no STOP/PAUSE; dev_active.txt absent.
+- Since 17:18: Haunted CHIMPS lost r94 (1 life), Bazaar CHIMPS lost r14. No wins.
+- Live game is banking again: 'idle with $21788: plan step 34 upgrade x1 to 2-0-5 -> wait', blimp check 0.1x of the 2.5x wanted - the same stalled-step/bank-for-expensive-answer cause as Haunted/Lost Crevasse earlier. No code edit: check.py needs ~12 min, over this run's foreground limit. Loss folders left status new for a developer session. Open: pay a stalled upgrade step when idle cash is large (steps wait on None), opening placement stalls (Bazaar r14), round-jump guard.

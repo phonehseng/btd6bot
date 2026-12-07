@@ -1,0 +1,191 @@
+# Cargo, impoppable: the sub opening the live games proved, then one carry per answer.
+#
+# Why (loss cases 20261204_005825 r98, _054741 r93, _111450 r93 - all
+# chimps_sub_druid_water - and _031457 r78, _085513 r92, _140934 r98 -
+# chimps_ninja_sun; one life): both general builds held the middle game and
+# lost the late blimp rounds with $265,000-370,000 spread over 34-39 towers
+# (eight bare-to-tier-3 alchemists, three bare aces bought by the blimp
+# check, darts and bombs on every free cell). The rounds that killed: 92 (50
+# fortified MOABs, 4 ZOMGs), 93 (10 fortified BFBs, 6 camo DDTs), 98 (30
+# fortified BFBs, 8 ZOMGs) and 78 (147 ceramics, 150 rainbows). The death
+# boards rated 0.36-0.99 (rounds 78, 95, 98) with status effects on, and
+# 1.4-1.85 at rounds 92-93 - the model over-rates Cargo there; still they
+# show where the board was short. The stills (_111450 end_028-031) show a
+# board of 40 towers and the leak at the bottom exit.
+#
+# The build:
+#   * rounds 6-59: the purchases of case 20261204_005825 (chimps_sub_druid_water,
+#     round 98) before round 60, in its order and at the spots the game
+#     accepted (tools/impoppable_builds.py opening). Its live ratings stayed
+#     at 1.5-4 through round 76.
+#   * rounds 60-100: one tier 5 per job instead of the greedy's spread
+#     (the greedy's own late game, 86 purchases of 19 buccaneers and subs,
+#     replayed 0.21 at round 95 and left no cell for a carry): a Carrier
+#     Flagship (ceramic rounds 63-78), Crossbow Master on dr2, a
+#     Pre-emptive Strike sub (blimp rounds 92-99), Bloon Crash on the bomb,
+#     Sky Shredder on the ace, Sub Commander on sb1 (buffs the four 2-0-4
+#     subs), then Dark Champion on the bare super. Chosen by package
+#     ratings on the round-60 board (status effects on).
+#
+# Replayed as the executor buys (Double Cash, live map refusals,
+# tools/impoppable_builds.py rate), status effects on:
+#   rounds 55-100 all over 0.9: 63 0.95, 78 1.16, 92 1.68, 93 2.43, 94 1.48,
+#   95 1.24, 98 1.33, 99 0.92, 100 1.38 (status off: 95 1.46, 98 0.90, 99 0.92).
+#   The played round-98 game (case _140934) replayed the same way: 95 0.49,
+#   99 0.55, 100 0.82. Rounds 6-54: the proven opening, 0.78-10 (34: 0.78).
+# The late margins are relative evidence only: on 85 Impoppable journals the
+# model separates held from lost late rounds weakly (AUC about 0.64; the
+# Encrypted win rated 0.86-2.89 at rounds 90-100, the X Factor win 0.28-1.16).
+# UNTESTED in a live game. tests/test_impoppable_cargo_chutes_offline.py holds it.
+id: cargo_impoppable
+map: Cargo
+hero: obyn
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
+modes: [impoppable]
+planner:
+  towers: {sub: [2, 5, 5], dart: [4, 2, 5], alchemist: [4, 2, 2], druid: [2, 0, 4], ace: [5, 2, 3], bomb: [5, 0, 3], village: [2, 3, 0], super: [2, 0, 4], buccaneer: [5, 0, 2]}
+  base_success: {impoppable: 0.5}
+  maps: [Cargo]
+optimizer:
+  scenario: {income_multiplier: 2.0}   # Double Cash, the mode's own start (round 6, $650)
+plan:
+  - {do: place, id: sb1, kind: sub, role: dps, at: [0.093, 0.385]}
+  - {do: place, id: dr, kind: dart, role: dps, at: [0.623, 0.377]}
+  - {do: upgrade, id: sb1, to: 1-0-0}
+  - {do: upgrade, id: sb1, to: 1-0-1}
+  - {do: place, id: sb2, kind: sub, role: dps, at: [0.083, 0.445]}
+  - {do: place, id: hero, kind: hero, at: [0.628, 0.436]}
+  - {do: upgrade, id: sb1, to: 2-0-1}
+  - {do: upgrade, id: sb2, to: 1-0-0}
+  - {do: upgrade, id: sb1, to: 2-0-2}
+  - {do: upgrade, id: dr, to: 0-0-1}
+  - {do: upgrade, id: dr, to: 0-0-2}
+  - {do: upgrade, id: sb2, to: 1-0-1}
+  - {do: upgrade, id: sb2, to: 2-0-1}
+  - {do: upgrade, id: sb2, to: 2-0-2}
+  - {do: upgrade, id: dr, to: 0-1-2}
+  - {do: place, id: a1, kind: alchemist, role: dps, at: [0.227, 0.462]}
+  - {do: upgrade, id: a1, to: 1-0-0}
+  - {do: upgrade, id: a1, to: 2-0-0}
+  - {do: upgrade, id: dr, to: 0-1-3}
+  - {do: upgrade, id: sb1, to: 2-0-3}
+  - {do: place, id: dr2, kind: dart, role: dps, at: [0.719, 0.692]}
+  - {do: upgrade, id: dr2, to: 0-0-1}
+  - {do: upgrade, id: dr2, to: 0-0-2}
+  - {do: upgrade, id: a1, to: 2-1-0}
+  - {do: upgrade, id: a1, to: 2-2-0}
+  - {do: place, id: druid1, kind: druid, role: dps, at: [0.617, 0.624]}
+  - {do: upgrade, id: druid1, to: 1-0-0}
+  - {do: upgrade, id: a1, to: 3-2-0}
+  - {do: upgrade, id: dr2, to: 0-1-2}
+  - {do: upgrade, id: dr2, to: 0-2-2}
+  - {do: upgrade, id: dr2, to: 0-2-3}
+  - {do: upgrade, id: dr2, to: 0-2-4}
+  - {do: upgrade, id: druid1, to: 2-0-0}
+  - {do: place, id: bl_blimps_ace, kind: ace, role: dps, at: [0.404, 0.513]}
+  - {do: upgrade, id: bl_blimps_ace, to: 1-0-0}
+  - {do: upgrade, id: bl_blimps_ace, to: 2-0-0}
+  - {do: upgrade, id: bl_blimps_ace, to: 3-0-0}
+  - {do: upgrade, id: bl_blimps_ace, to: 3-1-0}
+  - {do: upgrade, id: sb1, to: 2-0-4}
+  - {do: upgrade, id: sb2, to: 2-0-3}
+  - {do: upgrade, id: sb2, to: 2-0-4}
+  - {do: upgrade, id: dr, to: 0-2-3}
+  - {do: upgrade, id: dr, to: 0-2-4}
+  - {do: place, id: bl_blimps_bomb, kind: bomb, role: dps, at: [0.628, 0.555]}
+  - {do: place, id: v1, kind: village, role: dps, at: [0.473, 0.649]}
+  - {do: upgrade, id: v1, to: 0-1-0}
+  - {do: upgrade, id: v1, to: 1-1-0}
+  - {do: upgrade, id: v1, to: 2-1-0}
+  - {do: upgrade, id: v1, to: 2-2-0}
+  - {do: place, id: bm1, kind: bomb, role: dps, at: [0.617, 0.496]}
+  - {do: upgrade, id: bm1, to: 0-0-1}
+  - {do: upgrade, id: bm1, to: 1-0-1}
+  - {do: upgrade, id: bm1, to: 1-0-2}
+  - {do: upgrade, id: bm1, to: 2-0-2}
+  - {do: upgrade, id: bm1, to: 2-0-3}
+  - {do: upgrade, id: a1, to: 4-2-0}
+  - {do: upgrade, id: druid1, to: 2-0-1}
+  - {do: upgrade, id: druid1, to: 2-0-2}
+  - {do: upgrade, id: druid1, to: 2-0-3}
+  - {do: upgrade, id: druid1, to: 2-0-4}
+  - {do: upgrade, id: bl_blimps_bomb, to: 1-0-0}
+  - {do: upgrade, id: bl_blimps_bomb, to: 1-0-1}
+  - {do: upgrade, id: bl_blimps_bomb, to: 1-0-2}
+  - {do: upgrade, id: bl_blimps_bomb, to: 2-0-2}
+  - {do: upgrade, id: bl_blimps_bomb, to: 3-0-2}
+  - {do: place, id: bl_blimps_ace2, kind: ace, role: dps, at: [0.377, 0.615]}
+  - {do: upgrade, id: bl_blimps_ace2, to: 1-0-0}
+  - {do: upgrade, id: bl_blimps_ace2, to: 2-0-0}
+  - {do: upgrade, id: bl_blimps_ace2, to: 3-0-0}
+  - {do: upgrade, id: v1, to: 2-3-0}
+  - {do: place, id: a2, kind: alchemist, role: dps, at: [0.484, 0.572]}
+  - {do: upgrade, id: a2, to: 1-0-0}
+  - {do: upgrade, id: a2, to: 1-1-0}
+  - {do: upgrade, id: a2, to: 2-1-0}
+  - {do: upgrade, id: a2, to: 2-2-0}
+  - {do: upgrade, id: a2, to: 3-2-0}
+  - {do: upgrade, id: a2, to: 4-2-0}
+  - {do: place, id: alchemist1, kind: alchemist, role: dps, at: [0.484, 0.513]}
+  - {do: upgrade, id: alchemist1, to: 1-0-0}
+  - {do: upgrade, id: alchemist1, to: 2-0-0}
+  - {do: upgrade, id: alchemist1, to: 2-0-1}
+  - {do: upgrade, id: alchemist1, to: 2-0-2}
+  - {do: place, id: alchemist2, kind: alchemist, role: dps, at: [0.462, 0.47]}
+  - {do: upgrade, id: alchemist2, to: 1-0-0}
+  - {do: upgrade, id: alchemist2, to: 2-0-0}
+  - {do: place, id: bl_blimps_ace3, kind: ace, role: dps, at: [0.313, 0.487]}
+  - {do: upgrade, id: bl_blimps_ace3, to: 1-0-0}
+  - {do: upgrade, id: bl_blimps_ace3, to: 2-0-0}
+  - {do: upgrade, id: bl_blimps_ace3, to: 3-0-0}
+  - {do: place, id: alchemist3, kind: alchemist, role: dps, at: [0.339, 0.683]}
+  - {do: upgrade, id: alchemist3, to: 1-0-0}
+  - {do: upgrade, id: alchemist3, to: 2-0-0}
+  - {do: place, id: alchemist4, kind: alchemist, role: dps, at: [0.307, 0.641]}
+  - {do: upgrade, id: alchemist4, to: 1-0-0}
+  - {do: upgrade, id: alchemist4, to: 2-0-0}
+  - {do: upgrade, id: alchemist4, to: 2-0-1}
+  - {do: place, id: dart1, kind: dart, role: dps, at: [0.751, 0.717]}
+  - {do: upgrade, id: dart1, to: 0-0-1}
+  - {do: upgrade, id: dart1, to: 1-0-1}
+  - {do: upgrade, id: dart1, to: 2-0-1}
+  - {do: upgrade, id: dart1, to: 2-0-2}
+  - {do: upgrade, id: dart1, to: 3-0-2}
+  - {do: upgrade, id: dart1, to: 4-0-2}
+  - {do: place, id: dart2, kind: dart, role: dps, at: [0.708, 0.223]}
+  - {do: upgrade, id: dart2, to: 0-0-1}
+  - {do: upgrade, id: dart2, to: 1-0-1}
+  - {do: upgrade, id: dart2, to: 2-0-1}
+  - {do: upgrade, id: dart2, to: 2-0-2}
+  - {do: upgrade, id: dart2, to: 2-0-3}
+  - {do: upgrade, id: dart2, to: 2-0-4}
+  - {do: place, id: alchemist5, kind: alchemist, role: dps, at: [0.302, 0.581]}
+  - {do: upgrade, id: bl_blimps_bomb, to: 4-0-2}
+  - {do: place, id: bl_blimps_super, kind: super, role: dps, at: [0.184, 0.521]}
+  - {do: place, id: bl_blimps_alchemist, kind: alchemist, role: dps, at: [0.275, 0.547]}
+  - {do: place, id: ace1, kind: ace, role: dps, at: [0.206, 0.624]}
+  - {do: upgrade, id: ace1, to: 0-1-0}
+  - {do: upgrade, id: ace1, to: 0-1-1}
+  - {do: upgrade, id: ace1, to: 0-1-2}
+  - {do: upgrade, id: bl_blimps_ace, to: 4-1-0}
+  - {do: upgrade, id: ace1, to: 0-1-3}
+  # rounds 60-100: one tier 5 per job (package ratings on the round-60 board, status effects on)
+  - {do: place, id: f1, kind: buccaneer, role: dps, at: [0.761, 0.453]}
+  - {do: upgrade, id: f1, to: 2-0-0}
+  - {do: upgrade, id: f1, to: 3-0-2}
+  - {do: upgrade, id: f1, to: 4-0-2}
+  - {do: upgrade, id: f1, to: 5-0-2}
+  - {do: upgrade, id: dr2, to: 0-2-5}
+  - {do: place, id: ps1, kind: sub, role: dps, at: [0.74, 0.896]}
+  - {do: upgrade, id: ps1, to: 0-3-2}
+  - {do: upgrade, id: ps1, to: 0-4-2}
+  - {do: upgrade, id: ps1, to: 0-5-2}
+  - {do: upgrade, id: bl_blimps_bomb, to: 5-0-2}
+  - {do: upgrade, id: bl_blimps_ace, to: 4-2-0}
+  - {do: upgrade, id: bl_blimps_ace, to: 5-2-0}
+  - {do: upgrade, id: sb1, to: 2-0-5}
+  - {do: upgrade, id: bl_blimps_super, to: 2-0-4}
+fill: []
+panic:
+  - {do: place, kind: ninja, role: exit}
+  - {do: place, kind: spike, role: exit}

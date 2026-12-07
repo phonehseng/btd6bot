@@ -2817,6 +2817,13 @@ class Station:
     # facts), in game seconds from the round's start, or None; set by
     # _set_windows before a round is played, read by _timing_factor
     windows: tuple = None
+    # where the tower stands (world x, z)
+    home: tuple = None
+    # a Pursuit heli (or the clump of them, _pursuit_clump): it flies to the
+    # bloon it works on at this speed (world units a second), and hits it
+    # from `roam_reach` away; 0 = a tower that stays where it stands
+    roam_speed: float = 0.0
+    roam_reach: float = 0.0
 
     def covers(self, path):
         return path < len(self.zones) and self.zones[path] is not None and self.zones[path].length > 0
@@ -3183,7 +3190,7 @@ class _Server:
     zone it builds stock, up to bank_seconds of production, starting from
     bank_start left over from the last round, and spends it instantly."""
 
-    def __init__(self, station, out, controls=None):
+    def __init__(self, station, out, controls=None, track=None):
         self.st = station
         self.controls = controls       # _Controls: delays on the lots' routes (None: no status effects)
         self.rates = _Rates(station)
@@ -3191,6 +3198,16 @@ class _Server:
         self.pending, self.active = [], []
         self.seq = 0
         self.last_pop = 0.0
+        # a roaming station (Station.roam_speed: Pursuit helis) is somewhere:
+        # beside the bloons it last worked on. It starts beside the round's
+        # first ones: between rounds a heli in Pursuit hovers where the last
+        # bloons were, and charging a flight from its pad every round rated
+        # the helis that held Last Resort ABR rounds 32-36 at the floor.
+        self.track = track
+        self.roams = bool(station.roam_speed > 0.0 and track is not None)
+        self.where = None
+        self.working = None            # the job it is beside
+        self.route = None              # the route (Track.paths index) it last worked on
 
     def job(self, lot, zone, release, pos, free, segs=None, r=None):
         """A job for a lot entering (or appearing in) the zone, or None when
@@ -3262,11 +3279,24 @@ class _Server:
                 heapq.heappush(self.active, (job.priority, job.deadline, seq, job))
             if not self.active:
                 continue
-            _, deadline, _, job = self.active[0]
+            entry = self.active[0]
+            _, deadline, _, job = entry
             if deadline <= t + 1e-9 or job.remaining <= 1e-12:
                 heapq.heappop(self.active)
+                self._leave(job, t)
                 self.finish(job, t)
                 continue
+            if self.roams:
+                entry = self._stay(entry, t)
+                _, deadline, _, job = entry
+            if self.roams and job is not self.working:
+                # a Pursuit heli first flies to the bloon it goes for; the
+                # bloons go on meanwhile (_flight)
+                fly = self._flight(job, t)
+                self.working = job
+                if fly > 0.0:
+                    t = min(t + fly, deadline)
+                    continue
             if banked and credit > 0.0:
                 use = min(credit, job.remaining)
                 credit -= use
@@ -3276,8 +3306,94 @@ class _Server:
             job.remaining -= step
             t += step
             if job.remaining <= 1e-12:
-                heapq.heappop(self.active)
+                self._drop(entry)
+                self._leave(job, t)
                 self.finish(job, t)
+
+    def _drop(self, entry):
+        """Take a finished job's entry out of the active heap (a roaming
+        station may work one that is not on top, _stay)."""
+        if self.active and self.active[0] is entry:
+            heapq.heappop(self.active)
+        else:
+            self.active.remove(entry)
+            heapq.heapify(self.active)
+
+    def _stay(self, top, t):
+        """The active entry a roaming station works next: the first job on
+        the route it is on, unless the first job of all (`top`) is on
+        another route and would leave sooner than that one even counting
+        the flight there. A heli in Pursuit pops the stream it is beside
+        and goes to another lane when a bloon there is about to get out;
+        switching at every job, as the plain first-out rule did, had the
+        clump fly between Dark Dungeons' rooms all round long and rated
+        boards that held rounds 16-35 live at the floor."""
+        if self.route is None or top[3].lot.path == self.route:
+            return top
+        here = [e for e in self.active if e[3].lot.path == self.route and e[1] > t + 1e-9
+                and e[3].remaining > 1e-12 and e[0] == top[0]]
+        if not here:
+            return top
+        best = min(here, key=lambda e: e[1])
+        where = self._at(self.working, t) if self.working is not None else self.where
+        there = self._at(top[3], t)
+        fly = 0.0 if where is None else max(0.0, math.hypot(there[0] - where[0], there[1] - where[1])
+                                            - self.st.roam_reach) / self._speed()
+        return best if best[1] <= top[1] + fly else top
+
+    def _at(self, job, t):
+        """The world (x, z) of the job's bloons at time t (the head of the
+        lot), on its route."""
+        lot = job.lot
+        if job.segs:
+            s = max(job.pos, job.segs.pos_at(t - lot.t0))
+        else:
+            s = job.pos + lot.speed * max(0.0, t - job.release)
+        p = self.track.paths[lot.path]
+        s = min(max(s, 0.0), p["length"])
+        xyz, dist = p["xyz"], p["dist"]
+        return float(np.interp(s, dist, xyz[:, 0])), float(np.interp(s, dist, xyz[:, 1]))
+
+    def _speed(self):
+        """The clump's flying speed at the strength the round is played at:
+        the margin search makes every tower that much weaker or stronger,
+        flying included. A flight that did not shrink with strength put
+        boards at the margin floor that lose nothing at full strength (the
+        won Bloonarius Prime Half Cash build's round 79, Dark Dungeons round
+        45 of case 20261205_211102 on the reworked board)."""
+        return self.st.roam_speed * max(self.st.strength, 1e-6)
+
+    def _leave(self, job, t):
+        """A roaming station is done with a job at time t: it stays where
+        the job's bloons were then."""
+        if self.roams and job is self.working:
+            self.where = self._at(job, t)
+            self.working = None
+
+    def _flight(self, job, t):
+        """Seconds a roaming station (a Pursuit heli) flies before it can hit
+        the job's bloons, which it goes for at time t.
+
+        Along one route it flies with the stream: the next bloons of a
+        route come up behind the ones it is popping, so going from one lot
+        of a route to the next costs nothing (a lot is a slice of a group,
+        and the gap between two slices is the model's, not the game's:
+        charged, it rated the three helis that held Last Resort ABR rounds
+        32-36 at the floor). Going to another route costs the straight line
+        from where it is to where those bloons are, less its reach, at its
+        speed - on forks that share their first stretch nothing while both
+        lots are still on it. Where they will be by then is not chased
+        further: the bloons' progress during the flight is what it costs (a
+        heli at 70 units a second does not catch a pink at 87.5 running
+        away from it - it meets the next one)."""
+        here = self._at(self.working, t) if self.working is not None else self.where
+        there = self._at(job, t)
+        self.where = there
+        route, self.route = self.route, job.lot.path
+        if here is None or route == job.lot.path:
+            return 0.0
+        gap = math.hypot(there[0] - here[0], there[1] - here[1]) - self.st.roam_reach
+        return max(0.0, gap) / self._speed()
 
     def born(self, lot, pos):
         """A lot that appears at distance pos (children of a popped bloon,
@@ -3883,6 +3999,110 @@ def _preempted(lots, stations, strength):
     return out
 
 
+def heli_attack_range(tiers):
+    """The range a Heli Pilot's darts are aimed within, around the heli
+    itself: the export's "Attack" range (42 world units, 54.6 with the
+    bottom path's longer range; the tower's own "range", 22, is not what
+    it shoots in; Apache missiles reach further but are not its main fire)."""
+    entry = crosspath("heli", tuple(tiers)) or {}
+    for a in entry.get("attacks", []):
+        if a.get("name") == "Attack" and 0.0 < float(a.get("range") or 0.0) < 1000.0:
+            return float(a["range"])
+    return PURSUIT_REACH
+
+
+def _locked_heli(t):
+    """Is t a heli the bot keeps in Lock in Place (below Pursuit,
+    strategy.Executor._aim)? LOCKED_HELI_RATING off: never."""
+    return (LOCKED_HELI_RATING and t.kind == "heli" and len(tuple(t.tiers)) == 3
+            and tuple(t.tiers)[0] < PURSUIT_TIER)
+
+
+# Pursuit helis (backlog 108(a)). The bot sets a heli to Pursuit once it has
+# Pursuit (2-x-x, strategy.Executor.HELI_PURSUIT_TIER), and a heli in Pursuit
+# flies to the first bloon. The model used to rate it as a map-wide station
+# that works on any bloon anywhere at once, as if it were in every lane, and
+# rated two or more helis as if each took its own share of the bloons. Live,
+# Pursuit helis go for the same bloon and fly as one clump: Dark Dungeons
+# Apopalypse (cases 20261112_175304, 20261206_001118 and the 38 games
+# between) shows three and four helis stacked over one room while the other
+# two lanes walk out - round 36's 140 pinks took 98 lives with the board
+# rated 3.22. So every Pursuit heli of a board is played as one station
+# with all their damage (_pursuit_clump), and that station has a place: it
+# starts beside the round's first bloons, works along with the stream of the
+# route it is on, and flies to another route when a bloon there would get
+# out sooner than the next one here (_Server._stay), at the helis' own speed
+# (the export's air_unit speed: 40 a second, 70 with Bigger Jets, 80 as an
+# Apache), hitting from its darts' attack range (_Server._flight,
+# heli_attack_range). A lane-switch on Dark Dungeons is 150-250 units, two
+# to three seconds the other lanes' bloons walk on unpopped; a pink runs at
+# 87.5, faster than any heli. Checked against the journals' leak events
+# (the real groups of each lethal round): Dark Dungeons Apopalypse, 36 of
+# 41 lethal rounds now rated under 1 (0 before); of the 25 lethal standard
+# rounds with Pursuit helis in the journals, 10 (0 before). The price: 88 of
+# the 778 standard rounds that held and were rated 1 or more now rate under
+# 1, most on two-lane maps (Mesa Half Cash 29 of 81, Ravine Double HP 13 of
+# 43, Dark Castle and Pat's Pond Half Cash 10 each) - the clump is too
+# pessimistic where lanes are close or share a stretch. The speed, reach and
+# stay rule are reasoned from the export and the stills, not measured
+# (docs/backlog.md 115(b)). And builds that WON live rate far lower with it:
+# hard_ninja_alch_sun's Half Cash games on Quad (round 37 0.88 -> 0.30,
+# round 25 0.21), Mesa (opening 0.99 -> 0.48), Castle Revenge (0.62 ->
+# 0.31), Party Parade (round 37 1.48 -> 0.68). So it is OFF by default
+# until it is fitted to both kinds of evidence: the live forecast, the
+# planner and the build tools rate helis as before, and the clump is used
+# where it is switched on by hand (tests/test_darkdungeons_apopalypse_
+# rooms_offline.py, the Dark Dungeons Apopalypse rework).
+PURSUIT_RATING = False      # off by default: see the calibration above and docs/backlog.md 115(b)
+PURSUIT_TIER = 2           # strategy.Executor.HELI_PURSUIT_TIER: Pursuit from 2-x-x
+# How far from a bloon a heli in Pursuit hits it, when its attack range is
+# not in the export (heli_attack_range: 42 world units).
+PURSUIT_REACH = 42.0
+# A heli below Pursuit is set to Lock in Place where it was placed
+# (strategy.Executor._aim): it was rated map-wide like a Pursuit heli, and
+# the build search put a bare 1-0-2 heli first on Ravine Half Cash, rated
+# 1.46 for round 22 from a pad that reaches one fork (2026-12-06). Now it is
+# a station on its own pad, with its attack's range (heli_attack_range).
+LOCKED_HELI_RATING = False  # off with PURSUIT_RATING until measured (docs/backlog.md 115(b))
+
+
+def _pursuit_clump(stations):
+    """The stations with every Pursuit heli (heli, top path >= PURSUIT_TIER)
+    merged into one roaming station (Station.roam_speed): all their damage,
+    one place, the slowest heli's speed (they go for the same bloon and
+    arrive together as the slowest does). A heli's ability sources (Support
+    Chinook, Special Poperations) and helis whose sources hold bloons back
+    (Downdraft's blow-back) stay stations of their own, as before. The
+    stations themselves are not changed (they are shared between plays)."""
+    if not PURSUIT_RATING:
+        return stations
+    helis = [st for st in stations if st.kind == "heli" and len(st.tiers) == 3 and st.tiers[0] >= PURSUIT_TIER
+             and st.home is not None and not st.parts and not any(s.effects for s in st.sources)]
+    if not helis:
+        return stations
+    speeds = []
+    for st in helis:
+        prof = profile(st.kind, st.tiers)
+        speeds.append(prof.flight_speed if prof is not None and prof.flight_speed > 0 else 40.0)
+    sources = [s for st in helis for s in st.sources if not s.ability]
+    if not sources:
+        return stations
+    first = helis[0]
+    clump = Station(tid="+".join(st.tid for st in helis), kind="heli", tiers=first.tiers,
+                    zones=first.zones, sources=sources, order=min(st.order for st in helis),
+                    strong=any(st.strong for st in helis), camo_paths=first.camo_paths,
+                    windows=first.windows, home=first.home, roam_speed=min(speeds),
+                    roam_reach=min(heli_attack_range(st.tiers) for st in helis))
+    merged = {id(st) for st in helis}
+    out = [st for st in stations if id(st) not in merged]
+    out.append(clump)
+    for st in helis:
+        own = [s for s in st.sources if s.ability]
+        if own:
+            out.append(Station(**{**st.__dict__, "sources": own, "parts": []}))
+    return out
+
+
 def _play(stations, track, lots, strength, board=None):
     """One scenario of one round: lots flow through the stations in track
     order; what is left after the last one leaks. board: the stations'
@@ -3892,7 +4112,7 @@ def _play(stations, track, lots, strength, board=None):
     end_time = 0.0
     # towers frozen part of the time (Glacial Trail) attack at that share
     strength *= getattr(track, "uptime", 1.0)
-    every = sorted(with_parts(stations), key=lambda s: s.order)
+    every = sorted(_pursuit_clump(with_parts(stations)), key=lambda s: s.order)
     lots = _preempted(lots, every, strength)
     controls = None
     if STATUS_RATING:
@@ -3902,7 +4122,7 @@ def _play(stations, track, lots, strength, board=None):
     for st in every:
         st.strength = strength
         out = []
-        server = _Server(st, out, controls)
+        server = _Server(st, out, controls, track)
         for lot in lots:
             if lot.count <= 1e-9:
                 continue
@@ -3960,18 +4180,43 @@ def round_margin(stations, mode, rnd, track, lo=MARGIN_LO, hi=MARGIN_HI, iterati
 def lots_margin(stations, track, lots_by_scenario, lo=MARGIN_LO, hi=MARGIN_HI, iterations=9, mode=None, rnd=None):
     """round_margin for lots built by the caller (groups_lots), one list per
     scenario of the track: the worst margin over them. mode, rnd: the round
-    played, when it is one of the mode's own (_set_windows)."""
+    played, when it is one of the mode's own (_set_windows).
+
+    Only the worst scenario needs its own search. Once one scenario has
+    given a margin (the bisection's safe strength exp(b)), a later one can
+    only lower it if it is unsafe at that same strength: safe there, its
+    own bisection - on the same grid of strengths - would end at or below
+    b, so it is skipped after one play. The scenario that was the worst the
+    last time this round was rated goes first (_WORST_SCENARIO), so the
+    others are usually skipped. The answer is the full search's whenever
+    safety grows with strength, which the bisection assumes anyway. A late
+    Impoppable round has up to eight scenarios (lanes and blimp turns): on
+    Balance's round 78 (loss case 20261206_000500, 2026-12-06) one margin
+    took 88 plays, 31 s on a loaded machine, and reinforce looks ran out of
+    their 6 s budget with 0-8 of 20 purchases rated."""
+    if SCENARIO_QUANTILE > 0.0 and sum(1 for lots in lots_by_scenario if lots) > 1:
+        return _quantile_margin(stations, track, lots_by_scenario, lo, hi, iterations, mode, rnd)
     worst = 1.0 / lo
+    worst_b = None                              # the log strength the worst margin is safe at
     _set_windows(stations, lots_by_scenario, mode, rnd)
     board = _control_board(stations, track)
-    for lots in lots_by_scenario:
+    order = list(range(len(lots_by_scenario)))
+    first = _WORST_SCENARIO.get(id(lots_by_scenario))
+    if first is not None and first < len(order):
+        order.remove(first)
+        order.insert(0, first)
+    for i in order:
+        lots = lots_by_scenario[i]
         if not lots:
             continue
 
         def safe(strength):
             return _play(stations, track, lots, strength, board).safe
 
+        if worst_b is not None and safe(math.exp(worst_b)):
+            continue                            # holds where the worst so far holds: cannot lower it
         if not safe(hi):
+            _WORST_SCENARIO[id(lots_by_scenario)] = i
             return 1.0 / hi
         if safe(lo):
             continue
@@ -3982,8 +4227,49 @@ def lots_margin(stations, track, lots_by_scenario, lo=MARGIN_LO, hi=MARGIN_HI, i
                 b = m
             else:
                 a = m
-        worst = min(worst, 1.0 / math.exp(b))
+        if 1.0 / math.exp(b) < worst:
+            worst, worst_b = 1.0 / math.exp(b), b
+            _WORST_SCENARIO[id(lots_by_scenario)] = i
     return worst
+
+
+def _quantile_margin(stations, track, lots_by_scenario, lo, hi, iterations, mode, rnd):
+    """lots_margin with SCENARIO_QUANTILE > 0: every scenario's own margin
+    (bisection as lots_margin), and their SCENARIO_QUANTILE-quantile (the
+    lower of the two around it)."""
+    _set_windows(stations, lots_by_scenario, mode, rnd)
+    board = _control_board(stations, track)
+    margins = []
+    for lots in lots_by_scenario:
+        if not lots:
+            continue
+
+        def safe(strength):
+            return _play(stations, track, lots, strength, board).safe
+
+        if not safe(hi):
+            margins.append(1.0 / hi)
+            continue
+        if safe(lo):
+            margins.append(1.0 / lo)
+            continue
+        a, b = math.log(lo), math.log(hi)
+        for _ in range(iterations):
+            m = (a + b) / 2
+            if safe(math.exp(m)):
+                b = m
+            else:
+                a = m
+        margins.append(1.0 / math.exp(b))
+    margins.sort()
+    return margins[int(SCENARIO_QUANTILE * (len(margins) - 1))]
+
+
+# {id of a round's scenario lot lists (_lots keeps them per track and
+# round): the index of the scenario that was the worst when last rated} -
+# lots_margin tries it first. Only an order: a stale or reused id costs
+# plays, never a different answer.
+_WORST_SCENARIO = {}
 
 
 # ===========================================================================
@@ -4048,6 +4334,10 @@ def _buffed_sources(p, buffs_here):
             nxt.append(Source(**{**buffed.__dict__, "name": buffed.name + tag, "shots": buffed.shots * share,
                                  "shots_single": buffed.shots_single * share, "timed": on}))
         out = nxt
+    credit = KIND_CREDIT.get(p.kind, 1.0)
+    if credit != 1.0:
+        out = [Source(**{**s.__dict__, "shots": s.shots * credit, "shots_single": s.shots_single * credit})
+               for s in out]
     return out
 
 
@@ -4326,6 +4616,10 @@ def _station_for(t, placed, track, sight=None, strict=False, pressed=True):
     is_global = p.is_global or any(s.placement == "global" for s in sources)
     if strict and t.kind in STRICT_OWN_REACH:
         is_global = False
+    if is_global and _locked_heli(t):
+        # a heli below Pursuit hovers where it was placed (Lock in Place) and
+        # shoots what comes within its attack's range: a tower like any other
+        return _make_station(t, sources, False, range_mult(heli_attack_range(t.tiers)), track, None, camo_paths)
     lent = ()
     if is_global and t.kind in INTEL_KINDS and not any(s.placement == "global" for s in sources):
         # Advanced Intel: the sub's darts reach its own circle and the
@@ -4394,6 +4688,35 @@ MORTAR_DEVIATION = (18.0, 8.0)
 # line to its aim: at distance d they cover d x tan(11.5 deg) to each side,
 # never less than this (a bloon's width either side of the line).
 DARTLING_MIN_AIM = 12.0
+# Share of a Dartling's fire that goes into the track at its aim point (the
+# busiest track, where Match._park_cursor rests the cursor). The bot does
+# not lock Dartlings on a point (strategy.Executor.DARTLING_LOCK is off,
+# unconfirmed in game): they follow the cursor, which rests on the track
+# only while the bot has nothing to click - and late in a one-life game it
+# clicks most of the time (reinforce, abilities, surplus). Rated at 1.0, the
+# Dartling was the kind whose share of the spend predicted leaks most beyond
+# the margin (tools/late_calibration.py --kinds, coefficient +3.15 over the
+# rounds 75+ of 424 one-life journals), and its removal moved most of
+# Cargo's and Dark Path's late lost rounds rated over 1 (Dark Path r76 2.16
+# -> 0.77). Calibrated 2026-12-06 on the same rounds (rounds 75+, 141 leaked
+# and 396 held Impoppable; earlier rounds have no Dartlings and do not move):
+#   share  AUC    leak rate >= 1.0  held < 1  leaked rated >= 1
+#   1.0    0.846  1.1%              39.9%     15
+#   0.5    0.853  0.9%              40.9%     12
+#   0.35   0.855  0.7%              41.2%     10
+#   0.25   0.855  0.7%              41.7%      9
+# A fitted share, not a measurement; a recording of the cursor through a
+# late round would give the real one.
+DARTLING_AIM_SHARE = 0.35
+# How a round's scenarios (its lanes, and the turns a blimp may take,
+# _lots) make one margin: 0 is the worst of them; q > 0 the q-quantile of
+# their margins (every scenario then searched in full). Calibration setting
+# (tools/late_calibration.py).
+SCENARIO_QUANTILE = 0.0
+# {tower kind: factor on its own sources' shots} - a calibration setting
+# (tools/late_calibration.py --set "dps_model.KIND_CREDIT={'super': 1.3}");
+# empty: every kind as modelled.
+KIND_CREDIT = {}
 
 
 def _mortar_deviation(tiers):
@@ -4477,6 +4800,9 @@ def _point_station(t, sources, p, track, camo_paths):
         aim = t.aim or aim_point(track, DARTLING_MIN_AIM * 2.0)
         spray = max((s.spray for s in sources), default=0.0) or 23.0
         radius = max(DARTLING_MIN_AIM, math.hypot(aim[0] - t.x, aim[1] - t.z) * math.tan(math.radians(spray / 2.0)))
+        if DARTLING_AIM_SHARE != 1.0:
+            sources = [Source(**{**s.__dict__, "shots": s.shots * DARTLING_AIM_SHARE,
+                                 "shots_single": s.shots_single * DARTLING_AIM_SHARE}) for s in sources]
     sources = [Source(**{**s.__dict__, "placement": "aimed", "spray": 0.0, "radial": False}) for s in sources]
     at = Placed(t.tid, t.kind, tuple(t.tiers), float(aim[0]), float(aim[1]))
     return _make_station(at, sources, False, radius, track, None, camo_paths)
@@ -4665,7 +4991,7 @@ def _make_station(t, sources, is_global, reach_radius, track, sight, camo_paths,
                   and z.get("follows_range") and z.get("speed_scale", 1.0) < 1.0] if STATUS_RATING else []
     return Station(tid=t.tid, kind=t.kind, tiers=tuple(t.tiers), zones=zones, sources=sources,
                    order=order, banked=banked, bank_seconds=bank, bank_start=start, strong=strong,
-                   camo_paths=camo_paths, slow_zones=slow_zones)
+                   camo_paths=camo_paths, slow_zones=slow_zones, home=(t.x, t.z))
 
 
 def _reach_paths(t, track, sight=None):

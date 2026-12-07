@@ -33,7 +33,10 @@ from btd6bot.game import Placed               # noqa: E402
 
 STEP = {"do": "ability", "name": "Blood Sacrifice", "target": "d1", "min_value": 72795,
         "when": {"round": 76, "hero_level_min": 7, "hero_level_max": 10}}
-MAD = [0, 5, 0]       # $82,675 at Hard prices
+# the Kali build's sacrifice: M.A.D. with 2 tiers of path 1, $73,170 at Hard
+# prices (0-5-0 alone, $82,675 before, is $71,875 since the 2026-12-04
+# update cut M.A.D. by $10,000: under min_value, so the step would refuse it)
+MAD = [2, 5, 0]
 
 
 def strat(step=None, hero="adora", where="plan"):

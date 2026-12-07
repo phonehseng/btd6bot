@@ -472,6 +472,10 @@ def _code_stamp():
     # capture-first calibrations: a person confirming one makes its build
     # ready, which only a fresh load sees (planner_specs)
     files += [f for f in (root / "data" / name for name in CALIBRATION_FILES) if f.exists()]
+    # the game model's stamp: written only when a game update was extracted
+    # (gamemodel.refresh at start-up), so the bot then restarts with fresh
+    # tables instead of keeping numbers other modules derived from the old ones
+    files += [f for f in (root / "data" / "game_model" / "source.json",) if f.exists()]
     return max((f.stat().st_mtime for f in files), default=0)
 
 
@@ -549,6 +553,16 @@ def planner_specs(strats, account):
     from .strategy import achievement_strategies
     specs = []
     wanted = set(achievement_strategies(strats, Achievements.load()))
+    # Games count toward a build's win chance only on the version it has
+    # now (retry.py): an edit to the build or to the play code starts it
+    # again from its prior. The Impoppable map builds rebuilt on 2026-12-06
+    # kept the ids whose old versions had lost 2-4 games each, and those
+    # losses (with the calibration they fed: x0.3) held them at p 0.005-0.09
+    # (patspond_impoppable: prior 0.68, record 0-4, x0.3), so the rebuilt plans would
+    # rarely have been picked. Like a hand-set `revised` stamp, the version's
+    # birth hides only older games; a later hand stamp still wins.
+    from .retry import version_stamps
+    stamps = version_stamps(strats)
     for s in strats.values():
         p = s.get("planner") or {}
         allow = s["id"] in wanted
@@ -607,7 +621,7 @@ def planner_specs(strats, account):
             # a generated solo XP build: calibrated with the whole family
             "xp_target": s.get("xp_target"),
             # games before the build's last repair do not count (build_record)
-            "revised": p.get("revised"),
+            "revised": max(str(p.get("revised") or ""), stamps.get(s["id"], "")) or None,
             # an achievement plan on a map's proven build (strategy.extends_problems)
             "extends": s.get("extends"),
         }))
@@ -1126,6 +1140,22 @@ class Bot:
             mapfit.refresh()     # which towers can reach each map's track
         except Exception:  # never let this stop the bot: learning still works
             log.exception("reading map geometry from the game files failed")
+        self._refresh_game_model()
+
+    def _refresh_game_model(self):
+        """Re-extract the tower / upgrade / bloon model (data/game_model and
+        what is derived from it: attacks.json, the bloon knowledge base) when
+        the game updated. Until 2026-12-06 nothing called this, and the bot
+        played the 2026-12-04 update with the 2026-10-22 prices and attack
+        stats. A fresh extraction changes data/game_model/source.json, which
+        _code_stamp watches: the bot then restarts before its next game, so
+        no module keeps numbers it derived from the old tables."""
+        try:
+            from . import gamemodel
+            if gamemodel.refresh():
+                log.warning("game model re-extracted for the updated game - restarting to use it")
+        except Exception:  # gamemodel.refresh never raises; this is only a guard
+            log.exception("refreshing the game model failed")
 
     def _use_geometry(self, model, map_name, reverse=False):
         """Fill the model from the game's own map files when they are available

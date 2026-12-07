@@ -115,9 +115,15 @@
 # (0-2-4, rounds 65-68) is left out: with it the MOAB Eliminator came at
 # round 101, without it the last step stands at round 98.
 #
-# Status: UNTESTED, never played. Untested guide build: base_success 0.5,
-# like the Beginner guide builds before their first games (under the 0.80
-# CHIMPS bar: it plays when the NEXT file names it with "!force").
+# Status: PARKED 2026-12-06 (case 20261205_025959_LostCrevasse_chimps, lost
+# round 40). Five games, five losses: rounds 7, 6 and 6 on its own openings,
+# then 40 and 40 on the proven boat opening. In both round-40 games the plan
+# bought the two villages' Monkey Commerce tiers ($3,800) before the tack's
+# Overdrive (t1 2-0-4, $3,455), which was not paid by round 40: round 40 began
+# with $270 and the MOAB went through (the replay rates round 40 at 0.39, and 37
+# rounds of 52-100 under 1.0). lostcrevasse_chimps, whose board held every
+# round to 93-95 in its last three games, is the map's build again with a
+# Pre-emptive Strike late game; base_success 0.05 keeps the planner off this one.
 id: lostcrevasse_chimps_guide
 map: Lost Crevasse
 hero: sauda
@@ -130,7 +136,7 @@ planner:
   maps: [Lost Crevasse]
   # an untested guide build: the map builds' lowest rate, as the Beginner CHIMPS
   # guide builds had before their first games (tools/pin_spots.UNTESTED_SUCCESS)
-  base_success: {chimps: 0.5}
+  base_success: {chimps: 0.05}   # parked 2026-12-06 (see Status)
 plan:
   # The opening that held rounds 6-10 live (tools/opening_rule.PROVEN, journal 20261107_181331),
   # on the cells of that game. Sauda alone lost round 6 at two spots (cases 20261113_073019 and

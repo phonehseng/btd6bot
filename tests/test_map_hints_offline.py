@@ -292,11 +292,39 @@ def test_map_strategies_usable_and_covered():
 #     "the game accepts ninja at a spot the map file marks blocked (70,82)")
 #     and legal in play since placement.valid_spots keeps accepted cells
 #     (tests/test_accepted_cells_offline.py).
-# Pins the map geometry calls illegal but the game accepted live. Bazaar's
-# r1 (0.43, 0.496): the dart x3 was placed on that very cell in the CHIMPS
-# game of 2026-11-13 11:06 (case 20261113_110931, game.log "placed x3 (dart)
-# at 0.430,0.496"); the boomerang has the same small footprint as a dart.
-GAME_ACCEPTED = {"ravine_magic_only": {"nM"}, "bazaar_chimps": {"r1"}}
+#   bazaar_chimps x4 - a dart at (0.43, 0.496), the middle of the strip: the
+#     dart x3 was placed on that very cell in the CHIMPS game of 2026-11-13
+#     11:06 (case 20261113_110931, game.log "placed x3 (dart) at
+#     0.430,0.496").
+#   ravine_half_cash nM - the same ninja cell as ravine_magic_only (2026-12-06).
+#   Cargo's dr2 (0.719, 0.692) and dart1 (0.751, 0.717): the opening of
+#     cargo_impoppable is case 20261204_005825's, whose game.log has "placed dr2
+#     (dart) at 0.719,0.692" and "placed dart1 (dart) at 0.751,0.717"; 17 Cargo
+#     loss cases placed darts on one of those cells. Chutes' bl_blimps_super
+#     (0.414, 0.819), beside the ninja ninja3 (0.452, 0.777): case 20261204_132924
+#     placed it there at 13:15:25 with that ninja standing (placed 13:01:57, never sold).
+#   Encrypted's sk1 (0.43, 0.419), a skywarden (footprint 6, a dart's) on the
+#     crypt's centre octagon: the painted bloon lanes on both sides leave the
+#     geometry one cell column there, but the game took the spike factory sp1 on
+#     that cell in both Encrypted Impoppable games of 2026-12-02 (bot.log 02:42
+#     and 05:02, "placed sp1 (spike) at 0.430,0.411 / 0.430,0.419", journals
+#     20261202_022812 and 20261202_043010, the second won) and darts five times
+#     (the live map's spot_stats); the live map keeps the cell for small towers.
+# An accepted cell stays legal in play for footprints up to
+# placement.SHARED_REFUSAL_RADIUS and for no wider one (placement.valid_spots).
+# Bazaar's boomerang was named for that same cell "with a dart's footprint";
+# it is a unit wider, the executor found nothing legal near its pin and placed
+# it across the map, and round 9 was lost three times (cases
+# 20261113_145054, 20261113_160008 and 20261205_025133_Bazaar_chimps). So a
+# pin named here is either one of the smallest towers, or a wider tower with
+# a cell legal for its own footprint within EXCUSED_NEAR_CELLS of the pin on
+# the empty map, where the executor's search round its pin stands it.
+GAME_ACCEPTED = {"ravine_magic_only": {"nM"}, "ravine_half_cash": {"nM"}, "bazaar_chimps": {"x4"}, "cargo_impoppable": {"dr2", "dart1"},
+                 "chutes_impoppable": {"bl_blimps_super"}, "encrypted_chimps": {"sk1"},
+                 # case 20261112_093009 (game.log): "placed sn1 (sniper) at 0.158,0.129",
+                 # "placed n4 (ninja) at 0.692,0.138"; neither cell refused since
+                 "midnightmansion_impoppable": {"sn1", "n4"}}
+
 # Pins on moving ground that were legal only through float residue in
 # mapgeom.steady_spots (fixed 2026-12-06): Ezili "at the hub of the big gear"
 # (0.51, 0.845), a cell that drifts 133 units and reaches no track, and
@@ -307,6 +335,31 @@ GAME_ACCEPTED = {"ravine_magic_only": {"nM"}, "bazaar_chimps": {"r1"}}
 # except Geared Deflation, whose plan never counted the hero.
 STEADY_RESIDUE = {"geared_easy": {"hero"}, "geared_medium": {"hero"}, "geared_military_only": {"hero"},
                   "geared_deflation": {"hero"}, "sanctuary_medium": {"dr1"}}
+
+EXCUSED_NEAR_CELLS = 3
+
+
+def test_game_accepted_pins_are_small_or_have_legal_ground_beside_them():
+    """Every pin excused from the legality check exists in its build and is a
+    tower small enough for the executor to stand on an accepted cell, or has a
+    cell legal for its own footprint within EXCUSED_NEAR_CELLS of the pin."""
+    import numpy as np
+    strategies = map_strategies()
+    for sid, ids in GAME_ACCEPTED.items():
+        s = strategies[sid]
+        places = {st.get("id"): st for st in s.get("plan") or [] if st.get("do") == "place"}
+        for tid in ids:
+            assert tid in places, (sid, tid, "no such place step")
+            kind = places[tid]["kind"]
+            hero = s.get("hero") if kind == "hero" else None
+            if PL.footprint_radius(kind, hero) <= PL.SHARED_REFUSAL_RADIUS:
+                continue
+            m = model(s["map"])
+            cx, cy = m.frac_to_cell(*places[tid]["at"])
+            ok = PL.valid_spots(m, kind, hero, [])
+            ys, xs = np.nonzero(ok)
+            near = ((xs - cx) ** 2 + (ys - cy) ** 2).min() ** 0.5 if len(xs) else float("inf")
+            assert near <= EXCUSED_NEAR_CELLS, (sid, tid, kind, round(float(near), 1))
 
 
 def test_map_strategy_spots_are_legal():

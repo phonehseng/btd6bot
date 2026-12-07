@@ -78,6 +78,27 @@ LOST_WATERPARK = {"x1": ("dart", (0.334, 0.828)), "r1": ("boomerang", (0.190, 0.
 IMPOPPABLE_KNOWN = {
     # (muddypuddles_impoppable left this list on 2026-11-13: sky506 on the
     # right lanes 2979/2982 is now bought before sky504/sky505 on the left.)
+    # The three below (2026-12-06, branch imp-losses-1206) open with the
+    # purchases of live games, on the spots those games used
+    # (tools/impoppable_builds.py opening), and the live games held the
+    # rounds the model rates weak on one lane here; the model's lane reach is
+    # what disagrees, so they stay listed until it is measured.
+    "bloodypuddles_impoppable": "lanes 3208/3260 read unreached for rounds 6-11 (0.06), yet the same "
+                                "sub opening held rounds 6-36 in 9 of 9 chimps_sub_druid_water games "
+                                "(loss cases 20261203-04, died at 37/40)",
+    "chutes_impoppable": "lane 2302 at rounds 7 and 9 (0.17 against 0.85); the opening is case "
+                         "20261204_132924's, which held rounds 6-94",
+    "lastresort_impoppable": "rounds 8-16 on lanes 1715/1674 at 0.28-0.67; the dart-starter opening "
+                             "held rounds 6-19 in all 13 games that played it (12-02 to 12-04)",
+    # X Factor's map data sends every round down all eight of its lanes
+    # (Track.scenarios_in), where the game sends two; the build is
+    # OneEyedDeacon's written guide, opening included (opening_rule GUIDE),
+    # until a live game says otherwise (2026-12-06, branch chimps/advanced-2)
+    "xfactor_chimps": "the guide's two darts reach 4-6 of the eight lanes the map data gives round 6 "
+                      "(0.18-0.33 on the others); the opening is the written guide's own",
+    # (2026-12-06, branch imp-rebuild-d-1206b: same kind of opening)
+    "muddypuddles_impoppable": "rounds 7 and 10 on lanes 3019/2982 at 0.06/0.32; the opening is case "
+                               "20261111_232618's, which held rounds 6-75 live",
 }
 
 

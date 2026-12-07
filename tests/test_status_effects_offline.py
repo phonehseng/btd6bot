@@ -108,7 +108,9 @@ def test_embrittlement_and_super_brittle():
 
 
 def test_glue_slows():
-    """Glue (0-0-0): 50% slow for 11 s - a bloon it hits loses 5.5 s; MOAB
+    """Glue (0-0-0): 50% slow for 9 s - a bloon it hits loses 4.5 s (11 s
+    before the 2026-12-04 update: every glue slow, damage over time and
+    debuff of attacks.json went from 11 s to 9 s, docs/update_2026-12-04.md); MOAB
     Glue (0-0-3) slows blimps to x0.625 (25% x the "Moabs" modifier 2.5:
     fandom:MOAB_Glue); the plain glue never touches blimps."""
     tr = D.Track("Monkey Meadow")
@@ -121,7 +123,7 @@ def test_glue_slows():
     (a, b, delay), = ctl.segments(red)
     (gst, src), = ctl.holders
     per, stay = ctl._per_bloon(gst, src, D.Layer(**{**D.layer("Red").__dict__, "speed": red.speed}), red.rho, 0)
-    assert math.isclose(delay, min(1.0, per * stay) * 11.0 * 0.5, rel_tol=1e-6)
+    assert math.isclose(delay, min(1.0, per * stay) * 9.0 * 0.5, rel_tol=1e-6)
     assert ctl.segments(_lot(tr, "Moab")) == ()
     eff = D.profile("glue", (0, 0, 3)).sources[0].effects
     assert math.isclose(D._slow_factor(eff, D.layer("Moab")), 0.625)

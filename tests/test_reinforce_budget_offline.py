@@ -192,7 +192,8 @@ def test_a_look_with_no_time_still_gets_there():
     """A look whose budget is gone before it starts still rates one new
     thing (LookBudget: no cut before progress), so the looks never stall
     and - never made to settle - end where an unbounded look does. Made to
-    settle (MAX_BUSY_LOOKS), the same looks answer on pass MAX_BUSY_LOOKS + 1.
+    settle (MAX_BUSY_LOOKS), the same looks answer by pass MAX_BUSY_LOOKS +
+    MAX_SETTLE_LOOKS.
     Pat's Pond Hard, the weak board of test_reinforce_offline."""
     if not D.available():
         return
@@ -215,7 +216,10 @@ def test_a_look_with_no_time_still_gets_there():
             got = _answer(*R.best(ex, fc, 5000, 40, 80))
             if got[0] != "busy":
                 break
-        assert n <= R.MAX_BUSY_LOOKS + 1 and got[0] in ("buy", "wait", "save"), (n, got)
+        # A settling pass cut short with nothing found goes on settling
+        # (reinforce.MAX_SETTLE_LOOKS, 9bdccb3): with no time at all every
+        # pass is cut, so the look may take every settling pass it has.
+        assert n <= R.MAX_BUSY_LOOKS + R.MAX_SETTLE_LOOKS and got[0] in ("buy", "wait", "save"), (n, got)
     finally:
         R.LOOK_BUDGET_S, R.MAX_BUSY_LOOKS = saved
 
