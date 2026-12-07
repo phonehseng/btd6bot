@@ -10,6 +10,7 @@ had struck out and were not on the list, so the bot napped in 30-minute
 steps with 61 medals open.
 
 Run: python tests/test_struck_out_retry_offline.py"""
+import contextlib
 import json
 import sys
 import tempfile
@@ -19,6 +20,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from btd6bot import pick_policy as PP  # noqa: E402
 from btd6bot import planner  # noqa: E402
 from btd6bot import runner as R  # noqa: E402
 from btd6bot import safety  # noqa: E402
@@ -49,20 +51,26 @@ def bot_with(benches, reasons):
     return b
 
 
-def plan_with(bot, short, struck):
+def plan_with(bot, short, struck, fallback=True):
     """next_plan with the planner replaced: `short` is the usual last-resort
     list, `struck` what struck_too adds behind it. Returns the plan and the
-    struck_too values the planner was asked with."""
+    struck_too values the planner was asked with. fallback=False: the idle
+    fallback (pick_policy.choose_fallback) finds nothing, so only the nap
+    logic is under test."""
     asked = []
 
     def rank(account, specs, below_bar=False, struck_too=False):
         asked.append(struck_too)
         return "LAST", ["reason"], list(short) + (list(struck) if struck_too else [])
 
-    with mock.patch.object(planner, "rank_games", rank), \
-            mock.patch.object(R, "planner_specs", lambda strats, account: {}), \
-            mock.patch.object(R, "_show_choice", lambda *a, **k: None), \
-            mock.patch.object(safety, "active", lambda: False):
+    with contextlib.ExitStack() as stack:
+        stack.enter_context(mock.patch.object(planner, "rank_games", rank))
+        stack.enter_context(mock.patch.object(R, "planner_specs", lambda strats, account: {}))
+        stack.enter_context(mock.patch.object(R, "_show_choice", lambda *a, **k: None))
+        stack.enter_context(mock.patch.object(safety, "active", lambda: False))
+        stack.enter_context(mock.patch.object(PP, "SNAPSHOT_DIR", Path(tempfile.mkdtemp())))
+        if not fallback:
+            stack.enter_context(mock.patch.object(R.Bot, "_idle_fallback", lambda *a, **k: None))
         return bot.next_plan(), asked
 
 
@@ -96,7 +104,7 @@ def test_the_nap_is_cut_to_the_first_struck_out_retry():
     bot = bot_with({"Erosion|deflation": now + 40 * 3600, "Quad|impoppable": now + 11.5 * 3600},
                    {"Erosion|deflation": {"why": LEFT_AT_START, "since": now - 8 * 3600},
                     "Quad|impoppable": {"why": "defeat", "since": now - 0.5 * 3600}})
-    plan, _ = plan_with(bot, [cand("Erosion", "deflation")], [cand("Quad", "impoppable")])
+    plan, _ = plan_with(bot, [cand("Erosion", "deflation")], [cand("Quad", "impoppable")], fallback=False)
     assert plan is None
     assert 0.5 * 3600 - 5 < bot.idle_seconds() < 0.5 * 3600 + 5, bot.idle_seconds()
 

@@ -2478,6 +2478,7 @@ class Executor:
     # Failed selections in a row after which a tower is taken to be absent.
     MAX_SELECT_FAILS = 2
     PLATFORM_SELECT_SPARE = 2   # ... more for a tower riding a moving platform
+    GEAR_SELECT_ROUNDS = 3      # ... on a turning gear: failures in this many different rounds
     # Freezing maps (_freeze_clash): a new tower is held back while less than
     # this share of the defence's cash would be awake in a round it is frozen ...
     FREEZE_AWAKE_SHARE = 0.5
@@ -2682,6 +2683,31 @@ class Executor:
             grid &= ~ground
         for p in self.g.towers.values():
             self._block(*self.m.frac_to_cell(p.x, p.y), 3)
+
+    def _fail_rounds(self, p):
+        """The rounds in which tower p failed a selection in its current
+        streak of failures, this round included. A streak ends with a
+        successful selection, which resets p.select_fails to 0
+        (Game.select): a count no higher than the last one seen starts a
+        new streak."""
+        last, rounds = getattr(p, "gear_fail_streak", (0, set()))
+        if getattr(p, "select_fails", 0) <= last:
+            rounds = set()
+        rounds.add(getattr(self, "now_round", None))
+        p.gear_fail_streak = (getattr(p, "select_fails", 0), rounds)
+        return rounds
+
+    def _on_gear(self, p):
+        """True when tower p stands on ground a gear turns over (Geared)."""
+        from . import mapgeom
+        try:
+            ground = mapgeom.rotor_ground(self.m)
+        except Exception:
+            return False
+        if ground is None:
+            return False
+        cx, cy = (int(round(v)) for v in self.m.frac_to_cell(p.x, p.y))
+        return 0 <= cy < ground.shape[0] and 0 <= cx < ground.shape[1] and bool(ground[cy, cx])
 
     def _on_platform(self, p):
         """True when tower p stands on a moving platform's ground."""
@@ -4786,6 +4812,17 @@ class Executor:
         more tries: its spot follows the platform (carried.py), but a click
         in the second the platforms slide at a round's start misses.
 
+        A tower on a turning gear (Geared) is forgotten only once it has
+        failed in GEAR_SELECT_ROUNDS different rounds. The match turns its
+        remembered spot when the Play button comes back (Match._follow_round_
+        end), but the gear turns when the round's last bloons are gone; with
+        bloons still on the track the click lands where the tower will be,
+        not where it is. Geared Impoppable (2026-12-06 16:13, loss case
+        20261206_164050): o1 failed at rounds 45 and 46 ("bloons still seen
+        after 41 s"), s3 twice in round 94's long BFB tail, one select after
+        a success; each was forgotten, bought again and its tiers re-bought,
+        and the plan was ten steps behind when round 95 leaked.
+
         Nor a tower on ground a cycling pane covers (Covered Garden), while
         its pane is shut (_reachable): a click there hits the glass. Audit
         2026-11-12: the pop-count read, sell_useless and _recheck_doubtful
@@ -4796,6 +4833,8 @@ class Executor:
             return True
         if not self._reachable(p):
             return False   # Covered Garden: the glass over it, not its absence, failed the click
+        if p.kind != "hero" and self._on_gear(p) and len(self._fail_rounds(p)) < self.GEAR_SELECT_ROUNDS:
+            return False
         limit = self.MAX_SELECT_FAILS + (self.PLATFORM_SELECT_SPARE if self._on_platform(p) else 0)
         if p.kind == "hero" or getattr(p, "select_fails", 0) < limit:
             return False
@@ -6116,18 +6155,17 @@ class Executor:
 
     def _dps_options(self, load):
         """Blimp damage to buy, most damage per dollar first: a placed tower
-        upgraded to a crosspath listed in counters.json blimp_dps (on its plan
+        upgraded to a crosspath listed in TH.blimp_rows (on its plan
         path), or a new tower at such a crosspath - unless the towers this
         check placed before speak against another one (_copy_speaks_against)."""
         fam = PRICE_FAMILY.get(self.mode, "hard")
         track, rng, reach = self._track_length(), self._range_units, self._reach_fn()
-        table = TH.counters().get("blimp_dps") or {}
         opts = []
         for p in self._towers():
             plan_t = self.targets.get(p.tid) or self.kind_targets.get(p.kind)
             caps = self._caps(p.kind, p)
             before = TH.blimp_capacity([p], load, track, rng, reach)
-            for cross, _ in table.get(p.kind) or ():
+            for cross, _ in TH.blimp_rows(p.kind):
                 t = [max(a, b) for a, b in zip(p.tiers, TH._tiers(cross))]
                 if t == list(p.tiers) or any(a > c for a, c in zip(t, caps)) or not TH.legal(t) or \
                         (plan_t is not None and not TH.legal([max(a, b) for a, b in zip(t, plan_t)])):
@@ -6142,11 +6180,11 @@ class Executor:
                     opts.append({"gain": gain, "cost": cost, "desc": f"upgrade {p.tid} to {cross}",
                                  "steps": [{"do": "upgrade", "id": p.tid, "to": cross}]})
         if not self.at_tower_cap():
-            for kind, entries in (TH.counters().get("blimp_dps") or {}).items():
+            for kind in (TH.counters().get("blimp_dps") or {}):
                 if kind not in T.TOWERS or not self._answer_kind_ok(kind):
                     continue
                 caps = self._caps(kind)
-                for cross, _ in entries:
+                for cross, _ in TH.blimp_rows(kind):
                     t = TH._tiers(cross)
                     if any(a > c for a, c in zip(t, caps)) or (self.no_income and self._is_income(kind, list(t))):
                         continue
@@ -6258,8 +6296,15 @@ class Executor:
         # that left the reading at 0.1x, while the damage model had its own
         # purchases for round 40 waiting. That cash now stays with the plan
         # and with reinforce.
+        #
+        # Only options the cash before round R can pay are saved for: since the
+        # tier-5 blimp figures (data/counters.json blimp_dps_tier5) a $167,040
+        # Super Mines "closed" Workshop round 40's shortfall with $6,036 to come
+        # (tests/test_blimp_answer_copies_offline), and saving for it would
+        # have bought nothing at all before the MOAB.
         opts = self._dps_options(load)
-        closing = sorted((o for o in opts if o["gain"] >= short), key=lambda o: o["cost"])
+        closing = sorted((o for o in opts if o["gain"] >= short and o["cost"] <= money),
+                         key=lambda o: o["cost"])
         fits = [o for o in closing if o["cost"] <= money] or             [o for o in opts if o["cost"] <= money and o["gain"] >= self.RAMP_MIN_GAIN_SHARE * short]
         rest = closing or sorted((o for o in opts if self._worth_ramping(o, money, short)),
                                  key=lambda o: o["cost"])
@@ -6320,7 +6365,11 @@ class Executor:
         it. Workshop Impoppable round 40 (2026-11-11 17:30): 496 HP missing,
         about $5,500 before the round; a 0-3-0 bomb adds 16 for $2,430 - the
         whole cash at that rate adds 36, under the 50 that would be a tenth:
-        not worth it."""
+        not worth it. An option dearer than `money` is never worth starting:
+        it cannot stand before the blimp round, and its damage per dollar
+        (a tier 5's above all) is not had a part at a time."""
+        if opt["cost"] > money:
+            return False
         return opt["gain"] / max(opt["cost"], 1) * money >= self.RAMP_MIN_GAIN_SHARE * short
 
     def _plan_step_out_of_reach(self, st, money, R):
