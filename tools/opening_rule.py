@@ -222,6 +222,9 @@ GUIDE = {
     # Yoboi3li's written no-ability guide (https://www.youtube.com/watch?v=YUR_SIL0trE,
     # 2026-08): R6 sub + skywarden, R7 boomerang, R10 Obyn (docs/chimps_map_guides.md)
     "Dark Castle": ("sub", "skywarden", "boomerang", "hero"),
+    # OneEyedDeacon's #Ouch speedrun (https://www.youtube.com/watch?v=ZAEURMORvUc): R6 dart1 + sub1
+    # (docs/chimps_map_guides.md, "#Ouch"; the guide's next purchase, sub2, comes at R8)
+    "#Ouch": ("dart", "sub"),
 }
 # maps whose guide opening has lost live in its own rounds: the guide is no
 # warrant there (journals)
