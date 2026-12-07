@@ -1,0 +1,175 @@
+# Muddy Puddles, CHIMPS: G-Horizon's "Easy Guide (1 Ability, No Micro)" - a boat
+# and a sniper, Psi, an Advanced Intel sub army, Sub Commander and one
+# Pre-Emptive Strike - step by step with plan_first.
+#
+# Why: the owner's goal is CHIMPS black borders (docs/medal_coverage.md); Muddy
+# Puddles (Expert) has no CHIMPS medal and no map build. Proven human guides
+# won every Beginner CHIMPS map and Cracked when followed step by step on pinned
+# cells (docs/chimps_map_guides.md, "Muddy Puddles", Strategy 1;
+# docs/guide_transcription_expert.md).
+#
+# Guide: G-Horizon, "Muddy Puddles CHIMPS - Easy Guide (1 Ability, No Micro)",
+# uploaded 2026-02-28 (about v55; https://www.youtube.com/watch?v=gJLFvkHiOBk),
+# the order written round by round in the description (confidence:
+# video-description with written rounds, carried from the 2026-11-12 research:
+# YouTube rate-limited the 2026-12-07 re-read). Cross-checked on the opening by
+# Sleeping Axolotl (v46, NfnlYOK2tss) and viby (v45, KTE0Dop2KZU), who open
+# the same way (boat on Strong, sniper, sniper Strong, boomerang on Last).
+# The bloonswiki page of the map carries an "outdated after the 58.0 Skywarden
+# nerf" banner dated 2026-12-02: this guide uses no skywarden.
+# Hero: Psi (R27, set to Strong at R40).
+# Core towers: Buccaneer 5-0-2 (Carrier Flagship, middle pond), Sniper 1-0-1,
+# Sub 2-0-5 (Sub Commander), Sub 2-0-4 x2, Sub 2-5-0 (Pre-Emptive Strike),
+# Desperado 0-1-0 x4, Alchemist 3-2-0, Village 2-0-2, Boomerang 0-0-0, Glue 0-2-4.
+# Placements, in the guide's words (1080p pixels, read as screen fractions: the
+# author's boat pixel (624, 674) is (0.325, 0.624), the left edge of the middle
+# pond; the first sub's (1249, 420) is (0.65, 0.389), the right pond; the first
+# desperado's (623, 507) is (0.324, 0.469), the ground left of the second
+# lane): the boat, the first sub and the first desperado stand in boxes round
+# those points. The guide gives no spot for the sniper, the boomerang (Last),
+# the other subs, desperados 2-4, the village, the alchemist or the glue: they
+# stand where tools/pin_spots puts them, a tower that must hold the opening
+# rounds on a cell that reaches every lane of those rounds (Pinner.hold_lanes:
+# the lanes take turns by round).
+# needs-live-check: s1, r1, u2, u3, u4, d2, d3, d4, a1, v1, gl1, hero (no placement
+# words in the guide).
+# The hero has no placement words: it keeps the executor's own cell.
+#
+# Adapted, and why:
+#   * the guide's targeting changes are `do: target` steps (the boat to First at
+#     R12, Psi to Strong at R40); the sniper, the first desperado and the glue
+#     are placed on Strong, the boomerang on Last;
+#   * the guide buys the R10 boomerang and the R18 sub upgrade mid-round: the
+#     plan buys them in order as the cash comes; the author warns rounds under
+#     15 can leak by luck either way;
+#   * `answers: bad` has Desperado 5-1-0 (Blazing Sun) after the guide's Sub 2-5-0:
+#     the bot's coverage check knows no Sub answer to a BAD, so the desperado is
+#     the check's, NOT the guide's (bought only if cash is left at R99-R100);
+#   * the one ability (Pre-Emptive Strike on the R100 BAD) is left to the
+#     AbilityPlanner (btd6bot/abilities.py), which presses First Strike by its
+#     own rules, not after the BAD passes mid-track; the plan has no ability step.
+#
+# Patch drift, guide about v55 -> game v58.1: none of the guide's towers is in
+# the 58.0 change list that matters here: Buccaneer Double Shot $425 -> $325 and
+# Destroyer $3,350 -> $3,450 cancel out for a 5-0-2 boat, the grape-shot life is
+# shorter (cosmetic); Sub Pre-emptive Strike unchanged (a model of its own, same
+# numbers) and the Bloontonium Reactor is not bought; Glue effects 9 s, not 11 s
+# (0-2-4, the R98 stall piece); Sniper 1-0-1 and Desperado 0-1-0 are below the
+# changed tiers; Psi unchanged. Verdict: works unchanged, a little weaker at R98.
+#
+# Ratings (2026-12-07): replay_plan lane_margins (4 lanes, alternating lanes), margin under 1.0 in 58 of
+# the rounds 6-100 on CHIMPS (worst R6 0.06, R24 0.06, R100 0.10; R7-R19 0.29-0.61);
+# 64 on Impoppable (worst R6/R7/R24/R28 0.06). The existing muddypuddles_impoppable.yaml
+# (searched build) gives 54 rounds under 1.0 (worst R6/R7/R8/R24 0.06). Same floor
+# as that build in the early rounds (the model cannot see a lane's first bloons
+# the buccaneer and the sniper reach on the live map). Opening: guide
+# (tools/opening_rule GUIDE "Muddy Puddles"). Plan bought by R97 on CHIMPS cash
+# (62 of 64 steps; the Glue 0-2-4 tail is last).
+#
+# Status: UNTESTED, never played. Untested guide build: base_success 0.5, like
+# the Beginner guide builds before their first games (under the 0.80 CHIMPS
+# bar: it plays when the NEXT file or CHIMPS_WATCH names it).
+id: muddypuddles_chimps_guide
+map: Muddy Puddles
+hero: psi
+starter: none         # the guide's own openers; no extra starter dart
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
+modes: [chimps]
+planner:
+  towers: {buccaneer: [5, 0, 2], sniper: [1, 0, 1], sub: [2, 5, 5], desperado: [0, 1, 0], alchemist: [3, 2, 0], village: [2, 0, 2], boomerang: [0, 0, 0], glue: [0, 2, 4]}
+  maps: [Muddy Puddles]
+  base_success: {chimps: 0.5}
+plan:
+  - {do: place, id: b1, kind: buccaneer, role: dps, target: strong, at: [0.334, 0.606]}
+  - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.355, 0.078]}
+  - {do: place, id: u1, kind: sub, role: dps, at: [0.633, 0.436]}
+  - {do: place, id: r1, kind: boomerang, role: dps, target: last, at: [0.58, 0.624]}
+  - {do: place, id: d1, kind: desperado, role: dps, target: strong, at: [0.313, 0.453]}
+  - {do: target, id: b1, mode: first}
+  - {do: place, id: u2, kind: sub, role: dps, at: [0.387, 0.624]}
+  - {do: upgrade, id: u2, to: 1-0-0}
+  - {do: upgrade, id: u2, to: 2-0-0}
+  - {do: upgrade, id: u2, to: 2-0-1}
+  - {do: upgrade, id: u2, to: 2-0-2}
+  - {do: upgrade, id: d1, to: 0-1-0}
+  - {do: place, id: hero, kind: hero, role: dps}
+  - {do: upgrade, id: s1, to: 1-0-0}
+  - {do: upgrade, id: s1, to: 1-0-1}
+  - {do: upgrade, id: u2, to: 2-0-3}
+  - {do: upgrade, id: u2, to: 2-0-4}
+  - {do: place, id: u3, kind: sub, role: dps, at: [0.366, 0.692]}
+  - {do: upgrade, id: u3, to: 1-0-0}
+  - {do: upgrade, id: u3, to: 2-0-0}
+  - {do: upgrade, id: u3, to: 2-0-1}
+  - {do: upgrade, id: u3, to: 2-0-2}
+  - {do: place, id: a1, kind: alchemist, role: support, near: [s1], at: [0.387, 0.266]}
+  - {do: upgrade, id: a1, to: 1-0-0}
+  - {do: upgrade, id: a1, to: 2-0-0}
+  - {do: upgrade, id: a1, to: 3-0-0}
+  - {do: place, id: d2, kind: desperado, role: dps, at: [0.248, 0.726]}
+  - {do: upgrade, id: d2, to: 0-1-0}
+  - {do: target, id: hero, mode: strong}
+  - {do: place, id: d3, kind: desperado, role: dps, at: [0.601, 0.726]}
+  - {do: upgrade, id: d3, to: 0-1-0}
+  - {do: place, id: v1, kind: village, role: support, near: [u2, u3], at: [0.409, 0.777]}
+  - {do: upgrade, id: v1, to: 0-0-1}
+  - {do: upgrade, id: v1, to: 0-0-2}
+  - {do: upgrade, id: v1, to: 1-0-2}
+  - {do: upgrade, id: v1, to: 2-0-2}
+  - {do: place, id: u4, kind: sub, role: dps, at: [0.676, 0.402]}
+  - {do: upgrade, id: u4, to: 2-0-0}
+  - {do: upgrade, id: u4, to: 2-1-0}
+  - {do: upgrade, id: u4, to: 2-2-0}
+  - {do: upgrade, id: u4, to: 2-3-0}
+  - {do: upgrade, id: a1, to: 3-1-0}
+  - {do: upgrade, id: a1, to: 3-2-0}
+  - {do: upgrade, id: u3, to: 2-0-3}
+  - {do: upgrade, id: b1, to: 0-0-1}
+  - {do: upgrade, id: b1, to: 0-0-2}
+  - {do: upgrade, id: u2, to: 2-0-5}
+  - {do: upgrade, id: u3, to: 2-0-4}
+  - {do: place, id: d4, kind: desperado, role: dps, at: [0.601, 0.521]}
+  - {do: upgrade, id: d4, to: 0-1-0}
+  - {do: upgrade, id: u4, to: 2-4-0}
+  - {do: upgrade, id: u4, to: 2-5-0}
+  - {do: upgrade, id: b1, to: 1-0-2}
+  - {do: upgrade, id: b1, to: 2-0-2}
+  - {do: upgrade, id: b1, to: 3-0-2}
+  - {do: upgrade, id: b1, to: 4-0-2}
+  - {do: upgrade, id: b1, to: 5-0-2}
+  - {do: place, id: gl1, kind: glue, role: dps, target: strong, at: [0.227, 0.624]}
+  - {do: upgrade, id: gl1, to: 0-1-0}
+  - {do: upgrade, id: gl1, to: 0-2-0}
+  - {do: upgrade, id: gl1, to: 0-2-1}
+  - {do: upgrade, id: gl1, to: 0-2-2}
+  - {do: upgrade, id: gl1, to: 0-2-3}
+  - {do: upgrade, id: gl1, to: 0-2-4}
+answers:
+  camo:
+    - {do: upgrade, id: u2, to: 2-0-1}
+  lead:
+    - {do: upgrade, id: s1, to: 1-0-1}
+  ceramic:
+    - {do: upgrade, id: u2, to: 2-0-3}
+  moab:
+    - {do: upgrade, id: u2, to: 2-0-4}
+  camo_lead:
+    - {do: upgrade, id: u2, to: 2-0-2}
+  camo_ceramic:
+    - {do: upgrade, id: u2, to: 2-0-3}
+  rush:
+    - {do: upgrade, id: u3, to: 2-0-4}
+  bfb:
+    - {do: upgrade, id: u3, to: 2-0-4}
+  zomg:
+    - {do: upgrade, id: u2, to: 2-0-5}
+  ddt:
+    - {do: upgrade, id: u4, to: 2-3-0}
+  bad:
+    - {do: upgrade, id: u4, to: 2-5-0}
+    - {do: upgrade, id: d1, to: 1-1-0}
+    - {do: upgrade, id: d1, to: 2-1-0}
+    - {do: upgrade, id: d1, to: 3-1-0}
+    - {do: upgrade, id: d1, to: 4-1-0}
+    - {do: upgrade, id: d1, to: 5-1-0}
+
