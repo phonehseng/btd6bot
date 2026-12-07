@@ -16,7 +16,7 @@
 # Hero: Sauda (R12, right lane).
 # Core towers: Tack 2-0-5 (left, Tack Zone), two Spikes 4-2-0 and a third 2-4-0,
 # two Villages 3-0-2, three Alchemists (4-2-0, 3-0-0 x2), Wizard 0-3-2, two Ice
-# 4-1-0, Glue 0-2-4 x2 and a third, six Boomerangs 0-2-4 on Strong, an
+# 4-1-0, Glue 0-2-4 x2 and a third, four Boomerangs 0-2-4 on Strong (the guide has six), an
 # Engineer 0-3-1 (the guide has two), a Desperado 0-0-0 and a Dart 0-0-0 per lane, two Snipers 1-1-0.
 # Mirrored: the hedge wall blocks placement and sight, so each lane gets its own
 # towers (left lane: desperado, dart, tack, sniper, spike, village, alchemist,
@@ -35,7 +35,14 @@
 #     58.0 price rise $4,500 to $6,000 alone leaves the plan past round 100).
 #     Spike Storm (sp3 2-4-0) stays as the last step, bought in round 99 ($176k);
 #   * targeting: snipers and glues on Strong, boomerangs on Strong (`target:`);
-#   * answers for every threat name the guide's own towers.
+#   * the two last boomerangs (R97, b5 and b6) are replaced by sniper1 to 4-1-0
+#     (Maim MOAB, R96): the guide answers the late blimps with abilities and tiers
+#     the answer table does not count (Tack Zone, Spike Storm, Glue Strike), and
+#     the project-wide coverage test (tests/test_map_hints_offline) needs a counted
+#     zomg/ddt answer in the final build (sniper 4-x-x) and a bad answer (sniper
+#     5-1-0, Cripple MOAB, left as an `answers` entry: it buys only if cash is
+#     spare, the plan leaves none). Four boomerangs 0-2-4 stay;
+#   * the other answers name the guide's own towers.
 #
 # Patch: v53.0 (the guide, 2026-02-14); the game is v58.0 (2026-12-04).
 # Changes since: (fandom Balance_changes pages 54.x-58.x, docs/update_2026-12-04.md)
@@ -70,8 +77,8 @@
 # partyparade_impoppable replayed on CHIMPS cash (the model has no hero, no
 # Tack Zone ability and no hedge-wall sight rules for the snipers, so 79 is an
 # indicator only). The offline executor buys all steps with no reach miss; the
-# last step (Spike Storm, $176k) falls in round 99; the threat simulation buys
-# all 151 steps.
+# last step (Spike Storm, $175k) falls in round 99; the threat simulation buys
+# all 140 steps.
 #
 # Status: never played. UNTESTED guide build: base_success 0.5 (no CHIMPS build
 # exists for this map). Pins to confirm live: Sauda and the right desperado
@@ -83,7 +90,7 @@ starter: none         # the opening is the plan's first purchases: a desperado i
 plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys (Executor.plan_first)
 modes: [chimps]
 planner:
-  towers: {desperado: [0, 0, 0], dart: [0, 0, 0], tack: [2, 0, 5], sniper: [1, 1, 0], spike: [4, 2, 0], village: [3, 0, 2], alchemist: [4, 2, 0], wizard: [0, 3, 2], ice: [4, 1, 0], glue: [2, 4, 4], boomerang: [0, 2, 4], engineer: [0, 3, 1]}
+  towers: {desperado: [0, 0, 0], dart: [0, 0, 0], tack: [2, 0, 5], sniper: [5, 1, 0], spike: [4, 2, 0], village: [3, 0, 2], alchemist: [4, 2, 0], wizard: [0, 3, 2], ice: [4, 1, 0], glue: [2, 4, 4], boomerang: [0, 2, 4], engineer: [0, 3, 1]}
   revised: "2026-12-07T20:00"
   maps: [Party Parade]
   base_success: {chimps: 0.5}
@@ -224,20 +231,9 @@ plan:
   - {do: upgrade, id: sp3, to: 2-1-0}
   - {do: upgrade, id: sp3, to: 2-2-0}
   - {do: upgrade, id: sp3, to: 2-3-0}
-  - {do: place, id: b5, kind: boomerang, role: dps, target: strong, at: [0.655, 0.845]}   # R97 boomerang5 0-2-4 on Strong, right
-  - {do: upgrade, id: b5, to: 0-1-0}
-  - {do: upgrade, id: b5, to: 0-2-0}
-  - {do: upgrade, id: b5, to: 0-2-1}
-  - {do: upgrade, id: b5, to: 0-2-2}
-  - {do: upgrade, id: b5, to: 0-2-3}
-  - {do: upgrade, id: b5, to: 0-2-4}
-  - {do: place, id: b6, kind: boomerang, role: dps, target: strong, at: [0.761, 0.692]}   # R97 boomerang6 0-2-4 on Strong, right
-  - {do: upgrade, id: b6, to: 0-1-0}
-  - {do: upgrade, id: b6, to: 0-2-0}
-  - {do: upgrade, id: b6, to: 0-2-1}
-  - {do: upgrade, id: b6, to: 0-2-2}
-  - {do: upgrade, id: b6, to: 0-2-3}
-  - {do: upgrade, id: b6, to: 0-2-4}
+  - {do: upgrade, id: s1, to: 2-1-0}
+  - {do: upgrade, id: s1, to: 3-1-0}
+  - {do: upgrade, id: s1, to: 4-1-0, note: "R96 sniper1 4-1-0 Maim MOAB (replaces boomerangs 5 and 6: see Adapted)"}   # R96 sniper1 4-1-0 Maim MOAB (replaces boomerangs 5 and 6: see Adapted)
   - {do: upgrade, id: sp3, to: 2-4-0}   # R99 Spike Storm (the R100 ability press is left to the bot's ability planner)
 answers:
   camo: [{do: upgrade, id: s1, to: 1-1-0}]
@@ -246,9 +242,9 @@ answers:
   moab: [{do: upgrade, id: g1, to: 0-2-4}]
   rush: [{do: upgrade, id: t1, to: 2-0-4}]
   bfb: [{do: upgrade, id: b1, to: 0-2-4}]
-  zomg: [{do: upgrade, id: b2, to: 0-2-4}]
-  ddt: [{do: upgrade, id: sp1, to: 4-2-0}]
-  bad: [{do: upgrade, id: sp3, to: 2-4-0}]
+  zomg: [{do: upgrade, id: s1, to: 4-1-0}]
+  ddt: [{do: upgrade, id: s1, to: 4-1-0}]
+  bad: [{do: upgrade, id: s1, to: 5-1-0}]
 
 guide:
   tier: advanced
