@@ -9,7 +9,12 @@ folder's timestamp, the second of its recording, and the panel's side
 holds the count each one shows, checked by eye; null where the line has
 no counter (a panel without one, or one still sliding in). They cover 0
 to 38,605 on both sides, a panel caught sliding in, a panel dimmed by an
-overlay, and zeros that OCR reads as "." (rejected, never a wrong count).
+overlay, and zeros that OCR reads as "." (read as 0 since 2026-12-06 when
+the glyph is one zero wide and shaped like one: popcount._lone_zero).
+
+tests/fixtures/pop_counts_live/: 30 live crops at 1920x1200 (PopCapture,
+logs/pop_capture, 2026-12-06 19:08-19:16), labels checked by eye: 0, 6, 18,
+56, 121, 197, 276; 13 of the 14 first zeros came back from OCR as ".".
 
 Measured on the 450 distinct panel reads of those recordings: 444 read
 exactly, 5 zeros rejected, 1 wrong (4,740 read 4,790 - a 4 for a 9 of
@@ -32,6 +37,8 @@ from btd6bot.hud import rec_text  # noqa: E402
 
 FIX = Path(__file__).resolve().parent / "fixtures" / "pop_counts"
 LABELS = json.loads((FIX / "labels.json").read_text())
+LIVE = Path(__file__).resolve().parent / "fixtures" / "pop_counts_live"
+LIVE_LABELS = json.loads((LIVE / "labels.json").read_text())
 # 510 pops on a panel dimmed by an overlay: the dart is too dark to find,
 # so the reader gives up on it (allowed: None, never a wrong count)
 DIMMED = {"20261206_042954_0181_r.png"}
@@ -146,6 +153,40 @@ def test_capture_keeps_first_reads_then_only_rejects_and_zeros():
     assert rows[2]["text"] == "MO" and rows[2]["count"] is None
     # a flat test frame is not a screen: nothing is written
     assert cap.keep(np.zeros((34, 237, 3), np.uint8), "", None) is None
+
+
+def test_live_crops_read_exactly():
+    """Every live crop at the live resolution reads its count, the zeros
+    OCR sees as "." included."""
+    wrong = []
+    for name, want in LIVE_LABELS.items():
+        got, text = P.read_pop_count(cv2.imread(str(LIVE / name)), rec_text)
+        if got != want:
+            wrong.append((name, want, got, text))
+    assert not wrong, wrong
+    assert sum(1 for v in LIVE_LABELS.values() if v == 0) >= 10
+
+
+def test_a_lone_dot_is_zero_only_over_a_zero():
+    """OCR's "." stands for 0 only when the glyph is a zero: over a 1, a 5
+    or a 6 (as wide as a 0) it stays a misread."""
+    dot = lambda im: (".", 1.0)                              # noqa: E731
+    zeros = [n for n, v in LABELS.items() if v == 0]
+    assert zeros and all(P.read_pop_count(_crop(n), dot)[0] == 0 for n in zeros)
+    for name, want in LABELS.items():
+        if want in (1, 5, 6):
+            assert P.read_pop_count(_crop(name), dot)[0] is None, (name, want)
+    live_six = [n for n, v in LIVE_LABELS.items() if v == 6]
+    assert live_six and all(P.read_pop_count(cv2.imread(str(LIVE / n)), dot)[0] is None for n in live_six)
+    # a dot beside another character is not a lone dot
+    assert P.read_pop_count(_crop(zeros[0]), lambda im: ("1.", 1.0))[0] is None
+
+
+def test_the_zero_template_is_the_fixtures_zeros():
+    """data/popcount_zero.npy is build_zero_template of the labelled zeros
+    (rebuild it with that function when the fixtures change)."""
+    crops = [_crop(n) for n, v in LABELS.items() if v == 0]
+    assert np.allclose(np.load(P.ZERO_TEMPLATE), P.build_zero_template(crops), atol=1e-5)
 
 
 if __name__ == "__main__":

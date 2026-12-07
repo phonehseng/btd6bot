@@ -213,6 +213,8 @@ def test_round_events_carry_each_towers_pop_count():
         rounds = [e for e in jr.events if e["ev"] == "round"]
         assert rounds[0]["towers"][0][4] is None
         assert rounds[1]["towers"][0] == ["n1", "ninja", "2-0-1", 900, 1234]
+        # the count read since the last round event, as a per-round delta
+        assert rounds[0]["pop_deltas"] == {} and rounds[1]["pop_deltas"] == {"n1": [1234, None, None]}
 
 
 def test_one_life_defeat_without_a_leak_gets_an_inferred_one():

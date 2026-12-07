@@ -1718,7 +1718,7 @@ def reachable_target(tower, target, towers):
     return tuple(out)
 
 
-def replay_plan(plan, rounds=None, account=None, lane=None, live_sight=False, freeze_hold=True):
+def replay_plan(plan, rounds=None, account=None, lane=None, live_sight=False, freeze_hold=True, bought=None):
     """Play a plan's steps the way the executor does - in order, each as soon
     as the cash allows - on the economy recorded in its `optimizer.scenario`,
     and return {round: margin} with the towers standing when each round
@@ -1743,6 +1743,9 @@ def replay_plan(plan, rounds=None, account=None, lane=None, live_sight=False, fr
 
     live_sight: see as the live forecast does, heights and all
     (MapSetup.use_live_sight).
+
+    bought: a dict to fill with {plan step index: the round it was bought
+    before}, for tools/impoppable_builds.py waits.
 
     freeze_hold: hold placements as the executor's freeze-clash rule does
     (freeze_clash). False replays a plan as a game bought it before that
@@ -1830,6 +1833,8 @@ def replay_plan(plan, rounds=None, account=None, lane=None, live_sight=False, fr
             elif step["do"] == "upgrade" and step["id"] in towers:
                 t = towers[step["id"]]
                 towers[step["id"]] = Tower(t.tid, t.kind, t.spot, target, t.spent + cost)
+            if bought is not None:
+                bought[i] = rnd
             i += 1
         # the towers on ice that melted at a phase's end are gone (Erosion)
         towers = {tid: t for tid, t in towers.items() if t.spot.until is None or rnd <= t.spot.until}
