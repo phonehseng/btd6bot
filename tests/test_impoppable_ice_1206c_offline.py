@@ -39,8 +39,8 @@ BUILDS = {"glacialtrail_impoppable": "Glacial Trail", "erosion_impoppable": "Ero
 # when written (the values in the comments).
 FLOORS = {
     # round 40 is the first MOAB: 0.41 with the first heli frozen in it (bought in 31)
-    "glacialtrail_impoppable": {24: 5.0, 28: 4.0, 30: 2.0, 40: 0.95, 50: 2.2, 60: 1.3, 75: 1.8, 93: 1.4},
-    #                           6.58     5.19     2.40     1.03      2.62     1.46     2.02     1.61
+    # since case 20261206_200004 (one ninja on Floor4, n1 Flash Bomb, first heli ungated): 4.04 0.93 2.23 6.30 1.74 2.48 2.77 2.77 0.99
+    "glacialtrail_impoppable": {24: 3.5, 26: 0.85, 28: 2.0, 30: 2.0, 40: 1.5, 50: 2.2, 60: 1.3, 75: 1.8, 93: 0.9},
     "erosion_impoppable": {6: 1.9, 19: 1.2, 24: 3.8, 40: 1.25, 50: 2.7, 60: 2.2},
     #                      2.13    1.37     4.22     1.41      3.02     2.54
 }

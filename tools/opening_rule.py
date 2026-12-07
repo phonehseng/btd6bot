@@ -91,6 +91,17 @@ PROVEN_THROUGH = 20     # a proven opening held at least rounds 6 through this
 # towers whose shots are aimed darts with pierce: alone they meet a thin line of
 # bloons one at a time (backlog 107: Luminous Cove 2.48 and Firing Range 2.25 lost)
 AIMED_PIERCE = ("buccaneer",)
+# towers the model credits with two weapons where the game fires one: the
+# skywarden's export holds a straight MainWeapon and a seeking LongWeapon at
+# the same rate, and dps_model counts both. Live it popped about half what a
+# druid did beside it (Encrypted CHIMPS 2026-12-06: 52 against 102 over rounds
+# 6-7; Ascent: 45 against 90 a tower-round over rounds 6-14), as one weapon
+# would (1.9 pops/s against the druid's 4.5; both weapons: 3.9). Four
+# openings the model rule passed on skywardens lost in rounds 6-14 that day
+# (Another Brick r6, Water Park r7 twice, Encrypted r7 twice, Ascent r14;
+# backlog 116). Until the model counts one weapon, an opening whose damage
+# towers are mostly these cannot pass on the model's word.
+DOUBLE_COUNTED = ("skywarden",)
 
 
 @dataclass(frozen=True)
@@ -241,6 +252,8 @@ GUIDE_LOST = {
     "Water Park": "20261112_202347 (round 6) and 20261113_041113 (round 7): dart + boomerang",
     "Luminous Cove": "20261112_160247 and 20261112_164008 (round 8): dart + boat 1-0-0, rated 2.48",
     "Lost Crevasse": "20261113_072717 and 20261113_111120 (round 6): Sauda alone, at two spots, 22 and 23 pops",
+    "Underground": "20261206_185857 (round 10): two desperados and the dart to 0-2-0, the guide's board; "
+                   "rounds 6-10 came 78-83% along the route",
 }
 
 
@@ -399,12 +412,25 @@ def aimed_pierce_opening(d):
                    and p.step.get("role", "dps") == "dps" and p.kind not in S.Executor.BUFFERS})
 
 
+def double_counted_share(d):
+    """The share of the build's damage towers placed by OPENING_END that are
+    DOUBLE_COUNTED kinds (0.0 when there is none)."""
+    from btd6bot import strategy as S
+    kinds = [p.kind for p in opening(d) if p.step.get("do") == "place" and p.kind != "hero"
+             and p.step.get("role", "dps") == "dps" and p.kind not in S.Executor.BUFFERS]
+    return sum(k in DOUBLE_COUNTED for k in kinds) / len(kinds) if kinds else 0.0
+
+
 def matches_model(d):
     """Does the corrected model rate every round of the opening as held?
     Returns (ok, why)."""
     aimed = aimed_pierce_opening(d)
     if aimed:
         return False, f"{'/'.join(aimed)} in the opening: the model over-rates aimed pierce (backlog 107)"
+    share = double_counted_share(d)
+    if share > 0.5:
+        return False, (f"{share:.0%} of the opening's damage towers are {'/'.join(DOUBLE_COUNTED)}: "
+                       "the model counts both of its weapons (backlog 116)")
     m = model_margins(d)
     worst = min(m, key=m.get)
     if m[worst] < EARLY_HOLD:

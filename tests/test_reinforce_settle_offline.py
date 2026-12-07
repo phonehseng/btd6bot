@@ -168,26 +168,40 @@ def test_the_margin_search_skips_only_what_cannot_change_it():
 
 
 def test_a_settling_look_goes_on_until_it_finds_the_purchase():
-    """With the cash fixed, the look's passes go on settling until they have
-    rated what an unbounded look rates, and buy what it buys (the live game
-    concluded "nothing $9332 buys helps round 74 (0.75)" from 1 of 20)."""
+    """With the cash fixed, the look's passes go on settling until they find
+    a purchase that lifts the round as an unbounded look's does (the live
+    game concluded "nothing $9332 buys helps round 74 (0.75)" from 1 of 20).
+
+    Not necessarily the same purchase: a settling pass buys the best of what
+    it has rated once one helps, and which of two alike towers it rated
+    first depends on the time each rating took (sniper1 and sniper3 to
+    2-0-4 both lift round 74, and either has been bought)."""
     if not D.available():
         return
     restore = _with(LOOK_BUDGET_S=1e9)
     try:
         ex, fc = _setup()
-        want = _answer(*R.best(ex, fc, CASH, RND, END, lives=1))
+        status, want = R.best(ex, fc, CASH, RND, END, lives=1)
     finally:
         restore()
-    assert want[0] == "buy", want
+    assert status == "buy", (status, want)
     restore = _with(MAX_SETTLE_LOOKS=10 ** 6)       # no last pass: only finding the purchase ends it
     try:
         ex, fc = _setup()                          # a fresh forecast: nothing remembered
-        answers, got = _passes(ex, fc, 60)
+        answers = []
+        for _ in range(60):
+            status, got = R.best(ex, fc, CASH, RND, END, lives=1)
+            answers.append(status)
+            if status != "busy":
+                break
     finally:
         restore()
-    assert got == want, (answers, got, want)
-    print(f"Castle Revenge round 74: {got[1]} after {len(answers)} passes, as the unbounded look")
+    assert status == "buy", answers
+    option, worst, before, after = got
+    assert worst == want[1] and after > before, (got, want)
+    assert after >= want[3] - 0.05, (option.what, after, want[0].what, want[3])
+    print(f"Castle Revenge round 74: {option.what} ({before:.2f} -> {after:.2f}) after {len(answers)} passes; "
+          f"unbounded: {want[0].what} (-> {want[3]:.2f})")
 
 
 def test_a_look_still_answers_by_its_last_settling_pass():

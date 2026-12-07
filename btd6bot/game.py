@@ -847,6 +847,7 @@ class Game:
                     return
             if v >= (getattr(p, "pops", 0) or 0):
                 p.pops = v
+            p.pops_read_at = time.time()      # how fresh the count is (Match._stalest_tower)
         except Exception:
             pass
 
