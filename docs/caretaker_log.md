@@ -1941,3 +1941,8 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Bot running (BTD6Bot Running, Peninsula impoppable starting from the main menu, state fresh, no STOP/PAUSE, dev_active.txt absent); safe mode on (0/64 wins to leave, no game clears the bar so the last-resort pick plays rather than idling). Since 08:20: one win (Quad impoppable r100, +1320 MM) and losses Glacial Trail impoppable r53, Dark Dungeons impoppable r30, Sunken Columns impoppable r40 (1 life each). Auto Start not flagged.
 - Case folders for these three stay status new, with 8 older ones; Dark Dungeons heli-select fix in Executor._aim is still the top code item (apopalypse lost twice, now impoppable too).
 - No code edit this run: check.py (11-12 min) cannot finish inside the foreground limit and waiting in the background is forbidden, so nothing could be committed safely. Needs a developer session.
+
+## 2026-12-07 10:40
+- Bot Running (pid 45460, recorder up, BTD6 up, no STOP/PAUSE); state.txt fresh, Pat's Pond impoppable r31. Safe mode on (4 trips, streak 0).
+- Since 09:20: 8 defeats (DarkDungeons impoppable r30 + apopalypse r16, SunkenColumns impoppable r40, Peninsula impoppable r93, Ravine half_cash x2, Ouch half_cash x2); half_cash builds die at r26-40 with the MOAB answer unaffordable.
+- Diagnosed the Ravine half_cash pair (wM spot 0.302,0.777 refused -> use 0.270,0.777); the edit was tried, but check.py hit the 10 min foreground limit (shards 7/8 of the threat sim failed, probably the kill), so it was reverted, nothing committed. Next run: apply the wM spot and run check.py with a longer window; ~15 losses still "new".
