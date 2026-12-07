@@ -1967,8 +1967,13 @@ def steady_spots(model, reach_units, pose_round=None):
         track = grids["track"].astype(np.float32)
         h, w = track.shape
         # number of track cells within reach of every cell
-        count = cv2.filter2D(track, -1, _disc(grids["proj"].units_to_cells(key)).astype(np.float32),
-                             borderType=cv2.BORDER_CONSTANT)
+        # rounded: filter2D leaves float residue (~1e-14) where no track cell
+        # is in reach, and `worst > 0` below took that for reach. On Geared
+        # 69 cells 22-62 cells from the track (a ninja reaches 21) were
+        # "steady" that way (2026-12-06); only the footprint test, which
+        # needed whole footprints inside such patches, kept them out.
+        count = np.rint(cv2.filter2D(track, -1, _disc(grids["proj"].units_to_cells(key)).astype(np.float32),
+                                     borderType=cv2.BORDER_CONSTANT))
         steady = grids["moving"] & (grids["drift"] <= STEADY_DRIFT)
         for here, poses in grids["carriers"]:
             now = count[here]

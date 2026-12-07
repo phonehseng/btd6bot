@@ -1,0 +1,85 @@
+# Ascent, CHIMPS: CrimsonPlanet's no-micro, no-ability Obyn + Archmage + Spirit
+# of the Forest + Comanche guide, with an opening searched for the bot.
+#
+# Why: the owner's goal is CHIMPS black borders in tier order; Ascent
+# (Advanced) has no CHIMPS medal and had no map build (docs/medal_coverage.md:
+# only chimps_ninja_sun fits, p=0.06).
+#
+# Guide: CrimsonPlanet, "Ascent CHIMPS - no micro & abilities" (v56.0,
+# https://www.youtube.com/watch?v=KEmm-iPaHl0), the order written in the
+# description, no rounds (confidence: video-description, order only).
+# Hero: Obyn. Core towers: Wizard 4-0-2 (Archmage), Druid 2-5-0 (Spirit of
+# the Forest), Heli 2-0-5 (Comanche Commander), Village 2-3-0, two subs.
+#
+# Adapted, and why:
+#   * the opening: the guide opens with a wizard and two subs in the top
+#     pond. The live map has refused that pond (one legal sub cell on the
+#     whole map, by the right-hand exits), the guide gives no rounds, and
+#     the wizard + sub opening rates round 9 at 0.55, so the opening follows
+#     tools/opening_rule's model rule instead: a beam search over 11 kinds on
+#     every legal, never-refused cell found a druid (0.633, 0.181) and a
+#     skywarden at round 6 ($650) and two more skywardens by round 9: raw
+#     margins 1.94 / 1.94 / 2.33 / 1.94 / 2.09 on rounds 6-10 (corrected 1.16).
+#     The opening druid is the guide's druid and grows to Spirit of the Forest;
+#   * the subs are left out (no room); a Night Vision sniper answers round
+#     24's camo (rated 0.06 without it) and grows to Maim MOAB at the end;
+#   * the village comes before Spirit of the Forest (rounds 62-76 0.44-0.91 ->
+#     0.71-0.99);
+#   * the heli keeps the bot's default mode, Pursuit from its 2-x-x tier
+#     (the guide does not say; the wiki warns it may wobble between lanes).
+#
+# Ratings (2026-12-06, optimize_builds.replay_plan, live sight, status
+# effects on): 44 rounds of 6-100 under 1.0. Rounds 6-14 hold (1.5-2.4);
+# 21 0.69, 42 0.51, 45 0.32 and 48 0.21 (camo), 78-100 0.31-0.88. The model
+# rates the guide's own late board (Archmage, Spirit of the Forest, Comanche,
+# MIB) at 0.3-0.5 on 83-100 - docs/chimps_map_guides.md notes it under-rates
+# map-wide aircraft here - so the late game is the guide's, not the model's.
+#
+# Status: UNTESTED, never played. Untested guide build: base_success 0.5,
+# like the Beginner guide builds before their first games (under the 0.80
+# CHIMPS bar: it plays when the NEXT file or CHIMPS_WATCH names it).
+id: ascent_chimps
+map: Ascent
+hero: obyn
+starter: none         # the plan's druid and skywarden open
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys (Executor.plan_first)
+modes: [chimps]
+planner:
+  towers: {druid: [2, 5, 0], skywarden: [0, 0, 0], wizard: [4, 0, 2], sniper: [5, 2, 0], heli: [2, 0, 5], village: [2, 3, 0]}
+  revised: "2026-12-06T15:00"
+  maps: [Ascent]
+  base_success: {chimps: 0.5}
+plan:
+  - {do: place, id: d1, kind: druid, role: dps, at: [0.633, 0.181]}                   # R6 the searched opening (see header): druid on the top ground, both lanes
+  - {do: place, id: sk1, kind: skywarden, role: dps, at: [0.377, 0.47]}               # R6 skywarden, top left
+  - {do: place, id: sk2, kind: skywarden, role: dps, at: [0.697, 0.47]}               # R8
+  - {do: place, id: sk3, kind: skywarden, role: dps, at: [0.27, 0.232]}               # R9
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.548, 0.658]}                  # Obyn on the central island (the guide's hero)
+  - {do: place, id: w1, kind: wizard, role: dps, at: [0.537, 0.572]}                  # the guide's first wizard, central island
+  - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.516, 0.521]}  # added: Night Vision for round 24's camo (0.06 without it)
+  - {do: upgrade, id: s1, to: 0-1-0}                                                
+  - {do: upgrade, id: d1, to: 1-0-0}                                                
+  - {do: upgrade, id: d1, to: 1-3-0}                                                  # the guide's Druid 1-3-0: lead
+  - {do: upgrade, id: w1, to: 3-0-2}                                                  # the guide's
+  - {do: place, id: h1, kind: heli, role: dps, at: [0.345, 0.555]}                    # the guide's heli (Pursuit from 2-x-x)
+  - {do: upgrade, id: h1, to: 2-0-3}                                                  # round 40's MOAB
+  - {do: upgrade, id: w1, to: 4-0-2}                                                  # the guide's Archmage
+  - {do: place, id: v1, kind: village, role: support, near: [w1, h1], at: [0.441, 0.641]}  # the guide's village, before Spirit of the Forest (rounds 62-76)
+  - {do: upgrade, id: v1, to: 2-3-0}                                                  # MIB: camo and lead for the towers by it
+  - {do: upgrade, id: d1, to: 2-5-0}                                                  # the guide's Spirit of the Forest
+  - {do: upgrade, id: h1, to: 2-0-5}                                                  # the guide's Comanche Commander
+  - {do: upgrade, id: s1, to: 4-2-0}                                                  # added: Maim MOAB for 95-100
+fill:
+  - {do: upgrade, id: s1, to: 5-2-0}                                              # Cripple MOAB: round 100's BAD, if the cash comes
+answers:
+  camo: [{do: upgrade, id: s1, to: 0-1-0}]
+  lead: [{do: upgrade, id: d1, to: 1-3-0}]
+  ceramic: [{do: upgrade, id: w1, to: 3-0-2}]
+  moab: [{do: upgrade, id: h1, to: 2-0-3}]
+  camo_lead: [{do: upgrade, id: v1, to: 2-3-0}]
+  camo_ceramic: [{do: upgrade, id: v1, to: 2-3-0}]
+  rush: [{do: upgrade, id: w1, to: 4-0-2}]
+  bfb: [{do: upgrade, id: d1, to: 2-5-0}]
+  zomg: [{do: upgrade, id: h1, to: 2-0-5}]
+  ddt: [{do: upgrade, id: v1, to: 2-3-0}]
+  bad: [{do: upgrade, id: s1, to: 5-2-0}]

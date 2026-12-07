@@ -1,0 +1,111 @@
+# Another Brick, CHIMPS: Fynn's Sauda + ninja + heli + Prince of Darkness + MOAB
+# Press + Perma-Spike guide, with plan_first, a skywarden opening and three snipers.
+#
+# Why: the owner's goal is every CHIMPS black border, Advanced maps after the
+# Intermediate ones, and Another Brick had no CHIMPS build (docs/medal_coverage.md,
+# 2026-12-06: only chimps_ninja_sun, p=0.06, unplayed).
+#
+# Guide: Fynn BTD6, "Another Brick CHIMPS, no abilities, no RNG"
+# (https://www.youtube.com/watch?v=a6PNBW8MGtE, v27.3 - old; the towers have mostly
+# been buffed since), written round by round in the description
+# (docs/chimps_map_guides.md, Another Brick, Strategy 1). Hero: Sauda.
+# Core towers: Ninja 4-0-2, Alchemists (0-0-3, 4-2-0, 3-0-0), Village 3-0-2, Heli
+# 4-0-2, Wizard 2-0-5 (Prince of Darkness, sees over the wall), Glue 0-1-3 Strong,
+# three Boomerangs 2-0-4 (MOAB Press) Strong, Spike Factory 0-2-5 (Perma-Spike).
+#
+# Adapted, and why (each change is the plan's replay, tools/optimize_builds.replay_plan,
+# live sight, status effects on, CHIMPS cash):
+#   * opening: the guide opens with Sauda alone at round 6 (a lone hero lost round 6
+#     twice on Lost Crevasse, and a lone opener rates 0.68 here). It is not a
+#     tools/opening_rule opening, so the build opens with five skywardens at the top
+#     left, inside the U, the best board of a beam search over 12 kinds (raw 2.18-2.57
+#     on rounds 6-10, 1.31 corrected), then follows the guide from Sauda;
+#   * the guide's mortar 0-0-3/0-0-4 is locked on the account and aimed by hand: left
+#     out; its cash goes to the snipers and the Apache Prime below;
+#   * a sniper to 2-2-0 for the leads of rounds 28 and 30 (0.06 on the guide's board),
+#     a Maim MOAB sniper by the village, the heli to 5-0-2 (Apache Prime); the
+#     village, the wizard and the sniper earlier than the guide (a reorder search),
+#     and the heli to 3-0-2 before the alchemist (round 40's MOAB 0.34 -> 1.08);
+#   * spots pinned legal and never refused on the live map (tools/pin_spots.py);
+#     Sauda, the village and the wizard stand on the nearest legal cells beside
+#     the skywardens (the guide's top-left ground is theirs).
+# Replay: rounds 6-100 under 1.0 38 -> 22 (the guide's plan with the skywarden
+# opening -> this one): 34 0.83, 36 0.98, 37 0.81, 38 0.53, 47-50 0.89-0.93, 53-55
+# 0.72-0.87, 60-62 0.63-0.72, 78-84 0.68-0.94, 95 0.37, 98 0.86, 99 0.34, 100 0.49.
+# UNPROVEN: no skywarden opening has been played on this map.
+# tests/test_advanced_chimps_builds_offline.py.
+#
+# Status: UNTESTED, never played. Untested build: base_success 0.5 (under the 0.80
+# CHIMPS bar: it plays when CHIMPS_WATCH or the NEXT file names it).
+id: anotherbrick_chimps
+map: Another Brick
+hero: sauda
+starter: none         # the plan's own opening is the opener: no extra dart
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys (Executor.plan_first)
+modes: [chimps]
+planner:
+  towers: {ninja: [4, 0, 2], alchemist: [4, 2, 0], village: [3, 0, 2], heli: [4, 0, 2], wizard: [2, 0, 5], glue: [0, 1, 3], boomerang: [2, 0, 4], spike: [0, 2, 5], skywarden: [0, 0, 0], sniper: [4, 2, 0]}
+  revised: "2026-12-06T18:00"
+  maps: [Another Brick]
+  # an untested guide build: the map builds' lowest rate (tools/pin_spots.UNTESTED_SUCCESS)
+  base_success: {chimps: 0.5}
+plan:
+  - {do: place, id: sk1, kind: skywarden, role: dps, at: [0.323, 0.232]}   # R6 skywardens at the top left, inside the U: the opening the corrected model rates as holding (the guide's lone Sauda is not used)
+  - {do: place, id: sk2, kind: skywarden, role: dps, at: [0.334, 0.283]}   # R6
+  - {do: place, id: sk3, kind: skywarden, role: dps, at: [0.366, 0.266]}   # R7
+  - {do: place, id: sk4, kind: skywarden, role: dps, at: [0.302, 0.3]}   # R8
+  - {do: place, id: sk5, kind: skywarden, role: dps, at: [0.355, 0.215]}   # R9
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.302, 0.146]}   # Sauda, the guide's hero (its R6)
+  - {do: place, id: n1, kind: ninja, role: dps, at: [0.419, 0.3]}   # the guide's R9 ninja
+  - {do: place, id: s3, kind: sniper, role: dps, target: strong, near: [v1], at: [0.43, 0.078]}   # added: a sniper for round 28's and 30's leads (0.06 without it)
+  - {do: upgrade, id: s3, to: 2-2-0}   # Full Metal Jacket, Night Vision, Shrapnel
+  - {do: upgrade, id: n1, to: 0-0-1}
+  - {do: upgrade, id: n1, to: 1-0-1}
+  - {do: place, id: v1, kind: village, role: support, near: [n1], at: [0.377, 0.095]}   # the guide's R37 village, earlier (reorder search)
+  - {do: upgrade, id: n1, to: 2-0-1}
+  - {do: upgrade, id: v1, to: 2-0-0}
+  - {do: upgrade, id: n1, to: 3-0-1}
+  - {do: upgrade, id: n1, to: 3-0-2}
+  - {do: place, id: h1, kind: heli, role: dps, at: [0.537, 0.112]}   # the guide's heli, before the alchemist: round 40's MOAB 0.34 -> 1.08 (Pursuit from 2-x-x, set by the executor)
+  - {do: upgrade, id: h1, to: 2-0-0}
+  - {do: upgrade, id: h1, to: 3-0-2}
+  - {do: place, id: a1, kind: alchemist, role: support, near: [n1], at: [0.441, 0.181]}
+  - {do: upgrade, id: a1, to: 0-0-2}
+  - {do: upgrade, id: a1, to: 0-0-3}
+  - {do: place, id: s2, kind: sniper, role: dps, target: strong, near: [v1], at: [0.345, 0.164]}   # added: a Maim MOAB sniper by the village
+  - {do: upgrade, id: n1, to: 4-0-2}
+  - {do: place, id: w1, kind: wizard, role: dps, near: [v1], at: [0.323, 0.087]}
+  - {do: upgrade, id: v1, to: 2-0-2}
+  - {do: upgrade, id: s2, to: 4-2-0}   # Maim MOAB
+  - {do: upgrade, id: h1, to: 4-0-2}
+  - {do: upgrade, id: w1, to: 2-0-4}
+  - {do: place, id: a2, kind: alchemist, role: support, near: [n1, v1], at: [0.419, 0.129]}
+  - {do: upgrade, id: a2, to: 4-2-0}
+  - {do: upgrade, id: h1, to: 5-0-2}   # added: Apache Prime (the guide stops at 4-0-2)
+  - {do: upgrade, id: w1, to: 2-0-5}   # Prince of Darkness: its graveyard sees over the wall
+  - {do: upgrade, id: v1, to: 3-0-2}
+  - {do: place, id: gl1, kind: glue, role: dps, target: strong, segment: [0.8, 1.0], at: [0.302, 0.879]}
+  - {do: upgrade, id: gl1, to: 0-1-3}
+  - {do: place, id: r1, kind: boomerang, role: dps, target: strong, segment: [0.7, 1.0], at: [0.409, 0.641]}
+  - {do: upgrade, id: r1, to: 2-0-4}
+  - {do: place, id: r2, kind: boomerang, role: dps, target: strong, segment: [0.7, 1.0], at: [0.452, 0.641]}
+  - {do: upgrade, id: r2, to: 2-0-4}
+  - {do: place, id: r3, kind: boomerang, role: dps, target: strong, segment: [0.7, 1.0], at: [0.334, 0.93]}
+  - {do: upgrade, id: r3, to: 2-0-4}
+  - {do: place, id: p1, kind: spike, role: dps, segment: [0.85, 1.0], at: [0.505, 0.3]}
+  - {do: upgrade, id: p1, to: 0-0-4}
+  - {do: place, id: a3, kind: alchemist, role: support, near: [p1], at: [0.441, 0.249]}
+  - {do: upgrade, id: a3, to: 3-0-0}
+  - {do: upgrade, id: p1, to: 0-2-5}   # Perma-Spike by the exit
+answers:
+  camo: [{do: upgrade, id: s3, to: 2-2-0}]
+  lead: [{do: upgrade, id: s3, to: 2-2-0}]
+  ceramic: [{do: upgrade, id: n1, to: 3-0-2}]
+  moab: [{do: upgrade, id: h1, to: 3-0-2}]
+  camo_ceramic: [{do: upgrade, id: s3, to: 2-2-0}]
+  camo_lead: [{do: upgrade, id: s3, to: 2-2-0}]
+  bfb: [{do: upgrade, id: h1, to: 4-0-2}]
+  rush: [{do: upgrade, id: n1, to: 4-0-2}]
+  zomg: [{do: upgrade, id: h1, to: 5-0-2}]
+  ddt: [{do: upgrade, id: w1, to: 2-0-5}]
+  bad: [{do: upgrade, id: s2, to: 4-2-0}, {do: upgrade, id: p1, to: 0-2-5}]

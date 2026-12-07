@@ -35,7 +35,7 @@ def plan_with(cands, safe=True):
         # CHIMPS_WATCH list (0705775) - neither picks a game in this test;
         # the stale-build rule (retry.py) finds no stale build among them
         fake = NS(strats={}, account=None, benched=lambda m, mode: False,
-                  owners_pick=lambda specs: None, watched_chimps_pick=lambda specs: None,
+                  owners_pick=lambda specs: None, watched_chimps_pick=lambda specs, **kw: None,
                   _log_stale=lambda streaks: None,
                   _plan_for=lambda *a: runner.Bot._plan_for(None, *a))
         return runner.Bot.next_plan(fake)
