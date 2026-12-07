@@ -104,6 +104,9 @@ REVIVED = {"springspring_chimps", "lostcrevasse_chimps", "rake_chimps"}
 OPENING_KNOWN = {
     "luminouscove_chimps": "the skywarden + sub opening rated 1.03 corrected; since the 2026-12-04 game model "
                            "re-extract (3917f49) 0.95, and a new search finds nothing over 0.91: a learning game",
+    "waterpark_chimps": "the four-skywarden opening lost round 7 twice on 2026-12-06 (cases 20261206_154353 "
+                        "and _184015) and the model rule no longer takes skywarden stacks (backlog 116); the "
+                        "opening is being reworked",
     "encrypted_chimps": "no written guide and no proven opening; the best searched opening (skywardens and a "
                         "druid round the crypt) rates round 9 at 0.97 corrected: a learning game (2026-12-06)",
 }

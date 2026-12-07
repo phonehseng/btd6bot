@@ -40,9 +40,21 @@
 # path from the model's towers but not the game's snipers. The opening meets
 # tools/opening_rule as the guide's own (GUIDE["X Factor"]).
 #
-# Status: UNTESTED, never played. Untested guide build: base_success 0.5,
+# Status: lost round 6 in its one game (2026-12-06), second dart re-pinned 2026-12-07. Untested guide build: base_success 0.5,
 # like the Beginner guide builds before their first games (under the 0.80
 # CHIMPS bar: it plays when the NEXT file or CHIMPS_WATCH names it).
+#
+# Round 6, 2026-12-06 (case 20261206_190342_XFactor_chimps, the first game):
+# lost ten seconds after Play, reds down both right-hand entrances and out at
+# the bottom left (frames end_017-018). The second dart's pin (0.099, 0.658)
+# reached 8 track cells, under the executor's floor of 78 ("passed over"), so
+# it stood at (0.115, 0.683): 13-32 units of the four left-hand lanes of
+# rounds 6-10, where the first dart reaches 76-148 of the right-hand four. The
+# guide's two darts were never both working. x2 now stands at (0.152, 0.487),
+# the legal never-refused cell that sees the most of those lanes (75-136
+# units). The guide's opening is otherwise kept; whether two darts hold round
+# 6 here is for the next game to say (the model, which sends every round down
+# all eight lanes, cannot).
 id: xfactor_chimps
 map: X Factor
 hero: sauda
@@ -56,7 +68,7 @@ planner:
   base_success: {chimps: 0.5}
 plan:
   - {do: place, id: x1, kind: dart, role: dps, at: [0.644, 0.419]}
-  - {do: place, id: x2, kind: dart, role: dps, at: [0.099, 0.658]}
+  - {do: place, id: x2, kind: dart, role: dps, at: [0.152, 0.487]}   # the left lanes: 75-136 units of each (2026-12-06, case 20261206_190342; was 0.099, 0.658: 19-34)
   - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.323, 0.078]}
   - {do: place, id: s2, kind: sniper, role: dps, target: strong, at: [0.366, 0.078]}
   - {do: place, id: hero, kind: hero, role: dps, at: [0.302, 0.198]}

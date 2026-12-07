@@ -35,8 +35,24 @@
 # UNPROVEN: no skywarden opening has been played on this map.
 # tests/test_advanced_chimps_builds_offline.py.
 #
-# Status: UNTESTED, never played. Untested build: base_success 0.5 (under the 0.80
+# Status: lost round 6 in its one game (2026-12-06), opening changed 2026-12-07. Untested build: base_success 0.5 (under the 0.80
 # CHIMPS bar: it plays when CHIMPS_WATCH or the NEXT file names it).
+#
+# Opening again, 2026-12-07 (case 20261206_190033_AnotherBrick_chimps, lost
+# round 6 at 19:00, the first game): the five-skywarden opening stood two
+# skywardens on round 6 (the third's cell 0.366, 0.266 was refused); round 6
+# ran past them on fast forward, cash rose $210 -> $218 (about 8 pops) and a
+# green left at the bottom left within seconds (frames end_024-028). The
+# model counts both of the skywarden's weapons (backlog 116): a lone one rated
+# 1.19 here against a druid's 0.88, and tools/opening_rule no longer takes a
+# skywarden stack on its word. Without skywardens no board on $650 meets the
+# rule (round 6 tops out at 1.2 raw, 0.72 corrected); the best searched one
+# opens: a druid (0.313, 0.283) and a dart (0.537, 0.249) on round 6 - two
+# towers, never a lone one - the druid's Hard Thorns, an engineer above it and
+# its 1-0-1 by round 10. Corrected rounds 6-10: 0.76, 0.79, 0.74, 0.67, 0.65
+# (the lost board's skywarden numbers are not comparable). Rounds 6-100 under
+# 1.0: 29 (22 before, on skywardens counted twice all game). Its first game is
+# a learning game; tests/test_advanced_chimps_builds_offline.py.
 id: anotherbrick_chimps
 map: Another Brick
 hero: sauda
@@ -50,11 +66,11 @@ planner:
   # an untested guide build: the map builds' lowest rate (tools/pin_spots.UNTESTED_SUCCESS)
   base_success: {chimps: 0.5}
 plan:
-  - {do: place, id: sk1, kind: skywarden, role: dps, at: [0.323, 0.232]}   # R6 skywardens at the top left, inside the U: the opening the corrected model rates as holding (the guide's lone Sauda is not used)
-  - {do: place, id: sk2, kind: skywarden, role: dps, at: [0.334, 0.283]}   # R6
-  - {do: place, id: sk3, kind: skywarden, role: dps, at: [0.366, 0.266]}   # R7
-  - {do: place, id: sk4, kind: skywarden, role: dps, at: [0.302, 0.3]}   # R8
-  - {do: place, id: sk5, kind: skywarden, role: dps, at: [0.355, 0.215]}   # R9
+  - {do: place, id: d1, kind: druid, role: dps, at: [0.313, 0.283]}   # R6 the top left, inside the U (2026-12-07, case 20261206_190033: no skywarden stack, see "Opening again")
+  - {do: place, id: x0, kind: dart, role: dps, at: [0.537, 0.249]}   # R6 the top row: two towers on round 6 (2026-12-07; 0.441, 0.3 is the guide ninja's ground)
+  - {do: upgrade, id: d1, to: 1-0-0}   # R7 Hard Thorns
+  - {do: place, id: e1, kind: engineer, role: dps, at: [0.302, 0.215]}   # R8 above the druid
+  - {do: upgrade, id: d1, to: 1-0-1}   # R10
   - {do: place, id: hero, kind: hero, role: dps, at: [0.302, 0.146]}   # Sauda, the guide's hero (its R6)
   - {do: place, id: n1, kind: ninja, role: dps, at: [0.419, 0.3]}   # the guide's R9 ninja
   - {do: place, id: s3, kind: sniper, role: dps, target: strong, near: [v1], at: [0.43, 0.078]}   # added: a sniper for round 28's and 30's leads (0.06 without it)
