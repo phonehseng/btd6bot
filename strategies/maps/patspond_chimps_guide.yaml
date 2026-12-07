@@ -1,0 +1,151 @@
+# Pat's Pond, CHIMPS: retrogaming fun's Churchill + Desperado + Monkey Sub guide,
+# step by step with plan_first.
+#
+# UNTESTED. Why: the owner's goal is CHIMPS black borders in tier order; Pat's Pond
+# (Advanced) has no CHIMPS build (patspond_impoppable and patspond_hard are not CHIMPS
+# guides; replayed on CHIMPS cash they rate 37 and 54 weak rounds, and the Impoppable
+# plan cannot be paid for by round 100). Every Beginner CHIMPS map and Cracked were won
+# by following a written guide step by step with plan_first (docs/chimps_map_guides.md,
+# "Pat's Pond").
+#
+# Guide: retrogaming fun, Pat's Pond CHIMPS (published 2025-09-14, v50; the round-by-round
+# order is written in the description; https://www.youtube.com/watch?v=CPBKQYUTSsU).
+# Confidence: verified-written-steps.
+# Hero: Churchill (R28 here, by the right desperado).
+# Core towers: two Desperados 0-1-0 (one each side), Monkey Sub 2-0-2 (two), Sniper
+# 4-2-0 on Strong then Last, Villages 4-0-2 and 0-2-2, Alchemists 4-2-0 and 0-3-1, Glue
+# 5-2-0, Wizard 5-2-0 and a Spike Factory 2-0-5.
+# Placements, in the guide's words: the desperados at the two junctions, the subs in the
+# pond (the first in its bottom half, the second at the top right), the rest by the
+# right desperado and Churchill. The guide gives no coordinates; tools/pin_spots.py ranks
+# the legal cells inside those areas and a coordinate search (replay margins) picked the
+# final spots.
+#
+# Adapted, and why:
+#   * the guide's second "bottom sub into 001" at R20 is read as a repeat of the R11
+#     upgrade: two subs in all (the plan's cash timeline then matches the guide's own
+#     rounds: hero R27, glue R45-49, wizard R59, spike R85, last step R95-98);
+#   * the guide's Wall of Fire re-target of the wizard and the spike retarget are not
+#     done: the bot cannot aim an ability or a placed target;
+#   * `do: clear` on the two $500 rocks stands for the guide's "remove the two islands";
+#   * the hero, village, alchemist, glue, wizard and spike spots are inferred from the
+#     guide's "by the right desperado" and checked by replay, not copied;
+#   * answers name the guide's own towers (sniper, alchemist, glue, wizard, spike).
+#
+# Patch: written for v50 (2025-09-14); the game is v58.0 (2026-12-04).
+# Changes since: the 2026-12-04 update is read (docs/update_2026-12-04.md); patches
+# 53-57 could not be read (bloonswiki and the fandom wiki refuse automated fetches).
+#   * Glue slows and debuffs 11 -> 9 s (2026-12-04): g1 5-2-0 and the alchemist-glue
+#     combination are a little weaker;
+#   * Sniper x-4-x / x-5-x shrapnel pierce 5 -> 3 (2026-12-04): sn1 is 4-2-0, middle
+#     path, so it is not hit;
+#   * snippets name a Churchill stun bonus change (v55) and glue price changes (v54,
+#     v57 Stickier Glue duration): not verified, the plan buys by the live price.
+#
+# Ratings (2026-12-07): the opening is the guide's own (tools/opening_rule.GUIDE
+# ["Pat's Pond"]: desperado, desperado, sub, sub 0-0-1, sniper, sub; the corrected model
+# rates rounds 6-10 0.31-0.83). Damage model (optimize_builds.replay_plan, live sight,
+# status effects on): 56 rounds of 6-100 under 1.0 (worst 30 0.19, 95 0.19, 80 0.31, 83
+# 0.31, 27 0.41, 100 0.44, 98 0.45, 81 0.47), against 37 for patspond_impoppable and 54
+# for patspond_hard replayed on CHIMPS cash. The model counts no hero (Churchill) and no
+# ability, and under-rates a short-range cluster; the build matches the guide's cash
+# timeline almost exactly, which the fallbacks do not (the Impoppable plan's last step
+# comes at round 101). The offline blimp check (tools/simulate_threats) buys all 42 steps
+# with no threat gap.
+#
+# Risk: the guide's two-desperado opening (retrogaming fun's Underground CHIMPS) is in
+# tools/opening_rule.GUIDE_LOST, so this opening has a lost relative; the model rates
+# its early rounds well over 0.3.
+# Status: never played. Untested guide build: base_success 0.5, like the Beginner guide
+# builds before their first games (it plays when the NEXT file or CHIMPS_WATCH names
+# it). Pins to confirm live: every spot (the guide gives no coordinates), above all the
+# hero and the right-hand cluster.
+id: patspond_chimps_guide
+map: Pat's Pond
+hero: churchill
+starter: none         # see the header
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
+modes: [chimps]
+planner:
+  towers: {desperado: [0, 1, 0], sub: [2, 0, 2], sniper: [4, 2, 0], village: [4, 2, 2], alchemist: [4, 3, 1], glue: [5, 2, 0], wizard: [5, 2, 0], spike: [2, 0, 5]}
+  maps: [Pat's Pond]
+  base_success: {chimps: 0.5}
+plan:
+  - {do: place, id: ds1, kind: desperado, role: dps, at: [0.751, 0.624]}   # R6 the right desperado, by the right junction (the guide: right is preferred)
+  - {do: place, id: ds2, kind: desperado, role: dps, at: [0.088, 0.351]}   # R6 the left desperado, by the left junction
+  - {do: place, id: sb1, kind: sub, role: dps, at: [0.612, 0.726]}   # R9 the first sub: the guide's bottom sub, in the pond's bottom half
+  - {do: upgrade, id: sb1, to: 0-0-1}   # R11
+  - {do: place, id: sn1, kind: sniper, role: dps, target: strong, at: [0.077, 0.232]}   # R12 sniper on Strong
+  - {do: place, id: sb2, kind: sub, role: dps, at: [0.623, 0.215]}   # R14 the second sub, the guide's top sub: top right of the pond as possible
+  - {do: upgrade, id: sb2, to: 0-0-2}   # R18
+  - {do: upgrade, id: ds1, to: 0-1-0}   # R24
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.772, 0.385]}   # R28 Churchill, by the right desperado
+  - {do: upgrade, id: sn1, to: 1-0-0}   # R28
+  - {do: upgrade, id: sb2, to: 2-0-2}   # R30
+  - {do: upgrade, id: ds2, to: 0-1-0}   # R33
+  - {do: place, id: vl, kind: village, role: support, near: [ds2], at: [0.045, 0.402]}   # R35 the left village, 0-0-2
+  - {do: upgrade, id: vl, to: 0-0-2}
+  - {do: place, id: a1, kind: alchemist, role: support, near: [ds1], at: [0.794, 0.641]}   # R36 the alchemist (by the right desperado and Churchill)
+  - {do: upgrade, id: sb1, to: 2-0-1}   # R36
+  - {do: upgrade, id: sb1, to: 2-0-2}   # R37
+  - {do: clear, obstacle: RemovableRockLeft}   # R38 remove the two islands ($500 rocks)
+  - {do: clear, obstacle: RemovableRockRight}
+  - {do: place, id: vr, kind: village, role: support, near: [hero, ds1], at: [0.815, 0.334]}   # R40 the right village 0-0-1 (covers Churchill)
+  - {do: upgrade, id: vr, to: 0-0-1}
+  - {do: upgrade, id: a1, to: 3-0-0}   # R40
+  - {do: upgrade, id: vr, to: 0-0-2}   # R42
+  - {do: upgrade, id: vl, to: 2-0-2}   # R42
+  - {do: upgrade, id: a1, to: 3-2-0}   # R43
+  - {do: upgrade, id: vl, to: 4-0-2}   # R46
+  - {do: place, id: g1, kind: glue, role: dps, near: [a1], at: [0.804, 0.436]}   # R46 the glue, 3-1-0
+  - {do: upgrade, id: g1, to: 3-1-0}
+  - {do: upgrade, id: g1, to: 4-2-0}   # R50
+  - {do: upgrade, id: a1, to: 4-2-0}   # R50
+  - {do: upgrade, id: vr, to: 0-2-2}   # R51
+  - {do: place, id: w1, kind: wizard, role: dps, at: [0.783, 0.572]}   # R60 the wizard, 4-2-0 (the guide re-targets Wall of Fire: not done)
+  - {do: upgrade, id: w1, to: 4-2-0}
+  - {do: upgrade, id: g1, to: 5-2-0}   # R74
+  - {do: upgrade, id: w1, to: 5-2-0}   # R84
+  - {do: place, id: sp1, kind: spike, role: dps, at: [0.826, 0.589]}   # R85 the spike factory, 2-0-4 (the guide re-targets it: not done)
+  - {do: upgrade, id: sp1, to: 2-0-4}
+  - {do: upgrade, id: sp1, to: 2-0-5}   # R95
+  - {do: upgrade, id: sn1, to: 4-2-0}   # R97 (the guide sets it to Last)
+  - {do: target, id: sn1, mode: last}
+  - {do: place, id: a2, kind: alchemist, role: support, target: strong, near: [g1], at: [0.826, 0.658]}   # R98 the second alchemist, 0-3-1 on Strong
+  - {do: upgrade, id: a2, to: 0-3-1}
+answers:
+  camo:
+    - {do: upgrade, id: sn1, to: 1-0-0}
+  lead:
+    - {do: upgrade, id: a1, to: 3-2-0}
+  ceramic:
+    - {do: upgrade, id: g1, to: 4-2-0}
+  moab:
+    - {do: upgrade, id: sn1, to: 4-2-0}
+  rush:
+    - {do: upgrade, id: w1, to: 4-2-0}
+  bfb:
+    - {do: upgrade, id: w1, to: 5-2-0}
+  zomg:
+    - {do: upgrade, id: w1, to: 5-2-0}
+  ddt:
+    - {do: upgrade, id: sn1, to: 4-2-0}
+  bad:
+    - {do: upgrade, id: sp1, to: 2-0-5}
+guide:
+  tier: advanced
+  patch: "v50 (2025-09-14)"
+  sources:
+    - {url: "https://www.youtube.com/watch?v=CPBKQYUTSsU", author: retrogaming fun, date: "2025-09-14", patch: "v50", confidence: verified-written-steps}
+  changes_since:
+    - "2026-12-04 (v58.0): Glue slows and debuffs 11 -> 9 s (g1 5-2-0 weaker)"
+    - "2026-12-04 (v58.0): Sniper x-4-x / x-5-x shrapnel pierce 5 -> 3 (sn1 is 4-2-0: not hit)"
+    - "patches 53-57 not readable (bloonswiki and fandom block fetches); snippets name a Churchill stun bonus change (v55) and glue price and Stickier Glue changes (v54, v57)"
+  opening: guide
+  weak_rounds: 56
+  needs_live_check:
+    - "every spot: the guide gives areas, not coordinates; the hero and the right-hand cluster (ds1, hero, a1, g1, w1, sp1, a2) most of all"
+    - "the R20 'bottom sub into 001' read as a repeat of the R11 upgrade (two subs in all)"
+    - "the guide's two-desperado opening relative in GUIDE_LOST (Underground)"
+  gaps_known:
+    - "Wall of Fire wizard re-target and spike retarget not done (the bot cannot aim)"

@@ -223,6 +223,20 @@
 #   out), 9 0.94 -> 0.89, 10 0.92 -> 1.23, 33 0.62 -> 1.37, 37 0.68 ->
 #   0.81, 83 0.94, 95 0.83, 100 0.73 -> 0.83; all else 1.0 or more.
 #   tests/test_rake_chimps_revived_offline.py.
+#
+# Round 31, 2026-12-07 (case 20261206_182558_Rake_chimps, the first game on
+# the revived build): the proven opening held - bloons no further than 73% of
+# the route in rounds 6-30 - and round 31 (zebras, blacks, regrow zebras) let
+# one red out (defeat screen) on a board of four desperados, a bare
+# boomerang, the 2-2-0 boat, a 0-1-0 sniper and Quincy, rated 1.53. From
+# round 27 the plan waited for the Destroyer ($3,725) with $831 -> $2,148
+# idle (game.log 18:24:55-18:25:37). The damage model rates round 31 the same
+# with or without more cleanup (1.53-1.63), so it cannot size this; the idle
+# cash now buys the boomerang's Red Hot Rangs (0-0-2, its path to Glaive
+# Ricochet 3-0-2) and the lower-left desperado's 0-2-0 at rounds 27-28,
+# before the Destroyer (now round 36 in buy_rounds). Replay: 31 1.53 -> 1.56,
+# 33 1.37 -> 1.63, 37 0.81 -> 1.18, 35 4.32 -> 1.31 (the Destroyer a round
+# later); rounds 6-100 under 1.0: 8 -> 7. tests/test_rake_chimps_revived_offline.py.
 id: rake_chimps
 map: Rake
 hero: quincy
@@ -230,7 +244,7 @@ plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus bu
 modes: [chimps]
 starter: none         # the proven opening's second desperado is plan step e2 (2026-12-06)
 planner:
-  towers: {desperado: [0, 1, 0], buccaneer: [5, 2, 0], village: [4, 2, 0], boomerang: [5, 0, 2], sniper: [5, 2, 0], bomb: [0, 5, 0]}
+  towers: {desperado: [0, 2, 0], buccaneer: [5, 2, 0], village: [4, 2, 0], boomerang: [5, 0, 2], sniper: [5, 2, 0], bomb: [0, 5, 0]}
   # not gated on the damage model: played live to learn (see above)
   base_success: {chimps: 0.5}    # the map's build again 2026-12-06 (the guide build lost 20, 15, 15, 15)
   maps: [Rake]
@@ -251,6 +265,8 @@ plan:
   - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.083, 0.521]}   # left field
   - {do: place, id: hero, kind: hero, role: dps, at: [0.516, 0.785]}      # Quincy, the bottom U: both lanes
   - {do: upgrade, id: s1, to: 0-1-0}                                      # Night Vision: round 24's camo
+  - {do: upgrade, id: r1, to: 0-0-2}                                      # Red Hot Rangs: round 31's cleanup (case 20261206_182558, 2026-12-07)
+  - {do: upgrade, id: e4, to: 0-2-0}                                      # ... and the lower-left desperado's second middle tier, before the Destroyer
   - {do: upgrade, id: b1, to: 3-2-0}                                      # Destroyer
   - {do: upgrade, id: s1, to: 2-1-0}                                      # Large Calibre: 7 a shot for round 40's MOAB and its ceramics (lost r40 at 21:33)
   - {do: place, id: v1, kind: village, role: support, near: [b1], at: [0.516, 0.564]}   # centre box

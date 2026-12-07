@@ -1,0 +1,179 @@
+# Peninsula, CHIMPS: 0Python's no-ability, no-micro Brickell + Monkey Sub guide,
+# step by step with plan_first.
+#
+# UNTESTED. Why: the owner's goal is CHIMPS black borders in tier order; Peninsula
+# (Advanced) has no CHIMPS build (peninsula_impoppable, a sub + buccaneer build
+# for Impoppable, lost round 28's six leads three times). Every Beginner CHIMPS map
+# and Cracked were won by following a written guide step by step with plan_first
+# (docs/chimps_map_guides.md, "Peninsula", Strategy 1).
+#
+# Guide: 0Python BTD6, "EASIEST Peninsula Chimps Guide! Ft. Brickell | No
+# Micro/Abilites BTD6" (published 2025-12-19, about v52, the description names no
+# version; https://www.youtube.com/watch?v=bkeuo0q7XbY), the order written round by
+# round in the description (confidence: verified-written-steps; the author ran it
+# four times and won round 100 without an ability in two of them).
+# Hero: Admiral Brickell (R14 in the guide, in the water right of the exit stretch).
+# Core towers: Monkey Sub 2-0-4 (eleven or more, one of them 2-0-5 Sub Commander,
+# one 2-4-0 First Strike), Buccaneer 0-3-2 and 0-0-2, Dart 4-2-0, Mermonkey 4-0-2.
+# Placements, in the guide's words: the first sub and the dart at the start (the
+# dart on the plot at the bottom bend); "bottom left Sub 205" below the bottom
+# bend; "bucc right of T5 sub" beside it. The guide names no other spot, so the
+# other subs stand where tools/pin_spots.py ranks the legal water best (the exit
+# side, below the bend, left of the entrance), inside the areas the hints file
+# (data/map_strategy_hints.json) gives the same guide.
+#
+# Adapted, and why:
+#   * the plot at the bottom bend holds ONE tower in the bot's placement model
+#     (tools/pin_spots: after the first dart no legal cell is left on it for a
+#     dart, an alchemist or a village), where the guide stands two darts and an
+#     alchemist 3-2-0 on it. The second dart, the alchemist and the village 2-3-0
+#     are dropped: the only other land is the mountaintop, whose cells reach no
+#     track (a dart's range) and lend to nothing. Their cash ($20,600 at the CHIMPS
+#     prices, $25,500 with the ice) goes to the Cripple MOAB sniper below. If the game
+#     takes a second tower on the plot, add the dart, alchemist and village back
+#     (needs_live_check);
+#   * the guide's R83 Ice 4-1-0 is dropped too: the ice monkey's range is 20 and the
+#     only legal cell from which it reaches the track is the plot, taken by the dart;
+#   * the bot's coverage check (strategy.coverage) finds no answer to the ZOMG, DDT
+#     and BAD among the guide's towers (a sub has none in its tables), and
+#     tests/test_map_hints_offline refuses an uncovered build. The cheapest tower
+#     that answers all three is a Cripple MOAB sniper with Night Vision (5-1-0,
+#     $46,000, map-wide from the mountaintop, on Strong). It is NOT in the guide: it
+#     is bought after the guide's R90-93 subs (sb10), with the cash the dropped dart,
+#     alchemist, village and ice would have spent; the guide's R94 First Strike sub,
+#     Mermonkey and last sub follow it, at about the guide's own rounds (R97-100 in
+#     the cash curve);
+#   * the dart's 4-2-0 is bought at the guide's R62, but with the second dart gone
+#     it is one dart that goes there;
+#   * the guide's R94 "240 sub" is a new sub (a sub with two paths past tier 2
+#     cannot take a third), as the guide has it;
+#   * the guide's R7 dart is bought on round 6 here, as soon as the first sub and
+#     the dart are affordable together ($350 + $215 of the $650);
+#   * the guide's R100 First Strike is left to the bot, which presses abilities on
+#     their cooldown; no `do: ability` step, since the guide wants the press on the
+#     last BAD layer, which the bot cannot time;
+#   * answers name the guide's own towers, the sniper for the ZOMG, DDT and BAD.
+#
+# Patch: written about v52 (2025-12-19); the game is v58.0 (2026-12-04).
+# Changes since: only the 2026-12-04 update is known (docs/update_2026-12-04.md);
+# patches 53-57 could not be read (bloonswiki and the fandom wiki refuse automated
+# fetches) and the snippets found name no Sub, Dart, Ice or Alchemist change.
+#   * Buccaneer grape shot lifespan 0.5 -> 0.35 s (every x-1-x and up): the
+#     guide's Hot Shot / Cannon Ship buccaneer (bc1 0-3-2) loses some pierce;
+#   * Mermonkey 3-x-x and up lose the pierce support for nearby towers: m1 4-0-2
+#     (R96-100) is a little weaker;
+#   * Admiral Brickell: sea mine damage 7/12/22 -> 6/10/18 and Mega Mine cooldown
+#     60/50/40 -> 75/60/50 s: a little weaker, and the model counts neither;
+#   * Sub 4-x-x Bloontonium and x-5-x Pre-emptive Strike are not used; Sub First
+#     Strike (2-4-0) and Dart 4-2-0 are unchanged.
+#
+# Ratings (2026-12-07): the opening is the guide's own (tools/opening_rule.GUIDE
+# ["Peninsula"]: sub, dart, sub 0-0-1, sub 1-0-1; the corrected model rates rounds
+# 6-10 0.34-0.50, so no other source would take it). Damage model (optimize_builds.
+# replay_plan, live sight, status effects on): 30 rounds of 6-100 under 1.0 (6-13,
+# 40, 55, 60, 61, 63, 64, 76, 78, 83, 87, 88, 90-100; worst 93 0.08, 90 0.11, 99
+# 0.19, 95 0.20, 63 0.27, 94 0.37, 98 0.38, 100 0.39; rounds 6-30 worst 0.48 at 13),
+# against 38 for the build the planner would otherwise use (peninsula_impoppable
+# replayed on CHIMPS cash; worst rounds 28 and 30 at 0.06, the lead rounds it lost
+# live, then 99 0.15 and 95 0.19). Without the sniper the same plan rates 28 rounds
+# (worst 95 0.06, 99 0.07); the model under-rates a map-wide sniper and counts no hero
+# and no ability (Brickell's mines, First Strike). The offline blimp check (tools/
+# simulate_threats) buys all 42 plan steps with no threat gap, and the plan is bought
+# by round 100 on the CHIMPS cash curve (the guide's R70 Sub Commander comes about
+# round 64 here: its dropped towers' cash).
+#
+# Status: never played. Untested guide build: base_success 0.5, like the Beginner
+# guide builds before their first games (under the 0.80 CHIMPS bar: it plays when
+# the NEXT file or CHIMPS_WATCH names it). Pins to confirm live: the dart on the
+# plot, the hero and the sub spots (the guide gives no coordinates but the areas).
+id: peninsula_chimps_guide
+map: Peninsula
+hero: admiral_brickell
+starter: none         # see the header
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
+modes: [chimps]
+planner:
+  towers: {sub: [2, 4, 5], buccaneer: [0, 3, 2], sniper: [5, 1, 0], dart: [4, 2, 0], mermonkey: [4, 0, 2]}
+  maps: [Peninsula]
+  base_success: {chimps: 0.5}
+plan:
+  - {do: place, id: sb1, kind: sub, role: dps, at: [0.655, 0.436]}   # R6 the first sub, in the water right of the exit stretch
+  - {do: place, id: d1, kind: dart, role: dps, at: [0.569, 0.726]}   # R7 the dart on the bottom-right plot (the plot holds one tower in the bot's model)
+  - {do: upgrade, id: sb1, to: 0-0-1}   # R9
+  - {do: upgrade, id: sb1, to: 1-0-1}   # R11
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.687, 0.317]}   # R14 Brickell (the guide buys her mid-round)
+  - {do: upgrade, id: sb1, to: 1-0-2}   # R19
+  - {do: place, id: bc1, kind: buccaneer, role: dps, at: [0.729, 0.334]}   # R22 the buccaneer, 0-0-2 (Long Range, Crow Nest)
+  - {do: upgrade, id: bc1, to: 0-0-2}   # R22
+  - {do: upgrade, id: bc1, to: 0-2-2}   # R27 Hot Shot: pops the lead of rounds 28 and 30
+  - {do: upgrade, id: sb1, to: 2-0-3}   # R29
+  - {do: upgrade, id: sb1, to: 2-0-4}   # R36
+  - {do: upgrade, id: bc1, to: 0-3-2}   # R40
+  - {do: place, id: sb2, kind: sub, role: dps, at: [0.644, 0.521]}   # R44 second sub
+  - {do: upgrade, id: sb2, to: 2-0-4}
+  - {do: place, id: sb3, kind: sub, role: dps, at: [0.409, 0.862]}   # R49 third sub, below the bottom bend (the guide's bottom-left sub, 2-0-5 at R70)
+  - {do: upgrade, id: sb3, to: 2-0-4}
+  - {do: place, id: sb4, kind: sub, role: dps, at: [0.163, 0.232]}   # R50 fourth sub, left of the entrance
+  - {do: upgrade, id: sb4, to: 2-0-4}
+  - {do: upgrade, id: d1, to: 4-2-0}   # R62
+  - {do: upgrade, id: sb3, to: 2-0-5}   # R70 Sub Commander
+  - {do: place, id: bc2, kind: buccaneer, role: dps, near: [sb3], at: [0.366, 0.862]}   # R71 right of the 2-0-5 sub
+  - {do: upgrade, id: bc2, to: 0-0-2}
+  - {do: place, id: sb5, kind: sub, role: dps, at: [0.644, 0.589]}   # R72-81 four more 2-0-4 subs
+  - {do: upgrade, id: sb5, to: 2-0-4}
+  - {do: place, id: sb6, kind: sub, role: dps, at: [0.206, 0.675]}
+  - {do: upgrade, id: sb6, to: 2-0-4}
+  - {do: place, id: sb7, kind: sub, role: dps, at: [0.195, 0.538]}
+  - {do: upgrade, id: sb7, to: 2-0-4}
+  - {do: place, id: sb8, kind: sub, role: dps, at: [0.302, 0.845]}
+  - {do: upgrade, id: sb8, to: 2-0-4}
+  - {do: place, id: sb9, kind: sub, role: dps, at: [0.216, 0.743]}   # R90-93 two more 2-0-4 subs
+  - {do: upgrade, id: sb9, to: 2-0-4}
+  - {do: place, id: sb10, kind: sub, role: dps, at: [0.195, 0.606]}
+  - {do: upgrade, id: sb10, to: 2-0-4}
+  - {do: place, id: sn1, kind: sniper, role: dps, target: strong, at: [0.419, 0.095]}   # not in the guide: the Cripple MOAB sniper that answers the ZOMG, DDT and BAD (header, Adapted)
+  - {do: upgrade, id: sn1, to: 5-1-0}
+  - {do: place, id: sb11, kind: sub, role: dps, at: [0.452, 0.879]}   # R94 the 2-4-0 sub (First Strike)
+  - {do: upgrade, id: sb11, to: 2-4-0}
+  - {do: place, id: m1, kind: mermonkey, role: dps, at: [0.259, 0.811]}   # R96-100 Mermonkey 4-0-2
+  - {do: upgrade, id: m1, to: 4-0-2}
+  - {do: place, id: sb12, kind: sub, role: dps, at: [0.655, 0.658]}   # R96-100 and on: 2-0-4 sub spam
+  - {do: upgrade, id: sb12, to: 2-0-4}
+answers:
+  camo:
+    - {do: upgrade, id: sb1, to: 2-0-3}
+  lead:
+    - {do: upgrade, id: bc1, to: 0-2-2}
+  ceramic:
+    - {do: upgrade, id: sb1, to: 2-0-3}
+  moab:
+    - {do: upgrade, id: sb1, to: 2-0-4}
+  rush:
+    - {do: upgrade, id: sb2, to: 2-0-4}
+  bfb:
+    - {do: upgrade, id: sb3, to: 2-0-4}
+  zomg:
+    - {do: upgrade, id: sn1, to: 5-1-0}
+  ddt:
+    - {do: upgrade, id: sn1, to: 5-1-0}
+  bad:
+    - {do: upgrade, id: sn1, to: 5-1-0}
+
+
+guide:
+  tier: advanced
+  patch: "~v52 (2025-12-19)"
+  sources:
+    - {url: "https://www.youtube.com/watch?v=bkeuo0q7XbY", author: 0Python BTD6, date: "2025-12-19", patch: "~v52 (not stated)", confidence: verified-written-steps}
+  changes_since:
+    - "2026-12-04 (v58.0): Buccaneer grape shot lifespan 0.5 -> 0.35 s (bc1 0-3-2 and its Hot Shot lead answer lose some pierce)"
+    - "2026-12-04 (v58.0): Mermonkey 3-x-x and up lose the pierce support (m1 4-0-2, R96-100); Brickell sea mine damage 7/12/22 -> 6/10/18 and Mega Mine cooldown 60/50/40 -> 75/60/50 s"
+    - "patches 53-57 not readable (bloonswiki and fandom block fetches); the snippets found name no Sub, Dart, Ice or Alchemist change"
+  opening: guide
+  weak_rounds: 30
+  needs_live_check:
+    - "d1 (0.569, 0.726): the plot at the bottom bend holds one tower in the bot's model; the guide's second dart, alchemist 3-2-0 and village 2-3-0 are dropped"
+    - "hero and bc1 (right of the exit stretch), sb3 and bc2 (below the bottom bend): the guide names the areas, not coordinates"
+    - "sn1 (the mountaintop sniper, not in the guide) stands on the cell the sight model ranks best; the guide's own late answers are the subs and First Strike"
+  gaps_known:
+    - "the guide's second dart, alchemist 3-2-0, village 2-3-0 and ice 4-1-0 dropped: no legal cell that reaches the track is left for them after the first dart"

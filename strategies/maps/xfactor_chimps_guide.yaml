@@ -1,0 +1,174 @@
+# X Factor, CHIMPS: OneEyedDeacon's Sauda + Axis of Havoc + Prince of
+# Darkness guide with the opening order of his own earlier written guide,
+# step by step with plan_first.
+#
+# Why: xfactor_chimps (the same v54.1 plan, opening dart, dart, sniper,
+# sniper) lost round 6 in its one game (2026-12-06). The brief for this build
+# was to look for a better or newer guide and for what a human does in rounds
+# 6-10 that the bot can reproduce on one life with $650. The search found no
+# newer or better written X Factor guide (below), so this build keeps the
+# v54.1 plan and changes only the first purchases: one dart AND the first
+# sniper on round 6, the second dart on round 7, the second sniper on round
+# 9. A sniper is map-wide, so it covers all eight lanes on round 6 where one
+# dart covers the four on its side; the same author's v49.3 guide opens this
+# way. The existing xfactor_chimps is otherwise the best-supported guide.
+#
+# Guide: OneEyedDeacon, "X Factor CHIMPS - no abilities, no micro" (v54.1,
+# 2026-04-22, https://www.youtube.com/watch?v=IRdVGDWzArY), the order written
+# round by round in the description (confidence: verified-written-steps);
+# opening order from his v49.3 guide "X Factor CHIMPS" (Obyn, 2025-07-23,
+# https://www.youtube.com/watch?v=Kf_J-Dfmp-s: dart1 bottom right + sniper1
+# on R6, dart2 bottom left R7, sniper2 R9; confidence: verified-written-steps).
+# Hero: Sauda (R12, above the middle).
+# Core towers: Sniper 2-0-5 (Elite Defender), Sniper 0-5-2 (Elite Sniper),
+# Sniper 5-2-0 (Cripple MOAB), Druid 1-3-0, Village 4-2-0, Alchemist 4-2-0
+# x2, Wizard 2-0-5 (Prince of Darkness), Glue 0-2-4, Tack 2-0-4, two darts.
+# Placements, in the guide's words: Dart1 on the right "top-left as possible"
+# - the right-hand grass at (0.644, 0.419); Dart2 on the left by the second
+# circle, low; Sauda above the middle, top left on the platform; the snipers,
+# village and alchemists on the top platform with her. The guide puts the
+# druid below the middle; that ground reaches no lane in the bot's map data
+# (pin_spots), so the druid stands on the left grass, where it reaches four.
+#
+# Adapted, and why:
+#   * the opening order (R6 dart1 + sniper1, R7 dart2, R9 sniper2) is the v49.3
+#     guide's; the v54.1 text opens dart, dart, sniper, sniper. The first
+#     sniper on Strong is bought with the first dart on $650 (216 + 378);
+#   * the guide's targeting changes are `do: target` steps: snipers on Strong
+#     when placed, Sniper2 to First at 0-2-2 and 0-5-2, Sniper1 to First at
+#     2-0-4, the glue on Strong;
+#   * the guide's R49-R58 sniper 0-4-2 (Supply Drop, an income tier) is not a
+#     plan step, as CHIMPS skips income steps (tests/test_advanced_guides_
+#     offline): the 0-5-2 step buys through it;
+#   * the spots are the bot's (tools/pin_spots.py: legal, never refused, on
+#     the live map), chosen inside the guide's areas, and re-pinned for this
+#     build: dart2 (0.195, 0.436) on the left grass, the village, alchemists,
+#     third sniper and wizard on the top platform; the druid (0.238, 0.632),
+#     glue (0.142, 0.743) and tack (0.713, 0.777) are the legal cells the
+#     executor's own reach check rates best. The older xfactor_chimps spots
+#     for the second dart (0.152, 0.487), druid, wizard and tack are passed
+#     over by that check (reach 0 / 73 / 73 / 0 cells against floors 78 / 88 /
+#     123 / 42), so live they stand wherever its own search puts them; the
+#     first game's second dart pin (0.099, 0.658) saw 8 track cells;
+#   * answers for every threat name the guide's own towers;
+#   * v49.3's Wall of Trees / bramble micro belongs to Obyn and is not used.
+#
+# Patch: written for v54.1 (2026-04-14); the game is v58.0 (2026-12-04).
+# Changes since: 54.2 the shrapnel of the 0-2-4 and 0-2-5 sniper deals +1
+# damage to ceramics (the build's snipers are 2-0-5 and 0-5-2: not those);
+# 57.0 the 0-5-2 Elite Sniper's Supply Drop gains a toggle to an Ammo Crate
+# (+3 pierce, 2x damage for the next shots of up to two nearby snipers) and
+# its Supply Drop bullet turns Sharp (57.1); 58.0 that crate's shot count
+# goes 6 to 24 (buff) and the Supply Drop / Elite Sniper shrapnel pierce 5 to
+# 3 (nerf); the Elite Defender cooldown multiplier was nerfed in 57.0 and put
+# back in 57.1 (net none); 58.0 glue effects last 9 s, not 11 s, and Glue
+# Strike costs $6,000 (not bought: the glue stops at 0-2-4); village,
+# alchemist, druid, wizard and tack have only fixes. The bot never presses the
+# Supply Drop ability, so the new crate is unused. The v54.1 plan stands.
+#
+# Sources looked at and not used: G-Horizon v53.2 Psi guide (cbqYU4k5f0o,
+# 2025-11-18: R6 two Desperados, snipers R8-R15, no placements); the older
+# Psi + snipers + Perma-Spike guides (ePII3uOItuo v38.0, iMkFD68kgLY v28.2,
+# qj34MULOSB4 v30.0: two darts R6, sniper R7, sniper R9; the v38.0 one warns
+# that R6 can be lost to chance); several videos with no description text.
+#
+# Ratings (2026-12-07): tools/opening_rule reads the opening as the guide's
+# own (GUIDE["X Factor"] lists both orders; the corrected model alone gives
+# margins 0.23, 0.38, 0.29, 0.35, 0.32 for rounds 6-10, under its 1.0 bar).
+# Damage model (optimize_builds.replay_plan, live sight, status effects on):
+# 74 rounds of 6-100 under 1.0, against 73 for xfactor_chimps re-rated today
+# (71 in its header of 2026-12-06); round 6 rates 0.39 against 0.38, round 7
+# 0.63 against 0.63: the model does not see the order of the first purchases.
+# The late rounds 76-100 read 0.16-0.5: the model has no Elite Sniper (0-5-x),
+# Elite Defender or Prince of Darkness and the tunnels hide 31-44% of each path
+# from it, not from the game's snipers. The offline executor buys all 47 steps
+# with no threat gap; the plan is affordable by round 99 ($175k).
+# Status: UNTESTED guide build: base_success 0.5 (xfactor_chimps lost round 6
+# in its one game), under the 0.80 CHIMPS bar: it plays when the NEXT file or
+# CHIMPS_WATCH names it. It differs from xfactor_chimps only in the first
+# four purchases; try it before xfactor_chimps, whose opening already lost.
+id: xfactor_chimps_guide
+map: X Factor
+hero: sauda
+starter: none         # the opening is the plan's first purchases: dart, sniper, dart, sniper, hero
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys (Executor.plan_first)
+modes: [chimps]
+planner:
+  towers: {dart: [0, 0, 0], sniper: [5, 5, 5], druid: [1, 3, 0], village: [4, 2, 0], alchemist: [4, 2, 0], wizard: [2, 0, 5], glue: [0, 2, 4], tack: [2, 0, 4]}
+  revised: "2026-12-07T12:00"
+  maps: [X Factor]
+  base_success: {chimps: 0.5}
+plan:
+  - {do: place, id: x1, kind: dart, role: dps, at: [0.644, 0.419]}
+  - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.323, 0.078]}
+  - {do: place, id: x2, kind: dart, role: dps, at: [0.195, 0.436]}
+  - {do: place, id: s2, kind: sniper, role: dps, target: strong, at: [0.366, 0.078]}
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.302, 0.198]}
+  - {do: place, id: d1, kind: druid, role: dps, at: [0.238, 0.632]}
+  - {do: upgrade, id: d1, to: 0-1-0}
+  - {do: upgrade, id: d1, to: 0-2-0}
+  - {do: upgrade, id: d1, to: 0-3-0}
+  - {do: upgrade, id: d1, to: 1-3-0}
+  - {do: upgrade, id: s2, to: 0-1-0}
+  - {do: upgrade, id: s2, to: 0-1-1}
+  - {do: upgrade, id: s2, to: 0-1-2}
+  - {do: upgrade, id: s2, to: 0-2-2}
+  - {do: target, id: s2, mode: first}                                          # R28 on First (the guide)
+  - {do: upgrade, id: s1, to: 1-0-0}
+  - {do: upgrade, id: s1, to: 1-0-1}
+  - {do: upgrade, id: s1, to: 1-0-2}
+  - {do: upgrade, id: s1, to: 1-0-3}
+  - {do: upgrade, id: s1, to: 2-0-3}
+  - {do: upgrade, id: s1, to: 2-0-4}
+  - {do: target, id: s1, mode: first}                                          # R41 on First (the guide)
+  - {do: upgrade, id: s2, to: 0-3-2}
+  - {do: place, id: v1, kind: village, role: support, near: [s1, s2], at: [0.387, 0.146]}
+  - {do: upgrade, id: v1, to: 2-2-0}
+  - {do: place, id: a1, kind: alchemist, role: support, near: [s2], at: [0.43, 0.181]}
+  - {do: upgrade, id: a1, to: 3-2-0}
+  - {do: upgrade, id: s2, to: 0-5-2}                                           # the 0-4-2 step is left out: Supply Drop is an income tier, bought through
+  - {do: target, id: s2, mode: first}                                          # R58 Elite Sniper on First (the guide)
+  - {do: upgrade, id: s1, to: 2-0-5}
+  - {do: upgrade, id: a1, to: 4-2-0}
+  - {do: place, id: s3, kind: sniper, role: dps, target: strong, near: [v1], at: [0.409, 0.078]}
+  - {do: upgrade, id: s3, to: 3-2-0}
+  - {do: upgrade, id: s3, to: 4-2-0}
+  - {do: place, id: w1, kind: wizard, role: dps, near: [v1], at: [0.291, 0.129]}
+  - {do: upgrade, id: w1, to: 2-0-4}
+  - {do: upgrade, id: w1, to: 2-0-5}
+  - {do: place, id: a2, kind: alchemist, role: support, near: [w1], at: [0.387, 0.232]}
+  - {do: upgrade, id: a2, to: 4-2-0}
+  - {do: upgrade, id: v1, to: 3-2-0}
+  - {do: upgrade, id: v1, to: 4-2-0}
+  - {do: place, id: gl1, kind: glue, role: dps, target: strong, at: [0.142, 0.743]}
+  - {do: upgrade, id: gl1, to: 0-1-3}
+  - {do: upgrade, id: s3, to: 5-2-0}
+  - {do: upgrade, id: gl1, to: 0-2-4}
+  - {do: place, id: t1, kind: tack, role: dps, at: [0.713, 0.777]}
+  - {do: upgrade, id: t1, to: 2-0-4}
+answers:
+  camo: [{do: upgrade, id: s2, to: 0-1-0}]
+  lead: [{do: upgrade, id: d1, to: 1-3-0}]
+  ceramic: [{do: upgrade, id: s2, to: 0-2-2}]
+  moab: [{do: upgrade, id: s1, to: 2-0-4}]
+  camo_lead: [{do: upgrade, id: s2, to: 0-1-2}]
+  camo_ceramic: [{do: upgrade, id: s2, to: 0-2-2}]
+  rush: [{do: upgrade, id: s2, to: 0-3-2}]
+  bfb: [{do: upgrade, id: s2, to: 0-5-2}]
+  zomg: [{do: upgrade, id: s2, to: 0-5-2}]
+  ddt: [{do: upgrade, id: s1, to: 2-0-5}]
+  bad: [{do: upgrade, id: s3, to: 5-2-0}]
+
+guide:
+  tier: advanced
+  patch: "v54.1 (2026-04-14)"
+  sources:
+    - {url: "https://www.youtube.com/watch?v=IRdVGDWzArY", author: OneEyedDeacon, date: "2026-04-22", patch: "v54.1", confidence: verified-written-steps}
+    - {url: "https://www.youtube.com/watch?v=Kf_J-Dfmp-s", author: OneEyedDeacon, date: "2025-07-23", patch: "v49.3", confidence: verified-written-steps-opening-order-only}
+  changes_since:
+    - "54.2 shrapnel +1 damage to ceramics for the 0-2-4/0-2-5 sniper (the build's snipers are 2-0-5 and 0-5-2)"
+    - "57.0/57.1 Elite Sniper Supply Drop: ammo-crate toggle, Sharp bullet; 58.0 crate shots 6 -> 24 (buff), Supply Drop / Elite Sniper shrapnel pierce 5 -> 3 (nerf); the bot never presses the ability"
+    - "58.0 glue effects 11 s -> 9 s, Glue Strike $6,000 (glue stays 0-2-4)"
+  opening: guide
+  weak_rounds: 74
+  needs_live_check: [s1]   # the first sniper's spot is the old build's; the opening order is new (dart + sniper on R6)

@@ -1,0 +1,149 @@
+# Dark Path, CHIMPS: BTD6 BluePrint's no-ability "Lazy CHIMPS" Etienne +
+# Ultra-Juggernaut guide, step by step with plan_first.
+#
+# UNTESTED. Why: the owner's goal is CHIMPS black borders in tier order; Dark
+# Path (Advanced) has no CHIMPS build (strategies/maps/darkpath_impoppable.yaml
+# is the only map build, and Impoppable is not won on it). Every Beginner
+# CHIMPS map and Cracked were won by following a written guide step by step
+# with plan_first (docs/chimps_map_guides.md, "Dark Path", Strategy 1).
+#
+# Guide: BTD6 BluePrint, "BTD6 Lazy CHIMPS Guide - Dark Path | Ultra-Jugg +
+# Blazing Sun, 8 Stops, 63k Spare" (https://www.youtube.com/watch?v=eyIX-967nps,
+# published 2026-09-02, v56.x), every purchase written by round in the video
+# description (confidence: verified-written-steps). Its title says "Blazing
+# Sun" but no Super Monkey is in the written list; the list is what is built.
+# Hero: Etienne (R12).
+# Core towers: Desperado 5-2-0, Skywarden 2-0-0, Dart 5-2-0 (Ultra-Juggernaut),
+# Ice Monkey 5-2-0 (Super Brittle), Tack Shooter 2-0-5 (The Tack Zone),
+# Village 3-0-0.
+# Placements, in the guide's words: none beyond "keep the walls" (the
+# Juggernaut ricochets off them) and the Juggernaut on low ground. The
+# description names no spots, so every spot is the best legal cell of the live
+# learned map (tools/pin_spots.py, then a coordinate search of the damage
+# model's replay over the spots: the Desperado and Skywarden on the high rock
+# stack's edge where they see the middle loop, the dart, ice, tack and village
+# in the exit pocket). All are in guide.needs_live_check.
+#
+# Adapted, and why:
+#   * the guide's rounds are "the latest safe buy rounds" (its words), so each
+#     stop's purchases are bought as soon as cash allows, in the guide's order
+#     (plan_first); the tiers of one stop are bought cheapest path first;
+#   * Skywarden Strong is set when it is placed (R6) instead of R9: no cost;
+#   * no wall is bought away (the guide keeps them), nothing is sold, no
+#     ability is used (Etienne's are automatic on cooldown, as in the guide's
+#     own "no abilities").
+#
+# Patch: v56.x (the guide, 2026-09-02).
+# Changes since: v57.0 (2026-10-07) repriced the Skywarden (1-0-0 110 -> 140, 2-0-0
+# 215 -> 175: btd6bot/towers.py has them) and the 2026-12-04 update lowered
+# its base pierce 4 -> 3 (docs/update_2026-12-04.md); it is the guide's
+# weakest piece (2-0-0, a helper). Desperado x-x-4/5 knockback (2026-12-04)
+# is not on the guide's 5-2-0; Ice Super Brittle's slower attack (v56.0,
+# 1.2 -> 1.56 s) was already in the guide; Dart, Tack, Village and Etienne
+# (level 8 drones fly towards the tower: not interpreted by the model) show no
+# change that touches the plan. Nothing found that makes the guide
+# obsolete.
+#
+# Opening: R6 Desperado + Skywarden, R9 dart, R12 Etienne is the guide's own
+# (tools/opening_rule.GUIDE["Dark Path"]).
+#
+# Ratings (2026-12-07): the damage model (optimize_builds.replay_plan, live
+# sight, status effects on) puts 45 rounds of 6-100 under 1.0 (worst: 24 0.06,
+# 43 0.18, 47 0.21, 45 0.24, 46 0.27, 41/39/27 0.28-0.35, 98 0.41) against 11 (worst: 9 0.43,
+# 34 0.46, 6 0.64) for darkpath_impoppable replayed on CHIMPS cash, the only
+# other map build. The model cannot rate this guide's core: it counts the Ultra-
+# Juggernaut's bounces off the walls as nothing and rates every high-ground
+# cell blind (data/map_strategy_hints.json, model_gaps), and credits no hero.
+# The Skywarden and the tack stand where the executor's reach floor accepts
+# them (tests/test_chimps_intermediate_guides_offline._pinned_reach_misses),
+# which costs two rounds against the best-rated cells. The offline blimp check
+# (tools/simulate_threats) buys the whole plan with no gaps, and the plan is paid by
+# round 84 (the guide itself had $63k spare). The opening meets tools/opening_rule
+# as the guide's own (GUIDE["Dark Path"]).
+#
+# Status: never played. Untested guide build: base_success 0.5, like the
+# Beginner guide builds before their first games (under the 0.80 CHIMPS bar:
+# it plays when the NEXT file or CHIMPS_WATCH names it). No CHIMPS game on this
+# map has been played, so there is no record to rate it by.
+id: darkpath_chimps_guide
+map: Dark Path
+hero: etienne
+starter: none         # the guide's own opening is the opener: no extra dart
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
+modes: [chimps]
+planner:
+  towers: {desperado: [5, 2, 0], skywarden: [2, 0, 0], dart: [5, 2, 0], ice: [5, 2, 0], tack: [2, 0, 5], village: [3, 0, 0]}
+  maps: [Dark Path]
+  base_success: {chimps: 0.5}
+plan:
+  - {do: place, id: ds1, kind: desperado, role: dps, target: strong, at: [0.452, 0.3]}   # R6 Desperado, set to Strong; in the pocket on the rock stack's lower-left edge (the model's best-covering cell, 283 route units)
+  - {do: place, id: sk1, kind: skywarden, role: dps, target: strong, at: [0.152, 0.777]}   # R6 Skywarden, set to Strong (R9 in the guide); beside the Desperado
+  - {do: place, id: dt1, kind: dart, role: dps, at: [0.12, 0.811]}   # R9 Dart, low ground by the exit pocket: the Ultra-Juggernaut's ricochet runs off the gully walls
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.526, 0.215]}   # R12 Etienne
+  - {do: upgrade, id: dt1, to: 1-0-0}
+  - {do: upgrade, id: dt1, to: 2-0-0}
+  - {do: upgrade, id: dt1, to: 3-0-0}
+  - {do: upgrade, id: dt1, to: 3-1-0}
+  - {do: upgrade, id: dt1, to: 3-2-0}   # R19
+  - {do: upgrade, id: dt1, to: 4-2-0}   # R28
+  - {do: upgrade, id: ds1, to: 1-0-0}
+  - {do: upgrade, id: ds1, to: 2-0-0}
+  - {do: upgrade, id: ds1, to: 3-0-0}
+  - {do: upgrade, id: ds1, to: 3-1-0}
+  - {do: upgrade, id: ds1, to: 3-2-0}   # R37
+  - {do: place, id: ic1, kind: ice, role: dps, at: [0.227, 0.93]}   # R37 Ice Monkey
+  - {do: upgrade, id: ic1, to: 1-0-0}
+  - {do: upgrade, id: ic1, to: 2-0-0}
+  - {do: upgrade, id: ic1, to: 3-0-0}
+  - {do: upgrade, id: ic1, to: 3-1-0}
+  - {do: upgrade, id: ic1, to: 3-2-0}   # R37
+  - {do: upgrade, id: dt1, to: 5-2-0}   # R57 Ultra-Juggernaut
+  - {do: upgrade, id: ds1, to: 4-2-0}   # R57
+  - {do: upgrade, id: ic1, to: 4-2-0}   # R57
+  - {do: upgrade, id: sk1, to: 1-0-0}
+  - {do: upgrade, id: sk1, to: 2-0-0}   # R57
+  - {do: upgrade, id: ds1, to: 5-2-0}   # R85
+  - {do: upgrade, id: ic1, to: 5-2-0}   # R85 Super Brittle
+  - {do: place, id: tk1, kind: tack, role: dps, at: [0.099, 0.862]}   # R85 Tack Shooter (the guide's "Tack Shooter -> 2-0-5"): placed and upgraded in one stop
+  - {do: upgrade, id: tk1, to: 0-0-1}
+  - {do: upgrade, id: tk1, to: 0-0-2}
+  - {do: upgrade, id: tk1, to: 0-0-3}
+  - {do: upgrade, id: tk1, to: 1-0-3}
+  - {do: upgrade, id: tk1, to: 2-0-3}
+  - {do: upgrade, id: tk1, to: 2-0-4}
+  - {do: upgrade, id: tk1, to: 2-0-5}   # The Tack Zone
+  - {do: place, id: v1, kind: village, role: support, near: [ds1, dt1], at: [0.152, 0.675]}   # R85 Village (the guide's "Village -> 3-0-0")
+  - {do: upgrade, id: v1, to: 1-0-0}
+  - {do: upgrade, id: v1, to: 2-0-0}
+  - {do: upgrade, id: v1, to: 3-0-0}   # the guide's last step
+answers:
+  camo:
+    - {do: upgrade, id: ds1, to: 3-2-0}
+  lead:
+    - {do: upgrade, id: dt1, to: 3-2-0}
+  ceramic:
+    - {do: upgrade, id: dt1, to: 4-2-0}
+  moab:
+    - {do: upgrade, id: dt1, to: 4-2-0}
+  bfb:
+    - {do: upgrade, id: ic1, to: 4-2-0}
+  zomg:
+    - {do: upgrade, id: dt1, to: 5-2-0}
+  ddt:
+    - {do: upgrade, id: ds1, to: 4-2-0}
+  bad:
+    - {do: upgrade, id: tk1, to: 2-0-5}
+
+guide:
+  tier: advanced
+  patch: "v56.x (2026-09-02)"
+  sources:
+    - {url: "https://www.youtube.com/watch?v=eyIX-967nps", author: "BTD6 BluePrint", date: "2026-09-02", patch: "v56.x", confidence: verified-written-steps}
+  changes_since:
+    - "v57.0 (2026-10-07): Skywarden repriced (1-0-0 110 -> 140, 2-0-0 215 -> 175); only its 2-0-0 helper is in the plan"
+    - "2026-12-04 update: Skywarden base pierce 4 -> 3 (tiers 1-4); Desperado x-x-4/5 knockback (not the guide's 5-2-0)"
+    - "no Dart, Ice, Tack, Village or Etienne change that touches the plan found (Ice Super Brittle slowed in v56.0, before the guide)"
+  opening: guide
+  weak_rounds: 45
+  needs_live_check:
+    - "ds1, sk1, dt1, hero, ic1, tk1, v1: the description names no spots; cells chosen offline (model cover and replay), none validated on the live board"

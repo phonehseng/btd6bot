@@ -1,0 +1,130 @@
+# Muddy Puddles, Impoppable: the CHIMPS guide build (muddypuddles_chimps_guide.yaml:
+# G-Horizon, about v55, https://www.youtube.com/watch?v=gJLFvkHiOBk) transcribed for
+# Impoppable, plan and pins unchanged.
+#
+# Why: Muddy Puddles' Impoppable medal is not won and gates its CHIMPS medal. No
+# written Impoppable guide exists (researched 2026-12-07: OneEyedDeacon's, BTD6
+# Master's and sYnce's Impoppable videos have no step text); the CHIMPS plan is
+# the best transcribed one. INFERRED, not a published Impoppable guide: both
+# modes start at round 6 with $650, but Impoppable prices are dearer than CHIMPS'
+# (Impoppable family, tools/optimize_builds economy('impoppable')) and the game
+# adds income, selling, Monkey Knowledge and, on this account, Double Cash.
+#
+# Guide: G-Horizon (see muddypuddles_chimps_guide.yaml for the full header).
+# Hero: Psi. Core towers: as the CHIMPS build. Adapted: as the CHIMPS build.
+# Patch drift: as the CHIMPS build.
+#
+# Ratings (2026-12-07): replay_plan lane_margins (4 lanes, alternating lanes), margin under 1.0 in 58 of
+# the rounds 6-100 on CHIMPS (worst R6 0.06, R24 0.06, R100 0.10; R7-R19 0.29-0.61);
+# 64 on Impoppable (worst R6/R7/R24/R28 0.06). The existing muddypuddles_impoppable.yaml
+# (searched build) gives 54 rounds under 1.0 (worst R6/R7/R8/R24 0.06). Same floor
+# as that build in the early rounds (the model cannot see a lane's first bloons
+# the buccaneer and the sniper reach on the live map). Opening: guide
+# (tools/opening_rule GUIDE "Muddy Puddles"). Plan bought by R97 on CHIMPS cash
+# (62 of 64 steps; the Glue 0-2-4 tail is last).
+#
+# Status: UNTESTED, never played. base_success 0.5 under impoppable.
+id: muddypuddles_impoppable_guide
+map: Muddy Puddles
+hero: psi
+starter: none         # the guide's own openers; no extra starter dart
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
+modes: [impoppable]
+planner:
+  towers: {buccaneer: [5, 0, 2], sniper: [1, 0, 1], sub: [2, 5, 5], desperado: [0, 1, 0], alchemist: [3, 2, 0], village: [2, 0, 2], boomerang: [0, 0, 0], glue: [0, 2, 4]}
+  maps: [Muddy Puddles]
+  base_success: {impoppable: 0.5}
+plan:
+  - {do: place, id: b1, kind: buccaneer, role: dps, target: strong, at: [0.334, 0.606]}
+  - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.355, 0.078]}
+  - {do: place, id: u1, kind: sub, role: dps, at: [0.633, 0.436]}
+  - {do: place, id: r1, kind: boomerang, role: dps, target: last, at: [0.58, 0.624]}
+  - {do: place, id: d1, kind: desperado, role: dps, target: strong, at: [0.313, 0.453]}
+  - {do: target, id: b1, mode: first}
+  - {do: place, id: u2, kind: sub, role: dps, at: [0.387, 0.624]}
+  - {do: upgrade, id: u2, to: 1-0-0}
+  - {do: upgrade, id: u2, to: 2-0-0}
+  - {do: upgrade, id: u2, to: 2-0-1}
+  - {do: upgrade, id: u2, to: 2-0-2}
+  - {do: upgrade, id: d1, to: 0-1-0}
+  - {do: place, id: hero, kind: hero, role: dps}
+  - {do: upgrade, id: s1, to: 1-0-0}
+  - {do: upgrade, id: s1, to: 1-0-1}
+  - {do: upgrade, id: u2, to: 2-0-3}
+  - {do: upgrade, id: u2, to: 2-0-4}
+  - {do: place, id: u3, kind: sub, role: dps, at: [0.366, 0.692]}
+  - {do: upgrade, id: u3, to: 1-0-0}
+  - {do: upgrade, id: u3, to: 2-0-0}
+  - {do: upgrade, id: u3, to: 2-0-1}
+  - {do: upgrade, id: u3, to: 2-0-2}
+  - {do: place, id: a1, kind: alchemist, role: support, near: [s1], at: [0.387, 0.266]}
+  - {do: upgrade, id: a1, to: 1-0-0}
+  - {do: upgrade, id: a1, to: 2-0-0}
+  - {do: upgrade, id: a1, to: 3-0-0}
+  - {do: place, id: d2, kind: desperado, role: dps, at: [0.248, 0.726]}
+  - {do: upgrade, id: d2, to: 0-1-0}
+  - {do: target, id: hero, mode: strong}
+  - {do: place, id: d3, kind: desperado, role: dps, at: [0.601, 0.726]}
+  - {do: upgrade, id: d3, to: 0-1-0}
+  - {do: place, id: v1, kind: village, role: support, near: [u2, u3], at: [0.409, 0.777]}
+  - {do: upgrade, id: v1, to: 0-0-1}
+  - {do: upgrade, id: v1, to: 0-0-2}
+  - {do: upgrade, id: v1, to: 1-0-2}
+  - {do: upgrade, id: v1, to: 2-0-2}
+  - {do: place, id: u4, kind: sub, role: dps, at: [0.676, 0.402]}
+  - {do: upgrade, id: u4, to: 2-0-0}
+  - {do: upgrade, id: u4, to: 2-1-0}
+  - {do: upgrade, id: u4, to: 2-2-0}
+  - {do: upgrade, id: u4, to: 2-3-0}
+  - {do: upgrade, id: a1, to: 3-1-0}
+  - {do: upgrade, id: a1, to: 3-2-0}
+  - {do: upgrade, id: u3, to: 2-0-3}
+  - {do: upgrade, id: b1, to: 0-0-1}
+  - {do: upgrade, id: b1, to: 0-0-2}
+  - {do: upgrade, id: u2, to: 2-0-5}
+  - {do: upgrade, id: u3, to: 2-0-4}
+  - {do: place, id: d4, kind: desperado, role: dps, at: [0.601, 0.521]}
+  - {do: upgrade, id: d4, to: 0-1-0}
+  - {do: upgrade, id: u4, to: 2-4-0}
+  - {do: upgrade, id: u4, to: 2-5-0}
+  - {do: upgrade, id: b1, to: 1-0-2}
+  - {do: upgrade, id: b1, to: 2-0-2}
+  - {do: upgrade, id: b1, to: 3-0-2}
+  - {do: upgrade, id: b1, to: 4-0-2}
+  - {do: upgrade, id: b1, to: 5-0-2}
+  - {do: place, id: gl1, kind: glue, role: dps, target: strong, at: [0.227, 0.624]}
+  - {do: upgrade, id: gl1, to: 0-1-0}
+  - {do: upgrade, id: gl1, to: 0-2-0}
+  - {do: upgrade, id: gl1, to: 0-2-1}
+  - {do: upgrade, id: gl1, to: 0-2-2}
+  - {do: upgrade, id: gl1, to: 0-2-3}
+  - {do: upgrade, id: gl1, to: 0-2-4}
+answers:
+  camo:
+    - {do: upgrade, id: u2, to: 2-0-1}
+  lead:
+    - {do: upgrade, id: s1, to: 1-0-1}
+  ceramic:
+    - {do: upgrade, id: u2, to: 2-0-3}
+  moab:
+    - {do: upgrade, id: u2, to: 2-0-4}
+  camo_lead:
+    - {do: upgrade, id: u2, to: 2-0-2}
+  camo_ceramic:
+    - {do: upgrade, id: u2, to: 2-0-3}
+  rush:
+    - {do: upgrade, id: u3, to: 2-0-4}
+  bfb:
+    - {do: upgrade, id: u3, to: 2-0-4}
+  zomg:
+    - {do: upgrade, id: u2, to: 2-0-5}
+  ddt:
+    - {do: upgrade, id: u4, to: 2-3-0}
+  bad:
+    - {do: upgrade, id: u4, to: 2-5-0}
+    - {do: upgrade, id: d1, to: 1-1-0}
+    - {do: upgrade, id: d1, to: 2-1-0}
+    - {do: upgrade, id: d1, to: 3-1-0}
+    - {do: upgrade, id: d1, to: 4-1-0}
+    - {do: upgrade, id: d1, to: 5-1-0}
+

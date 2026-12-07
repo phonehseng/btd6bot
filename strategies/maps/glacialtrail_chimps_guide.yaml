@@ -1,0 +1,136 @@
+# Glacial Trail, CHIMPS: G-Horizon's no-ability Silas + Ice Monkeys +
+# Perma-Spike + Carpet of Spikes guide, step by step with plan_first.
+#
+# Why: the owner's goal is every Expert CHIMPS and Impoppable black border,
+# written proven guides transcribed instead of the model's searched openings.
+# Glacial Trail has no CHIMPS build (only the Impoppable file, one lost
+# round-15 game). Written 2026-12-07.
+#
+# Guide: G-Horizon, "Glacial Trail CHIMPS, no abilities, no micro" (Update 53,
+# https://www.youtube.com/watch?v=Hv8M3AOfwS0), the purchase order written
+# round by round in the description (confidence: verified-written-steps).
+# ApexZ's "Full Auto Start" (https://www.youtube.com/watch?v=L7JnwJOokNc,
+# 2026-06-08) plays the same route (confidence: video-description, same order).
+# Hero: Silas (R13). Core towers: Dart 0-0-0 and Ninja 1-0-0 (opening), Ice1
+# 5-2-0 (Super Brittle), Ice2 and Ice3 0-2-4 (Cold Snap), Spike1 2-0-5
+# (Perma-Spike), Spike2 2-5-0 (Carpet of Spikes). No abilities in the guide:
+# the AbilityPlanner presses Silas's and the Ice tower's own.
+# Placements, in the guide's words (docs/chimps_map_guides.md, Glacial Trail):
+# the dart on the small island left of the first loop, the ninja on the tiny
+# spot above the track before the first loop, Silas and Ice1 on the island
+# right of the second loop by the exit, the spikes near the end of the track.
+# Pin provenance (tools/pin_spots.py, live map file in the main checkout, legal
+# and never refused): dart (0.152, 0.521) = Floor2; Silas (0.729, 0.692) and
+# Ice1 (0.719, 0.641) = Floor4, both forced by hand because the pinner put Silas
+# on Floor4 first and Ice1 on a cell with no reach of the track.
+#
+# Adapted, and why:
+#   * n1 (ninja), i2, i3 (the other ice monkeys), p1 and p2 (the spikes) have NO
+#     `at`: the bot's map model of Glacial Trail has only Floor2 (one small
+#     tower) and Floor4 (two small towers) beside the track, and the dart, Silas
+#     and Ice1 use them; no other legal cell sees a lane. The executor chooses
+#     those five at buy time.
+#     needs-live-check: n1, i2, i3, p1, p2 because the model has no ground for
+#     them (the guide's own spots are not in the learned map); the first live game
+#     should show where the executor puts them and whether the game accepts it.
+#   * the guide's `do: target` steps (Spike1 on Smart at 0-0-2) are left to the
+#     executor's default: the plan has no target step on an unpinned tower.
+#   * answers for every threat name the guide's own towers.
+# Frozen rounds: a tower freezes on rounds p+9 and p+10 (then every 10) counted
+# from its placement round; Ice Monkeys and Silas are immune (dps_model.frozen_in).
+# On the build's CHIMPS cash curve (pin_spots.buy_rounds): n1 (placed R6, frozen
+# 15-16, 25-26 ...) is upgraded R9; p1 (placed R20, frozen 29-30, 39-40, 49-50 ...)
+# is upgraded R22, 27, 29, 31, 37, 65 - p1 1-0-3 at R29 falls on p1's own frozen
+# round (the executor holds it a round). The guide's own Spike1 stands on R22 and
+# is frozen 31-32, so its R29 purchase is clear there; the build's cash buys the
+# spike two rounds early and shifts its freeze window to 29-30.
+# p2 (placed R80, frozen 89-90, 99-100) is upgraded R83 and R97. Silas and every
+# Ice Monkey purchase are immune.
+# Patch drift vs v58.1: the guide is Update 53, five versions old. The freeze
+# immunity changes of v58.0 (Skywarden x-x-3+, Mermonkey x-3+-x) do not touch
+# these towers; dart, ninja 1-0-0, Ice Monkey 4-1-0/5-2-0/0-2-4 and Spike Factory
+# 2-0-5/2-5-0 were not re-checked against each patch note (UNVERIFIED).
+#
+# Replay ratings (2026-12-07; optimize_builds.replay_plan, rounds 6-100, live
+# sight on, status effects on, tools/simulate_threats): CHIMPS 95 of rounds
+# 6-100 land under 1.0 (the worst, 0.06, are rounds 14-16, 21, 22 and 24-30; round 6
+# 0.40, 40 0.06, 80 0.10, 90 0.37, 100 0.06); the executor check (tools/simulate_threats,
+# live learned map, the live account): plan 26/26 bought, threat gaps none.
+# The model gives the dart, Silas and Ice1 their reach, but the ninja, the other
+# ice monkeys and the spikes stand on cells the model cannot place, so it rates
+# the late rounds from three towers; it cannot judge this build, which is why
+# the pins above are left open instead of being chased for a rating. For
+# comparison the existing glacialtrail_impoppable (three ninjas, helis, aces):
+# 17 rounds under 1.0 (worst 15
+# 0.32, 95 0.35, 99 0.40, 16 0.59, 14 0.68, 100 0.68, 9 0.69, 6 0.74).
+# opening_rule (python tools/opening_rule.py glacialtrail_chimps_guide):
+# source guide: the guide's opening ['dart', 'ninja', 'ninja 1-0-0'] (GUIDE["Glacial Trail"]).
+#
+# Risk: Glacial Trail's ground is small; if the executor cannot place n1, i2,
+# i3 or the spikes where they reach the lane, the guide's late game (Perma-Spike
+# and Carpet of Spikes) is missing and the model's own 0.06 rounds are real.
+#
+# Status: UNTESTED, never played. Untested guide build: base_success 0.5, like
+# the Beginner guide builds before their first games (under the 0.80 CHIMPS bar:
+# it plays when the NEXT file or CHIMPS_WATCH names it).
+id: glacialtrail_chimps_guide
+map: Glacial Trail
+hero: silas
+starter: none      # the guide's own opening is the opener: no extra dart
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
+modes: [chimps]
+planner:
+  towers: {dart: [0, 0, 0], ninja: [1, 0, 0], ice: [5, 2, 0], spike: [2, 5, 0]}
+  revised: "2026-12-07T12:00"
+  maps: [Glacial Trail]
+  base_success: {chimps: 0.5}
+plan:
+  - {do: place, id: x1, kind: dart, role: dps, at: [0.152, 0.521]}
+  - {do: place, id: n1, kind: ninja, role: dps}
+  - {do: upgrade, id: n1, to: 1-0-0}
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.729, 0.692]}
+  - {do: place, id: i1, kind: ice, role: dps, at: [0.719, 0.641]}
+  - {do: place, id: i2, kind: ice, role: dps}
+  - {do: place, id: p1, kind: spike, role: dps}
+  - {do: upgrade, id: p1, to: 0-0-2}
+  - {do: upgrade, id: p1, to: 0-0-3}
+  - {do: upgrade, id: p1, to: 1-0-3}
+  - {do: upgrade, id: p1, to: 2-0-3}
+  - {do: place, id: i3, kind: ice, role: dps}
+  - {do: upgrade, id: p1, to: 2-0-4}
+  - {do: upgrade, id: i1, to: 3-1-0}
+  - {do: upgrade, id: i3, to: 0-1-3}
+  - {do: upgrade, id: i2, to: 0-1-3}
+  - {do: upgrade, id: i3, to: 0-1-4}
+  - {do: upgrade, id: i2, to: 0-1-4}
+  - {do: upgrade, id: i1, to: 4-1-0}
+  - {do: upgrade, id: p1, to: 2-0-5}
+  - {do: upgrade, id: i1, to: 5-2-0}
+  - {do: upgrade, id: i2, to: 0-2-4}
+  - {do: upgrade, id: i3, to: 0-2-4}
+  - {do: place, id: p2, kind: spike, role: dps}
+  - {do: upgrade, id: p2, to: 2-4-0}
+  - {do: upgrade, id: p2, to: 2-5-0}
+answers:
+  camo:
+    - {do: upgrade, id: n1, to: 1-0-0}
+  lead:
+    - {do: upgrade, id: p1, to: 1-0-3}
+  ceramic:
+    - {do: upgrade, id: p1, to: 2-0-3}
+  moab:
+    - {do: upgrade, id: i1, to: 4-1-0}
+  camo_ceramic:
+    - {do: upgrade, id: p1, to: 2-0-3}
+  camo_lead:
+    - {do: upgrade, id: p1, to: 1-0-3}
+  bfb:
+    - {do: upgrade, id: p1, to: 2-0-4}
+  rush:
+    - {do: upgrade, id: p1, to: 2-0-4}
+  zomg:
+    - {do: upgrade, id: p1, to: 2-0-5}
+  ddt:
+    - {do: upgrade, id: p1, to: 2-0-5}
+  bad:
+    - {do: upgrade, id: p2, to: 2-5-0}

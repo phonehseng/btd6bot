@@ -1,0 +1,185 @@
+# Dark Dungeons, CHIMPS: ApexZ's no-ability Silas guide (Juggernaut darts,
+# spikes at all three exits, Ice 5-2-0, Tack Zone, two Mermonkeys), step by step
+# with plan_first.
+#
+# Why: the owner's goal is every Expert CHIMPS and Impoppable black border,
+# written proven guides transcribed instead of the model's searched openings.
+# Dark Dungeons has no CHIMPS build. Written 2026-12-07.
+#
+# Guide: ApexZ, "BTD6 CHIMPS Dark Dungeons | Full Auto Start"
+# (https://www.youtube.com/watch?v=wqGrbHhDv3U, 2026-06-29, ~v55), placements
+# and cross-paths from the description, rounds from the written order
+# (confidence: video-description; a few mid-game rounds are inferred).
+# Hero: Silas (R20, the middle room). Core towers: Dart1 0-3-2 (left room),
+# Dart2 0-3-0 (middle), Dart3, Dart4/6/7 4-0-2 (Juggernaut), Dart5; Sub on
+# Strong in the sludge pool; Glue1 2-1-0 and Glue2 (top-right MOAB turn,
+# middle), Glue3 0-2-4; Spike1/2/3 1-0-4 at the three exits with Alchemists;
+# Village1 and Village2; Ice1 and Ice2 5-2-0; Tack1 2-0-5 (Tack Zone), Tack2
+# 2-0-4; Mermonkey1/2 (3-0-1, 4-0-1).
+# Placements, in the guide's words: darts in the bottom-left room, the bottom
+# middle (as far bottom-left as possible), the right, Dart4 on the right room
+# on Strong, Dart5 top left; the sub in the sludge pool (bottom right); Silas in
+# the middle room inside the middle lane's bend; glues at the top-right MOAB
+# turn and the middle; spikes at the left, middle and right exits.
+# Pin provenance (tools/pin_spots.py, `area` boxes from the rendered rooms
+# (scratchpad render of the legal ground and the routes), never refused, legal
+# in plan order on the live map file): every tower is pinned.
+#
+# Adapted, and why:
+#   * the `target` steps follow the guide's Strong/Last/First changes: d4 and su1
+#     and the glues on Strong, d2 on Strong at 0-2-0 (do: target), d4 on Last and
+#     then First (two more do: target steps);
+#   * the guide's torch-less, trap-less play has no abilities: the AbilityPlanner
+#     presses Silas's and the Ice towers' own;
+#   * the spots are the bot's (tools/pin_spots.py), chosen inside the guide's rooms;
+#   * the guide's order past round 70 is inferred from its core-tower list (the
+#     description gives the placements and cross-paths, not every round) (UNVERIFIED);
+#   * answers for every threat name the guide's own towers, with ONE addition:
+#     the bot's BAD answer table (strategy.ANSWERS) has no tower of the guide
+#     (ice 5-2-0, tack 2-0-5 and spikes 1-0-4 are not in it), so
+#     answers.bad is Spike3 1-0-5 (Perma-Spike), an answer step outside the plan
+#     the executor buys on round 99-100 only if the cash is there;
+# Cash: the plan reaches its last tier on round 100 (m2 4-0-1; the plan stops there:
+# a third tack (not in the guide's core list) was dropped, it fell on round 101):
+# pin_spots.buy_rounds puts the hero on R22 (the guide R20) and Ice1 4-1-0 on
+# R50 (the guide wants it before the R40 MOAB): the guide's cash is not
+# reproducible from the list prices.
+# Patch drift vs v58.1: the guide is ~v55; no change to dart 4-0-2/0-3-2,
+# Silas, Ice 5-2-0, Spike Factory 1-0-4 or Tack Zone found in
+# docs/update_2026-12-04.md (UNVERIFIED for the patch notes of v56-v58).
+#
+# Replay ratings (2026-12-07; optimize_builds.replay_plan, rounds 6-100, live
+# sight on, status effects on, tools/simulate_threats): CHIMPS 95 of rounds 6-100 under 1.0 (the worst,
+# 0.06: rounds 6, 7, 24, 28, 30, 33, 36, 37, 40, 95-100; round 8 0.67, 14 0.96, 17
+# 0.90, 63 0.21, 90 0.14); executor check (tools/simulate_threats): tests/
+# test_darkdungeons_chimps_guide_offline.py asserts plan fully bought, no threat gaps.
+# (rated before the third tack was dropped and answers.bad was set; neither moves a
+# round's lane coverage.)
+# The model sends every round down all of Dark Dungeons' lanes and counts the
+# least covered one: the rooms are separate, so the guide's per-room darts and
+# per-exit spikes rate 0.06 wherever one lane has no tower (round 6, 24, 28,
+# 30 ...); it under-counts a guide built room by room. For comparison the
+# existing darkdungeons_impoppable: 19 rounds under 1.0 (worst 6 0.06 (the
+# same round-6 quirk, a lane nobody covers), 100 0.32, 34 0.46, 95 0.65, 99 0.68).
+# opening_rule (python tools/opening_rule.py darkdungeons_chimps_guide):
+# source guide: the guide's opening ['dart', 'dart', 'dart', 'dart', 'dart 0-1-0', 'dart', 'dart 0-2-0'] (GUIDE["Dark Dungeons"]).
+#
+# Risk: the opening is three darts in three rooms on $650 and a fourth on R8; the
+# model rates rounds 6 and 7 at 0.06 and the guide's R6-R10 depend on the first
+# dart upgrades landing on the right lane (d1 0-3-0 by R12).
+#
+# Status: UNTESTED, never played. Untested guide build: base_success 0.5, like
+# the Beginner guide builds before their first games (under the 0.80 CHIMPS bar:
+# it plays when the NEXT file or CHIMPS_WATCH names it).
+id: darkdungeons_chimps_guide
+map: Dark Dungeons
+hero: silas
+starter: none      # the guide's own opening is the opener: no extra dart
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
+modes: [chimps]
+planner:
+  towers: {dart: [4, 0, 2], glue: [2, 1, 0], sub: [0, 0, 0], spike: [1, 0, 5], alchemist: [3, 2, 0], village: [3, 0, 2], ice: [5, 2, 0], tack: [2, 0, 5], mermonkey: [4, 0, 1]}
+  revised: "2026-12-07T12:00"
+  maps: [Dark Dungeons]
+  base_success: {chimps: 0.5}
+plan:
+  - {do: place, id: d1, kind: dart, role: dps, at: [0.088, 0.862]}
+  - {do: place, id: d2, kind: dart, role: dps, at: [0.398, 0.862]}
+  - {do: place, id: d3, kind: dart, role: dps, at: [0.558, 0.845]}
+  - {do: place, id: d4, kind: dart, role: dps, target: strong, at: [0.729, 0.419]}
+  - {do: upgrade, id: d1, to: 0-1-0}
+  - {do: place, id: d5, kind: dart, role: dps, at: [0.163, 0.232]}
+  - {do: upgrade, id: d1, to: 0-2-0}
+  - {do: upgrade, id: d1, to: 0-3-0}
+  - {do: upgrade, id: d2, to: 0-1-0}
+  - {do: place, id: su1, kind: sub, role: dps, target: strong, at: [0.751, 0.777]}
+  - {do: upgrade, id: d2, to: 0-2-0}
+  - {do: target, id: d2, mode: strong}
+  - {do: upgrade, id: d2, to: 0-3-0}
+  - {do: place, id: d6, kind: dart, role: dps, at: [0.163, 0.726]}
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.409, 0.606]}
+  - {do: place, id: g1, kind: glue, role: dps, target: strong, at: [0.655, 0.351]}
+  - {do: upgrade, id: g1, to: 0-1-0}
+  - {do: upgrade, id: g1, to: 1-1-0}
+  - {do: upgrade, id: d1, to: 0-3-2}
+  - {do: place, id: g2, kind: glue, role: dps, target: strong, at: [0.452, 0.589]}
+  - {do: upgrade, id: g2, to: 1-0-0}
+  - {do: upgrade, id: g2, to: 2-0-0}
+  - {do: upgrade, id: g1, to: 2-1-0}
+  - {do: place, id: p1, kind: spike, role: dps, at: [0.045, 0.913]}
+  - {do: place, id: p2, kind: spike, role: dps, at: [0.815, 0.913]}
+  - {do: place, id: d7, kind: dart, role: dps, at: [0.088, 0.249]}
+  - {do: place, id: p3, kind: spike, role: dps, at: [0.526, 0.624]}
+  - {do: upgrade, id: d4, to: 3-0-0}
+  - {do: target, id: d4, mode: last}
+  - {do: upgrade, id: p1, to: 0-0-2}
+  - {do: upgrade, id: p1, to: 1-0-3}
+  - {do: place, id: a1, kind: alchemist, role: support, near: [p1], at: [0.088, 0.93]}
+  - {do: upgrade, id: a1, to: 2-0-0}
+  - {do: upgrade, id: a1, to: 3-0-0}
+  - {do: upgrade, id: d4, to: 3-0-2}
+  - {do: upgrade, id: d7, to: 3-0-2}
+  - {do: upgrade, id: d4, to: 4-0-2}
+  - {do: target, id: d4, mode: first}
+  - {do: upgrade, id: d7, to: 4-0-2}
+  - {do: place, id: v1, kind: village, role: support, at: [0.077, 0.385]}
+  - {do: upgrade, id: v1, to: 0-0-2}
+  - {do: upgrade, id: p3, to: 0-0-2}
+  - {do: upgrade, id: p3, to: 1-0-3}
+  - {do: place, id: v2, kind: village, role: support, at: [0.548, 0.453]}
+  - {do: upgrade, id: v2, to: 0-0-2}
+  - {do: place, id: i1, kind: ice, role: dps, at: [0.655, 0.266]}
+  - {do: upgrade, id: i1, to: 4-1-0}
+  - {do: upgrade, id: p3, to: 1-0-4}
+  - {do: place, id: t1, kind: tack, role: dps, at: [0.174, 0.181]}
+  - {do: upgrade, id: t1, to: 2-0-3}
+  - {do: upgrade, id: t1, to: 2-0-4}
+  - {do: upgrade, id: v2, to: 3-0-2}
+  - {do: place, id: a2, kind: alchemist, role: support, near: [d4], at: [0.729, 0.3]}
+  - {do: upgrade, id: a2, to: 3-2-0}
+  - {do: place, id: a3, kind: alchemist, role: support, near: [p3], at: [0.558, 0.572]}
+  - {do: upgrade, id: a3, to: 3-0-0}
+  - {do: upgrade, id: v1, to: 2-0-2}
+  - {do: upgrade, id: d6, to: 4-0-2}
+  - {do: place, id: t2, kind: tack, role: dps, at: [0.473, 0.521]}
+  - {do: upgrade, id: t2, to: 2-0-2}
+  - {do: upgrade, id: t2, to: 2-0-4}
+  - {do: place, id: i2, kind: ice, role: dps, at: [0.505, 0.504]}
+  - {do: upgrade, id: i2, to: 4-1-0}
+  - {do: upgrade, id: v1, to: 3-0-2}
+  - {do: place, id: a4, kind: alchemist, role: support, near: [i2], at: [0.419, 0.317]}
+  - {do: upgrade, id: a4, to: 3-2-0}
+  - {do: place, id: m1, kind: mermonkey, role: dps, at: [0.751, 0.862]}
+  - {do: upgrade, id: m1, to: 3-0-1}
+  - {do: upgrade, id: t1, to: 2-0-5}
+  - {do: upgrade, id: i2, to: 5-2-0}
+  - {do: upgrade, id: a4, to: 4-2-0}
+  - {do: place, id: g3, kind: glue, role: dps, target: strong, at: [0.516, 0.555]}
+  - {do: upgrade, id: g3, to: 0-2-4}
+  - {do: upgrade, id: i1, to: 5-2-0}
+  - {do: place, id: m2, kind: mermonkey, role: dps, at: [0.804, 0.726]}
+  - {do: upgrade, id: m2, to: 3-0-1}
+  - {do: upgrade, id: m2, to: 4-0-1}
+answers:
+  camo:
+    - {do: upgrade, id: d1, to: 0-3-2}
+  lead:
+    - {do: upgrade, id: a1, to: 3-0-0}
+  ceramic:
+    - {do: upgrade, id: d4, to: 3-0-2}
+  moab:
+    - {do: upgrade, id: i1, to: 4-1-0}
+  camo_ceramic:
+    - {do: upgrade, id: d4, to: 4-0-2}
+  camo_lead:
+    - {do: upgrade, id: a1, to: 3-0-0}
+  bfb:
+    - {do: upgrade, id: p3, to: 1-0-4}
+  rush:
+    - {do: upgrade, id: t1, to: 2-0-4}
+  zomg:
+    - {do: upgrade, id: t1, to: 2-0-5}
+  ddt:
+    - {do: upgrade, id: p3, to: 1-0-4}
+  bad:
+    - {do: upgrade, id: p3, to: 1-0-5}

@@ -1,0 +1,105 @@
+# Sanctuary, CHIMPS: OED's desperado + sniper + wizard guide, step by step
+# with plan_first.
+#
+# Why: the owner's goal is CHIMPS black borders in tier order; Sanctuary
+# (Expert) has its Impoppable medal and no CHIMPS medal, so CHIMPS is open and
+# no Impoppable copy is needed.
+#
+# Guide: OED, Sanctuary CHIMPS (https://www.youtube.com/watch?v=auCq92xN0nk;
+# confidence: verified-video). Hero: Obyn (R14, top platform).
+# Core towers: Desperado x2, Sniper x2, Wizard 5-0-2, Village 2-0-2 and 4-0-2,
+# Spike Factory 1-0-5, Alchemist 4-0-0 and 4-2-0, Glue 5-2-0.
+# Placements: Sanctuary's platforms move every round, so only the steady
+# ground (two small platforms, top about x 0.30-0.45 / y 0.14-0.26 and bottom
+# about x 0.35-0.45 / y 0.86-0.93, room for about five towers) is pinned:
+# snipers (0.323, 0.078) and (0.387, 0.078), spike (0.355, 0.232), village
+# (0.387, 0.888), hero (0.398, 0.215), alchemist (0.366, 0.172), glue
+# (0.313, 0.223).
+#
+# Adapted, and why:
+#   * the guide's abilities are pressed by AbilityPlanner, not plan steps;
+#   * the spots are the bot's (legal in plan order, never refused);
+#   * the towers that do not fit steady ground are left UNPINNED on purpose.
+#
+# Patch drift: v58.0 (2026-12-04) / v58.1 are newer than the guide; not
+# rechecked live.
+#
+# Ratings (2026-12-07): the damage model (optimize_builds.replay_plan, live sight, status effects
+# on) puts 95 rounds of 6-100 under 1.0; worst 0.06 on rounds 6, 7, 8, 24,
+# 33, 36; rounds 6-10: 0.06 / 0.06 / 0.06 / 0.24 / 0.29. The model has no
+# moving-platform logic and no pinned desperados or wizard, so this under-
+# counts a build whose main towers are unpinned. No existing Sanctuary build
+# was rated for comparison.
+# The opening meets tools/opening_rule as the guide's own
+# (GUIDE["Sanctuary"]: desperado, desperado, sniper, sniper, hero).
+#
+# Risk: high; the model has no moving-platform logic, so the unpinned towers
+# are placed by the live planner wherever a platform allows.
+# needs-live-check: e1, e2, w1, v2, a2 because no steady cell holds them.
+#
+# Status: UNTESTED, never played. base_success 0.5 (under the 0.80 CHIMPS
+# bar: it plays when the NEXT file or CHIMPS_WATCH names it).
+id: sanctuary_chimps
+map: Sanctuary
+hero: obyn
+starter: none         # the guide's own first towers open: no extra dart (Executor._lone_opener)
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
+modes: [chimps]
+planner:
+  towers: {desperado: [0, 0, 0], sniper: [1, 0, 0], wizard: [5, 0, 2], village: [4, 0, 2], spike: [1, 0, 5], alchemist: [4, 2, 0], glue: [5, 2, 0]}
+  revised: "2026-12-07T12:00"
+  maps: [Sanctuary]
+  base_success: {chimps: 0.5}
+plan:
+  - {do: place, id: e1, kind: desperado, role: dps}
+  - {do: place, id: e2, kind: desperado, role: dps}
+  - {do: target, id: e2, mode: strong}
+  - {do: place, id: s1, kind: sniper, role: dps, target: first, at: [0.323, 0.078]}
+  - {do: target, id: s1, mode: strong}
+  - {do: place, id: s2, kind: sniper, role: dps, target: strong, at: [0.387, 0.078]}
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.398, 0.215]}
+  - {do: place, id: w1, kind: wizard, role: dps}
+  - {do: upgrade, id: w1, to: 1-0-0}
+  - {do: upgrade, id: w1, to: 2-0-0}
+  - {do: upgrade, id: w1, to: 2-0-1}
+  - {do: upgrade, id: w1, to: 2-0-2}
+  - {do: upgrade, id: s1, to: 1-0-0}
+  - {do: upgrade, id: s2, to: 1-0-0}
+  - {do: target, id: s2, mode: first}
+  - {do: upgrade, id: w1, to: 3-0-2}
+  - {do: place, id: v1, kind: village, role: support, at: [0.387, 0.888]}
+  - {do: upgrade, id: v1, to: 0-0-2}
+  - {do: place, id: p1, kind: spike, role: dps, at: [0.355, 0.232]}
+  - {do: upgrade, id: p1, to: 0-0-2}
+  - {do: upgrade, id: p1, to: 1-0-3}
+  - {do: place, id: a1, kind: alchemist, role: support, near: [p1], at: [0.366, 0.172]}
+  - {do: upgrade, id: a1, to: 4-0-0}
+  - {do: upgrade, id: p1, to: 1-0-4}
+  - {do: upgrade, id: w1, to: 4-0-2}
+  - {do: place, id: v2, kind: village, role: support}
+  - {do: upgrade, id: v2, to: 4-0-2}
+  - {do: place, id: gl1, kind: glue, role: dps, target: strong, at: [0.313, 0.223]}
+  - {do: upgrade, id: gl1, to: 4-2-0}
+  - {do: upgrade, id: w1, to: 5-0-2}
+  - {do: upgrade, id: p1, to: 1-0-5}
+  - {do: upgrade, id: v1, to: 2-0-2}
+  - {do: upgrade, id: gl1, to: 5-2-0}
+  - {do: place, id: a2, kind: alchemist, role: support, near: [gl1]}
+  - {do: upgrade, id: a2, to: 4-2-0}
+answers:
+  camo:
+    - {do: upgrade, id: s1, to: 1-0-0}
+  lead:
+    - {do: upgrade, id: w1, to: 2-0-2}
+  ceramic:
+    - {do: upgrade, id: w1, to: 3-0-2}
+  moab:
+    - {do: upgrade, id: w1, to: 4-0-2}
+  bfb:
+    - {do: upgrade, id: w1, to: 5-0-2}
+  zomg:
+    - {do: upgrade, id: w1, to: 5-0-2}
+  ddt:
+    - {do: upgrade, id: p1, to: 1-0-4}
+  bad:
+    - {do: upgrade, id: p1, to: 1-0-5}

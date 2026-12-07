@@ -132,8 +132,24 @@
 #   but 99 0.82 -> 0.39. Rounds 34 and 39 are the proven opening's (held live at
 #   0.77-0.87 in all three games); 95 and 99 stay the open problem.
 # tools/simulate_threats: plan 36/36, no threat gaps; it buys Ring of Fire at
-# round 40 for the MOAB and Sniper B's 3-2-0 at round 49, as the plan says.
+# round 40 for the MOAB and Sniper B's 3-2-0 at round 49, as the plan says
+# (that Ring of Fire at round 40 lost the round twice: see "Round 40" below).
 # (The step rounds and margins in the sections above are the old plan's.)
+#
+# Round 40, 2026-12-07 (cases 20261206_154117 and 20261206_183748, both lost
+# round 40's MOAB the same way, the first two games of this middle game): the
+# build's moab answer was the tack's Ring of Fire (t1 4-0-2, $3,780), plan step
+# 22. From round 34 the threat check held cash for it ahead of plan step 21,
+# the spike factory's Spiked Balls (p1 3-2-0); the spike factory stopped at
+# 2-2-0, Ring of Fire was bought just before round 40 with $25 left, and the
+# MOAB left past it (game.log 18:36:33 "offered $253 of $813 ($560 held for a
+# threat)", 18:37:21 "upgraded t1 -> 4-0-2"; frames end_028-030). The replay
+# in the order the game bought rates round 40 at 0.65 (live: 0.75), in the
+# plan's order 1.19: Spiked Balls before Ring of Fire. The moab answer is now
+# p1 3-2-0, the plan's own next step, so nothing is pulled ahead of it
+# (tools/simulate_threats: "blimp ramp round 40: bought toward answer p1
+# 3-2-0", Ring of Fire at round 42 as planned). Ring of Fire stays the bfb and
+# rush answer. tests/test_quietstreet_chimps_midgame_offline.py.
 #
 # Status: three games past the opening, lost at rounds 52, 54 and 49 (the
 # old middle game); one at round 6 on the two-dart opening. The new middle
@@ -203,7 +219,7 @@ answers:
   camo: [{do: upgrade, id: sa, to: 0-2-1}]
   lead: [{do: upgrade, id: t1, to: 3-0-2}]
   ceramic: [{do: upgrade, id: dr1, to: 1-3-0}]
-  moab: [{do: upgrade, id: t1, to: 4-0-2}]
+  moab: [{do: upgrade, id: p1, to: 3-2-0}]     # Spiked Balls, the plan's step before Ring of Fire (cases 20261206_154117, _183748)
   camo_ceramic: [{do: upgrade, id: sb, to: 3-2-0}]
   camo_lead: [{do: upgrade, id: sb, to: 3-2-0}]
   bfb: [{do: upgrade, id: t1, to: 4-0-2}]

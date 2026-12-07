@@ -2656,6 +2656,8 @@ class _Cand:
     achievements: tuple[str, ...] = ()  # achievements a win advances
     per_hour: float = 0.0       # objective: expected points per hour (score * 60)
     ease: int = 0               # map category: 3 beginner .. 0 expert (warm-up order)
+    medal_value: float = 0.0    # what a win is worth in medals (pick_policy.medal_value)
+    mph: float = 0.0            # expected medals per hour (pick_policy.medals_per_hour)
 
 
 def _normalise_strategies(available: Iterable[Any] | None) -> dict[str, StrategySpec]:
@@ -3032,6 +3034,10 @@ def rank_games(account: AccountState, available_strategies: Iterable[Any] | None
         if c.learned:
             c.notes.append("learned track")
         c.score = score
+    # the one number games are compared by outside the tier order: expected
+    # medals per hour (pick_policy.py, docs/pick_policy.md)
+    from .pick_policy import annotate_candidates
+    annotate_candidates(scored + replayed, account, cfg)
     # Playable: a tier, i.e. p clears the bar that applies. Achievement plans
     # never use the lower HF/B fallback bars (losses are unacceptable).
     cands = [c for c in scored if c.tier is not None and (c.ok or not c.s.achievement)]
@@ -3066,13 +3072,15 @@ def rank_games(account: AccountState, available_strategies: Iterable[Any] | None
             rest = open_rest
         # Multi-life before one-life, then map/modes some build can still
         # win before the ones every build has lost (map_struck_out), then
-        # the surest.
+        # the most medals per hour (win chance x medal value / expected
+        # minutes, pick_policy; it was the surest, which put a 0.66 game
+        # that unlocks CHIMPS level with a 0.66 one that unlocks nothing).
         struck_maps = {(c.map, c.mode) for c in open_rest if map_struck_out(account, c.map, c.mode)}
 
         def surest_first(group: list[_Cand]) -> list[_Cand]:
             group.sort(key=lambda c: (not MODE_RULES.get(c.mode, {}).get("one_life"),
                                       (c.map, c.mode) not in struck_maps,
-                                      c.p, c.ease, c.score), reverse=True)
+                                      c.p, c.mph, c.ease, c.score), reverse=True)
             return _own_builds_first(group)
 
         kept = {id(c) for c in rest}

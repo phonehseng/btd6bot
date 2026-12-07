@@ -1,0 +1,400 @@
+"""The plan's queue: bundles of steps, a quicker step first under a click budget, steps set aside
+after refused spots, and the idle line of a waiting step."""
+from types import SimpleNamespace
+
+from . import clicktime as CT
+from . import reinforce as RF
+from . import towers as T
+from .strategy_tables import PLAN_EXHAUSTED
+from .strategy_tables import PRICE_FAMILY
+from .strategy_tables import VILLAGE_KEYSTONES
+from .strategy_tables import log
+from .strategy_tables import parse_cross
+
+
+class PlanQueueMixin:
+    def _only_free_steps_left(self):
+        """True when every plan step from the current one is a `do: ability`
+        step: they cost nothing, so neither plan_first nor the plan's wait
+        holds the cash for them. Kali Maaaaaaaa on Logs Hard (2026-11-09):
+        the sacrifice step waited from round 74 and nothing else was bought
+        - rounds 76 and 78 were rated 0.81 and 0.58 with $10k in hand."""
+        rest = (getattr(self, "plan", None) or [])[getattr(self, "idx", 0):]
+        return bool(rest) and all(st.get("do") == "ability" for st in rest)
+
+    def _plan_bundles(self, rnd):
+        """The plan steps of clicktime.PLAN_WINDOW from the current one, as
+        {tower id: [(index, step), ...]} in plan order, cut at the first step
+        that is not a placement or an upgrade of a named tower, or that
+        waits for a later round: steps past such a step keep their order."""
+        bundles = {}
+        for i in range(self.idx, min(len(self.plan), self.idx + CT.PLAN_WINDOW)):
+            st = self.plan[i]
+            if (st.get("do") not in ("place", "upgrade") or not st.get("id")
+                    or (st.get("round") and (rnd is None or rnd < st["round"]))):
+                break
+            bundles.setdefault(st["id"], []).append((i, st))
+        return bundles
+
+    def _bundle_after(self, steps, now, spot):
+        """(board after, cost, seconds) once the plan `steps` of one tower
+        are done, from the board `now` - or None when they cannot be rated
+        (an upgrade of a tower not standing, a target the tower has passed).
+        spot: (fx, fy) for a tower the steps place."""
+        family = PRICE_FAMILY.get(self.mode, "hard")
+        tid = steps[0][1]["id"]
+        p = self.g.towers.get(tid)
+        kind = p.kind if p is not None else steps[0][1].get("kind")
+        tiers = tuple(p.tiers) if p is not None else None
+        cost = 0.0
+        for _, st in steps:
+            if st["do"] == "place":
+                if p is not None or spot is None or tiers is not None or kind is None:
+                    return None
+                cost += self.g.price(kind) or 0.0
+                tiers = (0, 0, 0)
+            else:
+                if tiers is None:
+                    return None
+                target = tuple(parse_cross(st["to"]))
+                if any(c > t for c, t in zip(tiers, target)):
+                    return None
+                cost += T.total_cost(kind, target, family) - T.total_cost(kind, tiers, family)
+                tiers = target
+        if p is not None:
+            after = [SimpleNamespace(**{**vars(t), "tiers": tiers}) if t.tid == tid else t for t in now]
+        else:
+            # placed this round: on Glacial Trail it freezes on its own phase (reinforce.new_tower)
+            after = now + [SimpleNamespace(tid=tid, kind=kind, tiers=tiers, x=spot[0], y=spot[1],
+                                           placed_round=getattr(self, "now_round", None))]
+        return after, cost, CT.board_seconds(self, now, after)
+
+    def _quicker_step(self, cash, rnd):
+        """(index, why) of a later plan step to buy before the current one,
+        or None. Only under a click budget (clicktime.time_limited).
+
+        Mesa Apopalypse (2026-11-09, lost at round 59): from round 45 the plan
+        was at "place n3", then "n3 -> 4-0-2" (a placement and six tiers,
+        $5.4k), then "n2 -> 2-0-4" ($5,000, one tier). Rounds came every
+        3-4 s and a purchase took one of them, so n3 grew a tier a round for
+        seven rounds while the bank went $5k -> $17k and n2's Sticky Bomb -
+        one click - waited behind it.
+
+        Within clicktime.PLAN_WINDOW steps, each tower's steps form one
+        bundle (its placement and its upgrades: what it is rated by). A
+        bundle of a tower already standing, made of upgrades, may come
+        - when the cash pays for it and the current bundle both, now -
+        before the current step's bundle when it
+        saves more lives (the damage model at half strength, as reinforce.py
+        rates purchases, over the round being played, the next and the
+        weakest of the look-ahead) per share of the cash and of the seconds
+        left before that round (clicktime.effort). Its first step is bought
+        now; the plan reaches it later as "done". The rest of the plan keeps
+        its order.
+
+        Rated once per board and round (Executor._rated), and only when such
+        a bundle exists."""
+        if self.idx >= len(self.plan) or cash is None or rnd is None:
+            return None
+        bundles = self._plan_bundles(rnd)
+        current = self.plan[self.idx].get("id")
+        if len(bundles) < 2 or current not in bundles:
+            return None
+        ahead = [tid for tid, steps in bundles.items()
+                 if tid != current and tid in self.g.towers
+                 and all(st["do"] == "upgrade" for _, st in steps)]
+        if not ahead:
+            return None
+        worst = self.lookahead_worst(rnd)
+        if worst is None:
+            return None
+        end = (getattr(self, "rules", None) or {}).get("end_round", 80)
+        rounds = sorted({r for r in (rnd, rnd + 1, worst[1]) if r <= end})
+        if not rounds:
+            return None
+        budget = CT.time_left(self, rnd, rounds[-1])
+
+        def rate(fc, towers):
+            now = RF.board(self)
+            half = 1.0 / RF.TARGET_MARGIN
+            base = fc.leaks(now, rounds, half)
+            if not base:
+                return None                    # nothing leaks: the order does not matter
+            spot = None
+            first = self.plan[self.idx]
+            if first["do"] == "place" and not self.at_tower_cap():
+                spots = self.peek_spots(first["kind"], first, n=1)    # rated only: no probe spent
+                spot = self.m.cell_to_frac(spots[0][0], spots[0][1]) if spots else None
+            out = {}
+            for tid in [current] + ahead:
+                done = self._bundle_after(bundles[tid], now, spot if tid == current else None)
+                if done is None:
+                    continue
+                after, cost, secs = done
+                leak = fc.leaks(after, rounds, half)
+                if leak is not None:
+                    out[tid] = (base - leak, cost, secs)
+            return out
+
+        rated = self._rated("quicker", rnd, rate)
+        if not rated or current not in rated:
+            return None
+
+        def value(tid):
+            saved, cost, secs = rated[tid]
+            return saved / CT.effort(cost, secs, cash, budget)
+        mine, best = value(current), None
+        for tid in ahead:
+            if tid not in rated:
+                continue
+            saved, cost, secs = rated[tid]
+            # only a bank that pays for both: then the order is a question of
+            # time alone, and the step put first takes no cash the current
+            # one needs. With less, the Park Path build (tests/
+            # test_apopalypse_offline.py) lost rounds 16-34 in the check:
+            # early upgrades pulled ahead delayed placements the model,
+            # rating standard rounds, undervalued against Apopalypse's.
+            if saved < RF.MIN_SAVED or cost + rated[current][1] > cash:
+                continue
+            v = value(tid)
+            if v > mine and (best is None or v > best[0]):
+                best = (v, tid)
+        if best is None:
+            return None
+        tid = best[1]
+        saved, cost, secs = rated[tid]
+        c_saved, c_cost, c_secs = rated[current]
+        why = (f"{tid}'s steps save {saved:.0f} lives for ${cost:.0f} in about {secs:.0f} s of "
+               f"clicking, {current}'s {c_saved:.0f} for ${c_cost:.0f} in about {c_secs:.0f} s "
+               f"(${cash:.0f} in hand, about {budget or 0:.0f} s to round {rounds[-1]})")
+        return bundles[tid][0][0], why
+
+    # buy_plan_step_behind: at most this many later plan steps are tried in one
+    # call (a refused step costs clicks, and the round does not wait)
+    BEHIND_TRIES = 2
+
+    def plan_step_out_of_reach(self, cash, rnd):
+        """(step, cost, round) when the plan's current step waits for cash it
+        cannot get in time: it costs more than `cash`
+        (reinforce.waiting_plan_step) and cannot be paid before the weakest
+        round of the look-ahead (lookahead_worst; the next round when that
+        is the one being played) from `cash` and the income until then
+        (reinforce.payable_by False). None otherwise - also when the income
+        or the rating is unknown, as in reinforce.plan_keeps_claim, whose
+        "it holds no cash" is this same test."""
+        if cash is None or rnd is None:
+            return None
+        wait = RF.waiting_plan_step(self, cash)
+        if wait is None:
+            return None
+        worst = self.lookahead_worst(rnd)
+        if worst is None or worst[1] is None:
+            return None
+        due = max(worst[1], rnd + 1)      # the round being played: no income reaches it
+        step, cost = wait
+        if RF.payable_by(self, cost, cash, due, rnd) is not False:
+            return None
+        return step, cost, due
+
+    def buy_plan_step_behind(self, cash, rnd):
+        """With one life, buy the first later plan step the cash pays for
+        while the current step is out of reach (plan_step_out_of_reach).
+        True when one was bought.
+
+        Reinforce.buy_best asks this before it spends on a purchase the
+        damage model rates as lifting nothing, and when it found nothing to
+        buy at all. A purchase the model does rate as lifting the weakest
+        round still comes first: this only takes the place of spending the
+        model sees no use in, and of an idle bank.
+
+        Enchanted Glade Impoppable (2026-11-11, chimps_ninja_sun, case
+        20261111_093749, lost round 98): plan step 16, s1 -> 3-0-2 (the
+        $24,000 Sun Avatar), waited from about round 40 to the defeat. It
+        could never be paid before the weak round ahead, so it "held no
+        cash" 45 times and reinforce spent each round's income - 16 of its
+        65 purchases rated "0.06 -> 0.06" and the like. The fifteen plan
+        steps behind the Sun Avatar (the MIB village, both Ground Zero aces,
+        the exit spikes, the Sabotage ninja, the Eliminator bomb), most of
+        them cheaper than a round of reinforcing, were never reached. Mesa
+        Impoppable lost round 78 the same day behind the same step, 15 of 40
+        reinforce purchases moving nothing (backlog 75).
+
+        A later step qualifies when it is a placement or an upgrade that
+          * does not wait for a later round (its `round`),
+          * works on a tower that stands (an upgrade), or places one that
+            does not stand yet while the tower cap has room,
+          * does not wait behind a placement set aside
+            (_waits_for_set_aside_place), and
+          * costs at most `cash` now (_first_step_cost: the placement, or
+            the upgrade's next tier).
+        The plan keeps its order otherwise: the stalled step stays the
+        current one and is bought as soon as it can be, and the plan reaches
+        the step bought here later as "done" (or goes on with its tiers)."""
+        if not (getattr(self, "rules", None) or {}).get("one_life"):
+            return False
+        stalled = self.plan_step_out_of_reach(cash, rnd)
+        if stalled is None:
+            return False
+        step, cost, due = stalled
+        tries = 0
+        for j in range(self.idx + 1, len(self.plan)):
+            st = self.plan[j]
+            if st.get("do") not in ("place", "upgrade"):
+                continue
+            if st.get("round") and rnd < st["round"]:
+                continue
+            if self._waits_for_set_aside_place(st):
+                continue
+            standing = st.get("id") in self.g.towers
+            if (st["do"] == "upgrade") != standing or (st["do"] == "place" and self.at_tower_cap()):
+                continue
+            try:
+                price = self._first_step_cost(st)
+            except Exception:       # a step the executor cannot price is left to the plan
+                continue
+            if price is None or price > cash:
+                continue
+            with self.why("plan", f"plan step {j} while step {self.idx} is out of reach",
+                          step_idx=j, step=dict(st)):
+                r = self.try_step(st, cash, rnd)
+            if r in ("bought", "progress"):
+                log.warning("plan step %d %s ($%d) cannot be paid before round %d from $%d and the income "
+                            "until then - plan step %d %s ($%d) is bought meanwhile",
+                            self.idx, step, cost, due, cash, j, st, price)
+                return True
+            tries += 1
+            if tries >= self.BEHIND_TRIES:
+                break
+        return False
+
+    def plan_exhausted(self):
+        """True once the last tick found nothing left in the plan or fill."""
+        return getattr(self, "waiting", None) == PLAN_EXHAUSTED
+
+    def _set_aside_blocked(self, st):
+        """Put plan step st aside (self.deferred, retried every tick) when
+        waiting on it would strand cash; returns True when it did.
+
+        Two kinds of mode cannot afford to wait on a step that more cash will
+        not unblock:
+        - no income (Deflation, `buy_all_upfront`): every dollar must be spent
+          before the first round - Cracked Deflation started round 31 with
+          $14,060 unspent behind an exit spike that had nowhere to go;
+        - continuous sends (Apopalypse, `continuous`): the bloons never stop
+          for the plan - Polyphemus (2026-10-27) waited on `su1 -> 3-0-2`
+          (the click had no effect) and then on an exit spike with 8 refused
+          spots while $2k grew to $15k, and lost 285 lives in one wave.
+        A step with no legal spot ("spot") is set aside in both, and so is a
+        step on a tower or researched spot under a shut pane ("pane": Covered
+        Garden's glass opens over one garden quarter per round, so the step
+        can go through only every fourth round); an upgrade
+        whose click did nothing ("noeffect") or whose price could not be read
+        ("unread") only while rounds keep coming, where one attempt is all
+        the time there is (Game.upgrade already holds such a retry back for
+        30 s and more).
+
+        Rounds keep coming in every mode the bot plays, not just Apopalypse:
+        it starts each round as soon as the last one ends (holding Play only
+        briefly, Match._hold_round), so a step stuck on something
+        more cash will not fix strands cash there too. Spillway Medium
+        (2026-11-03) waited on "sb3 -> 2-0-4 (unread)" in round 38 with
+        $2,013 in hand, and two rounds later a MOAB its own blimp check had
+        called short went through. So the rule now holds
+        everywhere except no-income modes, which buy everything before round
+        one and only need the "spot" case.
+
+        A set-aside placement's later steps for the same tower stay in the
+        plan, at their own places: when the plan reaches one while the tower
+        is still not placed, it is set aside too (_waits_for_set_aside_place)
+        rather than skipped for good (no such tower yet), and tick() tries a
+        tower's set-aside steps one at a time, in plan order.
+
+        They used to be taken out of the plan at once and tried every tick
+        side by side. Alpine Run CHIMPS (2026-11-07 07:48): v1's spot was
+        refused, "v1 -> 0-2-0" and "v1 -> 4-2-0" (plan step 20) went aside
+        with it, and once v1 stood the 4-2-0 step bought Bigger Radius,
+        Jungle Drums and Primary Training ($2,915) while 0-2-0 waited for
+        Radar Scanner - all ahead of plan step 15, r1's MOAR Glaives, which
+        was bought only by the blimp check in round 36; round 40's MOAB
+        leaked."""
+        reason = self.g.fail_reason
+        if self.rules.get("buy_all_upfront"):
+            blocking = ("spot", "pane")
+        else:
+            blocking = ("spot", "noeffect", "unread", "pane")
+        if reason not in blocking:
+            return False
+        if reason == "noeffect" and self._keep_waiting(st):
+            return False
+        log.info("plan step %d %s is blocked (%s) - set aside, the plan goes on", self.idx, st, reason)
+        self.deferred.append(st)
+        self.idx += 1
+        return True
+
+    def _waits_for_set_aside_place(self, st):
+        """True when plan step st works on a tower (its `id`) that does not
+        stand yet because its placement is in self.deferred: st then waits
+        behind that placement instead of being skipped (see
+        _set_aside_blocked)."""
+        tid = st.get("id")
+        if not tid or st.get("do") == "place":
+            return False
+        if not any(d.get("do") == "place" and d.get("id") == tid for d in self.deferred):
+            return False
+        return tid not in self.g.towers
+
+    # One-life games give a standing plan tower's upgrade this many clicks that
+    # did nothing, on separate ticks, before it is set aside.
+    NOEFFECT_TRIES_ONE_LIFE = 3
+
+    def _keep_waiting(self, st):
+        """Should the plan keep waiting on upgrade step st although its click
+        had no effect? Only in one-life games (Impoppable, CHIMPS) and only
+        for a tower of the plan that stands:
+          * a village step that buys the discount or the Monkey Intelligence
+            Bureau (VILLAGE_KEYSTONES) is never set aside;
+          * any other is set aside after NOEFFECT_TRIES_ONE_LIFE clicks that
+            did nothing, on separate ticks. Each try re-reads the panel and
+            corrects the tower's tiers from its prices first (Game._upgrade
+            -> Game._resync_tiers), so a miscounted tier cannot fail twice.
+        Castle Revenge Impoppable (2026-11-04): "upgrade v1 path 3 not bought
+        (panel [1800,300,600], cash 766)", and the next tick set "v1 to 2-0-2"
+        aside after that one click. The discount was never bought, and the
+        game was lost at round 78."""
+        if not self.rules.get("one_life") or st.get("do") != "upgrade" or not st.get("to"):
+            return False
+        p = self.g.towers.get(st.get("id"))
+        if p is None or p.kind == "hero":
+            return False
+        try:
+            target = parse_cross(st["to"])
+        except (KeyError, ValueError):
+            return False
+        if p.kind == "village":
+            buys = [VILLAGE_KEYSTONES[k] for k in VILLAGE_KEYSTONES
+                    if target[k[0] - 1] >= k[1] > p.tiers[k[0] - 1]]
+            if buys:
+                if ("keystone", self.idx) not in self._notes():
+                    self._notes().add(("keystone", self.idx))
+                    log.warning("plan step %d %s: the click had no effect, but %s is never set aside "
+                                "in a one-life game - trying again", self.idx, st, buys[0])
+                return True
+        key = (p.tid, st["to"])
+        ticks = self.__dict__.setdefault("noeffect_ticks", {}).setdefault(key, set())
+        ticks.add(getattr(self, "tick_no", 0))
+        nxt = self._next_path(p, target)
+        clicks = self._noeffect_clicks(p.tid, nxt[0]) if nxt else None
+        tries = len(ticks) if clicks is None else min(clicks, len(ticks))
+        if tries < self.NOEFFECT_TRIES_ONE_LIFE:
+            if ("noeffect", key, tries) not in self._notes():     # once per try, not per tick
+                self._notes().add(("noeffect", key, tries))
+                log.info("plan step %d %s: click without effect %d of %d - kept in the plan", self.idx,
+                         st, tries, self.NOEFFECT_TRIES_ONE_LIFE)
+            return True
+        return False
+
+    def _notes(self):
+        """The set of things already logged once (shared with the threat checks)."""
+        if not hasattr(self, "noted"):
+            self.noted = set()
+        return self.noted

@@ -23,7 +23,15 @@ def test_other_titles_do_not_match():
     assert not map_title_matches(norm("X Factor"), "XFAGTUR")   # two letters off
 
 
+def test_exact_read_beats_one_letter_rival():
+    # "DarkPath" read exactly also fits Park Path with one letter off, tied on
+    # length; Dark Path was benched as failed-to-start on 2026-12-06 and 12-07.
+    assert map_title_matches(norm("Dark Path"), "DarkPath")
+    assert not map_title_matches(norm("Park Path"), "DarkPath")
+
+
 if __name__ == "__main__":
     test_one_misread_letter_matches()
     test_other_titles_do_not_match()
+    test_exact_read_beats_one_letter_rival()
     print("ok")

@@ -204,6 +204,22 @@
 # Status: UNTESTED, never played. Untested guide build: base_success 0.5,
 # like the Beginner guide builds before their first games (under the 0.80
 # CHIMPS bar: it plays when the NEXT file names it with "!force").
+#
+# Round 94, 2026-12-07 (case 20261206_174140_Haunted_chimps, the first game on
+# "Cripple MOAB first"): Cripple MOAB came at round 87 (bought from $34k that
+# had waited since round 80), the wizard reached Arcane Spike at round 92, the
+# bomb 0-3-0 at 93; round 94's 25 BFBs and 6 ZOMGs (124,800 blimp HP) took the
+# one life with 4 lives of ceramic children at the bottom exit, the live
+# forecast at 1.11 and the blimp check at 0.20x (frames end_028-030; game.log
+# 17:38:41-17:41:13). The MOAB Assassin ($3,725) was the plan's next step and
+# waited behind Arcane Spike ($10,800). It now comes first: bought about round
+# 90 instead of 95, so round 91-94's blimps meet its Assassinate MOAB
+# (abilities.py: "moab" trigger) as well as the board; Arcane Spike follows
+# (about round 93-95). The damage model rates the two orders alike (94 1.03,
+# 95 0.81-0.82; 91 1.59 -> 1.76, 92 1.15 -> 1.24) and on CHIMPS cash no tier 5
+# after Cripple MOAB can stand by round 94 (Sub Commander, $27,000: round 96 in
+# buy_rounds), so the order follows the game. Haunted's late rounds remain the
+# model's blind spot (backlog 112).
 id: haunted_chimps
 map: Haunted
 hero: sauda
@@ -254,9 +270,9 @@ plan:
   # round 92; every board with the Eliminator and the ninjas instead lost rounds 91-94.
   - {do: upgrade, id: s1, to: 5-1-0}                                            # Cripple MOAB, about round 88
   - {do: place, id: w1, kind: wizard, role: dps, at: [0.265, 0.658]}              # in the Radar and the Drums, beside the 96-round game's cell (see "Cripple MOAB first")
-  - {do: upgrade, id: w1, to: 4-2-0}                                              # Arcane Spike
   - {do: place, id: e1, kind: bomb, role: dps, at: [0.558, 0.598]}                # the rounds 96-100 blimp answer, by the right-hand exit's branch (see "The Eliminator on the right-hand branch")
-  - {do: upgrade, id: e1, to: 0-4-0}                                              # MOAB Assassin
+  - {do: upgrade, id: e1, to: 0-4-0}                                              # MOAB Assassin before Arcane Spike: its ability fires on the blimp rounds 91-94 (case 20261206_174140)
+  - {do: upgrade, id: w1, to: 4-2-0}                                              # Arcane Spike
   - {do: upgrade, id: e1, to: 0-5-0}                                              # MOAB Eliminator
 fill:
   # the Sticky Bomb ninja by the right-hand exit, if the cash comes: in the plan it took the cost past

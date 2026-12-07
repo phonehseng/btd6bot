@@ -1,0 +1,140 @@
+# Ascent, CHIMPS: ApexZ's Rosalia + Dart 0-2-4 + Monkey Ace 2-0-5 guide,
+# round by round, step by step with plan_first.
+#
+# Why: the bot's own build ascent_chimps (CrimsonPlanet's order, a searched
+# druid + dart + ninja + druid opening) lost both its games, round 14 and
+# round 8 (2026-12-06/07). The brief for this build was to find a better or
+# newer, written, current-patch guide and an opening a human uses in rounds
+# 6-10 that the bot can reproduce on one life with $650. ApexZ's v56.0 guide
+# (the map's own first patch) lists every purchase with its round, which
+# CrimsonPlanet's video does not; it is the best-supported guide found.
+#
+# Guide: ApexZ, "Ascent CHIMPS - Full Auto Start" (v56.0, 2026-08-05,
+# https://www.youtube.com/watch?v=K0XG37JyLn4), written round by round in the
+# video description (confidence: verified-written-steps).
+# Hero: Rosalia (round 19 in the guide; the bot buys her when it can).
+# Core towers: Dart 0-2-4 (Super Monkey Fan Club), Monkey Sub 2-0-0,
+# Desperado, Monkey Ace 2-0-5 (Flying Fortress), Village 2-3-0, two
+# Alchemists 4-2-0.
+# Placements: the guide gives none in text. The steps, in its words:
+# R6 Dart (Strong) + Monkey Sub; R7 dart 0-0-2; R9 0-2-2; R10 sub 1-0-0; R12
+# sub 2-0-0; R15 dart 0-2-3; R19 Rosalia (Strong) + Desperado; R27 dart 0-2-4;
+# R34-37 Ace 0-0-2, 0-0-3, 2-0-3; R39 Village 0-2-0; R40 Scatter Missile;
+# R50 Scatter Missile on the first MOAB, then Flight Boost; R51 ace 2-0-4; R54
+# village 2-2-0; R87 all Rosalia abilities; R88 ace 2-0-5; R92 village 2-3-0;
+# R95 two 4-2-0 Alchemists. The spots are the bot's (tools/pin_spots.py:
+# legal, never refused on the live map, damage towers reaching the track).
+#
+# Adapted, and why:
+#   * Rosalia's Scatter Missile (cooldown, fired by the executor on its own
+#     schedule) and Flight Boost cannot be timed to a blimp by the bot, and
+#     the executor never presses Flight Boost; the guide's R40/R50/R87
+#     ability presses are dropped;
+#   * the guide's R7 dart 0-0-2 comes after the R6 pair in the bot's cash:
+#     the bot buys dart 0-0-2 and 0-1-2 on round 8 and 0-2-2 on round 9 (the
+#     guide has 0-2-2 on round 9 too);
+#   * the ace's 2-0-5 comes at about round 92, not 88: the guide had the old
+#     Rosalia level-20 discount on Tier 5 upgrades;
+#   * the village's `near` list is the dart and the ace; the dart (top right)
+#     is far from the village (middle), so only the ace and alchemists are
+#     inside its radius; the guide's own placements are not written;
+#   * no income tier and no locked tier is used (the village stops at 2-3-0,
+#     the alchemists at 4-2-0);
+#   * answers for every threat name the guide's own towers.
+#
+# Patch: written for v56.0 (2026-08-05); the game is v58.0 (2026-12-04).
+# Changes since: 57.0 Rosalia's sub-tower now starts on its pad (not at
+# random in range), the Big Bloon Blueprints knowledge no longer affects her
+# Scatter Missile, Call to Arms cannot start while a tier 4/5 ability buff is
+# on (not used here), Crossbow/Sharp Shooter pierce +1 (dart 0-2-4 is the Fan
+# Club: not touched); 58.0 REWORKED Rosalia: range 60 to 50, Scatter Missile
+# cooldown 45 s to 60 s, Flight Boost no longer speeds aircraft, her level-4
+# buff is now +1 pierce to the Tinker Targets (Sub, Ace, Tack, Heli, Spike
+# Factory, Bloonscrapper) near her workshop, level 6 gives them cheaper
+# upgrades and speed, level 20 takes 1% (up to 30%) off every Tinker Target
+# Tier 5 per Inspired stack (before: 30% off Super x-5-x only); 58.1 fixed her
+# discount. The guide's ace and sub sit in the Tinker Target group, so the
+# rework favours them if they stand in her workshop radius. The sub 4-x-x
+# pierce nerf and the dart 0-4-0 fan-club nerf do not touch the build.
+#
+# Sources looked at and not used: CrimsonPlanet (KEmm-iPaHl0, 2026-08-06,
+# v56.0: the existing build's guide, the order only); HyperF3 (TZg8hFFquZA,
+# 2026-08-08, Obyn + Avatar of Wrath druids + Perma-Spike, order only);
+# sYnce (_dZ9AVBZ7w0, Rosalia + Flying Fortress, no text); Skywarden tier-5
+# videos (UF0qeJOHBME) with no steps; about ten more videos with no text.
+#
+# Ratings (2026-12-07): tools/opening_rule reads the opening as the guide's
+# own (GUIDE["Ascent"]; the corrected model alone would give margins 0.77,
+# 0.71, 0.59, 0.59, 0.65 for rounds 6-10, under its 1.0 bar). Damage model
+# (optimize_builds.replay_plan, live sight, status effects on): 23 rounds of
+# 6-100 under 1.0 (8 0.99, 9 0.98, 12 0.77, 14-15 0.66, 25 0.75, 28-50 five
+# rounds 0.06, 90 0.21, 92 0.51), against 48 for ascent_chimps. The model
+# counts no hero and no ability, and the low rounds are the ones the map-wide
+# ace and Rosalia carry in the game. Plan affordable by round 96 ($161k).
+# Status: UNTESTED guide build: base_success 0.5 (the existing build lost
+# both its games, so it is not parked), under the 0.80 CHIMPS bar: it plays
+# when the NEXT file or CHIMPS_WATCH names it.
+#
+id: ascent_chimps_guide
+map: Ascent
+hero: rosalia
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
+starter: none         # the opening is the plan's first purchases: dart, sub, dart 0-0-2, 0-2-2, sub 1-0-0
+modes: [chimps]
+planner:
+  towers: {dart: [0, 2, 4], sub: [2, 0, 0], desperado: [0, 0, 0], ace: [2, 0, 5], village: [2, 3, 0], alchemist: [4, 2, 0]}
+  revised: "2026-12-07T12:00"
+  maps: [Ascent]
+  base_success: {chimps: 0.5}   # ascent_chimps lost both its games (R14, R8): untested guide build
+plan:
+  - {do: place, id: d1, kind: dart, role: dps, target: strong, at: [0.633, 0.181]}
+  - {do: place, id: sb1, kind: sub, role: dps, at: [0.665, 0.385]}
+  - {do: upgrade, id: d1, to: 0-0-2}
+  - {do: upgrade, id: d1, to: 0-1-2}
+  - {do: upgrade, id: d1, to: 0-2-2}
+  - {do: upgrade, id: sb1, to: 1-0-0}
+  - {do: upgrade, id: sb1, to: 2-0-0}
+  - {do: upgrade, id: d1, to: 0-2-3}
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.548, 0.624]}
+  - {do: place, id: x1, kind: desperado, role: dps, at: [0.419, 0.453]}
+  - {do: upgrade, id: d1, to: 0-2-4}
+  - {do: place, id: ac1, kind: ace, role: dps, at: [0.366, 0.555]}
+  - {do: upgrade, id: ac1, to: 0-0-2}
+  - {do: upgrade, id: ac1, to: 0-0-3}
+  - {do: upgrade, id: ac1, to: 2-0-3}
+  - {do: place, id: v1, kind: village, role: support, near: [d1, ac1], at: [0.462, 0.504]}
+  - {do: upgrade, id: v1, to: 0-1-0}
+  - {do: upgrade, id: v1, to: 0-2-0}
+  - {do: upgrade, id: ac1, to: 2-0-4}
+  - {do: upgrade, id: v1, to: 1-2-0}
+  - {do: upgrade, id: v1, to: 2-2-0}
+  - {do: upgrade, id: ac1, to: 2-0-5}
+  - {do: upgrade, id: v1, to: 2-3-0}
+  - {do: place, id: a1, kind: alchemist, role: support, near: [d1, ac1], at: [0.419, 0.538]}
+  - {do: upgrade, id: a1, to: 4-2-0}
+  - {do: place, id: a2, kind: alchemist, role: support, near: [d1, ac1], at: [0.377, 0.47]}
+  - {do: upgrade, id: a2, to: 4-2-0}
+answers:
+  camo: [{do: upgrade, id: d1, to: 0-2-2}]
+  lead: [{do: upgrade, id: a1, to: 4-2-0}]
+  ceramic: [{do: upgrade, id: d1, to: 0-2-4}]
+  moab: [{do: upgrade, id: ac1, to: 2-0-3}]
+  rush: [{do: upgrade, id: ac1, to: 2-0-4}]
+  bfb: [{do: upgrade, id: ac1, to: 2-0-4}]
+  zomg: [{do: upgrade, id: ac1, to: 2-0-5}]
+  ddt: [{do: upgrade, id: v1, to: 2-3-0}]
+  bad: [{do: upgrade, id: ac1, to: 2-0-5}]
+
+guide:
+  tier: advanced
+  patch: "v56.0 (2026-08-05)"
+  sources:
+    - {url: "https://www.youtube.com/watch?v=K0XG37JyLn4", author: ApexZ, date: "2026-08-05", patch: "v56.0", confidence: verified-written-steps}
+    - {url: "https://www.youtube.com/watch?v=KEmm-iPaHl0", author: CrimsonPlanet, date: "2026-08-06", patch: "v56.0", confidence: order-only-not-used}
+  changes_since:
+    - "57.0 Rosalia sub-tower default placement on the pad; Call to Arms cannot start under a tier 4/5 ability buff"
+    - "58.0 Rosalia reworked: range 60 -> 50, Scatter Missile cooldown 45 -> 60 s, Flight Boost no longer speeds aircraft, level 4 +1 pierce and level 6 cheaper upgrades for Tinker Targets (sub, ace), level 20 up to 30% off Tinker Target tier 5"
+    - "58.1 Rosalia discount fix"
+  opening: guide
+  weak_rounds: 23
+  needs_live_check: [hero, sb1, ac1, v1]   # no placements in the guide: the workshop radius, the sub's water cell and the village's reach are untested live

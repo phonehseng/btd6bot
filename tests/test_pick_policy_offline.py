@@ -1,0 +1,315 @@
+"""The pick policy (btd6bot/pick_policy.py): when a one-life retry is worth
+its minutes, what a game is worth per hour, and what to play instead of
+idling. docs/pick_policy.md has the reasoning.
+
+Offline: fake ratings and replays, temporary files, no game.
+Run: python tests/test_pick_policy_offline.py"""
+import copy
+import json
+import sys
+import tempfile
+from pathlib import Path
+from types import SimpleNamespace
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from btd6bot import pick_policy as PP   # noqa: E402
+from btd6bot import retry               # noqa: E402
+from btd6bot.runner import build_fingerprint   # noqa: E402
+
+KEY = ("Bazaar", "chimps", "bazaar_chimps")
+HOUR = 3600.0
+NOW = 1_800_000_000.0
+
+
+def build(*steps, rating=1.2, **extra):
+    """A fake loaded strategy: its plan, and the rating the fake model gives
+    the death round (kept under `planner`, which the diff ignores)."""
+    return {"id": KEY[2], "hero": "rosalia", "plan_first": True, "modes": ["chimps"],
+            "plan": list(steps), "planner": {"rating": rating, "revised": "x"}, **extra}
+
+
+def place(sid, kind, at):
+    return {"do": "place", "id": sid, "kind": kind, "role": "dps", "at": at}
+
+
+def up(sid, to):
+    return {"do": "upgrade", "id": sid, "to": to}
+
+
+OLD = build(place("x1", "dart", [0.7, 0.5]), place("x2", "dart", [0.7, 0.55]), up("x2", "0-1-0"),
+            place("r1", "boomerang", [0.1, 0.4]), up("x2", "0-2-0"), rating=0.84)
+
+
+def fake_buys(strat, m, mode, rnd):
+    """Each step is bought before round 6 + its index * 3."""
+    return {i: 6 + 3 * i for i in range(len(strat["plan"]))}
+
+
+def fake_rate(strat, m, mode, rnd, account):
+    return strat["planner"]["rating"]
+
+
+def judge_for(strats, rows, tmp, snapshots=(), now=NOW):
+    """A RetryJudge over fake builds: snapshots are the builds kept per version."""
+    store = PP.SnapshotStore(Path(tmp) / "snaps")
+    for s in snapshots:
+        store.save(s)
+    death = retry.DeathRoundCheck(strats, lambda sid: f"{build_fingerprint(strats[sid])}.code", rows=rows,
+                                  path=Path(tmp) / "death.json", rate=fake_rate)
+    return PP.RetryJudge(strats, rows, lambda sid: f"{build_fingerprint(strats[sid])}.code", death, store,
+                         buys=fake_buys, now=now)
+
+
+def loss(strat, rnd, hours_ago, **kw):
+    return {"t": NOW - hours_ago * HOUR, "map": KEY[0], "mode": KEY[1], "strategy": KEY[2],
+            "outcome": "defeat", "round": rnd, "minutes": 3.0,
+            "version": f"{build_fingerprint(strat)}.code", **kw}
+
+
+# -- the build diff ---------------------------------------------------------------------------
+
+def test_the_diff_names_added_removed_and_moved_steps():
+    new = copy.deepcopy(OLD)
+    new["plan"][0] = place("x1", "dart", [0.43, 0.496])            # a moved dart
+    new["plan"].insert(3, place("x4", "dart", [0.2, 0.2]))         # a new dart
+    d = PP.diff_builds(OLD, new)
+    kinds = sorted((c.kind, c.side) for c in d.steps)
+    assert kinds == [("added", "new"), ("added", "new"), ("removed", "old")], kinds
+    assert not d.settings and not d.empty
+    assert PP.diff_builds(OLD, copy.deepcopy(OLD)).empty
+
+
+def test_notes_and_planner_metadata_are_not_a_change_but_the_hero_is():
+    new = copy.deepcopy(OLD)
+    new["planner"]["base_success"] = {"chimps": 0.9}
+    new["notes"] = "anything"
+    new["source"] = "elsewhere"
+    assert PP.diff_builds(OLD, new).empty
+    new["hero"] = "quincy"
+    assert PP.diff_builds(OLD, new).settings == ["hero"]
+
+
+def test_only_steps_bought_by_the_death_round_touch_it():
+    new = copy.deepcopy(OLD)
+    new["plan"][4] = up("x2", "0-3-0")            # the last step, bought before round 18
+    new["plan"][3] = place("r1", "boomerang", [0.2, 0.4])   # bought before round 15
+    d = PP.with_rounds(PP.diff_builds(OLD, new), fake_buys(OLD, 0, 0, 0), fake_buys(new, 0, 0, 0))
+    assert d.touching(14) == [], d.touching(14)
+    assert len(d.touching(15)) == 2 and any("boomerang" in t for t in d.touching(15))
+    assert len(d.touching(30)) == 4
+    # a step the replay never bought cannot touch any round
+    d = PP.with_rounds(PP.diff_builds(OLD, new), {}, {})
+    assert d.touching(100) == []
+    # a build the model cannot replay keeps its changes as "may matter"
+    d = PP.with_rounds(PP.diff_builds(OLD, new), None, None)
+    assert len(d.touching(1)) == 4
+
+
+# -- the retry judge ----------------------------------------------------------------------------
+
+def test_a_first_game_and_a_won_game_need_no_checks():
+    with tempfile.TemporaryDirectory() as tmp:
+        strats = {KEY[2]: OLD}
+        assert judge_for(strats, [], tmp).judge(*KEY).code == "first-try"
+        won = dict(loss(OLD, 0, 1), outcome="victory")
+        assert judge_for(strats, [won], tmp).judge(*KEY).allow
+
+
+def test_a_build_that_lost_unchanged_is_not_replayed_by_the_watch():
+    """Bazaar round 14, four games on one build (2026-12-06)."""
+    with tempfile.TemporaryDirectory() as tmp:
+        strats = {KEY[2]: build(*OLD["plan"], rating=1.5)}
+        rows = [loss(strats[KEY[2]], 14, 10)]
+        j = judge_for(strats, rows, tmp)
+        v = j.judge(*KEY, line_changed=False)
+        assert not v.allow and v.code == "unchanged", v
+        # the line was edited ("# rev 2"): played once the map has rested
+        assert j.judge(*KEY, line_changed=True).code == "line-edit"
+        rows = [loss(strats[KEY[2]], 14, 1)]
+        assert judge_for(strats, rows, tmp).judge(*KEY, line_changed=True).code == "cooldown"
+        # the planner's own second game on an unchanged build is its own rule
+        rows = [loss(strats[KEY[2]], 14, 10)]
+        assert judge_for(strats, rows, tmp).judge(*KEY, allow_unchanged_once=True).code == "second-try"
+        rows = [loss(strats[KEY[2]], 14, 20), loss(strats[KEY[2]], 14, 10)]
+        assert not judge_for(strats, rows, tmp).judge(*KEY, allow_unchanged_once=True).allow
+        # a play code edit between the two games does not give the build a third
+        later = dict(rows[1], version=rows[1]["version"].replace(".code", ".code2"))
+        assert not judge_for(strats, [rows[0], later], tmp).judge(*KEY, allow_unchanged_once=True).allow
+
+
+def test_a_loss_without_a_round_is_judged_on_the_build_alone():
+    with tempfile.TemporaryDirectory() as tmp:
+        strats = {KEY[2]: build(*OLD["plan"], rating=0.5)}       # the rating is never asked
+        row = loss(strats[KEY[2]], 14, 10)
+        del row["round"]
+        j = judge_for(strats, [row], tmp)
+        assert j.judge(*KEY, allow_unchanged_once=True).code == "second-try"
+        assert j.judge(*KEY).code == "unchanged"
+        assert j.judge(*KEY).rating_now is None
+
+
+def test_a_round_the_model_still_rates_lost_stays_lost():
+    with tempfile.TemporaryDirectory() as tmp:
+        strats = {KEY[2]: build(*OLD["plan"], rating=0.84)}
+        v = judge_for(strats, [loss(strats[KEY[2]], 14, 10)], tmp).judge(*KEY, line_changed=True)
+        assert not v.allow and v.code == "rating-low" and v.rating_now == 0.84
+
+
+def test_a_fix_touching_the_death_round_is_played_after_the_cooldown():
+    with tempfile.TemporaryDirectory() as tmp:
+        lost = copy.deepcopy(OLD)                       # rated 0.84 at the death round
+        fixed = copy.deepcopy(OLD)
+        fixed["plan"][0] = place("x1", "dart", [0.43, 0.496])    # bought before round 6
+        fixed["planner"]["rating"] = 1.2
+        strats = {KEY[2]: fixed}
+        rows = lambda hours: [loss(lost, 14, hours)]               # noqa: E731
+        v = judge_for(strats, rows(8), tmp, snapshots=[lost]).judge(*KEY, line_changed=True)
+        assert v.allow and v.code == "fix", v
+        assert v.rating_then == 0.84 and v.rating_now == 1.2 and v.touched
+        # the same fix two hours after the loss rests - the rise is 0.36, material, so it goes
+        v = judge_for(strats, rows(2), tmp, snapshots=[lost]).judge(*KEY, line_changed=True)
+        assert v.allow, "a rating that rose by MATERIAL_RISE ends the rest"
+        fixed["planner"]["rating"] = 1.0                     # +0.16 only: it waits
+        v = judge_for(strats, rows(2), tmp, snapshots=[lost]).judge(*KEY, line_changed=True)
+        assert not v.allow and v.code == "cooldown", v
+
+
+def test_an_edit_after_the_death_round_or_without_a_better_rating_is_not_a_retry():
+    with tempfile.TemporaryDirectory() as tmp:
+        lost = copy.deepcopy(OLD)
+        lost["planner"]["rating"] = 1.1
+        late = copy.deepcopy(lost)
+        late["plan"][4] = up("x2", "0-3-0")                 # bought before round 18, after round 14
+        strats = {KEY[2]: late}
+        v = judge_for(strats, [loss(lost, 14, 20)], tmp, snapshots=[lost]).judge(*KEY, line_changed=True)
+        assert not v.allow and v.code == "rating-not-better", v   # same rating (1.1 = 1.1)
+        late["planner"]["rating"] = 1.3
+        v = judge_for(strats, [loss(lost, 14, 20)], tmp, snapshots=[lost]).judge(*KEY, line_changed=True)
+        assert not v.allow and v.code == "no-touch", v        # better, but by something bought later
+        # a late death round is touched by the same edit
+        v = judge_for(strats, [loss(lost, 30, 20)], tmp, snapshots=[lost]).judge(*KEY, line_changed=True)
+        assert v.allow and v.code == "fix", v
+
+
+def test_a_lost_version_that_was_not_kept_falls_back_to_the_bar_and_the_rest():
+    with tempfile.TemporaryDirectory() as tmp:
+        old = copy.deepcopy(OLD)
+        new = copy.deepcopy(OLD)
+        new["plan"][0] = place("x1", "dart", [0.43, 0.496])
+        new["planner"]["rating"] = 1.4
+        strats = {KEY[2]: new}
+        v = judge_for(strats, [loss(old, 14, 8)], tmp).judge(*KEY, line_changed=True)
+        assert v.allow and v.code == "unknown-baseline", v
+        v = judge_for(strats, [loss(old, 14, 2)], tmp).judge(*KEY, line_changed=True)
+        assert not v.allow and v.code == "cooldown", v
+
+
+def test_the_cooldown_counts_from_the_last_game_on_the_map_whatever_the_build():
+    with tempfile.TemporaryDirectory() as tmp:
+        lost = copy.deepcopy(OLD)
+        new = copy.deepcopy(OLD)
+        new["plan"][0] = place("x1", "dart", [0.43, 0.496])
+        new["planner"]["rating"] = 1.0
+        other = dict(loss(lost, 9, 1), strategy="bazaar_other")     # another build played an hour ago
+        rows = [loss(lost, 14, 20), other]
+        v = judge_for({KEY[2]: new}, rows, tmp, snapshots=[lost]).judge(*KEY, line_changed=True)
+        assert not v.allow and v.code == "cooldown", v
+
+
+# -- snapshots --------------------------------------------------------------------------------
+
+def test_snapshots_keep_a_build_once_and_seed_from_the_current_one():
+    with tempfile.TemporaryDirectory() as tmp:
+        store = PP.SnapshotStore(Path(tmp) / "s")
+        h = store.save(OLD)
+        assert h == build_fingerprint(OLD) and store.load(h) == json.loads(json.dumps(OLD))
+        assert store.load("nothere") is None and store.save(None) is None
+        # a build whose last game was played on exactly its current version is kept
+        other = build(place("z", "dart", [0.1, 0.1]))
+        other["id"] = "other"
+        rows = [dict(loss(other, 5, 1), strategy="other")]
+        assert store.seed_from_current({"other": other, KEY[2]: OLD}, rows) == 1
+        assert store.load(build_fingerprint(other)) is not None
+        assert store.seed_from_current({"other": other}, rows) == 0       # already kept
+
+
+# -- medals per hour --------------------------------------------------------------------------
+
+def account_with(medals=()):
+    """A real AccountState holding medals as (map, mode) pairs."""
+    from btd6bot.account import AccountState
+    acc = AccountState()
+    for m, mode in medals:
+        acc.medals.setdefault(m, {})[mode] = True
+    return acc
+
+
+def test_an_impoppable_win_that_opens_chimps_is_worth_more_than_a_chimps_win():
+    acc = account_with()
+    imp, why = PP.medal_value(acc, "Bazaar", "impoppable")
+    chimps, _ = PP.medal_value(acc, "Bazaar", "chimps")
+    assert imp == 1 + PP.UNLOCK_CREDIT and "unlocks chimps" in why
+    assert chimps == 1.0
+    # equal win chance and length: the Impoppable fix outranks the CHIMPS retry
+    assert PP.medals_per_hour(0.3, imp, 25, 15) > PP.medals_per_hour(0.3, chimps, 25, 15)
+    # a map's last medal is a black border
+    from btd6bot.planner import BB_MODES
+    acc = account_with(("Bazaar", m) for m in BB_MODES if m != "chimps")
+    last, why = PP.medal_value(acc, "Bazaar", "chimps")
+    assert last == 1.0 + PP.BLACK_BORDER_BONUS and "black border" in why
+
+
+def test_medals_per_hour_charges_a_loss_what_its_rounds_cost():
+    cheap_loss = PP.medals_per_hour(0.1, 1.0, 25, 1)
+    dear_loss = PP.medals_per_hour(0.1, 1.0, 25, 20)
+    assert cheap_loss > dear_loss > 0
+    assert PP.medals_per_hour(0.0, 1.0, 25, 20) == 0.0
+    assert PP.medals_per_hour(0.5, 1.0, 0, 0) == 0.0
+    assert abs(PP.medals_per_hour(1.0, 1.0, 30, 10) - 2.0) < 1e-9
+
+
+# -- the idle fallback ------------------------------------------------------------------------
+
+def cand(map_name, mode, sid, p, mph, tier="LAST", first=True, ach=None):
+    return SimpleNamespace(map=map_name, mode=mode, s=SimpleNamespace(id=sid, achievement=ach), p=p, mph=mph,
+                           tier=tier, first=first, achievements=())
+
+
+def _fallback(pool, **kw):
+    args = dict(unstartable=lambda c: False, fresh_since_loss=lambda c: True,
+                one_life_ok=lambda c: PP.Verdict(True, "fix", "changed"))
+    args.update(kw)
+    return PP.choose_fallback(pool, **args)
+
+
+def test_the_fallback_prefers_easier_medals_then_achievements_then_changed_one_life_games():
+    pool = [cand("A", "impoppable", "a", 0.3, 2.0), cand("B", "half_cash", "b", 0.2, 0.5),
+            cand("C", "medium", "c", 0.5, 1.0, tier="ACH", first=False, ach="x"),
+            cand("D", "chimps", "d", 0.9, 9.0)]
+    got = _fallback(pool)
+    assert got.kind == "easy" and got.cand.map == "B", "multi-life first, even at fewer medals/h"
+    got = _fallback([pool[0], pool[2], pool[3]])
+    assert got.kind == "achievement" and got.cand.map == "C"
+    got = _fallback([pool[0], pool[3]])
+    assert got.kind == "one-life" and got.cand.map == "A"
+    # CHIMPS is never a fallback
+    got = _fallback([pool[3]])
+    assert got.kind == "idle-work"
+
+
+def test_the_fallback_respects_benches_losses_and_the_judge():
+    pool = [cand("A", "impoppable", "a", 0.3, 2.0), cand("B", "half_cash", "b", 0.2, 0.5)]
+    assert _fallback(pool, unstartable=lambda c: c.map == "B").cand.map == "A"
+    assert _fallback(pool, fresh_since_loss=lambda c: False).kind in ("one-life", "idle-work")
+    stop = lambda c: PP.Verdict(False, "unchanged", "still the lost build")        # noqa: E731
+    got = _fallback(pool, fresh_since_loss=lambda c: False, one_life_ok=stop)
+    assert got.kind == "idle-work"
+
+
+if __name__ == "__main__":
+    for name, fn in list(globals().items()):
+        if name.startswith("test_"):
+            fn()
+            print("ok", name)
+    print("all tests passed")

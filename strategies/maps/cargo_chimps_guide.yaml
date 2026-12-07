@@ -1,0 +1,153 @@
+# Cargo, CHIMPS: OneEyedDeacon's no-ability Sauda + Axis of Havoc sniper
+# guide, step by step with plan_first.
+#
+# UNTESTED. Why: the owner's goal is CHIMPS black borders in tier order; Cargo
+# (Advanced) has no CHIMPS build (its Impoppable win of 2026-12-07 used
+# strategies/maps/cargo_impoppable.yaml, a sub build). Every Beginner CHIMPS
+# map and Cracked were won by following a written guide step by step with
+# plan_first (docs/chimps_map_guides.md, "Cargo", Strategy 1).
+#
+# Guide: OneEyedDeacon, "Cargo CHIMPS - no abilities, no micro" (v49.3,
+# 2025-08-19; https://www.youtube.com/watch?v=9OiV2P_YvCA), the order written
+# round by round in the description (confidence: verified-written-steps).
+# Hero: Sauda (R6, top right of the map, above the boomerang).
+# Core towers: Sniper 0-2-5 (Elite Defender), Sniper 0-5-2 (Elite Sniper),
+# Sniper 5-2-0 (Cripple MOAB), Alchemist 4-2-0, Village 3-0-2, Wizard
+# 0-2-5 (Prince of Darkness), Boomerang 2-0-4.
+# Placements, in the guide's words: Sauda top right; the boomerang left of her,
+# "top-left as possible"; the snipers on Strong "across the barriers".
+#
+# Adapted, and why:
+#   * the guide's Glue 0-2-4, Engineer 0-3-1 and two Tack 2-0-4 are left out:
+#     the legal cells for them (tools/pin_spots.py, live map) reach none of
+#     the route, so they would only spend cash. Everything else is kept;
+#   * Sniper2 goes 0-3-2 to 0-5-2 in one target (Supply Drop, 0-4-x, is an
+#     income tier the executor skips; only the final tier is bought);
+#   * the guide's targeting changes are `do: target` steps (snipers on Strong
+#     when placed, Sniper1 and Sniper2 to First, the boomerang to Strong);
+#   * the second alchemist is left out and Sniper2 stands in the north-east
+#     corner (the strip inside the bend holds only the hero, boomerang, wizard,
+#     village and alchemist, and a sniper there sees 384 route units against
+#     234 in the strip);
+#   * answers for every threat name the guide's own towers.
+#
+# Patch: v49.3 (the guide).
+# Changes since: Elite Defender (0-2-5) was nerfed about v54; here it is
+# bought last (R95), so the nerf costs little.
+#
+# Ratings (2026-12-07): the damage model (optimize_builds.replay_plan, live
+# sight, status effects on) puts 46 rounds of 6-100 under 1.0 (worst: 37, 38,
+# 98, 100 at 0.2) against 5 (worst round 34 at 0.78) for the sub build of
+# cargo_impoppable replayed on CHIMPS cash. It under-counts this build: the
+# model keeps the parked trucks as permanent sight blockers until R39 and
+# hides the MOAB-only lane, and it credits neither the hero nor map-wide
+# snipers fully. The offline blimp check (tools/simulate_threats) buys the
+# whole plan with no gaps. The opening meets tools/opening_rule as the
+# guide's own (GUIDE["Cargo"]).
+#
+# Status: never played. Untested guide build: base_success 0.5, like the
+# Beginner guide builds before their first games (under the 0.80 CHIMPS bar:
+# it plays when the NEXT file or CHIMPS_WATCH names it). Pins to confirm live:
+# the hero and boomerang cells, the strip spots of the wizard, village and
+# alchemists, and the two right-bank sniper cells.
+id: cargo_chimps_guide
+map: Cargo
+hero: sauda
+starter: none         # the guide's own opening is the opener: no extra dart
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
+modes: [chimps]
+planner:
+  towers: {boomerang: [2, 0, 4], sniper: [5, 5, 5], village: [3, 0, 2], wizard: [0, 2, 5], alchemist: [4, 2, 0]}
+  maps: [Cargo]
+  base_success: {chimps: 0.5}
+plan:
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.623, 0.368]}
+  - {do: place, id: b1, kind: boomerang, role: dps, at: [0.612, 0.436]}
+  - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.719, 0.692]}
+  - {do: upgrade, id: s1, to: 0-0-1}
+  - {do: upgrade, id: s1, to: 0-0-2}
+  - {do: upgrade, id: s1, to: 0-1-2}
+  - {do: upgrade, id: s1, to: 0-2-2}
+  - {do: target, id: s1, mode: first}
+  - {do: upgrade, id: b1, to: 0-0-1}
+  - {do: upgrade, id: b1, to: 0-0-2}
+  - {do: upgrade, id: s1, to: 0-2-3}
+  - {do: upgrade, id: s1, to: 0-2-4}
+  - {do: place, id: v1, kind: village, role: support, at: [0.617, 0.595]}
+  - {do: upgrade, id: v1, to: 1-0-0}
+  - {do: upgrade, id: v1, to: 2-0-0}
+  - {do: upgrade, id: v1, to: 2-0-1}
+  - {do: upgrade, id: v1, to: 2-0-2}
+  - {do: place, id: w1, kind: wizard, role: dps, at: [0.612, 0.504]}
+  - {do: upgrade, id: w1, to: 0-0-1}
+  - {do: upgrade, id: w1, to: 0-0-2}
+  - {do: upgrade, id: w1, to: 0-0-3}
+  - {do: upgrade, id: w1, to: 0-0-4}
+  - {do: upgrade, id: w1, to: 0-1-4}
+  - {do: upgrade, id: w1, to: 0-2-4}
+  - {do: place, id: a1, kind: alchemist, role: support, near: [s1], at: [0.612, 0.675]}
+  - {do: upgrade, id: a1, to: 1-0-0}
+  - {do: upgrade, id: a1, to: 2-0-0}
+  - {do: upgrade, id: a1, to: 3-0-0}
+  - {do: upgrade, id: a1, to: 3-1-0}
+  - {do: upgrade, id: a1, to: 3-2-0}
+  - {do: upgrade, id: w1, to: 0-2-5}
+  - {do: upgrade, id: a1, to: 4-2-0}
+  - {do: place, id: s2, kind: sniper, role: dps, target: strong, at: [0.708, 0.223]}
+  - {do: upgrade, id: s2, to: 0-1-0}
+  - {do: upgrade, id: s2, to: 0-2-0}
+  - {do: upgrade, id: s2, to: 0-3-0}
+  - {do: upgrade, id: s2, to: 0-3-1}
+  - {do: upgrade, id: s2, to: 0-3-2}
+  - {do: upgrade, id: s2, to: 0-5-2}
+  - {do: target, id: s2, mode: first}
+  - {do: place, id: s3, kind: sniper, role: dps, target: strong, at: [0.751, 0.717]}
+  - {do: upgrade, id: s3, to: 1-0-0}
+  - {do: upgrade, id: s3, to: 2-0-0}
+  - {do: upgrade, id: s3, to: 3-0-0}
+  - {do: upgrade, id: s3, to: 3-1-0}
+  - {do: upgrade, id: s3, to: 3-2-0}
+  - {do: upgrade, id: s3, to: 4-2-0}
+  - {do: upgrade, id: s3, to: 5-2-0}
+  - {do: upgrade, id: s1, to: 0-2-5}
+  - {do: upgrade, id: v1, to: 3-0-2}
+  - {do: upgrade, id: b1, to: 2-0-4}
+  - {do: target, id: b1, mode: strong}
+answers:
+  camo:
+    - {do: upgrade, id: s1, to: 0-1-2}
+  lead:
+    - {do: upgrade, id: a1, to: 3-2-0}
+  ceramic:
+    - {do: upgrade, id: s1, to: 0-2-2}
+  moab:
+    - {do: upgrade, id: s3, to: 3-2-0}
+  rush:
+    - {do: upgrade, id: w1, to: 0-2-4}
+  bfb:
+    - {do: upgrade, id: s3, to: 4-2-0}
+  zomg:
+    - {do: upgrade, id: s3, to: 5-2-0}
+  ddt:
+    - {do: upgrade, id: s3, to: 4-2-0}
+  bad:
+    - {do: upgrade, id: s3, to: 5-2-0}
+
+
+guide:
+  tier: advanced
+  patch: "v49.3 (2025-08-19)"
+  sources:
+    - {url: "https://www.youtube.com/watch?v=9OiV2P_YvCA", author: OneEyedDeacon, date: "2025-08-19", patch: "v49.3", confidence: verified-written-steps}
+  changes_since:
+    - "Elite Defender (0-2-5) nerfed about v54 (the guide is v49.3); bought last, R95"
+    - "no other sniper, boomerang, wizard, alchemist or village change found that touches the plan (docs/update_2026-12-04.md)"
+  opening: guide
+  weak_rounds: 46
+  needs_live_check:
+    - "hero (0.623, 0.368) and boomerang (0.612, 0.436): top of the strip, the guide's top right"
+    - "village (0.617, 0.595) in the strip and Sniper2 in the north-east corner (0.708, 0.223): placed by hand from the legal cells"
+    - "right-bank sniper cells (0.719, 0.692) and (0.751, 0.717)"
+  gaps_known:
+    - "glue, engineer and tacks of the guide dropped: no legal cell reaches the route"
+
