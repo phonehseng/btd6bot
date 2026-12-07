@@ -6241,6 +6241,22 @@ class Executor:
             # the bank.
         if self.plan_first() and not self._plan_first_gives_up_ramp(R, ratio, money):
             return "plan"     # the build's plan is its blimp ramp (plan_first)
+        if self.plan_first():
+            # The plan's next step cannot be paid before the blimps. Its own
+            # later blimp step goes first when one can (plan_blimp_step_ahead,
+            # the rule tick() applies before every blimp round anyway); only a
+            # plan without one leaves the turn to off-plan blimp damage below.
+            j = self.plan_blimp_step_ahead(money)
+            if j is not None:
+                st = self.plan[j]
+                with self.why("plan", f"plan step {j} before step {self.idx}: the plan's own blimp "
+                              f"damage for round {R}", step_idx=j, step=dict(st)):
+                    r = self.try_step(dict(st), cash, rnd)
+                if r in ("bought", "progress"):
+                    log.warning("blimp ramp round %d: plan step %d %s comes before step %d", R, j, st, self.idx)
+                    return "bought"
+                if r == "wait":
+                    return self._wait_total(self._steps_cost([st]))
         # Only buys that matter: the cheapest one closing the whole shortfall,
         # else the most damage per dollar among those adding at least a tenth of
         # it (RAMP_MIN_GAIN_SHARE). If nothing fits, save for the cheapest that
@@ -7129,6 +7145,17 @@ class Executor:
                 if r in ("bought", "progress"):
                     log.info("plan step %d %s comes before step %d: %s", j, st, self.idx, why)
                     return True
+        ahead = self._blimp_step_first(cash, rnd)
+        if ahead is not None:
+            j, R = ahead
+            st = self.plan[j]
+            with self.why("plan", f"plan step {j} before step {self.idx}: the plan's own blimp damage "
+                          f"for round {R}", step_idx=j, step=dict(st)):
+                r = self.try_step(st, cash, rnd)
+            if r in ("bought", "progress"):
+                log.info("plan step %d %s comes before step %d %s: that one cannot be paid before "
+                         "round %d's blimps", j, st, self.idx, self.plan[self.idx], R)
+                return True
         while self.idx < len(self.plan):
             st = self.plan[self.idx]
             if self._waits_for_set_aside_place(st):
@@ -7343,6 +7370,81 @@ class Executor:
             after = now + [SimpleNamespace(tid=tid, kind=kind, tiers=tiers, x=spot[0], y=spot[1],
                                            placed_round=getattr(self, "now_round", None))]
         return after, cost, CT.board_seconds(self, now, after)
+
+    # A plan_first build's plan, one life: when its next step cannot be paid
+    # before the next blimp round within BLIMP_STEP_LEAD rounds, the first of
+    # its next BLIMP_STEP_SCAN steps that adds blimp damage to a standing
+    # tower and can be paid by then goes first (plan_blimp_step_ahead).
+    # tools/optimize_builds.replay_plan applies the same rule
+    # (blimp_step_ahead), so a build's replay buys what the game buys.
+    BLIMP_STEP_LEAD = 3
+    BLIMP_STEP_SCAN = 15
+
+    def next_blimp_round(self, rnd):
+        """The first round from `rnd` to rnd + BLIMP_STEP_LEAD that sends
+        MOAB-class bloons (threats.round_blimp_load), or None."""
+        hi = rnd + self.BLIMP_STEP_LEAD
+        if getattr(self, "window", None):
+            hi = min(hi, self.window[1])
+        for R in range(rnd, hi + 1):
+            if self.blimp_load(R):
+                return R
+        return None
+
+    def plan_blimp_step_ahead(self, money):
+        """Index of the plan step to buy before the current one, or None.
+
+        Under plan_first the plan is the build's blimp ramp, but a plan
+        holds its order: Chutes Impoppable (2026-12-06, loss case
+        20261206_094333) waited from round 71 for w1 0-4-2 -> 0-5-2 ($60,000),
+        which the cash never reached before a blimp round, and each time the
+        blimp check took the plan's turn and bought off plan instead (a
+        0-5-0 bomb, a 5-0-0 sniper, three aces: about $100,000); round 94
+        began with $35,810 in hand and leaked. The plan's own Spectre
+        (bl_blimps_ace -> 2-0-4) stood a few steps on, payable all along.
+        The build's replay, which buys in order, never saw those off-plan
+        buys and rated the game it planned, not the one played.
+
+        So when the current step cannot be paid from `money` (the cash in
+        hand plus the income before the blimp round), the first later step
+        within BLIMP_STEP_SCAN that upgrades a standing tower to more blimp
+        damage (threats.blimp_dps) and can be paid from `money` comes first.
+        Not a step of the current step's own tower (its tiers come in plan
+        order), not a placement (where it lands is the plan's, but what it
+        adds is not known before it stands)."""
+        if self.idx >= len(self.plan):
+            return None
+        cur = self.plan[self.idx]
+        need = self._steps_cost([cur], "the plan's next step")
+        if need is None or need <= money:
+            return None
+        for j in range(self.idx + 1, min(len(self.plan), self.idx + 1 + self.BLIMP_STEP_SCAN)):
+            st = self.plan[j]
+            if st.get("do") != "upgrade" or not st.get("to") or st.get("id") == cur.get("id"):
+                continue
+            if st.get("round") and (self.now_round or 0) < st["round"]:
+                continue
+            p = self.g.towers.get(st.get("id"))
+            if p is None:
+                continue
+            target = tuple(max(a, b) for a, b in zip(p.tiers, parse_cross(st["to"])))
+            if target == tuple(p.tiers) or TH.blimp_dps(p.kind, target) <= TH.blimp_dps(p.kind, p.tiers):
+                continue
+            cost = self._steps_cost([st], "a later blimp step")
+            if cost is not None and cost <= money:
+                return j
+        return None
+
+    def _blimp_step_first(self, cash, rnd):
+        """tick()'s turn for plan_blimp_step_ahead: (index, round) or None.
+        Only in a one-life game of a plan_first build with nothing set aside."""
+        if not (self.plan_first() and self.rules.get("one_life")) or self.deferred or rnd is None                 or not TH.available():
+            return None
+        R = self.next_blimp_round(rnd)
+        if R is None:
+            return None
+        j = self.plan_blimp_step_ahead(self._money_before(R, rnd))
+        return None if j is None else (j, R)
 
     def _quicker_step(self, cash, rnd):
         """(index, why) of a later plan step to buy before the current one,

@@ -1718,6 +1718,65 @@ def reachable_target(tower, target, towers):
     return tuple(out)
 
 
+# A plan_first build's plan with one life: before a blimp round, a later step
+# that adds blimp damage goes before a step the cash cannot reach in time
+# (strategy.Executor.plan_blimp_step_ahead, BLIMP_STEP_LEAD / BLIMP_STEP_SCAN).
+BLIMP_STEP_LEAD = 3
+BLIMP_STEP_SCAN = 15
+
+
+def S_rules(mode):
+    """strategy.MODE_RULES for the mode ({} when it has none)."""
+    from btd6bot import strategy as S
+    return S.MODE_RULES.get(mode, {})
+
+
+def next_blimp_round(mode, rnd, end_round):
+    """The first round from `rnd` to rnd + BLIMP_STEP_LEAD with MOAB-class
+    bloons (threats.round_blimp_load), or None."""
+    from btd6bot import threats as TH
+    set_name = "abr" if mode == "abr" else "standard"
+    for R in range(rnd, min(rnd + BLIMP_STEP_LEAD, end_round) + 1):
+        if TH.round_blimp_load(set_name, R):
+            return R
+    return None
+
+
+def blimp_step_ahead(steps, i, skip, towers, money, family):
+    """Index of the plan step the executor buys before step i, or None
+    (Executor.plan_blimp_step_ahead): step i's whole cost is over `money`
+    (cash plus the income before the next blimp round), and a step among
+    the next BLIMP_STEP_SCAN - an upgrade of a standing tower other than
+    step i's, raising its threats.blimp_dps - costs no more than `money`.
+    skip: indices bought ahead already. towers: {id: Tower}."""
+    from btd6bot import threats as TH
+    if i >= len(steps):
+        return None
+    cur = steps[i]
+    if cur["do"] == "upgrade" and cur.get("id") in towers:
+        t = towers[cur["id"]]
+        need = upgrade_cost(t.kind, t.tiers, reachable_target(t, parse_cross(cur["to"]), list(towers.values())),
+                            family, spot_discount(t.spot, list(towers.values()), own=t))
+    elif cur["do"] == "place" and cur["kind"] != "hero":
+        need = place_cost(cur["kind"], (0, 0, 0), family, None, [])
+    else:
+        return None
+    if need <= money:
+        return None
+    for j in range(i + 1, min(len(steps), i + 1 + BLIMP_STEP_SCAN)):
+        st = steps[j]
+        if j in skip or st["do"] != "upgrade" or st.get("id") == cur.get("id") or st.get("id") not in towers:
+            continue
+        t = towers[st["id"]]
+        target = reachable_target(t, parse_cross(st["to"]), list(towers.values()))
+        if target == t.tiers or TH.blimp_dps(t.kind, target) <= TH.blimp_dps(t.kind, t.tiers):
+            continue
+        cost = upgrade_cost(t.kind, t.tiers, target, family, spot_discount(t.spot, list(towers.values()), own=t))
+        if cost <= money:
+            return j
+    return None
+
+
 def replay_plan(plan, rounds=None, account=None, lane=None, live_sight=False, freeze_hold=True):
     """Play a plan's steps the way the executor does - in order, each as soon
     as the cash allows - on the economy recorded in its `optimizer.scenario`,
@@ -1768,6 +1827,8 @@ def replay_plan(plan, rounds=None, account=None, lane=None, live_sight=False, fr
     placed = {}             # tower id -> the round it was bought before
     hero_bought = None      # the round the hero was bought, for its income
     held = {}               # step id -> the round the executor began holding it (freeze_clash)
+    ahead = set()           # indices of steps bought before their turn (blimp_step_ahead)
+    blimp_first = bool(plan.get("plan_first")) and bool(S_rules(mode).get("one_life"))
     steps = plan.get("plan") or []
     margins = {}
     for rnd in range(econ.start_round, econ.end_round + 1):
@@ -1776,7 +1837,29 @@ def replay_plan(plan, rounds=None, account=None, lane=None, live_sight=False, fr
             h = towers["hero"]
             towers["hero"] = Tower(h.tid, h.kind, h.spot,
                                    hero_tiers_at(hero, plan["map"], mode, account, placed["hero"], rnd), h.spent)
+        R = next_blimp_round(mode, rnd, econ.end_round) if blimp_first else None
+        while R is not None:
+            level = (hero_level_at(hero, plan["map"], mode, account, hero_bought, rnd)
+                     if hero_bought is not None else None)
+            money = cash + sum(econ.income(r) + board_cash(mode, list(towers.values()),
+                                                           hero if hero_bought is not None else None, level)
+                               for r in range(rnd, R))
+            j = blimp_step_ahead(steps, i, ahead, towers, money, econ.family)
+            if j is None:
+                break
+            t = towers[steps[j]["id"]]
+            target = reachable_target(t, parse_cross(steps[j]["to"]), list(towers.values()))
+            cost = upgrade_cost(t.kind, t.tiers, target, econ.family,
+                                spot_discount(t.spot, list(towers.values()), own=t))
+            if cost > cash:
+                break             # it is bought once the cash is there; the plan waits meanwhile
+            cash -= cost
+            towers[t.tid] = Tower(t.tid, t.kind, t.spot, target, t.spent + cost)
+            ahead.add(j)
         while i < len(steps):
+            if i in ahead:
+                i += 1
+                continue
             step = steps[i]
             if step.get("round") and rnd < int(step["round"]):
                 break             # the step's `round:` gate (Executor.try_step): later steps wait behind it
