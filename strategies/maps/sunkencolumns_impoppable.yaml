@@ -170,7 +170,7 @@ plan:
   - {do: upgrade, id: dart3, to: 0-2-3}
   - {do: upgrade, id: dart3, to: 0-2-4}
   - {do: upgrade, id: sp1, to: 2-0-5}
-  - {do: place, id: bl_blimps_sniper2, kind: sniper, role: dps, at: [0.259, 0.351]}
+  - {do: place, id: bl_blimps_sniper2, kind: sniper, role: dps, at: [0.259, 0.342]}   # one cell up: the live game refused 0.259, 0.351 on 2026-12-06 (sees 118 units of route, was 112)
   - {do: place, id: bl_blimps_sniper3, kind: sniper, role: dps, at: [0.254, 0.436]}
   - {do: upgrade, id: bl_blimps_sniper, to: 1-0-1}
   - {do: upgrade, id: bl_blimps_sniper, to: 1-0-2}
