@@ -1,0 +1,204 @@
+# Ship Capture, CHIMPS: Player Atlas' no-micro Obyn + Desperados + Skywardens +
+# Spirit of the Forest + Perma-Spike guide, step by step with plan_first.
+#
+# UNTESTED. Why: the owner's goal is CHIMPS black borders in tier order; Ship
+# Capture (Advanced) has no CHIMPS build (its only build,
+# strategies/maps/shipcapture_impoppable.yaml, is a ninja/dart plan for Double
+# Cash that lost at rounds 40, 40 and 6; the last Impoppable game reached round
+# 93). Every Beginner CHIMPS map and Cracked were won by following a written
+# guide step by step with plan_first (docs/chimps_map_guides.md, "Ship Capture",
+# Strategy 1).
+#
+# Guide: Player Atlas (author not named), "How to Beat Ship Capture CHIMPS in BTD6
+# Without Micro" (v57.0, page updated 2026-10-13;
+# https://dq7reimagined.com/btd6/ship-capture-chimps/), round by round
+# (confidence: verified-written-steps, relative placements only; the page warns
+# that 57.1 changed some Skywarden interactions). Re-read on 2026-12-07; the
+# author reports a win at round 100 with no abilities, powers or insta-monkeys and
+# $138,305 spent.
+# Hero: Obyn (R12, "beneath the Skywardens").
+# Core towers: Desperado 0-0-0 and 4-2-0 (Strong), two Skywardens 0-0-0, Druid
+# 1-5-0 (Spirit of the Forest), Druid 4-0-1 (Druid of the Storm), Spike Factory
+# 2-0-5 (Perma-Spike), Mermonkey 4-0-2 (Abyssal Warrior), Village 2-0-2, Glue
+# 0-2-4, three Boomerangs 0-0-4 (MOAB Press, Strong), Alchemist 3-0-1.
+# Placements, in the guide's words: both desperados on the central grate, the
+# first in the upper part and the second just below; skywarden1 below them,
+# skywarden2 right of it; Obyn beneath; druid1 left of Obyn; the spike above the
+# druid; the mermonkey beside the druid; the village above the spike; druid2
+# near the central defence; the alchemist within reach of the spike.
+#
+# Adapted, and why:
+#   * the Spike Factory "set target" near the bottom of the grate (R20) is
+#     dropped: the bot cannot aim a spike target. The spike keeps its default
+#     targeting; the guide's own warning is that it must not stay on Normal (the
+#     risk, unverified, is that the spikes then fall at the first cell of the
+#     lanes instead of between the exits);
+#   * the R47 Druid1 1-4-0 (Jungle's Bounty) is an income tier, which CHIMPS
+#     steps skip (tests/test_advanced_guides_offline): the R75 step buys 1-5-0
+#     straight through it;
+#   * "Druid of the Storm, with Druidic Reach" is read as druid2 4-0-1 (top path
+#     tier 4, bottom tier 1); the page names the upgrades, not the tiers; the
+#     "Echosense" crosspath of the mermonkey is read as its two bottom tiers
+#     (4-0-2); the village's "discount upgrades" as Monkey Business and
+#     Monkey Commerce (0-0-2), then Jungle Drums (2-0-2). All three readings are
+#     inferred and are cheap to correct;
+#   * spots: the text gives relative positions only. Each tower stands on a cell
+#     the pinner (tools/pin_spots.py, live map) chose beside the tower it names:
+#     all on the central grate and the ground around it, the hero inside the
+#     grate's right half (0.505, 0.658). A word like "above the druid" is only
+#     approximately kept (the spike stands to the right of the druid, the village
+#     below the spike);
+#   * the guide's targeting changes are `do: target` steps (desperado1 on Strong,
+#     glue and boomerangs on Strong at placement);
+#   * answers for every threat name the guide's own towers.
+#
+# Patch: v57.0 (the guide, 2026-10-13); the game is v58.0 (2026-12-04).
+# Changes since: (fandom Balance_changes pages 57.x-58.x, docs/update_2026-12-04.md)
+#   * 57.2 Skywarden 1xx Aerial Attunement range now applies to heroes of any
+#     level (a buff for Obyn beside the skywardens); Skywarden Combo fixes (3xx,
+#     not bought);
+#   * 58.0: the base Skywarden's pierce is 3, not 4, on every tier (nerf: both
+#     skywardens stay 0-0-0, so each loses a quarter of its pierce); Mermonkey
+#     Abyssal Warrior no longer grants +20% pierce to nearby monkeys without the
+#     Coral Sharpening knowledge (the account has no knowledge: a nerf to
+#     the mermonkey's aura, not its attack); glue effects last 9 s, not 11 s
+#     (nerf: glue 0-2-4); Spike Storm and Glue Strike prices (not bought; the
+#     Perma-Spike is unchanged); Desperado Bounty Hunter/Golden Justice/Avenger
+#     changes (not bought: the desperado stops at Twin Sixes 4-2-0);
+#   * the village, druid, boomerang MOAB Press and alchemist 3-0-1 did not change.
+#   Net: the build is a little weaker than at v57.0; the skywarden pierce nerf is
+#   the one that matters (the guide's early game rests on four 0-0-0 attackers).
+#
+# Sources looked at and not used: Etienne + Carrier Flagship + Pirate Lord
+# (MmIHEDOuMwI, v57.0, snippet only; needs the $1,000 hatch removed first and a
+# Pirate Lord ability press); Silas + Carpet (sYnce, GkC3sViEC3w, snippet only);
+# FroStee Mate (eFdwyp0yfXw), BTD6 Fenix, Lazynomicro, Hbomb, Zeroprince: no
+# written steps. A search on 2026-12-07 found no newer written Ship Capture
+# CHIMPS guide.
+#
+# Ratings (2026-12-07): tools/opening_rule reads the opening as the guide's own
+# (GUIDE["Ship Capture"]); the corrected model alone gives margins 0.53, 0.54,
+# 0.70, 0.71, 0.64 for rounds 6-10. Damage model (optimize_builds.replay_plan,
+# live sight, status effects on): 82 rounds of 6-100 under 1.0 (worst: 24, 33,
+# 36, 37 and 100 at 0.06, 40 at 0.07), against 62 for shipcapture_impoppable
+# replayed on CHIMPS cash (that build is a Double Cash plan and is not
+# affordable on CHIMPS cash as written). The model counts no hero and no
+# skywarden buff, and rates the thin R24-R40 board (two desperados, two
+# 0-0-0 skywardens, a druid and a spike) at nearly nothing, so 82 is an
+# indicator only; the guide won live at v57.0. The offline executor buys all 71
+# steps with no threat gap; the plan is affordable by round 94 ($146k).
+#
+# Status: never played. UNTESTED guide build: base_success 0.5 (no CHIMPS build
+# exists for this map). Pins to confirm live: that the central grate (the
+# hatch's ground, the $1,000 hatch stays unbought) takes a desperado, the two
+# skywardens and Obyn; the spike's targeting without the set-target; and the
+# round 24-40 board, which the model rates near zero.
+id: shipcapture_chimps_guide
+map: Ship Capture
+hero: obyn
+starter: none         # the opening is the plan's first purchases: two desperados on the central grate, then a skywarden each
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys (Executor.plan_first)
+modes: [chimps]
+planner:
+  towers: {desperado: [4, 2, 0], skywarden: [0, 0, 0], druid: [4, 5, 1], spike: [2, 0, 5], mermonkey: [4, 0, 2], village: [2, 0, 2], glue: [0, 2, 4], boomerang: [0, 0, 4], alchemist: [3, 0, 1]}
+  revised: "2026-12-07T21:00"
+  maps: [Ship Capture]
+  base_success: {chimps: 0.5}
+plan:
+  - {do: place, id: des1, kind: desperado, role: dps, at: [0.43, 0.589]}   # R6 desperado1, the upper part of the central grate
+  - {do: place, id: des2, kind: desperado, role: dps, near: [des1], at: [0.43, 0.658]}   # R6 desperado2, just below
+  - {do: place, id: sk1, kind: skywarden, role: support, near: [des2], at: [0.387, 0.658]}   # R8 skywarden1 below the lower desperado
+  - {do: place, id: sk2, kind: skywarden, role: support, near: [sk1], at: [0.366, 0.709]}   # R9 skywarden2 right of the first
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.505, 0.658]}   # R12 Obyn beneath the skywardens
+  - {do: place, id: d1, kind: druid, role: dps, near: [hero], at: [0.473, 0.709]}   # R14 druid1 left of Obyn
+  - {do: place, id: sp1, kind: spike, role: dps, near: [d1], at: [0.59, 0.692]}   # R18 spike above the druid, by the lower-left grate
+  - {do: upgrade, id: sp1, to: 0-0-1}   # R20 spike 0-0-2 (the set-target is dropped: the bot cannot aim it)
+  - {do: upgrade, id: sp1, to: 0-0-2}
+  - {do: upgrade, id: sp1, to: 1-0-2}   # R25
+  - {do: place, id: m1, kind: mermonkey, role: dps, near: [d1], at: [0.43, 0.743]}   # R26 mermonkey beside the druid
+  - {do: upgrade, id: d1, to: 1-0-0}   # R26 Hard Thorns
+  - {do: place, id: v1, kind: village, role: support, near: [sp1], at: [0.612, 0.777]}   # R32 village above the spike, the discount tiers first
+  - {do: upgrade, id: v1, to: 0-0-1}
+  - {do: upgrade, id: v1, to: 0-0-2}
+  - {do: upgrade, id: d1, to: 1-1-0}   # R35 Druid of the Jungle (1-3-0)
+  - {do: upgrade, id: d1, to: 1-2-0}
+  - {do: upgrade, id: d1, to: 1-3-0}
+  - {do: upgrade, id: sp1, to: 1-0-3}   # R36
+  - {do: upgrade, id: sp1, to: 1-0-4}   # R39
+  - {do: upgrade, id: v1, to: 1-0-2}   # R40 Jungle Drums
+  - {do: upgrade, id: v1, to: 2-0-2}
+  - {do: place, id: d2, kind: druid, role: dps, near: [hero, sk1], at: [0.494, 0.572]}   # R43 druid2, Heart of Thunder, near the central defence
+  - {do: upgrade, id: d2, to: 1-0-0}
+  - {do: upgrade, id: d2, to: 2-0-0}
+  - {do: upgrade, id: d2, to: 3-0-0}
+  - {do: upgrade, id: d2, to: 4-0-0}   # R44 Druid of the Storm
+  - {do: upgrade, id: d2, to: 4-0-1}   # R44 Druidic Reach
+  - {do: upgrade, id: des1, to: 1-0-0}   # R50 desperado1 4-2-0 on Strong
+  - {do: upgrade, id: des1, to: 2-0-0}
+  - {do: upgrade, id: des1, to: 3-0-0}
+  - {do: upgrade, id: des1, to: 4-0-0}
+  - {do: upgrade, id: des1, to: 4-1-0}
+  - {do: upgrade, id: des1, to: 4-2-0}
+  - {do: target, id: des1, mode: strong}
+  - {do: upgrade, id: m1, to: 1-0-0}   # R54 mermonkey Abyssal Warrior with the Echosense tiers (4-0-2)
+  - {do: upgrade, id: m1, to: 2-0-0}
+  - {do: upgrade, id: m1, to: 3-0-0}
+  - {do: upgrade, id: m1, to: 4-0-0}
+  - {do: upgrade, id: m1, to: 4-0-1}
+  - {do: upgrade, id: m1, to: 4-0-2}
+  - {do: upgrade, id: d1, to: 1-5-0}   # R75 Spirit of the Forest (Jungle's Bounty 1-4-0 is an income tier, bought through)
+  - {do: upgrade, id: sp1, to: 2-0-4}   # R77 White Hot Spikes
+  - {do: upgrade, id: sp1, to: 2-0-5}   # R84 Perma-Spike
+  - {do: place, id: g1, kind: glue, role: dps, target: strong, near: [sp1], at: [0.58, 0.504]}   # R85 glue on Strong
+  - {do: upgrade, id: g1, to: 0-0-1}
+  - {do: upgrade, id: g1, to: 0-0-2}
+  - {do: upgrade, id: g1, to: 0-0-3}
+  - {do: upgrade, id: g1, to: 0-0-4}   # R85 Relentless Glue
+  - {do: upgrade, id: g1, to: 0-1-4}   # R86 Glue Splatter
+  - {do: upgrade, id: g1, to: 0-2-4}
+  - {do: place, id: b1, kind: boomerang, role: dps, target: strong, near: [sp1], at: [0.484, 0.487]}   # R88 boomerang MOAB Press on Strong
+  - {do: upgrade, id: b1, to: 0-0-1}
+  - {do: upgrade, id: b1, to: 0-0-2}
+  - {do: upgrade, id: b1, to: 0-0-3}
+  - {do: upgrade, id: b1, to: 0-0-4}
+  - {do: place, id: a1, kind: alchemist, role: support, near: [sp1], at: [0.473, 0.624]}   # R92 alchemist 3-0-1 by the spike
+  - {do: upgrade, id: a1, to: 1-0-0}
+  - {do: upgrade, id: a1, to: 2-0-0}
+  - {do: upgrade, id: a1, to: 3-0-0}
+  - {do: upgrade, id: a1, to: 3-0-1}
+  - {do: place, id: b2, kind: boomerang, role: dps, target: strong, near: [sp1], at: [0.558, 0.419]}   # R94 boomerang2 MOAB Press on Strong
+  - {do: upgrade, id: b2, to: 0-0-1}
+  - {do: upgrade, id: b2, to: 0-0-2}
+  - {do: upgrade, id: b2, to: 0-0-3}
+  - {do: upgrade, id: b2, to: 0-0-4}
+  - {do: place, id: b3, kind: boomerang, role: dps, target: strong, near: [sp1], at: [0.43, 0.521]}   # R94 boomerang3 MOAB Press on Strong
+  - {do: upgrade, id: b3, to: 0-0-1}
+  - {do: upgrade, id: b3, to: 0-0-2}
+  - {do: upgrade, id: b3, to: 0-0-3}
+  - {do: upgrade, id: b3, to: 0-0-4}
+answers:
+  camo: [{do: upgrade, id: des1, to: 4-2-0}]
+  lead: [{do: upgrade, id: sp1, to: 1-0-4}]
+  ceramic: [{do: upgrade, id: d2, to: 4-0-1}]
+  moab: [{do: upgrade, id: b1, to: 0-0-4}]
+  rush: [{do: upgrade, id: d2, to: 4-0-1}]
+  bfb: [{do: upgrade, id: b1, to: 0-0-4}]
+  zomg: [{do: upgrade, id: b2, to: 0-0-4}]
+  ddt: [{do: upgrade, id: sp1, to: 2-0-5}]
+  bad: [{do: upgrade, id: sp1, to: 2-0-5}]
+
+guide:
+  tier: advanced
+  patch: "v57.0 (page updated 2026-10-13)"
+  sources:
+    - {url: "https://dq7reimagined.com/btd6/ship-capture-chimps/", author: "Player Atlas", date: "2026-10-13", patch: "v57.0", confidence: verified-written-steps}
+  changes_since:
+    - "57.2 Skywarden Aerial Attunement range now applies to heroes of any level (buff for Obyn)"
+    - "58.0 base Skywarden pierce 4 -> 3 (nerf: both skywardens 0-0-0); glue effects 11 -> 9 s (nerf: glue 0-2-4); Mermonkey Abyssal Warrior pierce aura needs Coral Sharpening (nerf)"
+    - "58.0 Spike Storm, Glue Strike prices (not bought); Perma-Spike, village, druid and boomerang MOAB Press unchanged"
+  opening: guide
+  weak_rounds: 82
+  needs_live_check:
+    - "des1, des2, sk1, sk2, hero: the central grate and its neighbours take the opening (the guide: both desperados on the grate, the skywardens below, Obyn beneath)"
+    - "sp1: the spike's targeting without the guide's set-target (the bot cannot aim it)"
+    - "d2, m1, v1, a1, g1, b1-b3: the pinner's cells beside the spike, not the guide's"

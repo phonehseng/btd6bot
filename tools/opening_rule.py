@@ -274,6 +274,9 @@ GUIDE = {
     # OneEyedDeacon's Last Resort guide (v49.3, 7fpYt6w9ziE): R6 Quincy alone, R8 the first
     # sniper, R13 the Spike Factory, R16 its 0-0-2 (docs/chimps_map_guides.md)
     "Last Resort": ("hero", "sniper", "spike", "spike 0-0-2"),
+    # FroStee Mate's Enchanted Glade guide (v47.0, P5X5umWqjwA): R6 Sauda alone, R8 a boomerang, R10 the sub,
+    # R12 the druid (docs/chimps_map_guides.md)
+    "Enchanted Glade": ("hero", "boomerang", "sub", "druid"),
     # BTD6 BluePrint's Lazy CHIMPS Dark Path guide (eyIX-967nps, v56.x): R6 a desperado and
     # a skywarden, R9 a dart, R12 Etienne (docs/guide_transcription.md)
     "Dark Path": ("desperado", "skywarden", "dart", "hero"),
