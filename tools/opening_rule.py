@@ -238,7 +238,19 @@ GUIDE = {
     "Underground": ("desperado", "desperado", "dart", "dart 0-2-0", "dart 0-3-0", "sniper"),
     # OneEyedDeacon's X Factor guide (v54.1, IRdVGDWzArY): R6 two darts, R7 and R9
     # the snipers, R12 Sauda (docs/chimps_map_guides.md, "X Factor")
-    "X Factor": ("dart", "dart", "sniper", "sniper", "hero"),
+    # A value may be one order or a tuple of orders: the same author's v49.3 guide
+    # (Kf_J-Dfmp-s) opens dart + sniper on round 6, the second dart on round 7.
+    "X Factor": (("dart", "dart", "sniper", "sniper", "hero"),
+                 ("dart", "sniper", "dart", "sniper", "hero")),
+    # BlueCliff's Another Brick guide (jDZRuo5_5vA, Nov 2024): R6 Quincy alone, R7 a dart,
+    # R9 a wizard, R10-11 its first two upgrades (docs/guide_transcription.md)
+    "Another Brick": ("hero", "dart", "wizard", "wizard 1-0-0", "wizard 1-0-1"),
+    # ApexZ's Ascent guide (K0XG37JyLn4, v56.0): R6 a dart and a sub, R7-9 the dart to
+    # 0-2-2, R10 the sub's 1-0-0 (docs/guide_transcription.md)
+    "Ascent": ("dart", "sub", "dart 0-0-2", "dart 0-2-2", "sub 1-0-0"),
+    # OneEyedDeacon's Cargo guide (v49.3, 9OiV2P_YvCA, still reported working on v53-v57):
+    # R6 Sauda alone, R8 a boomerang, R10 the first sniper (docs/guide_transcription.md)
+    "Cargo": ("hero", "boomerang", "sniper"),
 }
 # maps whose guide opening has lost live in its own rounds: the guide is no
 # warrant there (journals)
@@ -343,12 +355,26 @@ def matches_guide(d):
     """Are the build's purchases by OPENING_END the guide's own, in its order?
     Returns (ok, why). A plan whose opening outruns the guide's listed
     purchases still matches when every listed one comes first."""
-    order = GUIDE.get(d["map"])
-    if not order:
+    orders = GUIDE.get(d["map"])
+    if not orders:
         return False, "no guide opening listed"
     if d["map"] in GUIDE_LOST:
         return False, f"the guide's opening lost live: {GUIDE_LOST[d['map']]}"
+    if isinstance(orders[0], str):
+        orders = (orders,)      # one order: the common case
     buys = [_guide_item(p) for p in opening(d)]
+    whys = []
+    for order in orders:
+        ok, why = _matches_order(buys, order)
+        if ok:
+            return True, why
+        whys.append(why)
+    return False, "; ".join(whys)
+
+
+def _matches_order(buys, order):
+    """Are ``buys`` (the plan's purchases by OPENING_END) one guide order's
+    first purchases, in its order? Returns (ok, why)."""
     k = 0                   # the guide's purchases met so far
     for item in buys:
         if k == len(order):
