@@ -1115,6 +1115,7 @@
    "_refresh_map_geometry",
    "_reload_batch_builds",
    "_retry_benched",
+   "_sandbox_lab_while_idle",
    "_save_watch_state",
    "_set_fast_track",
    "_settle_unfinished_game",
@@ -1147,6 +1148,155 @@
    "wait_for_game",
    "wait_until_offline",
    "watched_chimps_pick"
+  ],
+  "btd6bot.sandbox.Blocked": [
+   "add_note",
+   "args",
+   "with_traceback"
+  ],
+  "btd6bot.sandbox.BloonPresence": [
+   "DIFF",
+   "MASKED",
+   "MIN_PIXELS",
+   "WIDTH",
+   "_masks",
+   "_ranges",
+   "_small",
+   "present",
+   "score",
+   "set_baseline"
+  ],
+  "btd6bot.sandbox.Capture": [
+   "_prune",
+   "note",
+   "still"
+  ],
+  "btd6bot.sandbox.ClickGuard": [
+   "MENU_CLICK_BUDGET",
+   "_refuse",
+   "_regions",
+   "allowed_keys",
+   "check_click",
+   "check_key",
+   "phase",
+   "reachable",
+   "where"
+  ],
+  "btd6bot.sandbox.ForbiddenInput": [
+   "add_note",
+   "args",
+   "with_traceback"
+  ],
+  "btd6bot.sandbox.GuardedInput": [
+   "click",
+   "drag",
+   "press",
+   "right_click",
+   "scroll",
+   "type_text"
+  ],
+  "btd6bot.sandbox.LabAbort": [
+   "add_note",
+   "args",
+   "with_traceback"
+  ],
+  "btd6bot.sandbox.LabAdapter": [
+   "medal_playable",
+   "run",
+   "runnable",
+   "stale",
+   "ui"
+  ],
+  "btd6bot.sandbox.SandboxLab": [
+   "_click",
+   "_enter",
+   "_grab",
+   "_leave",
+   "_menu_ok",
+   "_watched",
+   "_wired",
+   "cash",
+   "check",
+   "click_test",
+   "destroy_bloons",
+   "destroy_monkeys",
+   "flag",
+   "place",
+   "pops",
+   "probe_cells",
+   "read_open_pops",
+   "require_screen",
+   "screen_ok",
+   "send_bloons",
+   "send_round",
+   "session",
+   "set_speed",
+   "set_toggle",
+   "side_button",
+   "spacing_seconds",
+   "speed_factor",
+   "type_into",
+   "upgrade_to",
+   "watch"
+  ],
+  "btd6bot.sandbox.SandboxLayout": [
+   "bloon_cell",
+   "bloon_cells",
+   "button_half",
+   "cell_half",
+   "clickable_side",
+   "count_field",
+   "field_half",
+   "grid_cols",
+   "grid_rows",
+   "panel_box",
+   "round_field",
+   "send",
+   "side",
+   "side_x",
+   "side_y",
+   "spacing_field",
+   "toggle",
+   "toggles"
+  ],
+  "btd6bot.sandbox.UiState": [
+   "cash_readable",
+   "current",
+   "grid_ok",
+   "hero_level_settable",
+   "lives_readable",
+   "load",
+   "pop_line_readable",
+   "probed_at",
+   "reset_damage_works",
+   "round_bonus_paid",
+   "save",
+   "spacing_unit_s"
+  ],
+  "btd6bot.sandbox_analysis.ModelBench": [
+   "bloon_speed",
+   "crossing_seconds",
+   "equivalent_strength",
+   "play",
+   "pops",
+   "reload_seconds",
+   "round_last_exit",
+   "scenarios_of",
+   "stations",
+   "towers",
+   "visible_share"
+  ],
+  "btd6bot.sandbox_procedures.Skip": [
+   "add_note",
+   "args",
+   "with_traceback"
+  ],
+  "btd6bot.sandbox_queue.Experiment": [
+   "est_minutes",
+   "map_name",
+   "max_attempts",
+   "priority",
+   "why"
   ],
   "btd6bot.screen.GameNotFound": [
    "add_note",
@@ -13881,8 +14031,8 @@
     "15978b9464526f3d"
    ],
    "PLAY_CODE_MODULES": [
-    "dedf9dd8e6c2e6fa",
-    "a51963e670c5fa89"
+    "daa7dcf99e5d2f89",
+    "81ec9f47638eca5e"
    ],
    "RESULTS_FILE": [
     "2518093832256a2f",
@@ -14198,6 +14348,10 @@
     "cdd6ee4fa340af84",
     "714ae08e22753877"
    ],
+   "Bot._sandbox_lab_while_idle": [
+    "3b04500b507d417b",
+    "7a8860f2c2fe2eba"
+   ],
    "Bot._save_watch_state": [
     "a24385a7c7f536ff",
     "ab678087d8b83d3b"
@@ -14291,8 +14445,8 @@
     "6d1e2b5767e68347"
    ],
    "Bot.run": [
-    "87d5e31eab5c37cf",
-    "3a426b8b087ca7fc"
+    "f0fe5ae5c8eda99c",
+    "515f37be8688619d"
    ],
    "Bot.scan_all_medals": [
     "c1515593f04c2557",
@@ -14563,8 +14717,8 @@
     "eba29f8c83d3b885"
    ],
    "map_title_matches": [
-    "460b104fdb64c1be",
-    "a04ce6974009e6c0"
+    "baa580fffbd93ce4",
+    "03386e516b393109"
    ],
    "model_fingerprint": [
     "4711235c8c75cd94",
@@ -14671,6 +14825,1122 @@
    "status": [
     "36ca6a8a0c3d5b92",
     "f527e26c9d75d5f7"
+   ]
+  },
+  "btd6bot.sandbox": {
+   "BLOON_GRID": [
+    "3b401a694b048dcc",
+    "eb8410e2d1c1f64c"
+   ],
+   "Blocked:doc": [
+    "88230a8a1d644769",
+    "aba375541323ff32"
+   ],
+   "Blocked:header": [
+    "abab13d205e11f93",
+    "abab13d205e11f93"
+   ],
+   "BloonPresence.DIFF": [
+    "08ef6f9459315200",
+    "f77cd5a60a0f5468"
+   ],
+   "BloonPresence.MASKED": [
+    "2e18beef3cbcf417",
+    "9511ac624c644445"
+   ],
+   "BloonPresence.MIN_PIXELS": [
+    "4dd30a79b509b148",
+    "1f586fcd2a66e8e5"
+   ],
+   "BloonPresence.WIDTH": [
+    "383e72ee2e625b19",
+    "e7011c1bfb6c5747"
+   ],
+   "BloonPresence.__init__": [
+    "1be27cdd250aabaa",
+    "1e42ced768d9d1fb"
+   ],
+   "BloonPresence._masks": [
+    "de5dab468f912a22",
+    "d2ecbceacb57a718"
+   ],
+   "BloonPresence._ranges": [
+    "31df82a90d3299d1",
+    "cd8e4b586ca07a6d"
+   ],
+   "BloonPresence._small": [
+    "1e7260b5585c1b07",
+    "5e39a4f11d2d7c07"
+   ],
+   "BloonPresence.present": [
+    "98c5bd5d258143d8",
+    "40a20add76125524"
+   ],
+   "BloonPresence.score": [
+    "86fb6d37e369a9d8",
+    "4135e9986300f0c6"
+   ],
+   "BloonPresence.set_baseline": [
+    "9b7169cc2737e1d5",
+    "99ab745bdd11780d"
+   ],
+   "BloonPresence:doc": [
+    "6c16eda302881150",
+    "3b06a1a2327d5653"
+   ],
+   "BloonPresence:header": [
+    "34ba5113cc533568",
+    "34ba5113cc533568"
+   ],
+   "CAPTURE_DIR": [
+    "ff5cf00c2d91b620",
+    "fdb311123406995e"
+   ],
+   "CLEAR_QUIET_S": [
+    "3af9fd1637552de8",
+    "6691afb49ddaa587"
+   ],
+   "Capture.__init__": [
+    "eba3dc32380df57b",
+    "87446c90fc9d30f5"
+   ],
+   "Capture._prune": [
+    "5f4bd7026479aaaa",
+    "9db7ee62d67f65e6"
+   ],
+   "Capture.note": [
+    "aca9defa992fb575",
+    "19659cbfdcb4cb1e"
+   ],
+   "Capture.still": [
+    "f5fd474a00070184",
+    "68505ebf365f64d7"
+   ],
+   "Capture:doc": [
+    "a8e0b13e3d280624",
+    "b3436543bf7d737a"
+   ],
+   "Capture:header": [
+    "4e4f888a2b4b7b24",
+    "4e4f888a2b4b7b24"
+   ],
+   "ClickGuard.MENU_CLICK_BUDGET": [
+    "6c8ec94700dba007",
+    "e8f39b6f9f8772f4"
+   ],
+   "ClickGuard.__init__": [
+    "aa51ecac23b253ca",
+    "19d40887b6cfadf1"
+   ],
+   "ClickGuard._refuse": [
+    "673f3e4cc56be840",
+    "9fcb80a46ba7322c"
+   ],
+   "ClickGuard._regions": [
+    "cddf01a2ecbfe3ea",
+    "b11f787592ba7621"
+   ],
+   "ClickGuard.allowed_keys": [
+    "5413d31e7006ef8a",
+    "ef3bd55a4c9b5cf3"
+   ],
+   "ClickGuard.check_click": [
+    "2864cb8328421715",
+    "789328a277862148"
+   ],
+   "ClickGuard.check_key": [
+    "f6ef64a614c53786",
+    "d3f1820c36bf2a51"
+   ],
+   "ClickGuard.phase": [
+    "647455d48af4d306",
+    "2d22388ef0f2c6f6"
+   ],
+   "ClickGuard.reachable": [
+    "5d01ab09feefb080",
+    "5e96595c5f888758"
+   ],
+   "ClickGuard.where": [
+    "2ad3ee7244c80107",
+    "abe32e60f1cbb8c0"
+   ],
+   "ClickGuard:doc": [
+    "ba71019c0486a8f4",
+    "b8a2744c4abbd6cf"
+   ],
+   "ClickGuard:header": [
+    "a248ce5e8f1a3925",
+    "a248ce5e8f1a3925"
+   ],
+   "EXPERIMENT_SLACK": [
+    "378325810392a22d",
+    "1ea4d8675fa0ef0c"
+   ],
+   "ForbiddenInput:doc": [
+    "2c72ffd90a964f53",
+    "b87731944b74f5c2"
+   ],
+   "ForbiddenInput:header": [
+    "e29ab798ef35d2d0",
+    "e29ab798ef35d2d0"
+   ],
+   "GuardedInput.__getattr__": [
+    "faff6571b32eab5a",
+    "c66574f719b3591a"
+   ],
+   "GuardedInput.__init__": [
+    "ac48337e1721562a",
+    "0e21ab2158a135a4"
+   ],
+   "GuardedInput.click": [
+    "853861a3579f623d",
+    "caf84132f0de4e28"
+   ],
+   "GuardedInput.drag": [
+    "ad4a44719c13d708",
+    "72747e1bae328c81"
+   ],
+   "GuardedInput.press": [
+    "cddc12b8452be92d",
+    "7c0c0516b8a29e56"
+   ],
+   "GuardedInput.right_click": [
+    "c385e252d1a3fd1f",
+    "4f752416274e6512"
+   ],
+   "GuardedInput.scroll": [
+    "59d1301610a37e54",
+    "a99b81ce03b4f01b"
+   ],
+   "GuardedInput.type_text": [
+    "2cd5f3599e98bea8",
+    "73fe5e7aaff530ce"
+   ],
+   "GuardedInput:doc": [
+    "3f633fed38de695d",
+    "8b78bc1a6dd684d7"
+   ],
+   "GuardedInput:header": [
+    "15c25122d0d6ef53",
+    "15c25122d0d6ef53"
+   ],
+   "HUE_TOLERANCE": [
+    "e307a4ea75cc6a54",
+    "975e7da9ae270912"
+   ],
+   "LAYOUT": [
+    "d44e45a7afe15959",
+    "53bca6e45c525ba4"
+   ],
+   "LabAbort:doc": [
+    "4139977bd1923adc",
+    "ccde8dd7773748ca"
+   ],
+   "LabAbort:header": [
+    "ba0affde74dbf9ee",
+    "ba0affde74dbf9ee"
+   ],
+   "LabAdapter.__init__": [
+    "9a2eedf0f10c837f",
+    "f2a95af1135937a8"
+   ],
+   "LabAdapter.medal_playable": [
+    "691aec19f34d4eaa",
+    "df55d6d7f9536530"
+   ],
+   "LabAdapter.run": [
+    "408341a33b950d27",
+    "922f6522de7754ac"
+   ],
+   "LabAdapter.runnable": [
+    "7ca77f5ae68c4615",
+    "cc9c298816ee28f3"
+   ],
+   "LabAdapter.stale": [
+    "f0b7ad2b62bb12a4",
+    "7b47a6b14a436d8f"
+   ],
+   "LabAdapter.ui": [
+    "e8421ec4c4adfffc",
+    "a23be1c63104231d"
+   ],
+   "LabAdapter:doc": [
+    "23394c248a5c9caf",
+    "bef9c50e1af48cf8"
+   ],
+   "LabAdapter:header": [
+    "fe8ef51d6b7d8243",
+    "fe8ef51d6b7d8243"
+   ],
+   "MEDAL_POLL_S": [
+    "bea21aeebd593b65",
+    "2398bed05168613e"
+   ],
+   "ROOT": [
+    "3bb308ba78189cb2",
+    "85e5d30e7f87ad91"
+   ],
+   "SETTLE_S": [
+    "917be120e2db57b8",
+    "b0bd0ed8fcc94c93"
+   ],
+   "SandboxLab.__init__": [
+    "e8c7cb9dbf88dd84",
+    "91cf8e7dadfc8f7f"
+   ],
+   "SandboxLab._click": [
+    "2db18f4f50818433",
+    "0d24ca2bc3555d3c"
+   ],
+   "SandboxLab._enter": [
+    "7212e1a54e507373",
+    "e188f3abdc88047e"
+   ],
+   "SandboxLab._grab": [
+    "77ae538a88f8d5df",
+    "fda9cbd5c7c6ae50"
+   ],
+   "SandboxLab._leave": [
+    "8b71a1dbea7e561a",
+    "bcaa0910bf5dfd0f"
+   ],
+   "SandboxLab._menu_ok": [
+    "7d45c84b762234df",
+    "dd3e9a7c6857b308"
+   ],
+   "SandboxLab._watched": [
+    "e1b98d16f11211f4",
+    "feb9f346e85436cc"
+   ],
+   "SandboxLab._wired": [
+    "a7746881650368e6",
+    "8e6d87d7efb9f75a"
+   ],
+   "SandboxLab.cash": [
+    "0e737cf248134b37",
+    "d6802ead3fbed96f"
+   ],
+   "SandboxLab.check": [
+    "dfa080d4f5e5c890",
+    "a31c32da49b3f50b"
+   ],
+   "SandboxLab.click_test": [
+    "454820b8f068c116",
+    "7d345e38393038a7"
+   ],
+   "SandboxLab.destroy_bloons": [
+    "4c11da98e24c874f",
+    "f6ca2a3b8ab4fd17"
+   ],
+   "SandboxLab.destroy_monkeys": [
+    "9a4f2eeb6304d921",
+    "f2f75e31cd07f0f0"
+   ],
+   "SandboxLab.flag": [
+    "2f87ecb240dc1aae",
+    "3eaf4a138d42dd72"
+   ],
+   "SandboxLab.place": [
+    "cb0c702d9b6aac8a",
+    "a6401b16ec05b6be"
+   ],
+   "SandboxLab.pops": [
+    "c321f0a2defd9b95",
+    "0968a7e3173769ef"
+   ],
+   "SandboxLab.probe_cells": [
+    "1ddf6692f235f6e5",
+    "b3732636a37c2c21"
+   ],
+   "SandboxLab.read_open_pops": [
+    "1203c84b1e0c45c3",
+    "9fd1b497a9b7ea22"
+   ],
+   "SandboxLab.require_screen": [
+    "ae3ad6d14ff7ef31",
+    "258fef54a6d759fc"
+   ],
+   "SandboxLab.screen_ok": [
+    "e1bd8d11d8270a0f",
+    "2e521ab438035775"
+   ],
+   "SandboxLab.send_bloons": [
+    "a310b59136d89cc5",
+    "d89ec30958cdcb0b"
+   ],
+   "SandboxLab.send_round": [
+    "45eb7636d118543a",
+    "dc88d92eefa1f3d0"
+   ],
+   "SandboxLab.session": [
+    "f1090615d9c53cad",
+    "4513526a3be982b0"
+   ],
+   "SandboxLab.set_speed": [
+    "cd86ba3693394c92",
+    "a8ac6d40d21d4818"
+   ],
+   "SandboxLab.set_toggle": [
+    "51f6d3f38f7f62f5",
+    "3f509c0392580a54"
+   ],
+   "SandboxLab.side_button": [
+    "476aefa9d283bace",
+    "4f378433612ed3b2"
+   ],
+   "SandboxLab.spacing_seconds": [
+    "a90f31bd53497273",
+    "09b6e8d6b480eb2e"
+   ],
+   "SandboxLab.speed_factor": [
+    "2f72ac7865ba3d7e",
+    "dd7ebe63fbb4304d"
+   ],
+   "SandboxLab.type_into": [
+    "3e9bf19b90700573",
+    "5963bba9e44a5174"
+   ],
+   "SandboxLab.upgrade_to": [
+    "63d7f25929639f73",
+    "91f71f44a1cf6ad4"
+   ],
+   "SandboxLab.watch": [
+    "00ccc8cb62fdd72c",
+    "20b87f32674e0514"
+   ],
+   "SandboxLab:doc": [
+    "b9322de68b79e716",
+    "f7f4a3ce62e03248"
+   ],
+   "SandboxLab:header": [
+    "7ca7b458ff47c884",
+    "7ca7b458ff47c884"
+   ],
+   "SandboxLayout.bloon_cell": [
+    "52d9485eabecb730",
+    "817385f2eb04edf2"
+   ],
+   "SandboxLayout.bloon_cells": [
+    "131028ce5d5c98de",
+    "038ccf67127db837"
+   ],
+   "SandboxLayout.button_half": [
+    "68e8bb89ff009c23",
+    "364aa309415f7f67"
+   ],
+   "SandboxLayout.cell_half": [
+    "2b3cce3e99595ba7",
+    "875c01cb5cdfb535"
+   ],
+   "SandboxLayout.clickable_side": [
+    "80577c9e72d87f9f",
+    "ebff5faa7a09c817"
+   ],
+   "SandboxLayout.count_field": [
+    "ac6c79f5dc7be667",
+    "0c659deb1d5ed51f"
+   ],
+   "SandboxLayout.field_half": [
+    "8bab2c8599e26851",
+    "59b3cbbade76d206"
+   ],
+   "SandboxLayout.grid_cols": [
+    "abd4c28e1d465499",
+    "8713087a7c37096d"
+   ],
+   "SandboxLayout.grid_rows": [
+    "3357c3fb4486fcb6",
+    "5cdcd802806e5f1f"
+   ],
+   "SandboxLayout.panel_box": [
+    "93c62e97b33508bd",
+    "fccb43ae55caebce"
+   ],
+   "SandboxLayout.round_field": [
+    "24da7d129e0a72b8",
+    "97e7e1ebe8143c46"
+   ],
+   "SandboxLayout.send": [
+    "46ca91d5a68e7a95",
+    "ef799cf855e99648"
+   ],
+   "SandboxLayout.side": [
+    "4aa8f72949ebf61b",
+    "b638a54f65caffea"
+   ],
+   "SandboxLayout.side_x": [
+    "39ee2a8ec11e5617",
+    "5833feea7c1b7756"
+   ],
+   "SandboxLayout.side_y": [
+    "0e0521bb222ca81d",
+    "b198e6dddca0a985"
+   ],
+   "SandboxLayout.spacing_field": [
+    "cc81916fee8393c1",
+    "54dfebdbd231ab80"
+   ],
+   "SandboxLayout.toggle": [
+    "2dd260d8836284b6",
+    "38c6d44cefcd518d"
+   ],
+   "SandboxLayout.toggles": [
+    "55f5468e3e03b4c4",
+    "35517d4941877a30"
+   ],
+   "SandboxLayout:doc": [
+    "c43fad58b3349af3",
+    "cedc30ceb8e52cd1"
+   ],
+   "SandboxLayout:header": [
+    "cd466c4ac52d5741",
+    "cd466c4ac52d5741"
+   ],
+   "UiState.cash_readable": [
+    "12b9678c98680dab",
+    "36d235717576f1d9"
+   ],
+   "UiState.current": [
+    "2221c93ab16bf78f",
+    "a79df7c436680c44"
+   ],
+   "UiState.game": [
+    "de87b5502f4408c9",
+    "c3b6af9a9c4c79ac"
+   ],
+   "UiState.grid_ok": [
+    "35efff1465add64e",
+    "2226a3243c16cc0a"
+   ],
+   "UiState.hero_level_settable": [
+    "604ca981d4ac0119",
+    "5f089aea4f3da482"
+   ],
+   "UiState.lives_readable": [
+    "450b4967f17fcdd7",
+    "a1d4bea8d251f21f"
+   ],
+   "UiState.load": [
+    "1025e4e6bc033c02",
+    "d6c82dfe1cf00360"
+   ],
+   "UiState.locked_tiers": [
+    "e1bf5f055d50bc43",
+    "150defd8f990dc9a"
+   ],
+   "UiState.notes": [
+    "844c39217b7f73f8",
+    "faa575fc35a5f998"
+   ],
+   "UiState.pop_line_readable": [
+    "e824e7e41b63571c",
+    "3185cc8aca90c195"
+   ],
+   "UiState.probed_at": [
+    "f03312531518c394",
+    "f2a8fcf991d02d00"
+   ],
+   "UiState.reset_damage_works": [
+    "2195676ca9fdd4a4",
+    "7d7f5580425ccf26"
+   ],
+   "UiState.round_bonus_paid": [
+    "2ad958f0c8cfec79",
+    "b51dc473bfab9907"
+   ],
+   "UiState.save": [
+    "e972bc3c7097976d",
+    "dab70c57b67b4971"
+   ],
+   "UiState.spacing_unit_s": [
+    "61c64a4a38489ba7",
+    "4d8ace620b79e5bd"
+   ],
+   "UiState:doc": [
+    "8499d58373c56580",
+    "c6980192ad18897d"
+   ],
+   "UiState:header": [
+    "efbad5fd21c3acdf",
+    "efbad5fd21c3acdf"
+   ],
+   "_crop": [
+    "5319fe33888ca03c",
+    "f317d0bdca9223c4"
+   ],
+   "_hsv": [
+    "028f7c2bac7555f7",
+    "cb0e1910f5280999"
+   ],
+   "box": [
+    "75485ee5639b0fef",
+    "70b34a11ad5e1cc9"
+   ],
+   "check_bloon_grid": [
+    "374988541f71bd8d",
+    "90dcbde569ecc6e8"
+   ],
+   "green_share": [
+    "770e1c15e650fc36",
+    "1a59c5e3ca9e7fd1"
+   ],
+   "hue_in": [
+    "68629ad720357f66",
+    "a0bb8c5867cdfd2b"
+   ],
+   "icon_hue": [
+    "c2a8b71eddeedcd4",
+    "b716687484962b65"
+   ],
+   "inside": [
+    "cc3584c8698a85e3",
+    "0b00b9a9672846b4"
+   ],
+   "log": [
+    "db218785ab1b1b6b",
+    "45ad30e27a69748d"
+   ],
+   "panel_blue_share": [
+    "74bd9dfc8012b023",
+    "910d84b31c6a6737"
+   ],
+   "panel_visible": [
+    "0836aad38622ddb2",
+    "c2e5c05bf632aa1c"
+   ],
+   "side_strip": [
+    "37bcbcd70599d629",
+    "b93b0abd319ec749"
+   ]
+  },
+  "btd6bot.sandbox_analysis": {
+   "ANALYSERS": [
+    "e23e83f8ea81c5fe",
+    "19e5bc46b0abf56d"
+   ],
+   "DEFAULT_SPACING_UNITS": [
+    "a03c9565de68f2f2",
+    "04f02b2e87adaaaf"
+   ],
+   "INFORMATIVE_LEAK": [
+    "e1d9199234e1cb3f",
+    "92ffa2a0cb43b4dd"
+   ],
+   "MIN_RUNS": [
+    "9e0fd8ab951b8724",
+    "3924db40d288f1c0"
+   ],
+   "ModelBench.__init__": [
+    "7ffc96abd9df8861",
+    "b3ee797d5be035b8"
+   ],
+   "ModelBench.bloon_speed": [
+    "b13de4946990587f",
+    "371b983cf2624c4c"
+   ],
+   "ModelBench.crossing_seconds": [
+    "68d725b721efb5e8",
+    "fbcf4f4deca27813"
+   ],
+   "ModelBench.equivalent_strength": [
+    "2360d05d95f15ebf",
+    "05101371b5b3fe05"
+   ],
+   "ModelBench.play": [
+    "036a02167a007568",
+    "72c81ca784708f72"
+   ],
+   "ModelBench.pops": [
+    "1232259db1de88c0",
+    "1d0e6501f5a90b10"
+   ],
+   "ModelBench.reload_seconds": [
+    "1d5324048a8f6a87",
+    "e835e53ca53b1d25"
+   ],
+   "ModelBench.round_last_exit": [
+    "5a277dd487b9af57",
+    "e6202b8ca1ea8b37"
+   ],
+   "ModelBench.scenarios_of": [
+    "49fff9b7e0fcf0cf",
+    "cf89bf0e103d2be6"
+   ],
+   "ModelBench.stations": [
+    "e4a0a0d62586881a",
+    "96784584b1d3edca"
+   ],
+   "ModelBench.towers": [
+    "6a1803e337cc0bea",
+    "edcf90db12f71813"
+   ],
+   "ModelBench.visible_share": [
+    "0bf2018d3f4c46b1",
+    "2c38bc4cfd7ef36d"
+   ],
+   "ModelBench:doc": [
+    "a5448028b99bb28a",
+    "0baca60c09da32da"
+   ],
+   "ModelBench:header": [
+    "05af2b7cf525663b",
+    "05af2b7cf525663b"
+   ],
+   "PROPOSE_ABOVE": [
+    "4a1e4eea4417c2d1",
+    "521594537ff2b661"
+   ],
+   "PROPOSE_BELOW": [
+    "1c754be08e18fd95",
+    "c8af17c42340bc7a"
+   ],
+   "SANDBOX_MODE": [
+    "6d39cc4a5886e678",
+    "a975c20941778ee7"
+   ],
+   "SATURATED_LEAK": [
+    "012976d7d20e6282",
+    "3f1429de136f8bbb"
+   ],
+   "STREAM_COUNTS": [
+    "b54b52c4d2949d1e",
+    "07b5f00c7a7d8956"
+   ],
+   "STRENGTH_HI": [
+    "aa7f39c579ef3cea",
+    "9d6f4451b6fc355b"
+   ],
+   "STRENGTH_LO": [
+    "aa7f39c579ef3cea",
+    "9d6f4451b6fc355b"
+   ],
+   "_bench_for": [
+    "f5ac3f17f9e41694",
+    "318579c73835a9be"
+   ],
+   "_spec": [
+    "1788c3b1be97832e",
+    "6358b9c60a5980a8"
+   ],
+   "analyse": [
+    "2106435b830e2397",
+    "ef441c7f0bcd7b0b"
+   ],
+   "analyse_all": [
+    "e1b83a6715a2c7cd",
+    "b9d7544a90e638bb"
+   ],
+   "analyse_crossing": [
+    "7156ae9d4f13eaa9",
+    "0372ed738b7ebeaf"
+   ],
+   "analyse_opening": [
+    "a6b32874027b296e",
+    "d54b7c6b8f1b9149"
+   ],
+   "analyse_placement": [
+    "f68235bd82d2e444",
+    "07542c04876bd7d1"
+   ],
+   "analyse_sight": [
+    "c0e61c7540afcec2",
+    "b23c69497bed4d35"
+   ],
+   "analyse_throughput": [
+    "581c2f9062718255",
+    "debdb7199780aa27"
+   ],
+   "cash_popped_share": [
+    "7294d05871792ce1",
+    "a15d024efe2e8b3b"
+   ],
+   "design_stream": [
+    "2c2fad6c7df955f3",
+    "e7ee6bb1a24c8279"
+   ],
+   "game_bloon_id": [
+    "6f45548291ad8a24",
+    "17d643a75f960c4a"
+   ],
+   "load_model": [
+    "2431b95ed17fe5a0",
+    "3652a252961f4a7d"
+   ],
+   "median_ratio": [
+    "78213d2e5ec636c9",
+    "ab1e3fa3bd9ef57e"
+   ],
+   "mode_of": [
+    "eab063f55442ec0d",
+    "84611f67f52d83d8"
+   ],
+   "nodes": [
+    "42f6543fc3453cbb",
+    "03f5a5f9cf9203c8"
+   ],
+   "popped_share": [
+    "b519a8f2e68874a9",
+    "9e54593106588527"
+   ],
+   "proposals_from": [
+    "cf4ed437a7d4e96e",
+    "f9a211159154937e"
+   ],
+   "report_markdown": [
+    "5ef5be00cc416757",
+    "b63a1ffe050e1b2e"
+   ],
+   "stream_groups": [
+    "3235ad3058b97e4f",
+    "a30fa6b222b1dff8"
+   ],
+   "window_from_pops": [
+    "15f5cc933c8f0239",
+    "cc025e19146a0a8c"
+   ],
+   "window_from_series": [
+    "9e9c297a49707dfb",
+    "b5f3ae66813ec9c8"
+   ],
+   "write_proposals": [
+    "dcadc654a00a1612",
+    "a864767bc981e198"
+   ]
+  },
+  "btd6bot.sandbox_procedures": {
+   "AUTO": [
+    "2c7cdb711f574989",
+    "85349613cf63fe5a"
+   ],
+   "AUTO_BLOCKED": [
+    "1ebe4820ff42e00a",
+    "59076ef70e997c1f"
+   ],
+   "DIFFICULTY_OF_FAMILY": [
+    "9223016398ca8887",
+    "24dbff3a3a79ca03"
+   ],
+   "POPS_PER_BOARD_LIMIT": [
+    "856775a022f5c96a",
+    "2372718a7e921e42"
+   ],
+   "PROCEDURES": [
+    "a2bdab9816452db2",
+    "4eda662fb08d7d9c"
+   ],
+   "ROOT": [
+    "3bb308ba78189cb2",
+    "85e5d30e7f87ad91"
+   ],
+   "Skip:doc": [
+    "aed58a8d9b57ff58",
+    "70aaa5498ce02f2c"
+   ],
+   "Skip:header": [
+    "ade34305a81e7a26",
+    "ade34305a81e7a26"
+   ],
+   "WATCH_SLACK_S": [
+    "0e1cf8c21ad782de",
+    "a6cf0e71d179ac74"
+   ],
+   "_clean": [
+    "ceda0d61f0ae911e",
+    "e3d97d12d26b0a20"
+   ],
+   "_do_step": [
+    "c6d44c7486493a4e",
+    "8480a746d9418dc3"
+   ],
+   "_model_valid": [
+    "ff9ecc6288c65cbd",
+    "46e5e3c2d9d481ec"
+   ],
+   "_one_sight_run": [
+    "5130c786b1a9c807",
+    "3f6a8f70dae10981"
+   ],
+   "_play_round": [
+    "88a52f610f1381e8",
+    "b203103f3a4fd323"
+   ],
+   "_probe_dart": [
+    "840b8f6f4ed07bac",
+    "d486c885e103a7fe"
+   ],
+   "_probe_hero": [
+    "8f004cec6bbee968",
+    "51ac1f5845183340"
+   ],
+   "_probe_round_bonus": [
+    "5076754d4db37c26",
+    "5e5ed71f06571a62"
+   ],
+   "_resolve_auto_at": [
+    "01d2c1cd41a282a2",
+    "60a1527558f4c2fe"
+   ],
+   "_resolve_sight_spots": [
+    "f94bb80812f23589",
+    "eb6c339e560051a4"
+   ],
+   "_rounds_data": [
+    "6562c4685fecbabd",
+    "b3663c89682eb244"
+   ],
+   "board_steps": [
+    "fbcd284493fcff3e",
+    "bf08fabc264a1493"
+   ],
+   "crossing": [
+    "8ac817cd8626396f",
+    "6758216a1072961e"
+   ],
+   "good_spots": [
+    "2d9739e979fcfdeb",
+    "0e0f899b863999f3"
+   ],
+   "grid_cells": [
+    "4cb1f8aa7bf63e20",
+    "f1447a489966bb6e"
+   ],
+   "hue_bloon": [
+    "5f6f343ccdbe6f61",
+    "de6940154a05c2a9"
+   ],
+   "last_pops": [
+    "4a02b2ba243becd8",
+    "1b550ed29dc4493f"
+   ],
+   "log": [
+    "db218785ab1b1b6b",
+    "45ad30e27a69748d"
+   ],
+   "measure_spacing_unit": [
+    "0deeaf2a2d8bd58e",
+    "b4f85533dee698ef"
+   ],
+   "opening": [
+    "7294180b8cd2c24b",
+    "27a87f2046a90344"
+   ],
+   "opening_schedule": [
+    "36b415073a047f2b",
+    "d2a2541a7d977c29"
+   ],
+   "placement": [
+    "66cb3f928bc78331",
+    "50d648222e30ae3d"
+   ],
+   "prepare": [
+    "8f269c65282a2df7",
+    "7936f498e91cc0a2"
+   ],
+   "probe_ui": [
+    "383a838c2163beec",
+    "9b98f4a88248ad62"
+   ],
+   "run_experiment": [
+    "dda7ce9eb95204ec",
+    "561c84222d61ada4"
+   ],
+   "sight": [
+    "40d50277dbc20fd6",
+    "468b5275939c7333"
+   ],
+   "spacing_for": [
+    "470b71862081e279",
+    "86fef8f496e10f35"
+   ],
+   "throughput": [
+    "a3ab6b2caa995b6e",
+    "8ead8890faa8249f"
+   ]
+  },
+  "btd6bot.sandbox_queue": {
+   "BLOCKED_RETRY_S": [
+    "bff26c13a3eaf361",
+    "cf2ee1640f3d018d"
+   ],
+   "ENABLE_FILE": [
+    "fcbaef252fd083f8",
+    "23212d40bb424a2c"
+   ],
+   "Experiment.est_minutes": [
+    "642db56330816b8d",
+    "1292b14b6b209ca9"
+   ],
+   "Experiment.id": [
+    "ee9bce925643182d",
+    "65137809db6988b0"
+   ],
+   "Experiment.kind": [
+    "28b31a5c484cff30",
+    "7ddd01eb54a25e4e"
+   ],
+   "Experiment.map_name": [
+    "d7400f749be1a056",
+    "3a8957b1fff3d0b3"
+   ],
+   "Experiment.max_attempts": [
+    "2dbc25958fb85a4b",
+    "4d95f81547576190"
+   ],
+   "Experiment.needs": [
+    "db3484039d8e6e39",
+    "c3305377b218d8f5"
+   ],
+   "Experiment.params": [
+    "bbc8c54780ac5aa9",
+    "8eca9a6ebc443248"
+   ],
+   "Experiment.priority": [
+    "6e5d7c7aad9e0bbf",
+    "89ee0f0160f65bbf"
+   ],
+   "Experiment.why": [
+    "b0f2872fcf622ee0",
+    "3895d19337f4704c"
+   ],
+   "Experiment:doc": [
+    "eaeb34850d0f55ba",
+    "bf153ae0f1e44ceb"
+   ],
+   "Experiment:header": [
+    "6bf677eb591a4eb1",
+    "6bf677eb591a4eb1"
+   ],
+   "FAILED_RETRY_S": [
+    "622a01aeacb34ea2",
+    "91a2cb4f0b95602c"
+   ],
+   "KINDS": [
+    "842a3cbbe5be069a",
+    "f83998adbd45735a"
+   ],
+   "PLACEMENT_DIR": [
+    "2d7a49ed373839f3",
+    "0c045638d0c3b0fc"
+   ],
+   "PROPOSALS_DIR": [
+    "0a625a8aea9a71cf",
+    "4f0c744addd0cebd"
+   ],
+   "QUEUE_FILE": [
+    "7e777de9be985524",
+    "515ec9b22015b5dc"
+   ],
+   "REPORTS_DIR": [
+    "a5bd6633c5d8ff5b",
+    "77707f5b107084cb"
+   ],
+   "RESULTS_DIR": [
+    "2de796c6e7c03399",
+    "7e9864cb758c5a61"
+   ],
+   "ROOT": [
+    "3bb308ba78189cb2",
+    "85e5d30e7f87ad91"
+   ],
+   "RUNNING_STALE_S": [
+    "0e30f4452aeb3b9f",
+    "9340c7e073a5a526"
+   ],
+   "SANDBOX_DIR": [
+    "8737987754793131",
+    "92d26e11341161c9"
+   ],
+   "STATE_FILE": [
+    "2470384b4b73cc46",
+    "c1eaa4357ed7be14"
+   ],
+   "STATUSES": [
+    "4954913b8a89d448",
+    "8f9cbd531ed5a496"
+   ],
+   "UI_STATE_FILE": [
+    "ac0f74edb90e3bbf",
+    "035937ddb01ab1e3"
+   ],
+   "_STAMP_CACHE": [
+    "5e54dd0ea123aa95",
+    "a010289c92e34663"
+   ],
+   "_VERSION_RE": [
+    "b1770f4d2f1cb445",
+    "777f7eef01602197"
+   ],
+   "_json_default": [
+    "923f74e231ab028e",
+    "e4a51f961ed7e14a"
+   ],
+   "_status": [
+    "3ddd28ac6cc4c5d2",
+    "7063fdd0c3c566ed"
+   ],
+   "enabled": [
+    "c362b4124d80daeb",
+    "3e3294352ae197b2"
+   ],
+   "finish": [
+    "3ae3fa86ff913026",
+    "2cef11ba90ea26a5"
+   ],
+   "game_version_stamp": [
+    "68820490f7632bf1",
+    "982dd0ff593a5386"
+   ],
+   "load_queue": [
+    "038fc6c83594b391",
+    "906392ce00905ad7"
+   ],
+   "load_results": [
+    "3ed90f7aee3847d1",
+    "1023ae6a9054e474"
+   ],
+   "load_state": [
+    "bdee41f646814249",
+    "e55ef184d0117a79"
+   ],
+   "log": [
+    "db218785ab1b1b6b",
+    "45ad30e27a69748d"
+   ],
+   "mark": [
+    "7025d17910a72173",
+    "ce5d766546e51564"
+   ],
+   "parse_queue": [
+    "7a422ba88c9a0769",
+    "64a5b7a594d4d703"
+   ],
+   "pick_next": [
+    "c5ee9ac891bdbb3c",
+    "74107ed5b7cafa57"
+   ],
+   "read_game_version": [
+    "1a5f561033664824",
+    "62a3c06d8bd66ebc"
+   ],
+   "result_path": [
+    "a67cf6008ef9001b",
+    "32b307afd809b55e"
+   ],
+   "run_idle": [
+    "b6438a931f97a4e6",
+    "b7c35b52220b3a23"
+   ],
+   "save_state": [
+    "bb4e73b002e03ae7",
+    "8b3e87de2449e8ce"
+   ],
+   "stamp_key": [
+    "ee7baa36084facfb",
+    "e357adfcc4c61a50"
+   ],
+   "write_result": [
+    "cf50c64a9effb6a0",
+    "cc001d93f936e5c8"
    ]
   },
   "btd6bot.scanner": {
@@ -26953,7 +28223,7 @@
    "version_birth": {
     "OSError": "builtin",
     "PACKAGE_DIR": "val:WindowsPath:0707efae9f4a30b0",
-    "PLAY_CODE_MODULES": "val:tuple:8a1b758466b1ce33",
+    "PLAY_CODE_MODULES": "val:tuple:7013d0d7cec5b393",
     "Path": "cls:pathlib.Path",
     "build_files": "fn:btd6bot.retry.build_files",
     "max": "builtin"
@@ -26962,7 +28232,7 @@
    "version_stamps": {
     "OSError": "builtin",
     "PACKAGE_DIR": "val:WindowsPath:0707efae9f4a30b0",
-    "PLAY_CODE_MODULES": "val:tuple:8a1b758466b1ce33",
+    "PLAY_CODE_MODULES": "val:tuple:7013d0d7cec5b393",
     "Path": "cls:pathlib.Path",
     "build_files": "fn:btd6bot.retry.build_files",
     "max": "builtin"
@@ -27218,6 +28488,13 @@
     "min": "builtin",
     "str": "builtin",
     "time": "mod:time"
+   },
+   "Bot._sandbox_lab_while_idle": {
+    "Aborted": "cls:btd6bot.inputs.Aborted",
+    "Exception": "builtin",
+    "FocusLost": "cls:btd6bot.inputs.FocusLost",
+    "log": "val:Logger:54e1731fbdd93f39",
+    "set_state": "fn:btd6bot.status.set_state"
    },
    "Bot._save_watch_state": {
     "CHIMPS_WATCH_STATE": "val:WindowsPath:611f1aa68e39398e",
@@ -27686,6 +28963,788 @@
    "status": {
     "_load": "fn:btd6bot.safety._load",
     "exit_wins": "fn:btd6bot.safety.exit_wins"
+   }
+  },
+  "btd6bot.sandbox": {
+   "BloonPresence.__init__": {},
+   "BloonPresence._masks": {
+    "bool": "builtin",
+    "int": "builtin",
+    "np": "mod:numpy"
+   },
+   "BloonPresence._ranges": {},
+   "BloonPresence._small": {
+    "cv2": "mod:cv2",
+    "int": "builtin"
+   },
+   "BloonPresence.present": {},
+   "BloonPresence.score": {
+    "_hsv": "fn:btd6bot.sandbox._hsv",
+    "bool": "builtin",
+    "cv2": "mod:cv2",
+    "int": "builtin",
+    "np": "mod:numpy"
+   },
+   "BloonPresence.set_baseline": {
+    "cv2": "mod:cv2",
+    "np": "mod:numpy"
+   },
+   "Capture.__init__": {
+    "CAPTURE_DIR": "val:WindowsPath:fb9f1f4c338697fb",
+    "Path": "cls:pathlib.Path"
+   },
+   "Capture._prune": {
+    "OSError": "builtin",
+    "sorted": "builtin"
+   },
+   "Capture.note": {
+    "OSError": "builtin",
+    "json": "mod:json",
+    "round": "builtin",
+    "str": "builtin"
+   },
+   "Capture.still": {
+    "OSError": "builtin",
+    "cv2": "mod:cv2",
+    "len": "builtin",
+    "str": "builtin",
+    "time": "mod:time"
+   },
+   "ClickGuard.__init__": {
+    "side_strip": "fn:btd6bot.sandbox.side_strip"
+   },
+   "ClickGuard._refuse": {
+    "ForbiddenInput": "cls:btd6bot.sandbox.ForbiddenInput",
+    "round": "builtin"
+   },
+   "ClickGuard._regions": {
+    "box": "fn:btd6bot.sandbox.box",
+    "tuple": "builtin"
+   },
+   "ClickGuard.allowed_keys": {
+    "T": "mod:btd6bot.towers",
+    "range": "builtin",
+    "str": "builtin"
+   },
+   "ClickGuard.check_click": {},
+   "ClickGuard.check_key": {
+    "ForbiddenInput": "cls:btd6bot.sandbox.ForbiddenInput",
+    "any": "builtin",
+    "len": "builtin"
+   },
+   "ClickGuard.phase": {
+    "_GeneratorContextManager": "cls:contextlib._GeneratorContextManager"
+   },
+   "ClickGuard.reachable": {},
+   "ClickGuard.where": {
+    "inside": "fn:btd6bot.sandbox.inside"
+   },
+   "GuardedInput.__getattr__": {
+    "getattr": "builtin"
+   },
+   "GuardedInput.__init__": {},
+   "GuardedInput.click": {},
+   "GuardedInput.drag": {
+    "ForbiddenInput": "cls:btd6bot.sandbox.ForbiddenInput"
+   },
+   "GuardedInput.press": {},
+   "GuardedInput.right_click": {},
+   "GuardedInput.scroll": {
+    "ForbiddenInput": "cls:btd6bot.sandbox.ForbiddenInput"
+   },
+   "GuardedInput.type_text": {
+    "ForbiddenInput": "cls:btd6bot.sandbox.ForbiddenInput",
+    "str": "builtin"
+   },
+   "LabAdapter.__init__": {},
+   "LabAdapter.medal_playable": {
+    "Exception": "builtin",
+    "log": "val:Logger:e01f61517237c4fd"
+   },
+   "LabAdapter.run": {
+    "Capture": "cls:btd6bot.sandbox.Capture",
+    "EXPERIMENT_SLACK": "val:float:555a5c5c92b230dc",
+    "MEDAL_POLL_S": "val:int:775bc5c30e27f0e5",
+    "Q": "mod:btd6bot.sandbox_queue",
+    "log": "val:Logger:e01f61517237c4fd"
+   },
+   "LabAdapter.runnable": {
+    "Q": "mod:btd6bot.sandbox_queue",
+    "bool": "builtin"
+   },
+   "LabAdapter.stale": {
+    "Q": "mod:btd6bot.sandbox_queue"
+   },
+   "LabAdapter.ui": {
+    "UiState": "cls:btd6bot.sandbox.UiState"
+   },
+   "SandboxLab.__init__": {
+    "BloonPresence": "cls:btd6bot.sandbox.BloonPresence",
+    "Capture": "cls:btd6bot.sandbox.Capture",
+    "ClickGuard": "cls:btd6bot.sandbox.ClickGuard",
+    "GuardedInput": "cls:btd6bot.sandbox.GuardedInput",
+    "LAYOUT": "val:SandboxLayout:ee651b5e56f3a335",
+    "UiState": "cls:btd6bot.sandbox.UiState"
+   },
+   "SandboxLab._click": {},
+   "SandboxLab._enter": {
+    "Blocked": "cls:btd6bot.sandbox.Blocked",
+    "LabAbort": "cls:btd6bot.sandbox.LabAbort",
+    "dict": "builtin",
+    "panel_visible": "fn:btd6bot.sandbox.panel_visible"
+   },
+   "SandboxLab._grab": {
+    "Exception": "builtin"
+   },
+   "SandboxLab._leave": {
+    "Exception": "builtin",
+    "log": "val:Logger:e01f61517237c4fd"
+   },
+   "SandboxLab._menu_ok": {
+    "abs": "builtin",
+    "getattr": "builtin"
+   },
+   "SandboxLab._watched": {},
+   "SandboxLab._wired": {
+    "_GeneratorContextManager": "cls:contextlib._GeneratorContextManager"
+   },
+   "SandboxLab.cash": {},
+   "SandboxLab.check": {
+    "LabAbort": "cls:btd6bot.sandbox.LabAbort"
+   },
+   "SandboxLab.click_test": {},
+   "SandboxLab.destroy_bloons": {},
+   "SandboxLab.destroy_monkeys": {},
+   "SandboxLab.flag": {
+    "log": "val:Logger:e01f61517237c4fd"
+   },
+   "SandboxLab.place": {
+    "any": "builtin",
+    "list": "builtin"
+   },
+   "SandboxLab.pops": {},
+   "SandboxLab.probe_cells": {
+    "bool": "builtin",
+    "enumerate": "builtin"
+   },
+   "SandboxLab.read_open_pops": {},
+   "SandboxLab.require_screen": {
+    "LabAbort": "cls:btd6bot.sandbox.LabAbort",
+    "time": "mod:time"
+   },
+   "SandboxLab.screen_ok": {
+    "panel_visible": "fn:btd6bot.sandbox.panel_visible"
+   },
+   "SandboxLab.send_bloons": {
+    "time": "mod:time"
+   },
+   "SandboxLab.send_round": {
+    "time": "mod:time"
+   },
+   "SandboxLab.session": {
+    "_GeneratorContextManager": "cls:contextlib._GeneratorContextManager"
+   },
+   "SandboxLab.set_speed": {
+    "range": "builtin",
+    "time": "mod:time"
+   },
+   "SandboxLab.set_toggle": {
+    "time": "mod:time"
+   },
+   "SandboxLab.side_button": {
+    "time": "mod:time"
+   },
+   "SandboxLab.spacing_seconds": {},
+   "SandboxLab.speed_factor": {},
+   "SandboxLab.type_into": {
+    "int": "builtin",
+    "range": "builtin",
+    "str": "builtin",
+    "time": "mod:time"
+   },
+   "SandboxLab.upgrade_to": {
+    "int": "builtin",
+    "list": "builtin",
+    "min": "builtin"
+   },
+   "SandboxLab.watch": {
+    "BloonPresence": "cls:btd6bot.sandbox.BloonPresence",
+    "round": "builtin",
+    "time": "mod:time"
+   },
+   "SandboxLayout.__delattr__": {
+    "super": "builtin",
+    "type": "builtin"
+   },
+   "SandboxLayout.__eq__": {
+    "NotImplemented": "builtin"
+   },
+   "SandboxLayout.__hash__": {
+    "hash": "builtin"
+   },
+   "SandboxLayout.__init__": {},
+   "SandboxLayout.__repr__": {
+    "_thread": "mod:_thread",
+    "id": "builtin"
+   },
+   "SandboxLayout.__setattr__": {
+    "super": "builtin",
+    "type": "builtin"
+   },
+   "SandboxLayout.bloon_cell": {
+    "BLOON_GRID": "val:tuple:863edb7c7ab2af2f",
+    "KeyError": "builtin",
+    "enumerate": "builtin"
+   },
+   "SandboxLayout.bloon_cells": {
+    "BLOON_GRID": "val:tuple:863edb7c7ab2af2f"
+   },
+   "SandboxLayout.side": {
+    "dict": "builtin"
+   },
+   "SandboxLayout.toggle": {
+    "dict": "builtin"
+   },
+   "UiState.__eq__": {
+    "NotImplemented": "builtin"
+   },
+   "UiState.__init__": {},
+   "UiState.__repr__": {
+    "_thread": "mod:_thread",
+    "id": "builtin"
+   },
+   "UiState.current": {
+    "Q": "mod:btd6bot.sandbox_queue",
+    "bool": "builtin"
+   },
+   "UiState.load": {
+    "OSError": "builtin",
+    "Path": "cls:pathlib.Path",
+    "Q": "mod:btd6bot.sandbox_queue",
+    "ValueError": "builtin",
+    "json": "mod:json"
+   },
+   "UiState.save": {
+    "Path": "cls:pathlib.Path",
+    "Q": "mod:btd6bot.sandbox_queue",
+    "asdict": "fn:dataclasses.asdict",
+    "json": "mod:json"
+   },
+   "_crop": {
+    "int": "builtin",
+    "max": "builtin"
+   },
+   "_hsv": {
+    "cv2": "mod:cv2"
+   },
+   "box": {},
+   "check_bloon_grid": {
+    "hue_in": "fn:btd6bot.sandbox.hue_in",
+    "icon_hue": "fn:btd6bot.sandbox.icon_hue"
+   },
+   "green_share": {
+    "_hsv": "fn:btd6bot.sandbox._hsv",
+    "cv2": "mod:cv2",
+    "float": "builtin",
+    "np": "mod:numpy"
+   },
+   "hue_in": {},
+   "icon_hue": {
+    "_crop": "fn:btd6bot.sandbox._crop",
+    "_hsv": "fn:btd6bot.sandbox._hsv",
+    "box": "fn:btd6bot.sandbox.box",
+    "float": "builtin",
+    "np": "mod:numpy"
+   },
+   "inside": {},
+   "panel_blue_share": {
+    "_hsv": "fn:btd6bot.sandbox._hsv",
+    "cv2": "mod:cv2",
+    "float": "builtin",
+    "np": "mod:numpy"
+   },
+   "panel_visible": {
+    "_crop": "fn:btd6bot.sandbox._crop",
+    "box": "fn:btd6bot.sandbox.box",
+    "green_share": "fn:btd6bot.sandbox.green_share",
+    "panel_blue_share": "fn:btd6bot.sandbox.panel_blue_share"
+   },
+   "side_strip": {
+    "max": "builtin",
+    "min": "builtin"
+   }
+  },
+  "btd6bot.sandbox_analysis": {
+   "ModelBench.__init__": {
+    "ValueError": "builtin",
+    "getattr": "builtin",
+    "load_model": "fn:btd6bot.sandbox_analysis.load_model"
+   },
+   "ModelBench.bloon_speed": {},
+   "ModelBench.crossing_seconds": {
+    "round": "builtin"
+   },
+   "ModelBench.equivalent_strength": {
+    "STRENGTH_HI": "val:float:a99f1dbbfe0c91ea",
+    "STRENGTH_LO": "val:float:1c2df624c67f16de",
+    "math": "mod:math",
+    "range": "builtin"
+   },
+   "ModelBench.play": {},
+   "ModelBench.pops": {
+    "max": "builtin",
+    "nodes": "fn:btd6bot.sandbox_analysis.nodes",
+    "sum": "builtin"
+   },
+   "ModelBench.reload_seconds": {
+    "tuple": "builtin"
+   },
+   "ModelBench.round_last_exit": {
+    "max": "builtin"
+   },
+   "ModelBench.scenarios_of": {
+    "Exception": "builtin",
+    "list": "builtin"
+   },
+   "ModelBench.stations": {},
+   "ModelBench.towers": {
+    "SimpleNamespace": "cls:types.SimpleNamespace",
+    "enumerate": "builtin",
+    "tuple": "builtin"
+   },
+   "ModelBench.visible_share": {
+    "round": "builtin",
+    "sum": "builtin",
+    "zip": "builtin"
+   },
+   "_bench_for": {
+    "ModelBench": "cls:btd6bot.sandbox_analysis.ModelBench",
+    "mode_of": "fn:btd6bot.sandbox_analysis.mode_of"
+   },
+   "_spec": {},
+   "analyse": {
+    "ANALYSERS": "val:dict:e4279513b64d30bd"
+   },
+   "analyse_all": {
+    "Exception": "builtin",
+    "Path": "cls:pathlib.Path",
+    "Q": "mod:btd6bot.sandbox_queue",
+    "analyse": "fn:btd6bot.sandbox_analysis.analyse",
+    "proposals_from": "fn:btd6bot.sandbox_analysis.proposals_from",
+    "report_markdown": "fn:btd6bot.sandbox_analysis.report_markdown",
+    "type": "builtin",
+    "write_proposals": "fn:btd6bot.sandbox_analysis.write_proposals"
+   },
+   "analyse_crossing": {
+    "_bench_for": "fn:btd6bot.sandbox_analysis._bench_for",
+    "game_bloon_id": "fn:btd6bot.sandbox_analysis.game_bloon_id",
+    "int": "builtin",
+    "median_ratio": "fn:btd6bot.sandbox_analysis.median_ratio",
+    "round": "builtin",
+    "statistics": "mod:statistics"
+   },
+   "analyse_opening": {
+    "next": "builtin"
+   },
+   "analyse_placement": {
+    "bool": "builtin",
+    "len": "builtin",
+    "load_model": "fn:btd6bot.sandbox_analysis.load_model"
+   },
+   "analyse_sight": {
+    "_bench_for": "fn:btd6bot.sandbox_analysis._bench_for",
+    "game_bloon_id": "fn:btd6bot.sandbox_analysis.game_bloon_id",
+    "median_ratio": "fn:btd6bot.sandbox_analysis.median_ratio",
+    "min": "builtin",
+    "round": "builtin",
+    "stream_groups": "fn:btd6bot.sandbox_analysis.stream_groups",
+    "window_from_pops": "fn:btd6bot.sandbox_analysis.window_from_pops",
+    "window_from_series": "fn:btd6bot.sandbox_analysis.window_from_series"
+   },
+   "analyse_throughput": {
+    "SATURATED_LEAK": "val:tuple:9677d3fc06610705",
+    "_bench_for": "fn:btd6bot.sandbox_analysis._bench_for",
+    "_spec": "fn:btd6bot.sandbox_analysis._spec",
+    "enumerate": "builtin",
+    "game_bloon_id": "fn:btd6bot.sandbox_analysis.game_bloon_id",
+    "median_ratio": "fn:btd6bot.sandbox_analysis.median_ratio",
+    "min": "builtin",
+    "round": "builtin",
+    "stream_groups": "fn:btd6bot.sandbox_analysis.stream_groups"
+   },
+   "cash_popped_share": {
+    "max": "builtin",
+    "min": "builtin"
+   },
+   "design_stream": {
+    "INFORMATIVE_LEAK": "val:tuple:a06313ff8b141108",
+    "abs": "builtin",
+    "stream_groups": "fn:btd6bot.sandbox_analysis.stream_groups"
+   },
+   "game_bloon_id": {},
+   "load_model": {},
+   "median_ratio": {
+    "statistics": "mod:statistics"
+   },
+   "mode_of": {
+    "SANDBOX_MODE": "val:dict:26877fc019f562dc"
+   },
+   "nodes": {
+    "sum": "builtin"
+   },
+   "popped_share": {
+    "min": "builtin",
+    "sum": "builtin"
+   },
+   "proposals_from": {
+    "PROPOSE_ABOVE": "val:float:8e007eaa50596962",
+    "PROPOSE_BELOW": "val:float:48026248575be074",
+    "round": "builtin"
+   },
+   "report_markdown": {
+    "Q": "mod:btd6bot.sandbox_queue",
+    "json": "mod:json",
+    "str": "builtin",
+    "time": "mod:time"
+   },
+   "stream_groups": {
+    "float": "builtin",
+    "max": "builtin"
+   },
+   "window_from_pops": {
+    "max": "builtin"
+   },
+   "window_from_series": {
+    "max": "builtin",
+    "next": "builtin",
+    "zip": "builtin"
+   },
+   "write_proposals": {
+    "Path": "cls:pathlib.Path",
+    "Q": "mod:btd6bot.sandbox_queue",
+    "enumerate": "builtin",
+    "json": "mod:json",
+    "time": "mod:time"
+   }
+  },
+  "btd6bot.sandbox_procedures": {
+   "_clean": {
+    "_clean": "fn:btd6bot.sandbox_procedures._clean",
+    "dict": "builtin",
+    "isinstance": "builtin",
+    "list": "builtin",
+    "str": "builtin",
+    "tuple": "builtin"
+   },
+   "_do_step": {
+    "int": "builtin",
+    "str": "builtin"
+   },
+   "_model_valid": {
+    "A": "mod:btd6bot.sandbox_analysis",
+    "Exception": "builtin",
+    "bool": "builtin"
+   },
+   "_one_sight_run": {
+    "WATCH_SLACK_S": "val:float:f73e84166931ca94",
+    "hue_bloon": "fn:btd6bot.sandbox_procedures.hue_bloon",
+    "last_pops": "fn:btd6bot.sandbox_procedures.last_pops"
+   },
+   "_play_round": {
+    "A": "mod:btd6bot.sandbox_analysis",
+    "POPS_PER_BOARD_LIMIT": "val:int:b1d5781111d84f7b",
+    "WATCH_SLACK_S": "val:float:f73e84166931ca94",
+    "len": "builtin",
+    "list": "builtin",
+    "round": "builtin",
+    "str": "builtin",
+    "sum": "builtin",
+    "time": "mod:time"
+   },
+   "_probe_dart": {
+    "Skip": "cls:btd6bot.sandbox_procedures.Skip",
+    "good_spots": "fn:btd6bot.sandbox_procedures.good_spots",
+    "str": "builtin"
+   },
+   "_probe_hero": {
+    "Skip": "cls:btd6bot.sandbox_procedures.Skip",
+    "good_spots": "fn:btd6bot.sandbox_procedures.good_spots",
+    "str": "builtin"
+   },
+   "_probe_round_bonus": {
+    "Exception": "builtin",
+    "Q": "mod:btd6bot.sandbox_queue",
+    "bool": "builtin",
+    "time": "mod:time",
+    "type": "builtin"
+   },
+   "_resolve_auto_at": {
+    "AUTO": "val:str:559a00e7602af091",
+    "good_spots": "fn:btd6bot.sandbox_procedures.good_spots",
+    "len": "builtin",
+    "list": "builtin"
+   },
+   "_resolve_sight_spots": {
+    "A": "mod:btd6bot.sandbox_analysis",
+    "AUTO": "val:str:559a00e7602af091",
+    "AUTO_BLOCKED": "val:str:56c74b4e935e94be",
+    "Exception": "builtin",
+    "Skip": "cls:btd6bot.sandbox_procedures.Skip",
+    "good_spots": "fn:btd6bot.sandbox_procedures.good_spots",
+    "list": "builtin",
+    "max": "builtin",
+    "min": "builtin",
+    "type": "builtin"
+   },
+   "_rounds_data": {
+    "Q": "mod:btd6bot.sandbox_queue"
+   },
+   "board_steps": {
+    "sorted": "builtin"
+   },
+   "crossing": {
+    "hue_bloon": "fn:btd6bot.sandbox_procedures.hue_bloon",
+    "round": "builtin",
+    "str": "builtin"
+   },
+   "good_spots": {
+    "A": "mod:btd6bot.sandbox_analysis",
+    "Skip": "cls:btd6bot.sandbox_procedures.Skip",
+    "all": "builtin",
+    "divmod": "builtin",
+    "int": "builtin",
+    "len": "builtin",
+    "round": "builtin",
+    "tuple": "builtin"
+   },
+   "grid_cells": {
+    "int": "builtin",
+    "range": "builtin",
+    "round": "builtin"
+   },
+   "hue_bloon": {},
+   "last_pops": {
+    "reversed": "builtin"
+   },
+   "measure_spacing_unit": {
+    "round": "builtin"
+   },
+   "opening": {
+    "_do_step": "fn:btd6bot.sandbox_procedures._do_step",
+    "_play_round": "fn:btd6bot.sandbox_procedures._play_round",
+    "_rounds_data": "fn:btd6bot.sandbox_procedures._rounds_data",
+    "board_steps": "fn:btd6bot.sandbox_procedures.board_steps",
+    "set": "builtin",
+    "sorted": "builtin"
+   },
+   "opening_schedule": {
+    "ROOT": "val:WindowsPath:363cfe3ac360d9ba",
+    "list": "builtin",
+    "set": "builtin",
+    "str": "builtin",
+    "sys": "mod:sys"
+   },
+   "placement": {
+    "_model_valid": "fn:btd6bot.sandbox_procedures._model_valid",
+    "grid_cells": "fn:btd6bot.sandbox_procedures.grid_cells",
+    "int": "builtin",
+    "list": "builtin",
+    "set": "builtin",
+    "sorted": "builtin",
+    "tuple": "builtin"
+   },
+   "prepare": {
+    "A": "mod:btd6bot.sandbox_analysis",
+    "DIFFICULTY_OF_FAMILY": "val:dict:26877fc019f562dc",
+    "Exception": "builtin",
+    "PROCEDURES": "val:dict:3a12a352e758b1f9",
+    "Skip": "cls:btd6bot.sandbox_procedures.Skip",
+    "_resolve_auto_at": "fn:btd6bot.sandbox_procedures._resolve_auto_at",
+    "_resolve_sight_spots": "fn:btd6bot.sandbox_procedures._resolve_sight_spots",
+    "copy": "mod:copy",
+    "enumerate": "builtin",
+    "log": "val:Logger:e01f61517237c4fd",
+    "opening_schedule": "fn:btd6bot.sandbox_procedures.opening_schedule",
+    "type": "builtin"
+   },
+   "probe_ui": {
+    "Exception": "builtin",
+    "Q": "mod:btd6bot.sandbox_queue",
+    "_probe_dart": "fn:btd6bot.sandbox_procedures._probe_dart",
+    "_probe_hero": "fn:btd6bot.sandbox_procedures._probe_hero",
+    "_probe_round_bonus": "fn:btd6bot.sandbox_procedures._probe_round_bonus",
+    "all": "builtin",
+    "getattr": "builtin",
+    "measure_spacing_unit": "fn:btd6bot.sandbox_procedures.measure_spacing_unit",
+    "sum": "builtin",
+    "time": "mod:time",
+    "type": "builtin"
+   },
+   "run_experiment": {
+    "PROCEDURES": "val:dict:3a12a352e758b1f9",
+    "Skip": "cls:btd6bot.sandbox_procedures.Skip",
+    "_clean": "fn:btd6bot.sandbox_procedures._clean",
+    "bool": "builtin",
+    "prepare": "fn:btd6bot.sandbox_procedures.prepare",
+    "str": "builtin"
+   },
+   "sight": {
+    "_one_sight_run": "fn:btd6bot.sandbox_procedures._one_sight_run",
+    "int": "builtin",
+    "len": "builtin",
+    "list": "builtin",
+    "range": "builtin",
+    "spacing_for": "fn:btd6bot.sandbox_procedures.spacing_for",
+    "sum": "builtin"
+   },
+   "spacing_for": {},
+   "throughput": {
+    "A": "mod:btd6bot.sandbox_analysis",
+    "WATCH_SLACK_S": "val:float:f73e84166931ca94",
+    "enumerate": "builtin",
+    "hue_bloon": "fn:btd6bot.sandbox_procedures.hue_bloon",
+    "int": "builtin",
+    "last_pops": "fn:btd6bot.sandbox_procedures.last_pops",
+    "max": "builtin",
+    "min": "builtin",
+    "range": "builtin",
+    "spacing_for": "fn:btd6bot.sandbox_procedures.spacing_for"
+   }
+  },
+  "btd6bot.sandbox_queue": {
+   "Experiment.__eq__": {
+    "NotImplemented": "builtin"
+   },
+   "Experiment.__init__": {},
+   "Experiment.__repr__": {
+    "_thread": "mod:_thread",
+    "id": "builtin"
+   },
+   "Experiment.map_name": {},
+   "_json_default": {
+    "Path": "cls:pathlib.Path",
+    "TypeError": "builtin",
+    "frozenset": "builtin",
+    "hasattr": "builtin",
+    "isinstance": "builtin",
+    "set": "builtin",
+    "sorted": "builtin",
+    "str": "builtin",
+    "type": "builtin"
+   },
+   "_status": {
+    "BLOCKED_RETRY_S": "val:int:a032c7639cf6e3e5",
+    "FAILED_RETRY_S": "val:int:09acc110a8ed271c",
+    "RUNNING_STALE_S": "val:int:1d5529ddefd7a22c"
+   },
+   "enabled": {
+    "ENABLE_FILE": "val:WindowsPath:d6f6ce012082ebe8",
+    "Path": "cls:pathlib.Path"
+   },
+   "finish": {
+    "load_state": "fn:btd6bot.sandbox_queue.load_state",
+    "mark": "fn:btd6bot.sandbox_queue.mark",
+    "save_state": "fn:btd6bot.sandbox_queue.save_state",
+    "time": "mod:time",
+    "write_result": "fn:btd6bot.sandbox_queue.write_result"
+   },
+   "game_version_stamp": {
+    "Exception": "builtin",
+    "OSError": "builtin",
+    "Path": "cls:pathlib.Path",
+    "ROOT": "val:WindowsPath:363cfe3ac360d9ba",
+    "ValueError": "builtin",
+    "_STAMP_CACHE": "val:list:97d170e1550eee4a",
+    "dict": "builtin",
+    "json": "mod:json",
+    "read_game_version": "fn:btd6bot.sandbox_queue.read_game_version",
+    "time": "mod:time"
+   },
+   "load_queue": {
+    "Path": "cls:pathlib.Path",
+    "QUEUE_FILE": "val:WindowsPath:5064c26ee917d292",
+    "parse_queue": "fn:btd6bot.sandbox_queue.parse_queue"
+   },
+   "load_results": {
+    "OSError": "builtin",
+    "Path": "cls:pathlib.Path",
+    "RESULTS_DIR": "val:WindowsPath:f717568495ecc8a6",
+    "ValueError": "builtin",
+    "json": "mod:json",
+    "sorted": "builtin",
+    "stamp_key": "fn:btd6bot.sandbox_queue.stamp_key"
+   },
+   "load_state": {
+    "OSError": "builtin",
+    "Path": "cls:pathlib.Path",
+    "STATE_FILE": "val:WindowsPath:423673910c80f8b3",
+    "ValueError": "builtin",
+    "json": "mod:json"
+   },
+   "mark": {
+    "max": "builtin"
+   },
+   "parse_queue": {
+    "Experiment": "cls:btd6bot.sandbox_queue.Experiment",
+    "KINDS": "val:dict:0f67295e2b6b94bf",
+    "ValueError": "builtin",
+    "dict": "builtin",
+    "enumerate": "builtin",
+    "float": "builtin",
+    "int": "builtin",
+    "isinstance": "builtin",
+    "list": "builtin",
+    "re": "mod:re",
+    "set": "builtin",
+    "str": "builtin",
+    "yaml": "mod:yaml"
+   },
+   "pick_next": {
+    "_status": "fn:btd6bot.sandbox_queue._status",
+    "any": "builtin",
+    "enumerate": "builtin",
+    "sorted": "builtin"
+   },
+   "read_game_version": {
+    "IndexError": "builtin",
+    "OSError": "builtin",
+    "Path": "cls:pathlib.Path",
+    "_VERSION_RE": "val:Pattern:bb7a21e224a7dde7",
+    "re": "mod:re"
+   },
+   "result_path": {
+    "Path": "cls:pathlib.Path",
+    "RESULTS_DIR": "val:WindowsPath:f717568495ecc8a6",
+    "datetime": "cls:datetime.datetime",
+    "time": "mod:time"
+   },
+   "run_idle": {
+    "Exception": "builtin",
+    "enabled": "fn:btd6bot.sandbox_queue.enabled",
+    "finish": "fn:btd6bot.sandbox_queue.finish",
+    "getattr": "builtin",
+    "load_queue": "fn:btd6bot.sandbox_queue.load_queue",
+    "load_state": "fn:btd6bot.sandbox_queue.load_state",
+    "log": "val:Logger:e01f61517237c4fd",
+    "mark": "fn:btd6bot.sandbox_queue.mark",
+    "pick_next": "fn:btd6bot.sandbox_queue.pick_next",
+    "save_state": "fn:btd6bot.sandbox_queue.save_state",
+    "str": "builtin",
+    "type": "builtin"
+   },
+   "save_state": {
+    "Path": "cls:pathlib.Path",
+    "STATE_FILE": "val:WindowsPath:423673910c80f8b3",
+    "json": "mod:json"
+   },
+   "stamp_key": {},
+   "write_result": {
+    "_json_default": "fn:btd6bot.sandbox_queue._json_default",
+    "game_version_stamp": "fn:btd6bot.sandbox_queue.game_version_stamp",
+    "json": "mod:json",
+    "list": "builtin",
+    "result_path": "fn:btd6bot.sandbox_queue.result_path",
+    "time": "mod:time"
    }
   },
   "btd6bot.scanner": {
