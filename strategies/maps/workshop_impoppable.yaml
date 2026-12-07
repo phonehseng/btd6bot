@@ -55,14 +55,16 @@
 #     False from path 3 tier 3) after the round-50 Bloon Crush spike, two of
 #     them later Central Markets (2-0-4); optimize_builds.board_cash counts
 #     their income in the replay, as the game pays it;
-#   * the Super Mines step right after the second Maim sniper, so the plan
-#     saves for it (with fix/plan-blimp-step the plan's own later blimp steps
-#     are still bought first while it cannot be paid before a blimp round).
-# Replay (Double Cash, status effects on), before -> after: r94 0.83 -> 1.45,
-# r96 1.15 -> 1.46, r98 0.69 -> 0.91, r99 0.82 -> 1.63, r100 0.63 -> 1.10,
-# r38 0.93 -> 1.78; worse: r80 1.70 -> 0.90, r54 1.31 -> 1.09; r95 stays 0.59
-# (the Super Mines still come too late for it). Farm and Benjamin income are
-# replay estimates; the late margins are relative evidence only.
+#   * the Super Mines step after the first Apache Prime tier (h1 4-0-2), so the
+#     plan saves for it from round 77. Straight after the second Maim sniper it
+#     left rounds 78-85 with nothing bought (0.59-0.97); after h1 4-0-2 they
+#     rate 0.92-1.89 and round 87 drops 1.48 -> 0.78.
+# Replay (Double Cash, status effects on; the plan bought in order, as main's
+# executor buys it), before -> after: r94 0.83 -> 1.18, r95 0.59 -> 1.18,
+# r96 1.15 -> 1.65, r98 0.69 -> 1.02, r99 0.82 -> 1.22, r100 0.63 -> 1.13,
+# r38 0.93 stays; worse: r66 2.16 -> 1.65, r87 -> 0.78, r84 0.92.
+# Farm and Benjamin income are replay estimates; the late margins are
+# relative evidence only.
 id: workshop_impoppable
 map: Workshop
 hero: benjamin
@@ -120,8 +122,8 @@ plan:
   - {do: upgrade, id: sn1, to: 4-2-0}
   - {do: place, id: sn2, kind: sniper, role: dps, at: [0.66, 0.078]}
   - {do: upgrade, id: sn2, to: 4-2-0}
-  - {do: upgrade, id: sp3, to: 5-0-2}
   - {do: upgrade, id: h1, to: 4-0-2}
+  - {do: upgrade, id: sp3, to: 5-0-2}
   - {do: upgrade, id: bm1, to: 0-5-2}
   - {do: upgrade, id: d1, to: 2-0-5}
   - {do: upgrade, id: sn1, to: 5-2-0}
