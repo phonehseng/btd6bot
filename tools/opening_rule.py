@@ -277,9 +277,15 @@ GUIDE = {
     # BTD6 BluePrint's Lazy CHIMPS Dark Path guide (eyIX-967nps, v56.x): R6 a desperado and
     # a skywarden, R9 a dart, R12 Etienne (docs/guide_transcription.md)
     "Dark Path": ("desperado", "skywarden", "dart", "hero"),
+    # OneEyedDeacon's Erosion guide (v50.0, KOT6M9kcoUE): R6 a dart and a sub, R8 and R9 the
+    # sub's 0-0-1 and 1-0-1, R11 the first sniper (docs/guide_transcription.md)
+    "Erosion": ("dart", "sub", "sub 0-0-1", "sub 1-0-1", "sniper"),
     # OneEyedDeacon's Party Parade guide (v53.0, FgmIs2s7cL0): R6 a desperado in each lane,
     # R8 and R9 a dart each, R12 Sauda, R13 the tack (docs/guide_transcription.md)
     "Party Parade": ("desperado", "desperado", "dart", "dart", "hero", "tack"),
+    # Player Atlas' Ship Capture guide (v57.0, dq7reimagined.com): R6 two desperados on the
+    # central grate, R8 and R9 a skywarden each, R12 Obyn, R14 the druid (docs/guide_transcription.md)
+    "Ship Capture": ("desperado", "desperado", "skywarden", "skywarden", "hero", "druid"),
 }
 # maps whose guide opening has lost live in its own rounds: the guide is no
 # warrant there (journals)

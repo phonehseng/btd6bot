@@ -1,0 +1,187 @@
+# Erosion, CHIMPS: OneEyedDeacon's no-ability Psi + Axis of Havoc sniper +
+# Perma-Spike guide, step by step with plan_first.
+#
+# UNTESTED. Why: the owner's goal is CHIMPS black borders in tier order; Erosion
+# (Advanced) has no CHIMPS build (strategies/maps/erosion_impoppable.yaml is
+# the only map build, and Impoppable is not won on it). Every Beginner CHIMPS map
+# and Cracked were won by following a written guide step by step with plan_first
+# (docs/chimps_map_guides.md, "Erosion", Strategy 1).
+#
+# Guide: OneEyedDeacon, "Erosion Chimps w/ NO ABILITIES and NO MICRO ft. Axis
+# of Havoc | BTD6 Black Border Guide (v50.0)"
+# (https://www.youtube.com/watch?v=KOT6M9kcoUE, published 2025-09-03, v50.0),
+# the full round-by-round text guide in the video description (confidence:
+# verified-written-steps).
+# Hero: Psi (R20, "on ice ledge on strong").
+# Core towers: Sub 1-0-2 (early), Sniper 0-2-5 Elite Defender, Sniper 0-5-2
+# Elite Sniper (First), Sniper 3-2-0, Sniper 5-2-0 Cripple MOAB, Alchemist
+# 4-2-0, Spike Factory 2-0-5 Perma-Spike.
+# Placements, in the guide's words: the dart and the sub at round 6 (the dart
+# on the first phase's ice, the sub in the bottom-left water; both are
+# early-game only), everything else on the permanent top-right glacier: the
+# snipers "under" each other, the alchemist "next to sniper 1 and sniper 2",
+# the spike "as low as possible".
+#
+# Erosion's six lanes take turns (rounds 1-18, 19-36, ... ) and the ice a lane
+# is reached from melts when its phase ends, so only the glacier, the water
+# and one mid-map island cell last the game (docs/map_strategies, mapgeom.
+# phase_end). The sub and the dart only hold the first phase (the sub's water
+# touches only its lane; the dart sinks with the ice at R18 and is not
+# rebuilt: rebuild_lost: false), and from there the snipers carry the map.
+#
+# Adapted, and why:
+#   * the glacier is narrow: the bot's placement model (tower footprints, the
+#     map border and the round-counter exclusion) leaves a strip 3-4 cells wide
+#     (108 legal cells), and the village's footprint is the widest. An offline
+#     packing search (every tower's footprint against the others) fits seven of
+#     the guide's ten glacier towers: the three snipers, Psi, the alchemist,
+#     the spike and the fourth sniper (on the mid-map island cell). LEFT OUT: the
+#     village (R47 2-0-0, R99 2-2-0), the second alchemist (R82 4-2-0 for the
+#     spike) and the glue (R95-98, 0-2-4), about $17,000 of the guide's
+#     purchases; the rest of the plan is paid by round 96 without them.
+#   * the guide's Sniper 2 R50 0-4-2 (Supply Drop) is an income tier the
+#     executor skips in CHIMPS: Sniper 2 goes 0-3-2 -> 0-5-2 in one target;
+#   * the two Spike Factory aims ("2nd to last lane" at R64, "top track exit"
+#     at R88) cannot be set by the bot (no aimed targets): the spike keeps its
+#     default targeting, on the glacier's lower end where its spikes reach the
+#     last phase's lane (the "top track exit"); the R64-R72 lane is covered by
+#     the snipers alone;
+#   * Psi's Strong targeting and the sniper priority changes are kept (Sniper 3
+#     Strong when placed, Sniper 2 First at 0-5-2); Psi's own targeting is
+#     not set (no build sets a hero's);
+#   * Psi's abilities are used automatically on cooldown (the guide uses
+#     none);
+#   * answers for every threat name the guide's own towers.
+#
+# Patch: v50.0 (the guide, 2025-09-03).
+# Changes since: Psychic Blast cooldown 40 -> 45 s (v52.0, Psi; no ability is
+# planned); Elite Defender (sniper 0-2-5) shrapnel damage 2 -> 1 with +1
+# against ceramics (v54.0; here it is bought last, R97, so the nerf costs
+# little); 2026-12-04: Sniper Supply Drop / Elite Sniper shrapnel pierce 5 -> 3
+# (Sniper 2's 0-5-2 loses part of its sweep); glue and spike price changes
+# touch only the left-out glue and Spike Storm. Alchemist, Village, Sub and
+# Perma-Spike show no change that touches the plan. The guide is the oldest
+# of the three Advanced guides (v50.0), the others' patch is v52-v56.
+#
+# Opening: R6 dart + sub, R8 and R9 the sub's first tiers, R11 the first
+# sniper is the guide's own (tools/opening_rule.GUIDE["Erosion"]).
+#
+# Ratings (2026-12-07): the damage model (optimize_builds.replay_plan, live
+# sight, status effects on) puts 63 rounds of 6-100 under 1.0 (worst: 28 0.16,
+# 30 0.17, 98 0.22, 78 0.25, 79 0.28, 94 0.29, 76 0.32, 54 0.33, 15 0.33) against 63 (worst: 0.06 in
+# 19, 24, 28, 30 and 90-100, 0.09-0.2 in 68-89) for erosion_impoppable replayed on
+# CHIMPS cash, the only other map build. The model plays every round on all
+# six lanes (the game uses one at a time), counts no hero (Psi) and
+# under-rates map-wide snipers; from the second phase on only the snipers reach the lane.
+# The dart's and the sub's cells were chosen by the replay (a search over the
+# first phase's cells: the margins of rounds 6-30, capped at 1.5, summed 16.2
+# -> 21.5; rounds 14-25 are the weak ones left). The offline blimp check
+# (tools/simulate_threats) buys the whole plan with no gaps, and the plan is paid by
+# round 96. The opening meets tools/opening_rule as the guide's own
+# (GUIDE["Erosion"]).
+#
+# Status: never played. Untested guide build: base_success 0.5, like the
+# Beginner guide builds before their first games (under the 0.80 CHIMPS bar:
+# it plays when the NEXT file or CHIMPS_WATCH names it). Pins to confirm
+# live: every glacier cell (packed offline against the model's footprints),
+# the hero at the glacier's top-left piece, the island sniper and the two
+# early cells (dart, sub).
+id: erosion_chimps_guide
+map: Erosion
+hero: psi
+starter: none         # the guide's own opening is the opener: no extra dart
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
+rebuild_lost: false   # the sacrificed dart is not rebuilt on the melted ice (the plan buys each phase itself)
+modes: [chimps]
+planner:
+  towers: {dart: [0, 0, 0], sub: [1, 0, 2], sniper: [5, 2, 5], alchemist: [4, 2, 0], spike: [2, 0, 5]}
+  maps: [Erosion]
+  base_success: {chimps: 0.5}
+plan:
+  - {do: place, id: d1, kind: dart, role: dps, at: [0.184, 0.726]}   # R6 Dart: on the first phase's ice (sacrificed: it sinks when the ice melts after R17), by the bottom-left lane
+  - {do: place, id: sb1, kind: sub, role: dps, at: [0.072, 0.726]}   # R6 Sub, in the permanent bottom-left water beside that lane
+  - {do: upgrade, id: sb1, to: 0-0-1}   # R8 (during the round)
+  - {do: upgrade, id: sb1, to: 1-0-1}   # R9
+  - {do: place, id: s1, kind: sniper, role: dps, at: [0.836, 0.146]}   # R11 Sniper 1, top of the glacier (the right-edge strip)
+  - {do: upgrade, id: sb1, to: 1-0-2}   # R15 (during the round)
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.703, 0.078]}   # R20 Psi, on the glacier ("on the ice ledge"); the top-left piece is the only glacier ground left for a hero of his size
+  - {do: place, id: s2, kind: sniper, role: dps, at: [0.804, 0.121]}   # R21 Sniper 2 "under sniper 1"
+  - {do: place, id: s3, kind: sniper, role: dps, target: strong, at: [0.836, 0.325]}   # R23 Sniper 3 "under sniper 2", on Strong
+  - {do: upgrade, id: s3, to: 1-0-0}   # R24
+  - {do: upgrade, id: s1, to: 0-0-1}   # R26
+  - {do: upgrade, id: s1, to: 0-0-2}   # R27
+  - {do: upgrade, id: s1, to: 0-1-2}   # R28
+  - {do: upgrade, id: s1, to: 0-2-2}   # R29
+  - {do: upgrade, id: s1, to: 0-2-3}   # R35
+  - {do: upgrade, id: s1, to: 0-2-4}   # R38 (during the round)
+  - {do: upgrade, id: s2, to: 0-1-0}
+  - {do: upgrade, id: s2, to: 0-2-0}
+  - {do: upgrade, id: s2, to: 0-3-0}
+  - {do: upgrade, id: s2, to: 0-3-1}
+  - {do: upgrade, id: s2, to: 0-3-2}   # R42 (0-1-0 to 0-3-2 in one stop: Sniper 2 stood at 0-0-0 from R21)
+  - {do: place, id: a1, kind: alchemist, role: support, near: [s1, s2], at: [0.826, 0.198]}   # R45 Alchemist 1 next to snipers 1 and 2
+  - {do: upgrade, id: a1, to: 1-0-0}
+  - {do: upgrade, id: a1, to: 2-0-0}
+  - {do: upgrade, id: a1, to: 3-0-0}
+  - {do: upgrade, id: a1, to: 3-1-0}
+  - {do: upgrade, id: a1, to: 3-2-0}   # R45
+  - {do: upgrade, id: s2, to: 0-5-2}   # R50 0-4-2 (Supply Drop, an income tier the executor skips) and R57 0-5-2 Elite Sniper, in one target
+  - {do: target, id: s2, mode: first}   # R57 "ON FIRST"
+  - {do: upgrade, id: a1, to: 4-2-0}   # R59 Stronger Stimulant
+  - {do: upgrade, id: s3, to: 2-0-0}
+  - {do: upgrade, id: s3, to: 3-0-0}
+  - {do: upgrade, id: s3, to: 3-1-0}
+  - {do: upgrade, id: s3, to: 3-2-0}   # R61
+  - {do: place, id: sp1, kind: spike, role: dps, at: [0.826, 0.266]}   # R64 Spike Factory on the glacier's lower end, the cell that reaches the last lane (the top exit)
+  - {do: upgrade, id: sp1, to: 0-0-1}
+  - {do: upgrade, id: sp1, to: 0-0-2}
+  - {do: upgrade, id: sp1, to: 0-0-3}
+  - {do: upgrade, id: sp1, to: 1-0-3}   # R64
+  - {do: upgrade, id: sp1, to: 1-0-4}   # R66
+  - {do: upgrade, id: sp1, to: 2-0-4}
+  - {do: upgrade, id: sp1, to: 2-0-5}   # R80 Perma-Spike
+  - {do: place, id: s4, kind: sniper, role: dps, at: [0.419, 0.726]}   # R84 Sniper 4 (the lone cell of ground that never melts, mid-map)
+  - {do: upgrade, id: s4, to: 1-0-0}
+  - {do: upgrade, id: s4, to: 2-0-0}
+  - {do: upgrade, id: s4, to: 3-0-0}
+  - {do: upgrade, id: s4, to: 3-1-0}
+  - {do: upgrade, id: s4, to: 3-2-0}
+  - {do: upgrade, id: s4, to: 4-2-0}   # R84
+  - {do: upgrade, id: s4, to: 5-2-0}   # R94 Cripple MOAB
+  - {do: upgrade, id: s1, to: 0-2-5}   # R97 Elite Defender
+answers:
+  camo:
+    - {do: upgrade, id: s1, to: 0-1-2}
+  lead:
+    - {do: upgrade, id: s3, to: 1-0-0}
+  ceramic:
+    - {do: upgrade, id: s1, to: 0-2-2}
+  moab:
+    - {do: upgrade, id: s3, to: 3-2-0}
+  bfb:
+    - {do: upgrade, id: s3, to: 3-2-0}
+  zomg:
+    - {do: upgrade, id: s4, to: 4-2-0}
+  ddt:
+    - {do: upgrade, id: s2, to: 0-5-2}
+  bad:
+    - {do: upgrade, id: s4, to: 5-2-0}
+
+guide:
+  tier: advanced
+  patch: "v50.0 (2025-09-03)"
+  sources:
+    - {url: "https://www.youtube.com/watch?v=KOT6M9kcoUE", author: OneEyedDeacon, date: "2025-09-03", patch: "v50.0", confidence: verified-written-steps}
+  changes_since:
+    - "Elite Defender (0-2-5) shrapnel damage 2 -> 1 (+1 ceramic), v54.0; bought last (R97)"
+    - "2026-12-04: Sniper Supply Drop / Elite Sniper shrapnel pierce 5 -> 3 (Sniper 2's 0-5-2)"
+    - "Psi Psychic Blast cooldown 40 -> 45 s (v52.0); no ability planned"
+    - "no Alchemist, Village, Sub, Spike Factory change that touches the plan found (docs/update_2026-12-04.md)"
+  opening: guide
+  weak_rounds: 63
+  needs_live_check:
+    - "s1, s2, s3, a1, sp1, hero: packed by hand on the glacier's narrow strip (offline footprint search), not validated on the live board"
+    - "s4: the lone island cell (0.419, 0.726), mid-map"
+    - "d1, sb1: the first phase's ice and water, early game only"
+  gaps_known:
+    - "village, second alchemist and glue of the guide dropped: no room on the glacier in the placement model"
