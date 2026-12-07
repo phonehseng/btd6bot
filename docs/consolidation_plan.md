@@ -127,7 +127,7 @@ PLAY_CODE_MODULES` / `runner.WEAK_VERDICT_MODULES` list files by name (section
 
 | New module | Mixin | Holds |
 |------------|-------|-------|
-| `strategy_tables.py` | - | the module-level tables and helpers the executor reads (`ANSWERS`, `MODE_RULES`, `rules`, ...; ~360 lines) |
+| `strategy_tables.py` | - | the module-level tables and helpers the executor reads (`ANSWERS`, `MODE_RULES`, `rules`, ...; 721 lines) |
 | `executor_permissions.py` | `PermissionsMixin` | what the build may use: hero/kind/step allowed, caps, income rules, `_allowed`, `_main_kind`, `defended` |
 | `executor_refusals.py` | `RefusalsMixin` | spots the game refused, layers, blocks |
 | `executor_cover.py` | `CoverMixin` | track coverage, lanes, tower cover, ids |
@@ -222,6 +222,18 @@ accepted difference is `retry.PLAY_CODE_MODULES`, see stage 21).
 | 20 | the `Executor(...)` bases one per line | 963 |
 | 21 | `retry.PLAY_CODE_MODULES` also lists the split-off files (found by name); `tests/test_play_code_modules_offline.py` | 963 |
 
+Match, by `tools/split_match.py all --commit` (match.py 2,526 -> 526 lines):
+
+| Stage | Commit subject | match.py after |
+|-------|----------------|----------------|
+| M0 | `split_match` tool; lock and play-code hash know `match_*.py` | 2,526 |
+| M1 | module-level classes and helpers to `match_support.py` (434 lines) | |
+| M2-M9 | one `match_<group>.py` mixin per group: setup 301, rounds 156, holds 280, follow 188, report 184, spend 171, watch 138, end 304 | 526 |
+
+`match.py` keeps `__init__`, `_make_watch`, `_exclude`, `play`, `_freeplay`, `_mark`,
+`_take_slowest`, `_after_stall` and `_play_loop` (the loop whose layer order is pinned by
+`tests/test_buy_decision_order_offline.py`).
+
 ### What the lock caught while building the tool (not committed code)
 
 * **Order-dependent module-level code.** The first version of the tables stage moved
@@ -249,3 +261,65 @@ accepted difference is `retry.PLAY_CODE_MODULES`, see stage 21).
   switches into one settings object (a behaviour-neutral but non-mechanical change, with
   every test that sets one), then split. `runner.WEAK_VERDICT_MODULES` lists the model's
   files by name and must follow the split.
+
+## 6. Results
+
+### 6.1 Evidence
+
+* Structure lock: identical after every one of the 39 commits since main `b25bdc0`
+  (source and AST hashes per logical module, global-name resolution of every function,
+  class attributes). The only accepted difference is `retry.PLAY_CODE_MODULES`.
+* Behaviour lock on the final code: `replay` (464 build/mode pairs), `sim` (103
+  games on the fake clock) and `planner` (4 seeds x 400 games) all report identical.
+* Determinism: two independent captures of the sim lock, in different checkouts of
+  main, are byte-identical.
+* After `git merge main` (sandbox lab: new `sandbox*.py`, 32 lines in `runner.py`)
+  the structure golden was recaptured; the only differences were those main changes.
+* Re-run recipe: on a scratch main that also contains `geared-carried-share` and
+  `chimps/blimp-figures`, `tools/split_strategy.py all` then `tools/split_match.py all`
+  ends in "identical structure" against a golden captured there.
+
+### 6.2 Line counts
+
+| File | Before | After |
+|------|-------:|------:|
+| `strategy.py` | 8,754 | 963 (+ `strategy_tables.py` 721, 18 `executor_*.py` of 135-798) |
+| `match.py` | 2,526 | 526 (+ `match_support.py` 434, 8 `match_*.py` of 138-304) |
+| `dps_model.py`, `planner.py`, `runner.py`, `mapgeom.py`, `reinforce.py` | 5,062 / 3,164 / 2,749 / 2,471 / 1,913 | unchanged (see "Not split, and why") |
+
+### 6.3 Landing, and re-running on a newer main
+
+Land this branch when no other branch is mid-merge into `strategy.py` or `match.py`.
+Branches that merge cleanly into main but conflict with this one (their edits are in
+code that moved): in `strategy.py` `chimps/blimp-figures`, `fix/blimp-ramp-plan-first`,
+`geared-carried-share`, `imp-late-1206f`, `imp-openings-1206f`, `imp-ws-mesa-1206e`,
+`imp-ws-mesa-1206f`; in `match.py` `fix/pop-read-gate`; in both `ct-1202-0117`.
+`fix/model-trust`, `fix/chimps-opening`, `fix/model-calibration` and
+`merge/model-calibration` conflict in `match.py` (and, as on main already, in
+`dps_model.py`/`strategy.py`). Safest order: land those that are wanted first,
+then re-run the recipe on the new main instead of resolving conflicts by hand:
+
+1. merge the branches into main; 2. in a worktree of that main copy in `tools/`,
+`retry.py`, the two new tests and `tests/golden`-related lock code from this branch;
+3. `python tools/golden_lock.py capture structure`; 4. `python tools/split_strategy.py
+all` and `python tools/split_match.py all` (each says "identical structure" or stops).
+
+### 6.4 Found, not fixed
+
+Nothing below was changed (behaviour must stay identical).
+
+* Offline replays (`replay_plan`) leave `reinforce_live` unset, so `_fill_yields` never
+  yields there; replay margins can differ from live play on builds where fill and
+  reinforce compete.
+* Purchases depend on the wall clock: executor holds, pauses and the reinforce look
+  budget (`LOOK_BUDGET_S` 6.0 s, `time.monotonic()`) differ on a busy machine, so the
+  same state can buy differently. The lock freezes the clock for this reason.
+* The hold ledger (section 1.3) is a set of loose attributes set in one class and read in
+  another, with no declaration; `getattr(self, "reinforce_live", False)` is the one
+  guarded read. A small dataclass would make each hold visible and testable.
+* `plan_first` is read in 7 places (section 1) instead of through one accessor.
+* `YIELD_MARGIN` mirrors `forecast.CRISIS_MARGIN` by value, documented but not derived.
+* Module-level switches in `dps_model.py` and tests that patch module globals
+  (`STEP_KEYS`, `STRAT_DIR`, `ACH_DIR`) block further splitting (see above).
+* `runner._code_stamp` and `retry.PLAY_CODE_MODULES` list files by hand or glob; a
+  new module is invisible to the stale-build gate until added.
