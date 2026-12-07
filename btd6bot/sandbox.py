@@ -659,7 +659,11 @@ class SandboxLab:
         with self._wired():
             try:
                 self._enter(map_name, difficulty)
-                yield self.g
+                # The whitelist for the Sandbox screen is only in force inside
+                # this phase (first live run 2026-12-07: without it every click
+                # on the panel was refused as "no phase is active").
+                with self.guard.phase("sandbox"):
+                    yield self.g
             except Exception:
                 self.cap.still(self._grab(), "abort")
                 raise
@@ -685,6 +689,7 @@ class SandboxLab:
             ok = TL._enter_sandbox(self.bot, map_name, diff)
         if not ok:
             raise LabAbort(f"could not open the Sandbox on {map_name} ({diff})")
+        self._dismiss_intro()
         self.g = Game(self.bot.s, self.inp, self.bot.lay, difficulty=diff,
                       hero=self.bot.account_selected_hero())
         TL._wait_still(self.g)
@@ -696,6 +701,19 @@ class SandboxLab:
         self.speed = None
         self.toggles = dict.fromkeys(self.toggles, False)
         self.cap.note(event="entered", map=map_name, difficulty=diff)
+
+    def _dismiss_intro(self):
+        """Click OK on the "SANDBOX MODE" intro popup if it is still up.
+        `tracklearn._enter_sandbox` can return as soon as the HUD is lit,
+        which happens behind the popup (first live run 2026-12-07, still
+        `entered_Monkey_Meadow_easy`: the popup was open)."""
+        with self.guard.phase("menu"):
+            for _ in range(6):
+                time.sleep(0.8)
+                self.bot.menus.read()
+                if not self.bot.menus.has("sandboxmode"):
+                    return
+                self.bot.menus.click_word("ok")
 
     def _leave(self):
         from . import tracklearn as TL
