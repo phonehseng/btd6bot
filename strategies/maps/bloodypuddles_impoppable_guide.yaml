@@ -44,7 +44,7 @@
 #     RemoveableJeep $500): the map file lists three removables where the
 #     guide speaks of two steps, so all three are bought together (never
 #     the first alone: the crashed chinook then blocks more sight);
-#   * the plan's last step lands in round 99 on CHIMPS cash, as the guide's.
+#   * the plan's last step lands in round 80 on Impoppable cash (Double Cash), the guide's own on CHIMPS cash was 99.
 #   * two answers the guide does not make, for the bot's own coverage check
 #     (strategy.coverage, tests/test_map_hints_offline.py): a DDT needs a
 #     popper that sees camo and hits black (bombs cannot), so dart x2 goes
@@ -76,8 +76,8 @@
 #
 # Ratings (2026-12-07, optimize_builds.replay_plan, live sight, status
 # effects on, every lane pair): (rating pending)
-# tools/simulate_threats: plan 93/93, no threat gaps. Plan timeline on the
-# CHIMPS curve: the last step (bomb 19) lands in round 99.
+# tools/simulate_threats (Double Cash, income x2): plan 93/93, no threat gaps. Plan timeline on the
+# Impoppable curve with Double Cash: the last step (bomb 19) lands in round 80.
 # needs-live-check: hero (the guide's spot is "right of the rocks"; the
 # pin is the best legal cell inside a box right of the fifth lane), n1,
 # the three `clear` obstacle names and prices, every pin the guide gives

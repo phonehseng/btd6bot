@@ -75,7 +75,13 @@
 # part for humans too ("round 9 leak at the left every time").
 #
 # Ratings (2026-12-07, optimize_builds.replay_plan, live sight, status
-# effects on, every lane pair): (rating pending)
+# effects on, every lane pair): rounds 6-100 under 1.0: 92 of 95 (only R24, R32-33 are 1.0 or better);
+# worst 0.06 (R6-7, R60, R63, R65, R71, R76, R78-85, R87-100; 0.08-0.14 between).
+# The lane model reads the 0.06-0.1 floor from R60 on as no useful cover on some
+# lane pair; most likely the model does not count what the guide leans on (Striker
+# Jones' and the MOAB Assassin / Concussive Shell abilities, ~100 timed presses), so
+# this is a model reading, not evidence the guide fails (a verified human CHIMPS win):
+# the first live game is the test
 # tools/simulate_threats: plan 93/93, no threat gaps. Plan timeline on the
 # CHIMPS curve: the last step (bomb 19) lands in round 99.
 # needs-live-check: hero (the guide's spot is "right of the rocks"; the

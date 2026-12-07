@@ -73,7 +73,14 @@
 # instead of the glue, ninja and Reactor sub. This one is the guide.
 #
 # Ratings (2026-12-07, optimize_builds.replay_plan, live sight, status
-# effects on): (rating pending)
+# effects on): rounds 6-100 under 1.0: 37 (the other session's header rates the same guide order
+# at 35, so the two runs agree). Worst: R6-7 0.06 (the first towers are not up yet),
+# then R28 0.21, R30 0.18, R22 0.43, R95 0.30, R99 0.33, R98 0.40, R100 0.42; the
+# rest of 6-100 is 1.0 or better. Their searched ouch_chimps: 18 under 1.0 (their
+# header), i.e. this guide-faithful order rates WORSE than theirs by the same model
+# (37 vs 18); the guide itself is a verified human CHIMPS win, and the model does not
+# see the abilities (Naval Tactics, Mega Mine, Glue Storm, ...), so it under-rates
+# the guide. The opening is the guide's own (opening_rule: guide)
 # tools/simulate_threats (CHIMPS cash): plan 47/47, no threat gaps. Plan
 # timeline: last plan step round 98 (the fill step beyond it).
 # needs-live-check: v1, a1 (the village and alchemist stand 0.15-0.2 of the
