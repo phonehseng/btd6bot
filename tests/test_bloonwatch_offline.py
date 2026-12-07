@@ -120,6 +120,55 @@ def test_hud_numbers_changing_are_not_bloons_or_a_panel():
         assert w.look(f, now=i * 0.2) == 0.0
 
 
+def marker_frame(t, base=None):
+    """The game's lane-marker chevrons: a stream of arrows flowing along the
+    route's last stretch (x 0.80-0.96), a new one every 0.6 s, repeating."""
+    f = (background(0) if base is None else base).copy()
+    for k in range(4):
+        fx = 0.80 + 0.04 * ((t / 0.6 + k) % 4)
+        cv2.circle(f, (int(fx * W), int(ROUTE_Y * H)), 16, (40, 200, 60), -1)
+    return f
+
+
+def idle_looks(w, frames, t0=0.0, step=0.2):
+    return [w.look(f, now=t0 + i * step, idle=True) for i, f in enumerate(frames)]
+
+
+def test_lane_markers_are_learned_while_play_waits():
+    """Play lit: the chevrons read deep at first, are learned within
+    MARKER_MIN_S, and stay ignored in the next wait at once."""
+    w = B.BloonWatch("synthetic", PF, [PANEL], [ROUND], progress=PROGRESS.copy(), static_mask=True)
+    for i in range(B.EMPTY_FRAMES):
+        w.learn_empty(background(i))
+    first = idle_looks(w, [marker_frame(i * 0.2) for i in range(60)])
+    assert max(first[:10]) > 0.8                       # taken for bloons at the route's end
+    assert max(first[int((B.MARKER_MIN_S + 3) / 0.2):]) == 0.0
+    again = idle_looks(w, [marker_frame(i * 0.2) for i in range(15)], t0=100.0)
+    assert max(again) == 0.0
+    # a round that runs is judged as before: the learned mask is not used
+    assert max(w.look(marker_frame(i * 0.2), now=200 + i * 0.2) for i in range(10)) > 0.8
+
+
+def test_markers_off_by_default_keep_the_old_reading():
+    w = B.BloonWatch("synthetic", PF, [PANEL], [ROUND], progress=PROGRESS.copy(), static_mask=False)
+    for i in range(B.EMPTY_FRAMES):
+        w.learn_empty(background(i))
+    looks = idle_looks(w, [marker_frame(i * 0.2) for i in range(60)])
+    assert min(looks[-10:]) > 0.8
+
+
+def test_a_real_bloon_is_still_seen_while_play_waits():
+    """A stream of bloons passing for ten seconds is not a marker: a spot is
+    lit by each bloon once, not again and again."""
+    w = B.BloonWatch("synthetic", PF, [PANEL], [ROUND], progress=PROGRESS.copy(), static_mask=True)
+    for i in range(B.EMPTY_FRAMES):
+        w.learn_empty(background(i))
+    xs = np.linspace(0.05, 0.8, 60)                   # 10 s at 0.2 s a look
+    depths = idle_looks(w, [with_bloon(background(i), fx) for i, fx in enumerate(xs)])
+    assert all(d > 0.0 for d in depths[1:])
+    assert depths[-1] > 0.85
+
+
 def test_off_without_a_map():
     w = B.BloonWatch(None, PF)
     w.learn_empty(background())

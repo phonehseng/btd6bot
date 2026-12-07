@@ -38,6 +38,20 @@ inside the map. A tower's animated sprite beside the route reads as a bloon too
 (0.62 on the Water Park centre float). Until the watch tells them apart, a
 reading above DEEP on a map with lane markers is not evidence of a deep round.
 
+Lane markers while Play is lit (flag file BLOONWATCH_STATIC_MASK, off unless
+the file is in the repository root; _learn_markers): the markers only show
+while the Play button is lit, so looks made then (Match._hold_for_clear) say
+idle=True, and what lights up again and again at a lane's first 40% / last 20%
+(not in the middle, where a real stream stays for seconds) is learned as
+marker and ignored in idle looks. Measured by tools/bloonwatch_eval.py on
+tests/fixtures/bloonwatch_labels.json: Water Park's empty track after round 6
+read a bloon in 48 of 53 looks, now 13 of 53, and the hold fell from 20 s to
+7 s; Encrypted 17 s to 9 s. It is OFF because the labelled recordings hold no
+Play-lit look with real bloons to prove recall on: replaying a running round as
+if Play were lit (a worst case) hides the real bloons that stand on a learned
+marker pixel at the lane entrance. The other false readings (a hero's animated
+sprite, planes, fog, a panel's colours) are not markers and are not fixed.
+
 OBSERVE ONLY for now: Match logs each round's deepest point and saves
 pictures of deep rounds in logs/bloonwatch/, and nothing is decided on it
 until real games show it agrees with the lives counter. (Calibrating it on
@@ -75,6 +89,20 @@ DEEP = 0.8              # "deep": past this share of the route
 SNAP_DEPTH = 0.9        # rounds this deep are saved as pictures ...
 SNAPS_PER_GAME = 3      # ... at most this many per game
 TRAIL_LOOKS = 60        # deepest-bloon positions kept (trail): ~12 s at WATCH_EVERY
+MARKER_TAU_S = 4.0      # lane markers: how often a spot is lit, averaged over this long ...
+MARKER_SHARE = 0.25     # ... above this share (while Play waits) it is a lane marker
+MARKER_MIN_S = 5.0      # ... once Play has waited this long (markers cycle, bloons pass)
+MARKER_CHECK_S = 0.5    # the marker mask is refreshed this often while Play waits
+MARKER_PAD = 2          # px the learned marker mask grows (the arrows move in a band)
+MARKER_ENTRANCE = 0.40  # markers lie on the route's first ... (share of the route)
+MARKER_EXIT = 0.80      # ... and last stretch only; the middle is never masked
+
+
+def static_mask_enabled():
+    """Does the flag file BLOONWATCH_STATIC_MASK ask for the lane-marker
+    learning (see BloonWatch._learn_markers)? Off unless the file exists in
+    the repository root."""
+    return (ROOT / "BLOONWATCH_STATIC_MASK").exists()
 
 
 def route_progress(track, shape, band_cells=2):
@@ -95,6 +123,32 @@ def route_progress(track, shape, band_cells=2):
     from .maplearn import GRID
     w, h = GRID
     lo = np.full((h, w), np.inf, np.float32)
+    for cx, cy, f in _path_points(track):
+        y0, y1 = max(cy - band_cells, 0), min(cy + band_cells + 1, h)
+        x0, x1 = max(cx - band_cells, 0), min(cx + band_cells + 1, w)
+        lo[y0:y1, x0:x1] = np.minimum(lo[y0:y1, x0:x1], f)
+    grid = np.where(np.isfinite(lo), lo, np.nan).astype(np.float32)
+    return cv2.resize(grid, (shape[1], shape[0]), interpolation=cv2.INTER_NEAREST)
+
+
+def route_end_zones(track, shape, band_cells=2):
+    """Grid (shape) of bool: where ANY route is within its first
+    MARKER_ENTRANCE or last 1 - MARKER_EXIT (progress as in route_progress).
+    route_progress keeps the lowest progress where routes cross, so a lane's
+    exit that another route crosses reads as mid-route there; the lane
+    markers (see BloonWatch._learn_markers) are drawn on the lane itself."""
+    from .maplearn import GRID
+    w, h = GRID
+    zones = np.zeros((h, w), np.uint8)
+    for cx, cy, f in _path_points(track):
+        if f <= MARKER_ENTRANCE or f >= MARKER_EXIT:
+            zones[max(cy - band_cells, 0):cy + band_cells + 1, max(cx - band_cells, 0):cx + band_cells + 1] = 1
+    return cv2.resize(zones, (shape[1], shape[0]), interpolation=cv2.INTER_NEAREST) > 0
+
+
+def _path_points(track):
+    """(cell x, cell y, progress 0..1) of every point of every route a bloon
+    can be hit on; progress as in route_progress."""
     for p in track.paths:
         cells = track.proj.to_cells(p["xyz"])
         hittable = np.asarray(p["hittable"], bool)
@@ -103,24 +157,22 @@ def route_progress(track, shape, band_cells=2):
         end = float(dist[hittable].max()) if hittable.any() else float(p["length"])
         frac = np.minimum(dist / max(end, 1e-6), 1.0)
         for (cx, cy), f, ok in zip(cells, frac, p["hittable"]):
-            if not ok:
-                continue
-            cx, cy = int(cx), int(cy)
-            y0, y1 = max(cy - band_cells, 0), min(cy + band_cells + 1, h)
-            x0, x1 = max(cx - band_cells, 0), min(cx + band_cells + 1, w)
-            lo[y0:y1, x0:x1] = np.minimum(lo[y0:y1, x0:x1], f)
-    grid = np.where(np.isfinite(lo), lo, np.nan).astype(np.float32)
-    return cv2.resize(grid, (shape[1], shape[0]), interpolation=cv2.INTER_NEAREST)
+            if ok:
+                yield int(cx), int(cy), float(f)
 
 
 class BloonWatch:
-    def __init__(self, map_key, playfield, panel_boxes=(), hud_boxes=(), progress=None):
+    supports_idle = True        # look() takes idle= (tools/bloonwatch_replay.py asks)
+
+    def __init__(self, map_key, playfield, panel_boxes=(), hud_boxes=(), progress=None, static_mask=None):
         """map_key: the MapModel name ("<map>" or "<map> reverse").
         playfield: (x0, y0, x1, y1) screen fractions of the play field.
         panel_boxes: the upgrade panels' boxes, hud_boxes the HUD numbers'
         (screen fractions, layout.py). progress: a ready route-progress grid
-        (tests); else built from the game's path data on first use."""
+        (tests); else built from the game's path data on first use.
+        static_mask: learn the lane markers (see look); None = STATIC_MASK."""
         from .maplearn import GRID
+        self.static_mask = static_mask_enabled() if static_mask is None else static_mask
         self.playfield = playfield
         self.shape = (GRID[1] * WORK_SCALE, GRID[0] * WORK_SCALE)
         self.map_key = map_key or ""
@@ -130,6 +182,7 @@ class BloonWatch:
             ys, xs = self._box_px((x0 - HUD_PAD[0], y0, x1, y1 + HUD_PAD[1]))
             self.hud[ys, xs] = True
         self._progress = progress
+        self._ends = None           # lane-marker zones (from the path data); None: judged by progress
         self.off = progress is None and not map_key
         self._empty = []
         self.lo = self.hi = None
@@ -144,6 +197,13 @@ class BloonWatch:
         self._tower_key = None
         self._tower_mask = np.zeros((h, w), bool)
         self.snaps = 0
+        self.marker = np.zeros((h, w), bool)        # learned lane markers (idle looks)
+        self._marker_hits = np.zeros((h, w), np.float32)
+        self._hits_used = False
+        self._idle_s = 0.0
+        self._marker_checked = -MARKER_CHECK_S
+        self._no_markers = np.zeros((h, w), bool)
+        self._marker_kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * MARKER_PAD + 1,) * 2)
         self.reset_round()
 
     # -- set-up ---------------------------------------------------------------
@@ -170,6 +230,7 @@ class BloonWatch:
                 rows = self.playfield[1] + (np.arange(self.shape[0]) + 0.5) / self.shape[0] \
                     * (self.playfield[3] - self.playfield[1])
                 grid[rows < OVERLAY_BOTTOM, :] = np.nan
+                self._ends = route_end_zones(track, self.shape)
                 self._progress = grid
             except Exception as e:     # no geometry for this map: no watch, no harm
                 log.info("bloon watch off for %s: %s", self.map_key, e)
@@ -215,10 +276,12 @@ class BloonWatch:
         never showed (a stream of bloons covers far less)."""
         return any(new[ys, xs].size and new[ys, xs].mean() > PANEL_SHARE for ys, xs in self.panel_px)
 
-    def look(self, frame, now=None, towers=()):
+    def look(self, frame, now=None, towers=(), idle=False):
         """One look during a round. Returns the depth (0..1) of the deepest
         confirmed bloon, 0.0 when none is seen, None when this look does not
-        count (not ready, a panel open)."""
+        count (not ready, a panel open). idle: the Play button is lit (the
+        round's last bloon was sent, or the round is over): the game shows its
+        lane markers then (see _learn_markers)."""
         if not self.ready():
             return None
         now = time.time() if now is None else now
@@ -241,6 +304,8 @@ class BloonWatch:
         self.flicker += (new.astype(np.float32) - self.flicker) * (dt / FLICKER_TAU_S)
         prog = self.progress()
         bloon = new & ~np.isnan(prog) & (self.flicker <= FLICKER_MAX) & ~self._towers_mask(towers) & ~self.hud
+        if self.static_mask:
+            bloon &= ~self._learn_markers(new, idle, dt, prog)
         bloon = cv2.morphologyEx(bloon.astype(np.uint8), cv2.MORPH_OPEN,
                                  cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
         n, lab, stats, _ = cv2.connectedComponentsWithStats(bloon, 8)
@@ -261,6 +326,43 @@ class BloonWatch:
             self._remember_deepest(now, depth, boxes)
         self._note(depth, frame, boxes)
         return depth
+
+    def _learn_markers(self, new, idle, dt, prog):
+        """The lane markers (grid of bool; all False unless this look is idle
+        and has learned some).
+
+        While Play is lit the game draws chevrons that flow along each lane's
+        first and last stretch (green at the entrance, red/orange at the
+        exit) and repeat all the time Play waits. They are not in the empty
+        map (they pulse; on a map with alternating lanes the next round's lane
+        was not there at the setup) and read as a stream of bloons at the
+        route's ends. What lights up again and again while Play waits - more
+        than MARKER_SHARE of the looks, averaged over MARKER_TAU_S, once Play
+        has waited MARKER_MIN_S - is a marker: a bloon passes a spot once. The
+        mask is kept for the game and used on idle looks only, so a round that
+        runs is judged as before. Only the route's first MARKER_ENTRANCE and
+        last 1 - MARKER_EXIT are ever learned: the middle, where a stream of
+        bloons stays for seconds, always counts."""
+        if not idle:
+            self._idle_s = 0.0
+            self._marker_checked = -MARKER_CHECK_S
+            if self._hits_used:
+                self._marker_hits[:] = 0
+                self._hits_used = False
+            return self._no_markers
+        self._idle_s += dt
+        keep = 1.0 - min(dt / MARKER_TAU_S, 1.0)
+        self._marker_hits *= keep
+        self._marker_hits += np.multiply(new, 1.0 - keep, dtype=np.float32)
+        self._hits_used = True
+        if self._idle_s >= MARKER_MIN_S and self._idle_s - self._marker_checked >= MARKER_CHECK_S:
+            self._marker_checked = self._idle_s
+            ends = self._ends if self._ends is not None else (prog <= MARKER_ENTRANCE) | (prog >= MARKER_EXIT)
+            lit = ((self._marker_hits > MARKER_SHARE) & ends).astype(np.uint8)
+            if lit.any():
+                grow = cv2.dilate(lit, self._marker_kernel)
+                self.marker |= grow > 0
+        return self.marker
 
     def _remember_deepest(self, now, depth, boxes):
         """Put the screen position (fractions of the window) of the deepest

@@ -23,7 +23,7 @@ class Watch:
     def ready(self):
         return self._ready
 
-    def look(self, frame, now=None, towers=()):
+    def look(self, frame, now=None, towers=(), idle=False):
         return self.depths.pop(0) if self.depths else 0.0
 
 

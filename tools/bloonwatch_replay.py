@@ -21,6 +21,10 @@ from a stretch of the recording (the setup, before round 1 starts), then
 prints the depth the watch reads once a second and, with --save, writes the
 frames with every blob boxed and labelled with its depth.
 
+replay_looks() is the same replay the way the bot makes its looks (Play-lit
+looks idle=True, the Play button read from the frame); tools/bloonwatch_eval.py
+scores it against hand labels (tests/fixtures/bloonwatch_labels.json).
+
 Usage:
     python tools/bloonwatch_replay.py CASE_FOLDER --empty 80.6 82.5 --from 83 --to 134
         [--save DIR] [--step 1.0]
@@ -75,10 +79,30 @@ def annotate(watch, frame, boxes):
     return out
 
 
-def replay(folder, empty, first, last, step=1.0, save=None):
-    """[(second, depth)] the watch reads over [first, last] of the recording."""
+def play_state(frame):
+    """The Play button's state in a frame: "play_idle" (round over or all
+    bloons sent: Play is lit), "play_run" or "play_fast" (a round runs)."""
+    from btd6bot.game import PLAY_BTN
+    from btd6bot.templates import classify
+    return classify(frame, ["play_idle", "play_run", "play_fast"], PLAY_BTN)[0]
+
+
+def make_watch(map_name, static_mask=None):
+    """A BloonWatch for the map; static_mask None keeps the code's default."""
+    lay = L.LAYOUTS["16:10"]
+    kw = {} if static_mask is None else {"static_mask": static_mask}
+    return BW.BloonWatch(map_name, lay["playfield"], [lay["upg_left"]["box"], lay["upg_right"]["box"]],
+                         [lay["lives"], lay["cash"], lay["round"]], **kw)
+
+
+def replay_looks(folder, empty, first, last, step=0.2, static_mask=None, keep_frames=False, force_idle=False):
+    """The watch's looks over [first, last] seconds of the recording, the way
+    the bot makes them: every `step` s, with idle=True while the Play button
+    is lit (Match._hold_for_clear) and False while a round runs. The empty map
+    is learned from the `empty` stretch. Returns [{"t", "state", "depth",
+    "boxes"}] (boxes: [(depth, (x, y, w, h))] of the blobs seen)."""
     map_name, towers = journal_game(folder)
-    watch = BW.BloonWatch(map_name, L.LAYOUTS["16:10"]["playfield"])
+    watch = make_watch(map_name, static_mask)
     cap = cv2.VideoCapture(str(folder / "last_minutes.mp4"))
     fps = cap.get(cv2.CAP_PROP_FPS)
 
@@ -93,21 +117,42 @@ def replay(folder, empty, first, last, step=1.0, save=None):
         t += 0.1
     if not watch.ready():
         raise SystemExit("the watch did not become ready: widen --empty")
-    boxes = {}
+    found = {}
     note = watch._note
-    watch._note = lambda depth, frame, found: (boxes.update(found=found), note(depth, frame, found))[1]
-    readings, t = [], first
+    watch._note = lambda depth, frame, boxes: (found.update(boxes=boxes), note(depth, frame, boxes))[1]
+    cap.set(cv2.CAP_PROP_POS_FRAMES, int(first * fps))
+    out, t, next_t = [], first, first
     while t <= last:
-        frame = frame_at(t)
-        if frame is None:
+        ok = cap.grab()
+        if not ok:
             break
-        boxes["found"] = []
-        depth = watch.look(frame, now=t, towers=towers)
-        readings.append((t, depth))
+        t += 1.0 / fps
+        if t + 1e-9 < next_t:
+            continue
+        next_t += step
+        ok, frame = cap.retrieve()
+        if not ok:
+            break
+        state = play_state(frame)
+        found["boxes"] = []
+        kw = {"idle": force_idle or state == "play_idle"} if getattr(watch, "supports_idle", False) else {}
+        depth = watch.look(frame, now=t, towers=towers, **kw)
+        look = {"t": round(t, 2), "state": state, "depth": depth, "boxes": found["boxes"]}
+        if keep_frames:
+            look["frame"] = frame
+        out.append(look)
+    return out
+
+
+def replay(folder, empty, first, last, step=1.0, save=None):
+    """[(second, depth)] the watch reads over [first, last] of the recording."""
+    readings = []
+    for look in replay_looks(folder, empty, first, last, step, keep_frames=save is not None):
+        readings.append((look["t"], look["depth"]))
         if save is not None:
             Path(save).mkdir(parents=True, exist_ok=True)
-            cv2.imwrite(str(Path(save) / f"watch_{t:06.1f}.jpg"), annotate(watch, frame, boxes["found"]))
-        t += step
+            cv2.imwrite(str(Path(save) / f"watch_{look['t']:06.1f}.jpg"),
+                        annotate(make_watch(None), look["frame"], look["boxes"]))
     return readings
 
 

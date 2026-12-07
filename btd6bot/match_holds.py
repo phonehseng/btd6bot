@@ -205,7 +205,7 @@ class MatchHoldsMixin:
                 self._clear_off = True
             return False
         try:
-            depth = watch.look(f, now, list(self.g.towers.values()))
+            depth = watch.look(f, now, list(self.g.towers.values()), idle=True)    # Play is lit: markers show
         except Exception:
             log.exception("bloon watch failed while holding Play - watch off")
             self.watch = None
