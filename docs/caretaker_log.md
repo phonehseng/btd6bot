@@ -1956,3 +1956,8 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Bot Running (pid 38276, recorder and BTD6 up, no STOP/PAUSE, dev_active.txt absent); state.txt fresh (Enchanted Glade impoppable r10, 1 life). Safe mode on (4 trips, streak 0). Auto Start not flagged.
 - Since 11:20: defeats Ravine half_cash x2 (r36, r26), Ouch half_cash x2 (r40, r40), Dark Dungeons apopalypse r56, Bloody Puddles impoppable r63 x2; no wins. Case folders for these stay status new (12 in total with older ones).
 - No code edit again: check.py (11-12 min) cannot finish inside the 10 min foreground limit and background waiting is forbidden. Still open for a developer session: Ravine half_cash wM spot 0.270,0.777, Dark Dungeons heli-select fix in Executor._aim, half_cash MOAB answer affordability, impoppable r63 single-life leaks.
+
+## 2026-12-07 13:20
+- Bot Running (pid 46460, recorder and BTD6 up, no STOP/PAUSE, dev_active.txt absent); state.txt fresh (Party Parade impoppable r82, 1 life). Safe mode on (4 trips, streak 0). Auto Start not flagged.
+- Since 12:20: Enchanted Glade impoppable won (r100, 990 MM); Another Brick chimps (forced learning game) lost at r7 after 1.4 min - only a sub and a wizard were up, model rated r7 1.27 and it leaked (journal: model_overrated); benched 12h. Case folder status new.
+- No code edit again: check.py (11-12 min) cannot finish inside the 10 min foreground limit and background waiting is forbidden. Still open for a developer session: Ravine half_cash wM spot 0.270,0.777, Dark Dungeons heli-select fix in Executor._aim, half_cash MOAB answer affordability, impoppable late-round spending, Another Brick chimps opening (spend start cash on more early dps before r7).
