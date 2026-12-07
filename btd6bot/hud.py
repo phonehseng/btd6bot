@@ -4,6 +4,7 @@ import re
 import cv2
 import numpy as np
 
+from . import perception
 from .vision import _engine, crop
 
 
@@ -160,9 +161,11 @@ class Hud:
             "round": self.round(frame),
         }
 
+    @perception.watched("lives")
     def lives(self, frame, dx=0.0):
         return parse_int(rec_text(crop(frame, _shift(self.layout["lives"], dx)))[0])
 
+    @perception.watched("cash")
     def cash(self, frame, dx=0.0):
         """Cash, as the median of the last three reads.
 
@@ -170,6 +173,7 @@ class Hud:
         number ('$137' -> '$1237'); a single outlier never survives the median.
         dx: horizontal shift of the HUD (an upgrade panel on the left pushes it right).
         """
+        self.last_raw_cash = None       # this frame's own read, for perception.observe
         img = crop(frame, _shift(self.layout["cash"], dx))
         text, _ = rec_text(img)
         value = parse_cash(text)
@@ -189,6 +193,7 @@ class Hud:
         if value is None:
             return None   # unreadable or malformed this frame: the next one will do
         value = self._dollar_read_as_four(value)
+        self.last_raw_cash = value
         self._cash_reads = (self._cash_reads + [value])[-3:]
         return sorted(self._cash_reads)[(len(self._cash_reads) - 1) // 2]  # lower median
 
@@ -237,6 +242,7 @@ class Hud:
             return rest
         return value
 
+    @perception.watched("round")
     def round(self, frame, shifted=None):
         """The round counter ("89/100"), read at its place and at the place an
         open upgrade panel shifts it to. A reading shaped like the counter

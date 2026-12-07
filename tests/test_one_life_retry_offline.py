@@ -19,6 +19,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from btd6bot import pick_policy as PP   # noqa: E402
 from btd6bot import planner as P   # noqa: E402
 from btd6bot import retry          # noqa: E402
 from btd6bot import runner as R    # noqa: E402
@@ -97,7 +98,7 @@ def test_next_plan_skips_a_one_life_game_rated_lost_at_its_death_round():
     (tmp / "b.json").write_text("{}")
     (tmp / "w.json").write_text("{}")
     bot.owners_pick = lambda specs: None
-    bot.watched_chimps_pick = lambda specs, code=None, death=None: None
+    bot.watched_chimps_pick = lambda specs, **kw: None
     rows = [{"t": time.time() - 3600, "map": "Mesa", "mode": "impoppable", "strategy": "a_imp",
              "outcome": "defeat", "round": 63}]
     (tmp / "results.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
@@ -106,6 +107,7 @@ def test_next_plan_skips_a_one_life_game_rated_lost_at_its_death_round():
             mock.patch.object(R, "planner_specs", lambda strats, account: []), \
             mock.patch.object(retry, "RESULTS_FILE", tmp / "results.jsonl"), \
             mock.patch.object(retry, "DEATH_RATINGS_FILE", tmp / "death.json"), \
+            mock.patch.object(PP, "SNAPSHOT_DIR", tmp / "snaps"), \
             mock.patch.object(retry, "rate_round", lambda strat, m, mode, rnd, acc: 0.06 if rnd == 63 else None), \
             mock.patch("btd6bot.safety.active", lambda: False), \
             mock.patch.object(R, "_show_choice", lambda *a: None):

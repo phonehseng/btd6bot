@@ -139,6 +139,23 @@ class Screen:
             img = img[int(fy0 * h):int(fy1 * h), int(fx0 * w):int(fx1 * w)]
         return np.ascontiguousarray(img)
 
+    def grab_box(self, box):
+        """BGR copy of the pixel box (y0, y1, x0, x1) of the client area,
+        taken with a region screen grab (mss: a few ms for a small box, where
+        PrintWindow always renders the whole window), or None on any failure.
+
+        Unlike PrintWindow this is the desktop as composed on screen, so a
+        window lying over the box (the bot's own HUD overlays included) is in
+        the pixels: framebudget.py checks it against a full grab now and then
+        and falls back to the full grab when they differ."""
+        try:
+            y0, y1, x0, x1 = box
+            mon = {"left": self.left + x0, "top": self.top + y0,
+                   "width": x1 - x0, "height": y1 - y0}
+            return np.ascontiguousarray(np.asarray(self._sct.grab(mon))[:, :, :3])
+        except Exception:
+            return None
+
     def _grab_window(self):
         """The game window's own pixels (PrintWindow), or None - then grab()
         falls back to a screen grab. A failing GDI call must not end a game:
