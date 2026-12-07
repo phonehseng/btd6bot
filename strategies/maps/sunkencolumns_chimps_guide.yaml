@@ -1,0 +1,192 @@
+# Sunken Columns, CHIMPS: OneEyedDeacon's no-ability Sauda + Spirit of the
+# Forest + Axis of Havoc sniper guide, step by step with plan_first.
+#
+# UNTESTED. Why: the owner's goal is CHIMPS black borders in tier order;
+# Sunken Columns (Advanced) has no CHIMPS build (strategies/maps/
+# sunkencolumns_impoppable.yaml reached round 98 in its game of 2026-12-06 and
+# lost there; it is not a CHIMPS opening). Every Beginner CHIMPS map and
+# Cracked were won by following a written guide step by step with plan_first
+# (docs/chimps_map_guides.md, "Sunken Columns", Strategy 1).
+#
+# Guide: OneEyedDeacon, "Sunken Columns Chimps w/ NO ABILITIES & NO MICRO ft.
+# Axis of Havoc | BTD6 Black Border Guide" (v54.2, uploaded 2026-04-28;
+# https://www.youtube.com/watch?v=_GHS1QFoyUY), the order written round by round
+# in the description, read again on 2026-12-07 (confidence: verified-written-
+# steps; the list ends at R97 and has no other text).
+# Hero: Sauda (R11, "on bottom").
+# Core towers: Dart x4 0-0-0, Druid 1-5-0 (Spirit of the Forest), Village 2-0-2
+# and Village 0-2-2, Sniper 2-0-5 (Elite Defender), Sniper 0-5-2 (Elite Sniper),
+# Sniper 5-2-0 (Cripple MOAB), Alchemist 4-2-0 for Sniper2, Glue 0-2-3.
+# Placements, in the guide's words: R6 darts 1-3 "on top", R8 dart 4 "next to the
+# middle dart"; Sauda "on bottom"; the druid "next to Sauda"; sniper 1 on Strong
+# "left of the villages"; village 1 "(right) side"; sniper 2 on First; the
+# alchemist "for sniper 2"; sniper 3 and the glue on Strong. On the live map
+# (screenshots of logs/bloonwatch under data/map_geometry) the raised outer land
+# sees the whole route from every cell (1,089 route units); the darts stand in
+# the top raised block by the lane's inner corner, Sauda, the druid and the glue in
+# the bottom-centre block, and the snipers, both villages and the alchemist in
+# the bottom-right raised block, sniper 1 on the left of the two villages, each
+# village inside its 40-unit range of the snipers it must feed (the 0-2-2
+# village's Radar Scanner gives Sniper1 its camo sight) and the alchemist
+# inside its 45 units of Sniper1 and Sniper2.
+#
+# Adapted, and why:
+#   * the guide's R51 sniper 0-4-2 (Supply Drop, an income tier) and R73 druid
+#     1-4-0 (Jungle's Bounty, income) are not plan steps, as CHIMPS skips income
+#     steps (tests/test_advanced_guides_offline): the 0-5-2 step (guide R59) and
+#     the 1-5-0 step (guide R84) buy through them;
+#   * the guide's R71 Alchemist 4-2-0, R73 and R84 druid steps keep their order;
+#     Sniper2 goes 0-2-0 to 0-3-0, 0-3-1, 0-3-2 (the guide writes only the end
+#     state of its R42 step);
+#   * the guide's targeting words are `do: target` steps: sniper 1 on Strong,
+#     then First at 2-0-4, sniper 2 on First (placed so), 0-5-2 on First, sniper 3
+#     and the glue on Strong;
+#   * the guide uses no ability; Sauda's own are pressed by the bot on their
+#     cooldown, which does not change the plan;
+#   * answers for every threat name the guide's own towers.
+#
+# Patch: v54.2 (the guide; 2026-04-28). The game is v58.1 (2026-12-04 update).
+# Changes since: 57.0 the Elite Sniper's Supply Drop gains a toggle to an Ammo
+# Crate and its bullet turns Sharp (57.1); the Elite Defender cooldown
+# multiplier was nerfed in 57.0 and put back in 57.1 (net none); 58.0 the
+# Supply Drop / Elite Sniper shrapnel pierce falls 5 to 3 (a nerf to Sniper2's
+# 0-5-2; its Ammo Crate shot count rises 6 to 24, which the bot does not use);
+# 58.0 glue slows last 9 s, not 11 s, and Glue Strike costs $6,000 (not bought:
+# the glue stops at 0-2-3); village, alchemist, druid and the Sauda hero had no
+# change in the 57.3-58.1 notes or docs/update_2026-12-04.md (checked); the
+# 55.0-57.2 notes were not read page by page: xfactor_chimps_guide records the
+# same window for snipers, villages, alchemists and druids as fixes only.
+#
+# Sources looked at and not used: the old (v32.2, 2022) fandom CHIMPS table
+# (Etienne + druids + Ace 4-0-0 + wizards, order only); Omen's Perma-Spike run
+# (MNr4EcAX4), Junky yard's Gwendolin "no micro" (B6EsDJum5Jo), Fynn's Sauda +
+# snipers + Perma-Spike (VQebEc-GpNg): videos without written steps;
+# bloon.games has no Sunken Columns CHIMPS text.
+#
+# Ratings (2026-12-07): the damage model (optimize_builds.replay_plan, live
+# sight, status effects on) puts 58 rounds of 6-100 under 1.0 (rounds 9, 10 at
+# 0.8-0.9; worst 83, 84, 81, 82, 91 and 94 at 0.21-0.24) against 6 (worst 6 at
+# 0.55, then 9 and 15 at 0.61) for sunkencolumns_impoppable replayed on CHIMPS
+# cash, a build whose opening is not the guide's (tools/opening_rule: no
+# source; dart, hero, dart 0-0-1 ... corrected margin 0.33 at round 6) and
+# which has never played CHIMPS. The model under-counts this build: it counts
+# no hero and no ability, and credits Spirit of the Forest's vines only as
+# far as its druid model does (docs/chimps_map_guides.md, "Bot notes");
+# the guide's own rounds 6-8 rate over 1.0. The offline blimp check
+# (tools/simulate_threats) buys the whole plan with no gaps, and the plan is
+# bought on the CHIMPS cash curve within about three rounds of the guide (hero
+# R10, druid R12, sniper 1 R34, sniper 2 R37, 0-5-2 R59, 2-0-5 R70, 1-5-0
+# R84, last sniper tier R98).
+#
+# Status: never played. Untested guide build: base_success 0.5 (Sunken Columns
+# has no CHIMPS build; under the 0.80 CHIMPS bar it plays when the NEXT file or
+# CHIMPS_WATCH names it). Pins to confirm live: see guide.needs_live_check.
+id: sunkencolumns_chimps_guide
+map: Sunken Columns
+hero: sauda
+starter: none         # the guide's own opening is the opener: no extra dart
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
+modes: [chimps]
+planner:
+  towers: {dart: [0, 0, 0], druid: [1, 5, 0], village: [2, 2, 2], sniper: [5, 5, 5], alchemist: [4, 2, 0], glue: [0, 2, 3]}
+  maps: [Sunken Columns]
+  base_success: {chimps: 0.5}
+plan:
+  - {do: place, id: d1, kind: dart, role: dps, at: [0.398, 0.129]}
+  - {do: place, id: d2, kind: dart, role: dps, at: [0.462, 0.129]}
+  - {do: place, id: d3, kind: dart, role: dps, at: [0.366, 0.112]}
+  - {do: place, id: d4, kind: dart, role: dps, near: [d2], at: [0.43, 0.095]}
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.419, 0.845]}
+  - {do: place, id: dr1, kind: druid, role: dps, near: [hero], at: [0.473, 0.862]}
+  - {do: upgrade, id: dr1, to: 0-1-0}
+  - {do: upgrade, id: dr1, to: 0-2-0}
+  - {do: upgrade, id: dr1, to: 0-3-0}
+  - {do: upgrade, id: dr1, to: 1-3-0}
+  - {do: place, id: v1, kind: village, role: support, near: [s1, s2, s3], at: [0.783, 0.913]}
+  - {do: upgrade, id: v1, to: 0-0-1}
+  - {do: upgrade, id: v1, to: 0-0-2}
+  - {do: place, id: v2, kind: village, role: support, near: [s1, s2], at: [0.804, 0.811]}
+  - {do: upgrade, id: v2, to: 0-0-1}
+  - {do: upgrade, id: v2, to: 0-0-2}
+  - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.708, 0.862]}
+  - {do: upgrade, id: s1, to: 1-0-0}
+  - {do: upgrade, id: s1, to: 1-0-1}
+  - {do: upgrade, id: s1, to: 2-0-1}
+  - {do: place, id: s2, kind: sniper, role: dps, target: first, near: [s1], at: [0.751, 0.828]}
+  - {do: upgrade, id: s2, to: 0-1-0}
+  - {do: upgrade, id: s2, to: 0-2-0}
+  - {do: upgrade, id: s1, to: 2-0-2}
+  - {do: upgrade, id: s1, to: 2-0-3}
+  - {do: upgrade, id: v1, to: 1-0-2}
+  - {do: upgrade, id: v1, to: 2-0-2}
+  - {do: upgrade, id: s2, to: 0-3-0}
+  - {do: upgrade, id: s2, to: 0-3-1}
+  - {do: upgrade, id: s2, to: 0-3-2}
+  - {do: upgrade, id: v2, to: 0-1-2}
+  - {do: upgrade, id: v2, to: 0-2-2}
+  - {do: place, id: a1, kind: alchemist, role: support, near: [s1, s2], at: [0.729, 0.93]}
+  - {do: upgrade, id: a1, to: 1-0-0}
+  - {do: upgrade, id: a1, to: 2-0-0}
+  - {do: upgrade, id: a1, to: 3-0-0}
+  - {do: upgrade, id: a1, to: 3-1-0}
+  - {do: upgrade, id: a1, to: 3-2-0}
+  - {do: upgrade, id: s1, to: 2-0-4}
+  - {do: target, id: s1, mode: first}
+  - {do: upgrade, id: s2, to: 0-5-2}
+  - {do: target, id: s2, mode: first}
+  - {do: upgrade, id: s1, to: 2-0-5}
+  - {do: upgrade, id: a1, to: 4-0-0}
+  - {do: upgrade, id: a1, to: 4-1-0}
+  - {do: upgrade, id: a1, to: 4-2-0}
+  - {do: upgrade, id: dr1, to: 1-5-0}
+  - {do: place, id: s3, kind: sniper, role: dps, target: strong, near: [s1], at: [0.74, 0.879]}
+  - {do: upgrade, id: s3, to: 1-0-0}
+  - {do: upgrade, id: s3, to: 2-0-0}
+  - {do: upgrade, id: s3, to: 3-0-0}
+  - {do: upgrade, id: s3, to: 3-1-0}
+  - {do: upgrade, id: s3, to: 3-2-0}
+  - {do: upgrade, id: s3, to: 4-2-0}
+  - {do: place, id: g1, kind: glue, role: dps, target: strong, near: [dr1], at: [0.516, 0.896]}
+  - {do: upgrade, id: g1, to: 0-1-0}
+  - {do: upgrade, id: g1, to: 0-2-0}
+  - {do: upgrade, id: g1, to: 0-2-1}
+  - {do: upgrade, id: g1, to: 0-2-2}
+  - {do: upgrade, id: g1, to: 0-2-3}
+  - {do: upgrade, id: s3, to: 5-2-0}
+answers:
+  camo:
+    - {do: upgrade, id: v2, to: 0-2-2}
+  lead:
+    - {do: upgrade, id: dr1, to: 1-3-0}
+  ceramic:
+    - {do: upgrade, id: s2, to: 0-3-2}
+  moab:
+    - {do: upgrade, id: s2, to: 0-5-2}
+  rush:
+    - {do: upgrade, id: s1, to: 2-0-3}
+  bfb:
+    - {do: upgrade, id: s3, to: 4-2-0}
+  zomg:
+    - {do: upgrade, id: s3, to: 5-2-0}
+  ddt:
+    - {do: upgrade, id: s3, to: 4-2-0}
+  bad:
+    - {do: upgrade, id: s3, to: 5-2-0}
+
+
+guide:
+  tier: advanced
+  patch: "v54.2 (2026-04-28)"
+  sources:
+    - {url: "https://www.youtube.com/watch?v=_GHS1QFoyUY", author: OneEyedDeacon, date: "2026-04-28", patch: "v54.2", confidence: verified-written-steps}
+  changes_since:
+    - "58.0 Supply Drop / Elite Sniper shrapnel pierce 5 -> 3 (nerf to Sniper2 0-5-2); its Ammo Crate shot count 6 -> 24 (unused)"
+    - "57.0 Elite Defender cooldown nerf, put back in 57.1 (net none); 2-0-5 is the post-nerf Elite Defender the guide itself uses"
+    - "58.0 glue slows last 9 s (was 11 s); Glue Strike $6,000 (not bought)"
+    - "no village, alchemist, druid or Sauda change found in the 57.3-58.1 notes or docs/update_2026-12-04.md"
+  opening: guide
+  weak_rounds: 58
+  needs_live_check:
+    - "d1-d4 (0.398, 0.129), (0.462, 0.129), (0.366, 0.112), (0.43, 0.095): the top raised block by the lane's inner corner; 'on top' and 'next to the middle dart' are loose words"
+    - "hero (0.419, 0.845), dr1 (0.473, 0.862), g1 (0.516, 0.896): Sauda 'on bottom', the druid 'next to Sauda' on the bottom-centre raised block"
+    - "s1, s2, s3, v1, v2, a1 in the bottom-right raised block: the guide gives only 'left of the villages' and 'right side'"

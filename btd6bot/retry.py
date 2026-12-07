@@ -90,11 +90,18 @@ STREAK_LIMIT = 2
 # game (runner.py, planner.py), menus and the HUD reader are left out: a fix
 # there does not change how a build plays. A fix elsewhere is retried with
 # the NEXT file (never blocked).
+# strategy.py is split into strategy_tables.py and executor_*.py, match.py
+# into match_*.py (docs/consolidation_plan.md): they are the same code, so
+# they count too -
+# found by name, so a part added later is covered without editing this list
+# (tests/test_play_code_modules_offline.py).
 PLAY_CODE_MODULES = (
     "strategy.py", "match.py", "game.py", "reinforce.py", "dps_model.py",
     "forecast.py", "gamemodel.py", "placement.py", "mapgeom.py",
     "abilities.py", "boosts.py",
-)
+) + tuple(sorted(
+    ["strategy_tables.py"] + [p.name for p in PACKAGE_DIR.glob("executor_*.py")]
+    + [p.name for p in PACKAGE_DIR.glob("match_*.py")]))
 
 LOSS_OUTCOMES = frozenset({"defeat", "loss"})
 WIN_OUTCOMES = frozenset({"victory"})

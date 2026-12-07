@@ -244,7 +244,60 @@ GUIDE = {
     "Underground": ("desperado", "desperado", "dart", "dart 0-2-0", "dart 0-3-0", "sniper"),
     # OneEyedDeacon's X Factor guide (v54.1, IRdVGDWzArY): R6 two darts, R7 and R9
     # the snipers, R12 Sauda (docs/chimps_map_guides.md, "X Factor")
-    "X Factor": ("dart", "dart", "sniper", "sniper", "hero"),
+    # A value may be one order or a tuple of orders: the same author's v49.3 guide
+    # (Kf_J-Dfmp-s) opens dart + sniper on round 6, the second dart on round 7.
+    "X Factor": (("dart", "dart", "sniper", "sniper", "hero"),
+                 ("dart", "sniper", "dart", "sniper", "hero")),
+    # BlueCliff's Another Brick guide (jDZRuo5_5vA, Nov 2024): R6 Quincy alone, R7 a dart,
+    # R9 a wizard, R10-11 its first two upgrades (docs/guide_transcription.md)
+    "Another Brick": ("hero", "dart", "wizard", "wizard 1-0-0", "wizard 1-0-1"),
+    # ApexZ's Ascent guide (K0XG37JyLn4, v56.0): R6 a dart and a sub, R7-9 the dart to
+    # 0-2-2, R10 the sub's 1-0-0 (docs/guide_transcription.md)
+    "Ascent": ("dart", "sub", "dart 0-0-2", "dart 0-2-2", "sub 1-0-0"),
+    # OneEyedDeacon's Cargo guide (v49.3, 9OiV2P_YvCA, still reported working on v53-v57):
+    # R6 Sauda alone, R8 a boomerang, R10 the first sniper (docs/guide_transcription.md)
+    "Cargo": ("hero", "boomerang", "sniper"),
+    # 0Python's Peninsula guide (2025-12-19, bkeuo0q7XbY, tested in four runs): R6 a sub,
+    # R7 a dart, R9 the sub's 0-0-1, R11 its 1-0-1; Brickell comes mid-round 14
+    # (docs/guide_transcription.md)
+    "Peninsula": ("sub", "dart", "sub 0-0-1", "sub 1-0-1"),
+    # retrogaming fun's Pat's Pond guide (v50, 2025-09-14, CPBKQYUTSsU, no abilities): R6 two
+    # desperados, R9 a sub (0-0-1 on R11), R12 a sniper, R14 the second sub
+    # (docs/guide_transcription.md)
+    "Pat's Pond": ("desperado", "desperado", "sub", "sub 0-0-1", "sniper", "sub"),
+    # OneEyedDeacon's Mesa guide (v54.1, CVxEdZq3I2c): R6 three darts, R8 the first
+    # sniper, R10 the second, R14 Etienne (docs/guide_transcription.md)
+    "Mesa": ("dart", "dart", "dart", "sniper", "sniper"),
+    # OneEyedDeacon's Sunken Columns guide (v54.2, _GHS1QFoyUY): R6 three darts on top, R8 a
+    # fourth, R11 Sauda, R13 the druid (docs/guide_transcription.md)
+    "Sunken Columns": ("dart", "dart", "dart", "dart", "hero"),
+    # OneEyedDeacon's Sunset Gulch guide (v53.1, uZcfkclocAs): R6 Sauda alone, R9 the
+    # first sniper (1-0-0 on R11), R12 the second (0-0-1 on R14) (docs/guide_transcription.md)
+    "Sunset Gulch": ("hero", "sniper", "sniper 1-0-0", "sniper", "sniper 0-0-1"),
+    # OneEyedDeacon's Mushroom Grotto guide (v54.0, hO9LkFVka6M): R6 two mermonkeys, R8 and
+    # R9 a dart each, R12 Sauda, R13 dart 0-1-0, R14 the first sniper (docs/guide_transcription.md)
+    "Mushroom Grotto": ("mermonkey", "mermonkey", "dart", "dart", "hero", "dart 0-1-0", "sniper"),
+    # OneEyedDeacon's Last Resort guide (v49.3, 7fpYt6w9ziE): R6 Quincy alone, R8 the first
+    # sniper, R13 the Spike Factory, R16 its 0-0-2 (docs/chimps_map_guides.md)
+    "Last Resort": ("hero", "sniper", "spike", "spike 0-0-2"),
+    # FroStee Mate's Enchanted Glade guide (v47.0, P5X5umWqjwA): R6 Sauda alone, R8 a boomerang, R10 the sub,
+    # R12 the druid (docs/chimps_map_guides.md)
+    "Enchanted Glade": ("hero", "boomerang", "sub", "druid"),
+    # BTD6 BluePrint's Lazy CHIMPS Dark Path guide (eyIX-967nps, v56.x): R6 a desperado and
+    # a skywarden, R9 a dart, R12 Etienne (docs/guide_transcription.md)
+    "Dark Path": ("desperado", "skywarden", "dart", "hero"),
+    # OneEyedDeacon's Erosion guide (v50.0, KOT6M9kcoUE): R6 a dart and a sub, R8 and R9 the
+    # sub's 0-0-1 and 1-0-1, R11 the first sniper (docs/guide_transcription.md)
+    "Erosion": ("dart", "sub", "sub 0-0-1", "sub 1-0-1", "sniper"),
+    # OneEyedDeacon's Castle Revenge guide (v50.0, XUfUa1MSU9g): R6 three darts (top, middle,
+    # bottom), R8 a sub, R9 a fourth dart, R11 the first sniper (docs/guide_transcription.md)
+    "Castle Revenge": ("dart", "dart", "dart", "sub", "dart", "sniper"),
+    # OneEyedDeacon's Party Parade guide (v53.0, FgmIs2s7cL0): R6 a desperado in each lane,
+    # R8 and R9 a dart each, R12 Sauda, R13 the tack (docs/guide_transcription.md)
+    "Party Parade": ("desperado", "desperado", "dart", "dart", "hero", "tack"),
+    # Player Atlas' Ship Capture guide (v57.0, dq7reimagined.com): R6 two desperados on the
+    # central grate, R8 and R9 a skywarden each, R12 Obyn, R14 the druid (docs/guide_transcription.md)
+    "Ship Capture": ("desperado", "desperado", "skywarden", "skywarden", "hero", "druid"),
     # ApexZ's Infernal guide (https://www.youtube.com/watch?v=bJHJBN9QHmI, 2026-08-07):
     # R6 Quincy, R7 dart, R10 sub 1-0-0 (the sub itself comes no later than R10)
     "Infernal": ("hero", "dart", "sub", "sub 1-0-0"),
@@ -282,6 +335,14 @@ GUIDE = {
     # ApexZ / OneEyedDeacon Bloody Puddles, Striker Jones guide (PoilgyLevgQ, kRpOZgXz1Eo):
     # R6 two desperados, R8 dart, R9 dart, R10 sniper
     "Bloody Puddles": ("desperado", "desperado", "dart", "dart", "sniper"),
+    # G-Horizon's Geared CHIMPS guide (https://www.youtube.com/watch?v=6QOiPh3CY1w, v53): R6 dart + sniper,
+    # then a sniper at R8, 10, 12, 13 and 15, Psi at R19. Its R6 dart has no legal cell on the gears (all
+    # of Geared's land turns), so the build opens with the guide's snipers alone, in the guide's order.
+    "Geared": ("sniper", "sniper", "sniper", "sniper", "sniper", "sniper", "hero"),
+    # wellordering's Midnight Mansion CHIMPS guide (https://www.youtube.com/watch?v=rOM6jI0VuYA, 2025-04-24),
+    # the pinned comment's round list: R6 dart + tack 0-0-1, tack 1-0-1 at R7, 1-0-2 at R8, 2-0-2 at R9,
+    # 2-0-3 at R11, Etienne at R19
+    "Midnight Mansion": ("dart", "tack", "tack 0-0-1", "tack 1-0-1", "tack 1-0-2", "tack 2-0-2", "tack 2-0-3", "hero"),
 }
 # maps whose guide opening has lost live in its own rounds: the guide is no
 # warrant there (journals)
@@ -386,12 +447,26 @@ def matches_guide(d):
     """Are the build's purchases by OPENING_END the guide's own, in its order?
     Returns (ok, why). A plan whose opening outruns the guide's listed
     purchases still matches when every listed one comes first."""
-    order = GUIDE.get(d["map"])
-    if not order:
+    orders = GUIDE.get(d["map"])
+    if not orders:
         return False, "no guide opening listed"
     if d["map"] in GUIDE_LOST:
         return False, f"the guide's opening lost live: {GUIDE_LOST[d['map']]}"
+    if isinstance(orders[0], str):
+        orders = (orders,)      # one order: the common case
     buys = [_guide_item(p) for p in opening(d)]
+    whys = []
+    for order in orders:
+        ok, why = _matches_order(buys, order)
+        if ok:
+            return True, why
+        whys.append(why)
+    return False, "; ".join(whys)
+
+
+def _matches_order(buys, order):
+    """Are ``buys`` (the plan's purchases by OPENING_END) one guide order's
+    first purchases, in its order? Returns (ok, why)."""
     k = 0                   # the guide's purchases met so far
     for item in buys:
         if k == len(order):

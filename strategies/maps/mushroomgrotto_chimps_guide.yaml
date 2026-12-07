@@ -1,0 +1,229 @@
+# Mushroom Grotto, CHIMPS: OneEyedDeacon's no-ability Sauda + Axis of Havoc
+# sniper guide, step by step with plan_first.
+#
+# UNTESTED. Why: the owner's goal is CHIMPS black borders in tier order;
+# Mushroom Grotto (Advanced) has no CHIMPS build (its only build,
+# strategies/maps/mushroomgrotto_impoppable.yaml, is a ninja/dart plan for
+# Double Cash that lost at rounds 40, 40 and 93; the last Impoppable game, of
+# 2026-12-06, reached round 98). Every Beginner CHIMPS map and Cracked were won
+# by following a written guide step by step with plan_first
+# (docs/chimps_map_guides.md, "Mushroom Grotto", Strategy 1).
+#
+# Guide: OneEyedDeacon, "Mushroom Grotto Chimps SHREDDED by Axis of Havoc |
+# BTD6 Black Border Guide" (v54.0, 2026-04-11;
+# https://www.youtube.com/watch?v=hO9LkFVka6M), the text guide in the video
+# description, round by round (confidence: verified-written-steps). Read in
+# full on 2026-12-07; the description says "Annoying beginning, but after
+# round 20 or so, it's very easy".
+# Hero: Sauda (R12, on Close, "above mermonkey2").
+# Core towers: Sniper 2-0-5 (Elite Defender), Sniper 0-5-2 (Elite Sniper),
+# Sniper 5-2-0 (Cripple MOAB), Boomerang 5-0-2 (Glaive Lord), Village 3-2-0,
+# Alchemist 4-2-0, two Glue 0-2-4 / 0-2-3, two Mermonkeys 0-0-0, two Darts
+# 0-3-0, a bare Tack Shooter.
+# Placements, in the guide's words: both mermonkeys on R6 (no spot given);
+# dart1 "bottom left" and dart2 "top right" of the lit centre; Sauda "above
+# mermonkey2"; the tack "top left"; sniper1 on Strong, sniper2 and the
+# 2-0-4 sniper1 on First; the alchemist "for sniper2"; glue1 "on right",
+# glue2 "on left" after the mushrooms. Round 36 buys the four outer mushrooms
+# and then the middle one in one stop ($1,400).
+#
+# Adapted, and why:
+#   * spots: the map is dark. Only a few cells of the lit centre take a tower
+#     before the mushrooms (87 legal dart cells, 8 for a mermonkey: the live
+#     map file's accepted ground), and every tower to round 35 stands there.
+#     The pinner (tools/pin_spots.py with a lookahead: each opening tower takes,
+#     inside the guide's word-box, the cell that leaves the most legal cells for
+#     the towers still to come) found a cell for all nine: both mermonkeys on
+#     the top strip (the only mermonkey cells, (0.403, 0.308) and (0.452,
+#     0.308)), dart2 at its right end (0.494, 0.317) "top right", dart1 on
+#     the centre ring (0.398, 0.589) "bottom left", sniper1 and the tack on the
+#     left arm (0.323, 0.470 and 0.658; the guide's "top left" tack would
+#     leave the model 10 more weak rounds), sniper2 in the centre (0.398,
+#     0.445), the boomerang and Sauda on the right arm (0.569, 0.504 and
+#     0.572). Sauda cannot stand "above mermonkey2" (the cells above are not
+#     legal; the strip beside it is the mermonkeys' and dart2's own). The
+#     guide's own spots for the mermonkeys are in its video, not the text;
+#   * the guide's R54 sniper 0-4-2 (Supply Drop, an income tier) is not a plan
+#     step, as CHIMPS skips income steps (tests/test_advanced_guides_offline):
+#     the R86 step buys 0-5-2 straight through it;
+#   * the guide's targeting changes are `do: target` steps (Sauda Close, sniper1
+#     Strong then First at 2-0-4, sniper2 First, sniper3 Strong, glue Strong);
+#   * the five mushrooms are `do: clear` steps at R36's place in the order
+#     (the four corners, then the centre, which the game lets you buy only after
+#     the four);
+#   * the village, the alchemist, sniper3 and the glues have no spot in the
+#     text: they stand on cells the pinner found once the mushrooms are bought:
+#     the village (0.216, 0.368) beside the left lane (44 units from sniper1,
+#     under its 48-unit range at 1-2-0, so Radar Scanner and Jungle Drums reach
+#     the camo-blind 2-0-x sniper), the alchemist (0.323, 0.283) 44 units from
+#     sniper2, glue1 on the right (0.740, 0.164, the top-right mushroom's ground),
+#     glue2 and sniper3 in the top-left corner;
+#   * answers for every threat name the guide's own towers.
+#
+# Patch: v54.0 (the guide, 2026-04-11); the game is v58.0 (2026-12-04).
+# Changes since: (fandom Balance_changes pages 54.x-58.x, docs/update_2026-12-04.md)
+#   * 54.1 (2026-04-14) fixed "a placement on Mushroom Grotto where towers could
+#     not ever attack from" and a crosspath bug of the 3xx boomerang (the
+#     boomerang here goes 3-0-2, 4-0-2, 5-0-2); 54.2 (2026-04-23) fixed the
+#     024 Full Auto sniper's damage and bonus values;
+#   * 56.0 more tack prices (not used: the tack stays 0-0-0), Desperado, Druid
+#     and Ice changes (not used);
+#   * 57.0 the 0-x-x/x-4-x Supply Drop and Elite Sniper can toggle to an Ammo
+#     Drop (the bot never presses it), Large Calibre was renamed; 57.0 the
+#     Crossbow Master and Glue Strike/Splatter prices moved (not used: the
+#     darts stay 0-3-0, the glues stop at 0-2-4); 57.1 a commenter claims the
+#     middle-path sniper lost lead popping (UNVERIFIED; the lead answer here is
+#     sniper1's 1-0-0 Full Metal Jacket and the alchemist);
+#   * 58.0 (the 2026-12-04 update): the Supply Drop/Elite Sniper shrapnel pierce
+#     5 -> 3 (nerf, sniper2's 0-5-2), glue effects last 9 s, not 11 s (nerf,
+#     glue 0-2-4), Mermonkey water range and the 3-x-x pierce support are gone
+#     (the mermonkeys stay 0-0-0). Nothing the plan buys changed price (the
+#     Glue Strike, Spike Storm and Carpet price rises are not bought). The
+#     guide's plan stands; the sniper2 nerf is the one that matters.
+#
+# Sources looked at and not used: bloon.games "Easy Peasy" (BTD6 Master,
+# 2026-04-23: Obyn, 2 druids, sniper 0-2-5, Perma-Spike; no round numbers or
+# placements); G-Horizon (2026-04-09, eU_eTtiYX_o: Psi, tacks and a
+# Mermonkey Lord of the Abyss 5-0-2, which the account cannot buy); retrogaming
+# fun (2026-04-12, gpmuxP0hs-w: Sauda, darts and boomerangs, a "retarget wall of
+# fire" step the bot cannot do; mushrooms on R32); HyperF3 (2026-08-11,
+# 5-0zT6UDEN0: order only, no rounds); several videos with no description text
+# (Doreo, wellordering, Dabloon); a "No Mushrooms" run (Lazynomicro) whose
+# towers are unlisted.
+#
+# Ratings (2026-12-07): tools/opening_rule reads the opening as the guide's own
+# (GUIDE["Mushroom Grotto"]); the corrected model alone gives margins 0.32,
+# 0.24, 0.52, 0.31, 0.37 for rounds 6-10 (the model does not know the dark or
+# the order of purchases, and counts no hero). Damage model
+# (optimize_builds.replay_plan, live sight, status effects on): 53 rounds of
+# 6-100 under 1.0 (worst: 78 at 0.19, 7 at 0.40, 83 at 0.41, 63 at 0.40, 95 at
+# 0.40), against 37 for mushroomgrotto_impoppable replayed on CHIMPS cash
+# (worst 99 and 100 at 0.3, 95 at 0.26; that build is a Double Cash plan and
+# is not affordable on CHIMPS cash as written). The model under-rates
+# snipers (no Elite Sniper, no Elite Defender, no sight through the lit
+# zones) and counts no hero, so 53 is an indicator only; the guide won live.
+# The offline executor buys all 77 steps with no threat gap; the plan is
+# affordable by round 98 ($170k).
+#
+# Status: never played. UNTESTED guide build: base_success 0.5 (no CHIMPS
+# build exists for this map). Risk to confirm live first: the big centre
+# mushroom (RemoveableAreaTriggerMushroom_Main) opened no removal box in two
+# Impoppable games (backlog 63; d413b2c clicks its cap, unproven live); without
+# it the plan's later towers have no ground. Pins to confirm live: the two
+# mermonkeys and Sauda (top strip and right arm), the village and the
+# alchemist, and the glue and sniper3 cells after the mushrooms.
+id: mushroomgrotto_chimps_guide
+map: Mushroom Grotto
+hero: sauda
+starter: none         # the opening is the plan's first purchases: two mermonkeys, dart, dart, then Sauda
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys (Executor.plan_first)
+modes: [chimps]
+planner:
+  towers: {mermonkey: [0, 0, 0], dart: [0, 3, 0], tack: [0, 0, 0], sniper: [5, 5, 5], boomerang: [5, 0, 2], village: [3, 2, 0], alchemist: [4, 2, 0], glue: [0, 2, 4]}
+  revised: "2026-12-07T18:00"
+  maps: [Mushroom Grotto]
+  base_success: {chimps: 0.5}
+plan:
+  - {do: place, id: me1, kind: mermonkey, role: dps, at: [0.403, 0.308]}   # R6 mermonkey1
+  - {do: place, id: me2, kind: mermonkey, role: dps, at: [0.452, 0.308]}   # R6 mermonkey2
+  - {do: place, id: d1, kind: dart, role: dps, at: [0.398, 0.589]}   # R8 dart1, bottom left
+  - {do: place, id: d2, kind: dart, role: dps, at: [0.494, 0.317]}   # R9 dart2, top right
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.569, 0.572]}   # R12 Sauda (the guide: above mermonkey2)
+  - {do: target, id: hero, mode: close}   # R12 Sauda on Close
+  - {do: upgrade, id: d1, to: 0-1-0}   # R13
+  - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.323, 0.47]}   # R14 sniper1 on Strong
+  - {do: place, id: tack1, kind: tack, role: dps, at: [0.323, 0.658]}   # R15 tack1 0-0-0, top left
+  - {do: upgrade, id: d2, to: 0-1-0}   # R16 dart2 0-2-0
+  - {do: upgrade, id: d2, to: 0-2-0}
+  - {do: upgrade, id: d1, to: 0-2-0}   # R17
+  - {do: upgrade, id: d2, to: 0-3-0}   # R19
+  - {do: upgrade, id: d1, to: 0-3-0}   # R21
+  - {do: upgrade, id: s1, to: 0-0-1}   # R22
+  - {do: upgrade, id: s1, to: 0-0-2}   # R24
+  - {do: upgrade, id: s1, to: 1-0-2}   # R26
+  - {do: place, id: s2, kind: sniper, role: dps, target: first, at: [0.398, 0.445]}   # R27 sniper2 on First
+  - {do: upgrade, id: s2, to: 0-1-0}   # R28 sniper2 0-2-0
+  - {do: upgrade, id: s2, to: 0-2-0}
+  - {do: upgrade, id: s2, to: 0-2-1}   # R30
+  - {do: upgrade, id: s2, to: 0-2-2}   # R31
+  - {do: place, id: b1, kind: boomerang, role: dps, at: [0.569, 0.504]}   # R32 boomerang1
+  - {do: upgrade, id: b1, to: 1-0-0}   # R33 boomerang1 2-0-0
+  - {do: upgrade, id: b1, to: 2-0-0}
+  - {do: upgrade, id: b1, to: 2-0-1}   # R34 boomerang1 2-0-2
+  - {do: upgrade, id: b1, to: 2-0-2}
+  - {do: upgrade, id: b1, to: 3-0-2}   # R35
+  - {do: clear, obstacle: RemoveableMushroom_TL}   # R36 the four small mushrooms ($250 each) ...
+  - {do: clear, obstacle: RemoveableMushroom_TR}
+  - {do: clear, obstacle: RemoveableMushroom_BL}
+  - {do: clear, obstacle: RemoveableMushroom_BR}
+  - {do: clear, obstacle: RemoveableAreaTriggerMushroom_Main}   # ... and the big centre one ($400, only after the four)
+  - {do: upgrade, id: s1, to: 1-0-3}   # R39
+  - {do: upgrade, id: s1, to: 2-0-3}   # R40
+  - {do: place, id: v1, kind: village, role: support, near: [s2, s1], at: [0.216, 0.368]}   # R42 village1 0-2-0
+  - {do: upgrade, id: v1, to: 0-1-0}
+  - {do: upgrade, id: v1, to: 0-2-0}
+  - {do: upgrade, id: v1, to: 1-2-0}   # R44 village1 2-2-0
+  - {do: upgrade, id: v1, to: 2-2-0}
+  - {do: upgrade, id: b1, to: 4-0-2}   # R46
+  - {do: upgrade, id: s2, to: 0-3-2}   # R48
+  - {do: upgrade, id: s1, to: 2-0-4}   # R49 sniper1 2-0-4 on First
+  - {do: target, id: s1, mode: first}
+  - {do: place, id: a1, kind: alchemist, role: support, near: [s2, s1, v1], at: [0.323, 0.283]}   # R50 alchemist1 3-0-0, for sniper2
+  - {do: upgrade, id: a1, to: 1-0-0}
+  - {do: upgrade, id: a1, to: 2-0-0}
+  - {do: upgrade, id: a1, to: 3-0-0}
+  - {do: upgrade, id: s1, to: 2-0-5}   # R63
+  - {do: upgrade, id: v1, to: 3-2-0}   # R64
+  - {do: upgrade, id: a1, to: 3-1-0}   # R66 alchemist1 4-2-0
+  - {do: upgrade, id: a1, to: 3-2-0}
+  - {do: upgrade, id: a1, to: 4-2-0}
+  - {do: upgrade, id: b1, to: 5-0-2}   # R81 Glaive Lord
+  - {do: place, id: s3, kind: sniper, role: dps, target: strong, at: [0.142, 0.112]}   # R82 sniper3 3-2-0 on Strong
+  - {do: upgrade, id: s3, to: 1-0-0}
+  - {do: upgrade, id: s3, to: 2-0-0}
+  - {do: upgrade, id: s3, to: 3-0-0}
+  - {do: upgrade, id: s3, to: 3-1-0}
+  - {do: upgrade, id: s3, to: 3-2-0}
+  - {do: upgrade, id: s3, to: 4-2-0}   # R84
+  - {do: upgrade, id: s2, to: 0-5-2}   # R86 Elite Sniper on First (R54's 0-4-2 Supply Drop is an income tier, bought through)
+  - {do: target, id: s2, mode: first}
+  - {do: place, id: g1, kind: glue, role: dps, target: strong, at: [0.74, 0.164]}   # R89 glue1 0-2-3 on Strong, right
+  - {do: upgrade, id: g1, to: 0-1-0}
+  - {do: upgrade, id: g1, to: 0-2-0}
+  - {do: upgrade, id: g1, to: 0-2-1}
+  - {do: upgrade, id: g1, to: 0-2-2}
+  - {do: upgrade, id: g1, to: 0-2-3}
+  - {do: upgrade, id: s3, to: 5-2-0}   # R97 Cripple MOAB
+  - {do: upgrade, id: g1, to: 0-2-4}   # R99 glue1 0-2-4
+  - {do: place, id: g2, kind: glue, role: dps, target: strong, at: [0.227, 0.129]}   # R99 glue2 0-2-3 on Strong, left
+  - {do: upgrade, id: g2, to: 0-1-0}
+  - {do: upgrade, id: g2, to: 0-2-0}
+  - {do: upgrade, id: g2, to: 0-2-1}
+  - {do: upgrade, id: g2, to: 0-2-2}
+  - {do: upgrade, id: g2, to: 0-2-3}
+answers:
+  camo: [{do: upgrade, id: s2, to: 0-1-0}]
+  lead: [{do: upgrade, id: s1, to: 1-0-2}]
+  ceramic: [{do: upgrade, id: s1, to: 2-0-3}]
+  moab: [{do: upgrade, id: b1, to: 4-0-2}]
+  rush: [{do: upgrade, id: s2, to: 0-3-2}]
+  bfb: [{do: upgrade, id: s3, to: 4-2-0}]
+  zomg: [{do: upgrade, id: s3, to: 5-2-0}]
+  ddt: [{do: upgrade, id: s3, to: 4-2-0}]
+  bad: [{do: upgrade, id: s3, to: 5-2-0}]
+
+guide:
+  tier: advanced
+  patch: "v54.0 (2026-04-11)"
+  sources:
+    - {url: "https://www.youtube.com/watch?v=hO9LkFVka6M", author: OneEyedDeacon, date: "2026-04-11", patch: "v54.0", confidence: verified-written-steps}
+  changes_since:
+    - "54.1 fixed an unreachable Mushroom Grotto placement and a 3xx boomerang crosspath bug (the boomerang goes 3-0-2 to 5-0-2); 54.2 fixed the 0-2-4 sniper's values"
+    - "57.0 Supply Drop/Elite Sniper Ammo Drop toggle (the bot never presses it); 57.1 a commenter reports middle-path snipers lost lead popping (UNVERIFIED)"
+    - "58.0 Supply Drop/Elite Sniper shrapnel pierce 5 -> 3 (nerf: sniper2 0-5-2), glue effects 11 s -> 9 s (nerf: glue 0-2-4); no price of a bought upgrade changed"
+  opening: guide
+  weak_rounds: 53
+  needs_live_check:
+    - "me1, me2, hero: the top strip and the right arm of the lit centre; the guide's own cells are in the video, not the text"
+    - "v1, a1: placed on the ground the mushrooms open (R36), by the pinner, beside sniper2"
+    - "s3, g1, g2: the cells after the mushrooms; the big centre mushroom may open no removal box (backlog 63)"

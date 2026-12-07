@@ -1,0 +1,156 @@
+# Underground, CHIMPS: eLeaf's Quincy + druid / alchemist / village / boomerang / glue /
+# sniper guide, step by step with plan_first (a different guide from the
+# retrogaming fun one underground_chimps follows).
+#
+# UNTESTED: never played as it stands.
+#
+# Why: underground_chimps lost both its games in the first rounds (2026-12-06
+# case 20261206_185857, round 10, retrogaming fun's two desperados and dart;
+# 2026-12-07 case 20261207_011159, round 8, a druid and a dart). This is the
+# only other written round-by-round Underground CHIMPS guide of the current
+# game found (docs/guide_transcription.md): its opening, rounds 6-10, is a
+# lone Quincy, then two darts and a druid - nothing like the lost ones.
+#
+# Guide: eLeaf, "Btd6 Underground (C.H.I.M.P.S Black Border) with Quincy
+# Walkthrough with written Guide" (https://www.youtube.com/watch?v=wM3-0ftWLqg,
+# published 2026-01-26, game v52.x-53.0; written steps in the description,
+# confidence: verified-written-steps; comments elsewhere report the other
+# guides of the map dying at rounds 63 and 98, none on this one). It presses
+# Quincy's Rapid Shot / Storm of Arrows by hand at rounds 15, 19, 37, 40, 60,
+# 80, 82 and 99 "at tough levels"; the bot's ability planner presses a hero's
+# ability on its own, the plan has no `ability` step.
+# Hero: Quincy, "on the left lower side of the inner circle": the guide calls
+# his spot "the only RNG in the game; may take a couple tries", so the hero's
+# spot is the one to watch (needs_live_check).
+# Core towers: Quincy, two Darts (the first to 0-0-3), Druid 0-3-0, Alchemist
+# 4-2-0 on Strong (a second one 4-2-0), two Villages (0-0-2, then 2-2-0),
+# Boomerang 0-2-5 (MOAB Domination), Glue 5-2-0 (Bloon Solver), Sniper 5-0-2.
+# Placements in the guide's words: Quincy lower-left inside the ring; every
+# other tower "dart", "druid", "alchemist", "village" with no place named, so
+# each stands on tools/pin_spots.py's best legal spot for its kind (near the
+# towers it must buff), legal and never refused on the live learned map.
+# Order, the guide's rounds (the bot buys when the cash allows, plan_first):
+# R6 Quincy, R7 Dart, R9 2nd Dart, R10 Druid, R11 Druid 0-1-0, R15 Alchemist
+# 1-0-0 (Strong), R21 Druid 0-3-0, R28 Village 0-0-1 + Alchemist 2-0-0, R29
+# Village 0-0-2, R31 Dart 0-0-3, R35 Boomerang 0-0-3 -> 0-2-3, R37 0-2-4, R38
+# Alchemist 2-2-0 -> 3-2-0, R42 2nd Village 0-2-0 -> 2-2-0, R46 Alchemist
+# 4-2-0, R48-49 Glue 3-2-0 -> 4-2-0, R63 Glue 5-2-0, R84 Boomerang 0-2-5, R85
+# 2nd Alchemist 4-2-0, R87-88 Sniper 3-0-2 -> 4-0-2, R97 Sniper 5-0-2.
+#
+# Adapted, and why:
+#   * the guide's two Quincy abilities by hand are left to the ability planner
+#     (above); its closing remark "can upgrade the 2nd village to 4-2-0, spend
+#     the money on anything" is left out: the plan ends at the sniper's 5-0-2
+#     (R97 on the CHIMPS cash curve) and the cash is gone.
+#   * nothing else changed: no tier of the guide is locked or an income tier
+#     (village 0-0-2 is a discount tier the bot keeps), every step is in the
+#     guide's order.
+#
+# Patch: v52.x-53.0 (2026-01-26).
+# Changes since: (bloonswiki.com Update_history pages and docs/update_2026-12-04.md)
+#   * Glue Gunner (v58.0 / the 2026-12-04 update): every glue slow, damage
+#     over time and debuff lasts 9 s instead of 11 s, and the Bloon Solver's
+#     acid puddle damage is 15 -> 10: a nerf to the glue 5-2-0 the guide
+#     leans on from R63 (the rating below uses the current model);
+#   * Glue Splatter 0-2-0 costs $650 instead of $970 (v57.0, a buff);
+#   * Dart Crossbow / Sharp Shooter pierce +1, Crit 50 -> 60 (v57.0, buff);
+#   * Quincy: a Focus toggle from level 4 (v57.0, buff); his level-15 ability
+#     cooldown rule (v56.0) does not matter to this plan;
+#   * Boomerang 0-X-4 MOAB Press $2,700 instead of $2,400 (v53.0), Sniper
+#     Maim MOAB +$300 with Deadly Precision -$300 (v53.0, same total): the
+#     guide's own prices may already include these;
+#   * nothing found for the Druid 0-3-0, Alchemist, Village 0-0-2 / 2-2-0.
+#
+# Ratings (CHIMPS cash, status effects on, live sight; the model counts no
+# hero ability and under-rates the hero, so a Quincy plan rates low):
+#   * opening: tools/opening_rule gives no source (the map is in GUIDE_LOST, and
+#     the corrected model rates rounds 6-10 at 0.43, 0.71, 0.52, 0.34, 0.50;
+#     no board has met the rule on $650 here, best 0.74, UNDER_RULE);
+#   * replay of rounds 6-100: 55 under 1.0 (worst: 80 0.15, 83 0.20, 82 0.23,
+#     81 0.25, 60 0.26, 40 0.36, 74 0.39, 78 0.39, 100 0.39), against 16 for
+#     the current underground_chimps (re-rated 2026-12-07: 16, worst 78 0.17,
+#     95 0.43; its corrected opening margins 0.99, 1.07, 0.84, 0.76, 1.09,
+#     yet it lost live in rounds 8 and 10, so the model over-rates a
+#     druid + dart opening here and the guide's lone-Quincy one is no better
+#     on paper); the plan is bought by round 97 (plan_timeline; Glue 5-2-0
+#     R62, Boomerang 0-2-5 R83, Sniper 5-0-2 R97);
+#   * so this build is PARKED (base_success 0.1): it is the alternative if
+#     underground_chimps keeps losing in rounds 6-10, not the first try.
+id: underground_chimps_guide
+map: Underground
+hero: quincy
+starter: none
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
+modes: [chimps]
+planner:
+  towers: {dart: [0, 0, 3], druid: [0, 3, 0], alchemist: [4, 2, 0], village: [2, 2, 2], boomerang: [0, 2, 5], glue: [5, 2, 0], sniper: [5, 0, 2]}
+  revised: "2026-12-07T12:00"
+  maps: [Underground]
+  # PARKED: the guide's Quincy opening and board rate far below the current underground_chimps (header,
+  # "Ratings"); the planner keeps that build first, a NEXT file / CHIMPS_WATCH names this one
+  base_success: {chimps: 0.1}   # tests/test_map_hints_offline.PARKED_SUCCESS
+plan:
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.355, 0.521]}
+  - {do: place, id: x1, kind: dart, role: dps, at: [0.516, 0.487]}
+  - {do: place, id: x2, kind: dart, role: dps, at: [0.334, 0.351]}
+  - {do: place, id: dr1, kind: druid, role: dps, at: [0.473, 0.487]}
+  - {do: upgrade, id: dr1, to: 0-1-0}
+  - {do: place, id: a1, kind: alchemist, role: support, near: [hero, x1, dr1], target: strong, at: [0.441, 0.419]}
+  - {do: upgrade, id: a1, to: 1-0-0}
+  - {do: upgrade, id: dr1, to: 0-3-0}
+  - {do: place, id: v1, kind: village, role: support, near: [hero, dr1, a1], at: [0.409, 0.538]}
+  - {do: upgrade, id: v1, to: 0-0-1}
+  - {do: upgrade, id: a1, to: 2-0-0}
+  - {do: upgrade, id: v1, to: 0-0-2}
+  - {do: upgrade, id: x1, to: 0-0-3}
+  - {do: place, id: b1, kind: boomerang, role: dps, near: [v1], at: [0.334, 0.641]}
+  - {do: upgrade, id: b1, to: 0-0-3}
+  - {do: upgrade, id: b1, to: 0-2-3}
+  - {do: upgrade, id: b1, to: 0-2-4}
+  - {do: upgrade, id: a1, to: 2-2-0}
+  - {do: upgrade, id: a1, to: 3-2-0}
+  - {do: place, id: v2, kind: village, role: support, near: [hero, b1, x1], at: [0.377, 0.692]}
+  - {do: upgrade, id: v2, to: 0-2-0}
+  - {do: upgrade, id: v2, to: 2-2-0}
+  - {do: upgrade, id: a1, to: 4-2-0}
+  - {do: place, id: g1, kind: glue, role: dps, near: [v1, v2], at: [0.462, 0.692]}
+  - {do: upgrade, id: g1, to: 3-2-0}
+  - {do: upgrade, id: g1, to: 4-2-0}
+  - {do: upgrade, id: g1, to: 5-2-0}
+  - {do: upgrade, id: b1, to: 0-2-5}
+  - {do: place, id: a2, kind: alchemist, role: support, near: [b1, g1], at: [0.398, 0.76]}
+  - {do: upgrade, id: a2, to: 4-2-0}
+  - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.323, 0.078]}
+  - {do: upgrade, id: s1, to: 3-0-2}
+  - {do: upgrade, id: s1, to: 4-0-2}
+  - {do: upgrade, id: s1, to: 5-0-2}
+answers:
+  camo:
+    - {do: upgrade, id: b1, to: 0-2-4}
+  lead:
+    - {do: upgrade, id: dr1, to: 0-3-0}
+  ceramic:
+    - {do: upgrade, id: g1, to: 3-2-0}
+  moab:
+    - {do: upgrade, id: b1, to: 0-2-4}
+  bfb:
+    - {do: upgrade, id: g1, to: 4-2-0}
+  zomg:
+    - {do: upgrade, id: g1, to: 5-2-0}
+  ddt:
+    - {do: upgrade, id: g1, to: 5-2-0}
+  bad:
+    - {do: upgrade, id: s1, to: 5-0-2}
+guide:
+  tier: advanced
+  patch: "v52.x-53.0 (2026-01-26)"
+  sources:
+    - {url: "https://www.youtube.com/watch?v=wM3-0ftWLqg", author: eLeaf, date: "2026-01-26", patch: "v52.x-53.0", confidence: "verified-written-steps (video description); the guide presses Quincy abilities by hand at tough rounds"}
+  changes_since:
+    - "Glue Gunner v58.0 / 2026-12-04: all glue effects last 9 s (was 11 s); Bloon Solver acid puddle damage 15 -> 10 (nerf to the glue 5-2-0)"
+    - "Glue Splatter $970 -> $650 (v57.0), Crossbow pierce +1 (v57.0), Quincy Focus toggle from level 4 (v57.0): buffs"
+    - "Boomerang MOAB Press $2,400 -> $2,700 (v53.0), Sniper Maim MOAB +$300 / Deadly Precision -$300 (v53.0)"
+  opening: none
+  opening_min_margin: 0.33
+  weak_rounds: 55
+  needs_live_check: [hero]

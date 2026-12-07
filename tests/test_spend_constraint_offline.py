@@ -86,16 +86,17 @@ def test_executor_refuses_discount_tiers_and_logs_the_spend():
     seen = []
     ex.c = S.constraints(josh_like())
     p = NS(tid="sp1", kind="spike", tiers=[2, 0, 5], spent=40880, crosspath="2-0-5")
-    import btd6bot.strategy as SM
-    old = SM.log
-    SM.log = NS(info=lambda *a: seen.append(("info", a[0] % a[1:])),
+    # _note_spend lives in an executor_*.py mixin: patch the `log` that module reads
+    SM = type(ex)._note_spend.__globals__
+    old = SM["log"]
+    SM["log"] = NS(info=lambda *a: seen.append(("info", a[0] % a[1:])),
                 warning=lambda *a: seen.append(("warning", a[0] % a[1:])))
     try:
         ex._note_spend(p, (2, 0, 5))
         p.spent = 36000                                # a discounted base or tier
         ex._note_spend(p, (2, 0, 5))
     finally:
-        SM.log = old
+        SM["log"] = old
     texts = [t for _, t in seen]
     assert any("spend goal reached: $40,880 of $40,870" in t for t in texts), texts
     assert ("warning", "sp1 spend goal NOT reached: $36,000 of $40,870") in seen, seen

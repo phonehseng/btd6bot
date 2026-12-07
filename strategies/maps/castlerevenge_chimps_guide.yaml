@@ -1,0 +1,199 @@
+# Castle Revenge, CHIMPS: OneEyedDeacon's no-ability Psi + Axis of Havoc
+# sniper guide, step by step with plan_first.
+#
+# UNTESTED. Why: the owner's goal is CHIMPS black borders in tier order; Castle
+# Revenge (Advanced) has no CHIMPS build (strategies/maps/castlerevenge_
+# impoppable.yaml is the only CHIMPS-capable map build, and Impoppable is not
+# won on it). Every Beginner CHIMPS map and Cracked were won by following a
+# written guide step by step with plan_first (docs/chimps_map_guides.md,
+# "Castle Revenge", Strategy 1).
+#
+# Guide: OneEyedDeacon, "Castle Revenge Chimps is EASY with Psi + Axis of
+# Havoc | BTD6 Black Border Guide (v50.0)"
+# (https://www.youtube.com/watch?v=XUfUa1MSU9g, published 2025-09-01, v50.0),
+# the full round-by-round text guide in the video description (confidence:
+# verified-written-steps).
+# Not used: OneEyedDeacon's Sauda guide (JfjH7gMVRGw, v53.1: Leaping Sword,
+# Sword Charge, First Strike and Mermonkey presses in most rounds) and his
+# Gwendolin guide (lkrli1pCqCk, v49.3, about ten Cocktail/Firestorm presses);
+# SnartFarts' Psi + Elite Defender + three helis + Ace (ATtcAJt_G4s, v52.2,
+# 2026-02-08: Psychic Blast and Psionic Scream timed to the corners from R95,
+# auto start off, helis moved to the front); sYnce (v55.2), Blon boy, Irvin
+# Valdez, Mr. Moe: video only, no text.
+# Hero: Psi (R19, "in front", Strong).
+# Core towers: Dart x4 (Dart 3 to 3-2-0), Sub 0-0-0, Sniper 0-2-5 Elite
+# Defender (First), Sniper 0-5-2 Elite Sniper (First), Sniper 5-2-0 Cripple
+# MOAB (Strong), three more 0-3-2 snipers, Village 2-0-2, Alchemist 5-2-0,
+# three Tack Sprayers 0-0-3 at R100 (one here).
+# Placements, in the guide's words: Dart 1 on top, Dart 2 in the middle,
+# Dart 3 on the bottom (the lanes), the snipers "as far back as possible"
+# (Strong), Psi in front. The description gives no other spot: the snipers
+# stand in a cluster on the courtyard's centre, the village in the middle of it
+# (all six snipers inside its range, so its discount and Jungle Drums reach
+# every one) and the alchemist by the first two.
+# Each is the best legal cell of the live learned map (tools/pin_spots.py
+# `area` boxes for the darts and Psi, then a coordinate search of the damage
+# model's replay inside the boxes); the snipers take the courtyard cells that
+# see the most route through the castle walls.
+#
+# Adapted, and why:
+#   * the guide's R59 Sniper 2 0-4-2 (Supply Drop) is an income tier the
+#     executor skips in CHIMPS: Sniper 2 goes 0-3-2 -> 0-5-2 in one target at
+#     the guide's R89 step (0-5-2 "ON FIRST", written for "sniper1": Sniper 1
+#     is 0-2-5, so it is Sniper 2);
+#   * Psi's Psychic Blast and Psionic Scream are used automatically on
+#     cooldown, not timed to "the first BFBs on the track" (R81-83) or "the
+#     fourth DDT" (R95): blind presses, as close as the bot gets. The guide's
+#     own words ("stun when first 4? 6? BFBs go on track") are unsure too;
+#   * two of the three R100 Tack Sprayers are left out: the guide's whole plan
+#     costs $179,000 and both the offline cash curve (tests/test_chimps_builds_
+#     offline.plan_timeline, which counts the village discount on tiers 1-3
+#     only) and the threat simulation run out of cash at R100 before the second
+#     and third (filler for the last round, $1,500 together); the first is kept;
+#   * Psi's Strong targeting is not set (no build sets a hero's targeting);
+#   * answers for every threat name the guide's own towers.
+#
+# Patch: v50.0 (the guide, 2025-09-01).
+# Changes since: Elite Defender (0-2-5) shrapnel damage 2 -> 1 with +1
+# against ceramics (v54.0): Sniper 1 is bought at 0-2-5 at R49 here, so the
+# nerf reaches the guide's middle game (OneEyedDeacon's later v54.1 Mesa and
+# Cargo guides still open on it); Psychic Blast cooldown 40 -> 45 s (v52.0);
+# 2026-12-04: Sniper Supply Drop / Elite Sniper shrapnel pierce 5 -> 3
+# (Sniper 2's 0-5-2); no Dart 3-2-0, Village 2-0-2, Alchemist 5-2-0, Sub 0-0-0
+# or Tack 0-0-3 change found that touches the plan (docs/update_2026-12-04.md).
+#
+# Opening: R6 the three darts, R8 the sub, R9 dart 4, R11 the first sniper is
+# the guide's own (tools/opening_rule.GUIDE["Castle Revenge"]).
+#
+# Ratings (2026-12-07): the damage model (optimize_builds.replay_plan, live
+# sight, status effects on) puts 73 rounds of 6-100 under 1.0 (worst: 77 0.16,
+# 83 0.16, 81 0.17, 88 0.20, 85 0.21, 78/80 0.23, 30 0.22, 28 0.25, 98 0.25) against 25 (worst:
+# 6, 7, 8 and 24 at 0.06, 15 0.66, 21 0.61) for castlerevenge_impoppable replayed
+# on CHIMPS cash, the only other map build. The model under-rates what this
+# guide is built on - map-wide snipers (it counts the castle walls' sight
+# blockers against every one) and Psi, whose stun it does not count - so its
+# late-game rounds say little; rounds 6-9 (0.81, 0.82, 0.75, 0.52 with the
+# three darts, the sub and the fourth dart) are the early risk the opening
+# rule leaves to the guide. The offline blimp check (tools/simulate_threats)
+# buys the whole plan with no gaps. The opening meets tools/opening_rule as the
+# guide's own (GUIDE["Castle Revenge"]).
+#
+# Status: never played. Untested guide build: base_success 0.5, like the
+# Beginner guide builds before their first games (under the 0.80 CHIMPS bar:
+# it plays when the NEXT file or CHIMPS_WATCH names it). No CHIMPS game on this
+# map has been played, so there is no record to rate it by.
+id: castlerevenge_chimps_guide
+map: Castle Revenge
+hero: psi
+starter: none         # the guide's own opening is the opener: no extra dart
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
+modes: [chimps]
+planner:
+  towers: {dart: [3, 2, 0], sub: [0, 0, 0], sniper: [5, 5, 5], village: [2, 0, 2], alchemist: [5, 2, 0], tack: [0, 0, 3]}
+  maps: [Castle Revenge]
+  base_success: {chimps: 0.5}
+plan:
+  - {do: place, id: d1, kind: dart, role: dps, at: [0.612, 0.283]}   # R6 Dart 1 "on top": top lane, right side
+  - {do: place, id: d2, kind: dart, role: dps, at: [0.569, 0.351]}   # R6 Dart 2 "in the middle"
+  - {do: place, id: d3, kind: dart, role: dps, at: [0.601, 0.726]}   # R6 Dart 3 "on the bottom": bottom lane, right side
+  - {do: place, id: sb1, kind: sub, role: dps, at: [0.142, 0.283]}   # R8 Sub, in the castle's top-left moat (the only water)
+  - {do: place, id: d4, kind: dart, role: dps, at: [0.131, 0.709]}   # R9 Dart 4 (during the round)
+  - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.323, 0.368]}   # R11 Sniper 1, Strong, in the back of the courtyard (the cell that sees the most route)
+  - {do: place, id: s2, kind: sniper, role: dps, target: strong, at: [0.398, 0.453]}   # R13 Sniper 2, Strong
+  - {do: place, id: s3, kind: sniper, role: dps, target: strong, at: [0.313, 0.453]}   # R14 Sniper 3, Strong
+  - {do: place, id: hero, kind: hero, role: dps, target: strong, at: [0.58, 0.436]}   # R19 Psi "in front" (the entrance side)
+  - {do: upgrade, id: d3, to: 0-1-0}
+  - {do: upgrade, id: d3, to: 0-2-0}   # R20
+  - {do: upgrade, id: d3, to: 1-2-0}
+  - {do: upgrade, id: d3, to: 2-2-0}
+  - {do: upgrade, id: d3, to: 3-2-0}   # R22
+  - {do: upgrade, id: s1, to: 0-1-0}   # R23 Night Vision
+  - {do: upgrade, id: s1, to: 0-2-0}   # R25
+  - {do: target, id: s1, mode: first}   # R25 "on First"
+  - {do: upgrade, id: s3, to: 1-0-0}   # R27
+  - {do: upgrade, id: s1, to: 0-2-1}   # R28
+  - {do: upgrade, id: s1, to: 0-2-2}   # R29
+  - {do: upgrade, id: s1, to: 0-2-3}   # R35
+  - {do: upgrade, id: s1, to: 0-2-4}   # R39
+  - {do: upgrade, id: s1, to: 0-2-5}   # R49 Elite Defender (during the round)
+  - {do: place, id: v1, kind: village, role: support, near: [s1, s2, s3, s4, s5, s6], at: [0.355, 0.487]}   # R50 Village (near the snipers)
+  - {do: upgrade, id: v1, to: 1-0-0}
+  - {do: upgrade, id: v1, to: 2-0-0}
+  - {do: upgrade, id: v1, to: 2-0-1}
+  - {do: upgrade, id: v1, to: 2-0-2}   # R50
+  - {do: upgrade, id: s2, to: 0-1-0}
+  - {do: upgrade, id: s2, to: 0-2-0}
+  - {do: upgrade, id: s2, to: 0-3-0}
+  - {do: upgrade, id: s2, to: 0-3-1}
+  - {do: upgrade, id: s2, to: 0-3-2}   # R52 "on First"
+  - {do: target, id: s2, mode: first}   # R52
+  - {do: place, id: a1, kind: alchemist, role: support, near: [s1, s2], at: [0.355, 0.411]}   # R54 Alchemist 1 "for sniper 1 and sniper 2"
+  - {do: upgrade, id: a1, to: 1-0-0}
+  - {do: upgrade, id: a1, to: 2-0-0}
+  - {do: upgrade, id: a1, to: 3-0-0}
+  - {do: upgrade, id: a1, to: 3-1-0}
+  - {do: upgrade, id: a1, to: 3-2-0}   # R54
+  - {do: upgrade, id: a1, to: 4-2-0}   # R60
+  - {do: upgrade, id: a1, to: 5-2-0}   # R82 Permanent Brew (during the round)
+  - {do: upgrade, id: s3, to: 2-0-0}
+  - {do: upgrade, id: s3, to: 3-0-0}
+  - {do: upgrade, id: s3, to: 3-1-0}
+  - {do: upgrade, id: s3, to: 3-2-0}   # R84
+  - {do: upgrade, id: s3, to: 4-2-0}   # R85
+  - {do: upgrade, id: s2, to: 0-5-2}   # R59 0-4-2 (Supply Drop, an income tier the executor skips) and R89 0-5-2 Elite Sniper ("052 ... ON FIRST", written "sniper1": it is Sniper 2), in one target
+  - {do: place, id: s4, kind: sniper, role: dps, at: [0.441, 0.453]}   # R91 Sniper 4
+  - {do: upgrade, id: s4, to: 0-1-0}
+  - {do: upgrade, id: s4, to: 0-2-0}
+  - {do: upgrade, id: s4, to: 0-3-0}
+  - {do: upgrade, id: s4, to: 0-3-1}
+  - {do: upgrade, id: s4, to: 0-3-2}   # R91
+  - {do: place, id: s5, kind: sniper, role: dps, at: [0.377, 0.368]}   # R92 Sniper 5
+  - {do: upgrade, id: s5, to: 0-1-0}
+  - {do: upgrade, id: s5, to: 0-2-0}
+  - {do: upgrade, id: s5, to: 0-3-0}
+  - {do: upgrade, id: s5, to: 0-3-1}
+  - {do: upgrade, id: s5, to: 0-3-2}   # R92
+  - {do: place, id: s6, kind: sniper, role: dps, at: [0.281, 0.368]}   # R93 Sniper 6
+  - {do: upgrade, id: s6, to: 0-1-0}
+  - {do: upgrade, id: s6, to: 0-2-0}
+  - {do: upgrade, id: s6, to: 0-3-0}
+  - {do: upgrade, id: s6, to: 0-3-1}
+  - {do: upgrade, id: s6, to: 0-3-2}   # R93
+  - {do: upgrade, id: s3, to: 5-2-0}   # R99 Cripple MOAB
+  - {do: place, id: t1, kind: tack, role: dps, at: [0.462, 0.743]}   # R100 Tack Shooter 1 ("3x Tack Sprayer": the first of three)
+  - {do: upgrade, id: t1, to: 0-0-1}
+  - {do: upgrade, id: t1, to: 0-0-2}
+  - {do: upgrade, id: t1, to: 0-0-3}   # R100 Tack Sprayer
+answers:
+  camo:
+    - {do: upgrade, id: s1, to: 0-1-0}
+  lead:
+    - {do: upgrade, id: s3, to: 1-0-0}
+  ceramic:
+    - {do: upgrade, id: d3, to: 3-2-0}
+  moab:
+    - {do: upgrade, id: s3, to: 3-2-0}
+  bfb:
+    - {do: upgrade, id: s3, to: 4-2-0}
+  zomg:
+    - {do: upgrade, id: s3, to: 4-2-0}
+  ddt:
+    - {do: upgrade, id: s2, to: 0-5-2}
+  bad:
+    - {do: upgrade, id: s3, to: 5-2-0}
+
+guide:
+  tier: advanced
+  patch: "v50.0 (2025-09-01)"
+  sources:
+    - {url: "https://www.youtube.com/watch?v=XUfUa1MSU9g", author: OneEyedDeacon, date: "2025-09-01", patch: "v50.0", confidence: verified-written-steps}
+  changes_since:
+    - "Elite Defender (0-2-5) shrapnel damage 2 -> 1 (+1 ceramic), v54.0; Sniper 1 buys it at R49"
+    - "2026-12-04: Sniper Supply Drop / Elite Sniper shrapnel pierce 5 -> 3 (Sniper 2's 0-5-2)"
+    - "Psi Psychic Blast cooldown 40 -> 45 s (v52.0); used on cooldown, not timed"
+    - "no Dart, Village, Alchemist, Sub or Tack change that touches the plan found (docs/update_2026-12-04.md)"
+  opening: guide
+  weak_rounds: 73
+  needs_live_check:
+    - "d1, d2, d3, d4, hero: the guide's words (top, middle, bottom, in front) turned into cells by the model, not validated on the live board"
+    - "s1-s6, v1, a1, t1-t3: no spot in the description; the cells that see the most route through the castle walls"

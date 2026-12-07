@@ -1,0 +1,107 @@
+# Cornfield, CHIMPS: Tadomika's "No Harvest" Quincy guide (quincy, dart 5-2-0,
+# spike factory, druid, village, alchemist), step by step with plan_first.
+# UNTESTED: never played as it stands.
+#
+# Why: cornfield_chimps (the retrogaming-fun-style guide of docs/chimps_map_guides.md)
+# has lost live; this is the newest written-out Cornfield CHIMPS of the game
+# found, on the current patch line, with the order of every purchase spoken.
+#
+# Guide: Tadomika, "ULTIMATE Guide on How to Get No Harvest in BTD6!"
+# (https://www.youtube.com/watch?v=fhbM8TUe-x8, published 2026-09-26, game
+# v56.x; spoken steps, no written list; confidence: transcript-order, the
+# tower prices and the round of each buy are not given). CurlyFrys's
+# 2026-02-23 No Harvest tutorial (lJR5gHCvobQ) is the same idea, older.
+# Hero: Quincy, in the right-hand lane of the middle tile; the guide keeps all
+# corn standing (the achievement), the bot's pins stand where the learned map
+# has legal ground, which may differ.
+# Core towers: Quincy, Dart 5-2-0, Spike Factory 2-0-5, Druid 1-3-0,
+# Village 4-2-0, Alchemist 4-0-1 (the guide's Glue 0-2-3 is left out, below).
+# Placements: the six spots of cornfield_chimps's packing of the free middle
+# plot (legal in the bot's model and never refused live): the plot holds six
+# towers, the hero included.
+# Order: Druid 0-3-0 -> 1-3-0, Spike 0-0-4 -> 2-0-4, Village 1-0-0 -> 2-0-0,
+# Dart 4-0-0 -> 4-2-0, Village 2-2-0, Dart 5-2-0, Alchemist 3-0-1, Spike
+# 2-0-5, Alchemist 4-0-1, Village 4-2-0.
+#
+# Adapted, and why:
+#   * the guide's Glue 0-2-3 is left out: the plot holds six towers and the
+#     pinner and a packing search fit no seventh (cornfield_chimps's header);
+#     the glue was the last and weakest buy (and its Primary Expertise tier
+#     is locked); the Alchemist and Village stay;
+#   * the village's `camo` answer is the village's own 2-2-0 step;
+#   * nothing else changed.
+#
+# Patch: v56.x (2026-09-26).
+# Changes since: see guide.changes_since below (bloonswiki Update_history
+# pages of each tower and docs/update_2026-12-04.md).
+#
+# Ratings (CHIMPS cash, status effects on, live sight; offline model):
+#   * opening: tools/opening_rule GUIDE (hero, dart); corrected model rounds
+#     6-10: 0.50, 0.70, 0.59, 0.42, 0.47 (cornfield_chimps: 0.49, 0.41, 0.33,
+#     0.22, 0.26: the guide's opening is clearly stronger);
+#   * replay of rounds 6-100: 24 under 1.0 (worst: 98 0.18, 100 0.26, 99
+#     0.28, 94 0.34, 95 0.34, 96 0.37, 92 0.43), against 31 for the current
+#     cornfield_chimps (worst 40 0.27, 47 0.29, 9 0.37, 48 0.42); the guide
+#     is stronger in rounds 6-60 and weaker in 92-100 (no seventh tower);
+#   * first try of the two: rounds 6-60 are where cornfield_chimps lost.
+id: cornfield_chimps_guide
+map: Cornfield
+hero: quincy
+starter: none
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
+modes: [chimps]
+planner:
+  towers: {dart: [5, 2, 0], spike: [2, 0, 5], druid: [1, 3, 0], village: [4, 2, 0], alchemist: [4, 0, 1]}
+  revised: "2026-12-07T12:00"
+  maps: [Cornfield]
+  base_success: {chimps: 0.5}
+plan:
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.446, 0.589]}
+  - {do: place, id: x1, kind: dart, role: dps, at: [0.419, 0.547]}
+  - {do: place, id: sp1, kind: spike, role: dps, at: [0.457, 0.521]}
+  - {do: place, id: dr1, kind: druid, role: dps, at: [0.393, 0.589]}
+  - {do: upgrade, id: dr1, to: 0-3-0}
+  - {do: upgrade, id: dr1, to: 1-3-0}
+  - {do: upgrade, id: sp1, to: 0-0-4}
+  - {do: upgrade, id: sp1, to: 2-0-4}
+  - {do: place, id: v1, kind: village, role: support, at: [0.403, 0.47]}
+  - {do: upgrade, id: v1, to: 1-0-0}
+  - {do: upgrade, id: v1, to: 2-0-0}
+  - {do: upgrade, id: x1, to: 4-0-0}
+  - {do: upgrade, id: x1, to: 4-2-0}
+  - {do: upgrade, id: v1, to: 2-2-0}
+  - {do: upgrade, id: x1, to: 5-2-0}
+  - {do: place, id: a1, kind: alchemist, role: support, at: [0.462, 0.453]}
+  - {do: upgrade, id: a1, to: 3-0-1}
+  - {do: upgrade, id: sp1, to: 2-0-5}
+  - {do: upgrade, id: a1, to: 4-0-1}
+  - {do: upgrade, id: v1, to: 4-2-0}
+answers:
+  camo:
+    - {do: upgrade, id: v1, to: 2-2-0}
+  lead:
+    - {do: upgrade, id: dr1, to: 1-3-0}
+  ceramic:
+    - {do: upgrade, id: sp1, to: 2-0-4}
+  moab:
+    - {do: upgrade, id: x1, to: 4-2-0}
+  bfb:
+    - {do: upgrade, id: x1, to: 5-2-0}
+  zomg:
+    - {do: upgrade, id: sp1, to: 2-0-5}
+  ddt:
+    - {do: upgrade, id: sp1, to: 2-0-4}
+  bad:
+    - {do: upgrade, id: sp1, to: 2-0-5}
+
+guide:
+  tier: advanced
+  patch: "v56.x (2026-09-26)"
+  sources:
+    - {url: "https://www.youtube.com/watch?v=fhbM8TUe-x8", author: Tadomika, date: "2026-09-26", patch: "v56.x", confidence: "transcript-order, no prices or rounds"}
+  changes_since:
+    - "see the report: tower changes 2026-10-22 to 2026-12-04 (docs/update_2026-12-04.md)"
+  opening: guide
+  opening_min_margin: 0.42
+  weak_rounds: 24
+  needs_live_check: [hero]
