@@ -283,6 +283,9 @@ GUIDE = {
     # OneEyedDeacon's Erosion guide (v50.0, KOT6M9kcoUE): R6 a dart and a sub, R8 and R9 the
     # sub's 0-0-1 and 1-0-1, R11 the first sniper (docs/guide_transcription.md)
     "Erosion": ("dart", "sub", "sub 0-0-1", "sub 1-0-1", "sniper"),
+    # OneEyedDeacon's Castle Revenge guide (v50.0, XUfUa1MSU9g): R6 three darts (top, middle,
+    # bottom), R8 a sub, R9 a fourth dart, R11 the first sniper (docs/guide_transcription.md)
+    "Castle Revenge": ("dart", "dart", "dart", "sub", "dart", "sniper"),
     # OneEyedDeacon's Party Parade guide (v53.0, FgmIs2s7cL0): R6 a desperado in each lane,
     # R8 and R9 a dart each, R12 Sauda, R13 the tack (docs/guide_transcription.md)
     "Party Parade": ("desperado", "desperado", "dart", "dart", "hero", "tack"),
