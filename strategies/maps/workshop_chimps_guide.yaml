@@ -1,0 +1,139 @@
+# Workshop, CHIMPS: OneEyedDeacon's no-ability Sauda + Druid + Perma-Spike
+# + Spiked Mines + Super Maelstrom guide, step by step with plan_first.
+#
+# Why: the owner's goal is every Expert CHIMPS and Impoppable black border,
+# written proven guides transcribed instead of the model's searched openings.
+# Workshop has no CHIMPS build (workshop_impoppable only). Written 2026-12-07.
+#
+# Guide: OneEyedDeacon, "Easiest Workshop Chimps w/ NO ABILITIES" (v53.2,
+# https://www.youtube.com/watch?v=e2jZofvcaNQ, 2026-02), the exact purchase
+# order written round by round (confidence: verified-written-steps); ApexZ's
+# "Full Auto Start" copy (https://www.youtube.com/watch?v=J5pN-jskVLo,
+# ~2026-08) has the same comp. Hero: Sauda (R17). Core towers: four Darts
+# 0-0-0, Druid 1-3-0, Spike1 2-0-5 (Perma-Spike), Spike2 4-2-0 (Spiked Mines),
+# Village1 4-0-2 and Village2, Alchemist1 and 2 4-2-0, Tack 2-0-5 (Super
+# Maelstrom), Glue 0-2-4, Ice 5-2-0. No abilities in the guide.
+# Placements, in the guide's words: dart1 on Last on the left next to the desk,
+# dart2 Strong ("hair aligned with the line"), dart3 next to dart2, dart4
+# Strong next to dart1; the druid under the track next to the hammer by the
+# bottom machine; Spike1 bottom right (the exit).
+# Pin provenance (tools/pin_spots.py, `area` boxes from the rendered map, legal
+# and never refused on the live map file): x1 (0.077, 0.606), x2 (0.035, 0.606),
+# x3 (0.291, 0.436), x4 (0.323, 0.453), d1 (0.494, 0.606), p1 (0.783, 0.606),
+# v1 (0.708, 0.709); the rest as the file lists them.
+#
+# Adapted, and why:
+#   * the hero (Sauda) has NO `at`: no legal never-refused cell of the bot's
+#     Workshop model offered a good spot, the executor chooses at R17.
+#     needs-live-check: hero because the model's route is one horizontal line
+#     (a known gap), so no cell reads well beside it; check where she lands.
+#   * the guide's manual targeting (Spike1 "end of the track" at 0-0-2) has no
+#     plan step: the Spike Factory keeps its default, and the Tack/Glue targeting
+#     is the default (Glue on Strong is placed with target: strong where listed);
+#   * no gizmos (Track Extension/Reverse Motor): the executor uses none;
+#   * answers for every threat name the guide's own towers.
+# Patch drift vs v58.1: the guide is v53.2, five versions old; a Druid 1-3-0
+# and Super Maelstrom change were not found in docs/update_2026-12-04.md
+# (UNVERIFIED for the patch notes of v54-v58).
+#
+# Replay ratings (2026-12-07; optimize_builds.replay_plan, rounds 6-100, live
+# sight on, status effects on, tools/simulate_threats): CHIMPS 68 of rounds 6-100 under 1.0 (worst: 40 0.06,
+# 75 0.08, 98 and 100 0.09, 77 and 94 0.10, 79 0.12; rounds 6-30 are 0.48-5.66, round 6 1.04,
+# 9 0.48, 21 0.49, 28 0.58); executor check (tools/simulate_threats): tests/
+# test_workshop_chimps_guide_offline.py asserts plan fully bought, no threat gaps.
+# The model's Workshop route is a single horizontal line while the real
+# conveyor winds under the machines, so the ratings are not reliable here (a
+# known model gap); the purchase rounds match the guide's own (pin_spots.
+# buy_rounds: Sauda R17, Perma-Spike 2-0-5 R80, Ice 5-2-0 R97). For comparison
+# the existing workshop_impoppable: 9 rounds under 1.0 (worst 9 0.62, 7 0.71,
+# 6 0.73, 15 0.74, 10 0.75, 87 0.78, 84 0.92, 38 0.93).
+# opening_rule (python tools/opening_rule.py workshop_chimps_guide):
+# source guide: the guide's opening ['dart', 'dart', 'dart', 'dart', 'druid'] (GUIDE["Workshop"]).
+#
+# Risk: the first four darts bunch on the left; if round 9-10 leaks before the
+# druid (R10) the guide's own early cash shortfall (commenters on v51 say an
+# extra druid is needed) applies; the guide has no second early answer.
+#
+# Status: UNTESTED, never played. Untested guide build: base_success 0.5, like
+# the Beginner guide builds before their first games (under the 0.80 CHIMPS bar:
+# it plays when the NEXT file or CHIMPS_WATCH names it).
+id: workshop_chimps_guide
+map: Workshop
+hero: sauda
+starter: none      # the guide's own opening is the opener: no extra dart
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
+modes: [chimps]
+planner:
+  towers: {dart: [0, 0, 0], druid: [1, 3, 0], spike: [2, 0, 5], village: [4, 0, 2], alchemist: [4, 2, 0], tack: [2, 0, 5], glue: [0, 2, 4], ice: [5, 2, 0]}
+  revised: "2026-12-07T12:00"
+  maps: [Workshop]
+  base_success: {chimps: 0.5}
+plan:
+  - {do: place, id: x1, kind: dart, role: dps, target: last, at: [0.077, 0.606]}
+  - {do: place, id: x2, kind: dart, role: dps, target: strong, at: [0.035, 0.606]}
+  - {do: place, id: x3, kind: dart, role: dps, near: [x2], at: [0.291, 0.436]}
+  - {do: place, id: x4, kind: dart, role: dps, target: strong, near: [x1], at: [0.323, 0.453]}
+  - {do: place, id: d1, kind: druid, role: dps, at: [0.494, 0.606]}
+  - {do: place, id: p1, kind: spike, role: dps, at: [0.783, 0.606]}
+  - {do: place, id: hero, kind: hero, role: dps}
+  - {do: upgrade, id: p1, to: 0-0-1}
+  - {do: upgrade, id: p1, to: 0-0-2}
+  - {do: upgrade, id: p1, to: 1-0-2}
+  - {do: upgrade, id: d1, to: 0-1-0}
+  - {do: upgrade, id: d1, to: 1-1-0}
+  - {do: upgrade, id: d1, to: 1-2-0}
+  - {do: upgrade, id: d1, to: 1-3-0}
+  - {do: place, id: v1, kind: village, role: support, near: [p1], at: [0.708, 0.709]}
+  - {do: upgrade, id: v1, to: 0-0-2}
+  - {do: upgrade, id: p1, to: 1-0-3}
+  - {do: place, id: a1, kind: alchemist, role: support, near: [p1], at: [0.826, 0.606]}
+  - {do: upgrade, id: a1, to: 2-0-0}
+  - {do: upgrade, id: a1, to: 3-0-0}
+  - {do: upgrade, id: p1, to: 1-0-4}
+  - {do: upgrade, id: a1, to: 4-0-0}
+  - {do: upgrade, id: a1, to: 4-2-0}
+  - {do: upgrade, id: v1, to: 2-0-2}
+  - {do: place, id: p2, kind: spike, role: dps, near: [p1], at: [0.43, 0.658]}
+  - {do: upgrade, id: p2, to: 3-0-0}
+  - {do: upgrade, id: p2, to: 3-2-0}
+  - {do: place, id: v2, kind: village, role: support, near: [p2], at: [0.334, 0.709]}
+  - {do: upgrade, id: v2, to: 3-0-2}
+  - {do: upgrade, id: v2, to: 4-0-2}
+  - {do: place, id: t1, kind: tack, role: dps, at: [0.516, 0.453]}
+  - {do: upgrade, id: t1, to: 2-0-3}
+  - {do: upgrade, id: t1, to: 2-0-4}
+  - {do: upgrade, id: p2, to: 4-2-0}
+  - {do: place, id: g1, kind: glue, role: dps, target: strong, at: [0.473, 0.453]}
+  - {do: upgrade, id: g1, to: 0-0-3}
+  - {do: upgrade, id: p1, to: 2-0-5}
+  - {do: place, id: i1, kind: ice, role: dps, at: [0.387, 0.453]}
+  - {do: upgrade, id: i1, to: 4-1-0}
+  - {do: place, id: a2, kind: alchemist, role: support, near: [t1], at: [0.623, 0.368]}
+  - {do: upgrade, id: a2, to: 4-0-0}
+  - {do: upgrade, id: t1, to: 2-0-5}
+  - {do: upgrade, id: a2, to: 4-2-0}
+  - {do: upgrade, id: g1, to: 0-2-4}
+  - {do: upgrade, id: i1, to: 5-2-0}
+answers:
+  camo:
+    - {do: upgrade, id: v1, to: 0-0-2}
+  lead:
+    - {do: upgrade, id: a1, to: 3-0-0}
+  ceramic:
+    - {do: upgrade, id: d1, to: 1-3-0}
+  moab:
+    - {do: upgrade, id: p2, to: 3-2-0}
+  camo_ceramic:
+    - {do: upgrade, id: d1, to: 1-3-0}
+  camo_lead:
+    - {do: upgrade, id: a1, to: 3-0-0}
+  bfb:
+    - {do: upgrade, id: p2, to: 4-2-0}
+  rush:
+    - {do: upgrade, id: t1, to: 2-0-4}
+  zomg:
+    - {do: upgrade, id: p1, to: 2-0-5}
+  ddt:
+    - {do: upgrade, id: p1, to: 2-0-5}
+  bad:
+    - {do: upgrade, id: i1, to: 5-2-0}

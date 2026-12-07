@@ -251,6 +251,16 @@ GUIDE = {
     # OneEyedDeacon's Ravine guide (https://www.youtube.com/watch?v=JtP8VQc5Leo, 2026-04-17):
     # R6 three darts, R7 dart 0-1-0, R8 and R9 darts, R10 the first dart to 0-2-0
     "Ravine": ("dart", "dart", "dart", "dart 0-1-0", "dart", "dart", "dart 0-2-0"),
+    # ApexZ "Full Auto Start" (https://www.youtube.com/watch?v=L7JnwJOokNc, 2026-06-08) and
+    # G-Horizon (https://www.youtube.com/watch?v=Hv8M3AOfwS0): R6 dart + ninja, R9 ninja 1-0-0
+    # (docs/guide_transcription_expert.md, Glacial Trail)
+    "Glacial Trail": ("dart", "ninja", "ninja 1-0-0"),
+    # ApexZ's Silas guide (https://www.youtube.com/watch?v=wqGrbHhDv3U, 2026-06-29): R6 three darts,
+    # R7 the fourth, R8 dart 0-1-0, R9 the fifth, R10 dart 0-2-0 (docs/guide_transcription_expert.md)
+    "Dark Dungeons": ("dart", "dart", "dart", "dart", "dart 0-1-0", "dart", "dart 0-2-0"),
+    # OneEyedDeacon's no-ability Sauda guide (https://www.youtube.com/watch?v=e2jZofvcaNQ, v53.2):
+    # R6 three darts, R8 the fourth, R10 the druid (docs/guide_transcription_expert.md)
+    "Workshop": ("dart", "dart", "dart", "dart", "druid"),
 }
 # maps whose guide opening has lost live in its own rounds: the guide is no
 # warrant there (journals)
