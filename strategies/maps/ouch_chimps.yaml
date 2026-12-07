@@ -1,0 +1,110 @@
+# #Ouch, CHIMPS: OneEyedDeacon's Brickell water comp, without its abilities,
+# with a searched boat-and-skywarden early game.
+#
+# Why: #Ouch CHIMPS is open and had no map build (the general chimps_ninja_sun
+# is priced at 0.03 there). Four short lanes run at once round a central pond,
+# the only ground that reaches all four (docs/chimps_map_guides.md, "#Ouch").
+#
+# Guide: OneEyedDeacon, "How to SPEEDRUN #Ouch Chimps" (v51.2, 2025-11),
+# https://www.youtube.com/watch?v=ZAEURMORvUc, written round by round in the
+# description (confidence: verified-written-steps). No written no-ability
+# #Ouch guide was found.
+# Hero: Admiral Brickell (R14 in the guide, in the pond).
+# Core towers: Dart 0-0-2, Subs 2-0-2 (and the guide's 4-0-2), Sniper 1-1-0,
+# Boat 5-2-0 Carrier Flagship, Boat 2-5-0 Pirate Lord, Boat 4-2-0, Village
+# 4-2-0, Alchemist 4-2-0, Mermonkey 4-0-1, Glue 0-5-2, Ninja 0-4-0.
+#
+# Adapted, and why (rated with optimize_builds.replay_plan, live sight, status
+# effects on; the guide's order replays 35 rounds of 6-100 under 1.0):
+#   * the opening is the guide's R6 dart + sub (tools/opening_rule GUIDE); no
+#     opening over $650 rates more than 0.65 corrected here (beam search,
+#     2026-12-06), so the model rule cannot carry one;
+#   * the guide's next steps (sub2, sniper, Brickell, the sub's tiers) rate
+#     rounds 12-22 at 0.33-0.54: the guide carries them with Naval Tactics.
+#     A boat in the pond with Grape Shot at R8-11 and three skywardens by
+#     R14 lift rounds 11-20 to 1.16-2.35 (a beam search from the guide's
+#     opening over rounds 6-20);
+#   * the leads of rounds 28 and 30 come down all four lanes: the boat's Hot
+#     Shot (0-2-0) and the sniper's Night Vision come before the sub's tiers,
+#     and the boat's Destroyer line runs through x-2-0;
+#   * the guide's late game rests on abilities (Glue Storm, Sabotage, Mega
+#     Mines, hooks, First Strike). The glue, the ninja and the Reactor sub are
+#     left out; sub1 goes to Pre-emptive Strike (2-5-0) before the Pirate Lord:
+#     rounds 90 0.57 -> 2.89, 93 0.46 -> 1.54, 95 0.21 -> 1.45, 99 0.34 ->
+#     1.56. The bot presses the Flagship's and the Pirate Lord's abilities by
+#     itself. The guide's boat3 gives way to the sniper's Maim MOAB, and
+#     Cripple MOAB (fill) is the BAD answer the bot's coverage check knows.
+#   Rounds 6-100 under 1.0: 35 (the guide's order) -> 18: the guide's opening
+#   rounds 6, 7, 9, 10 (0.74-0.88), 22 0.96, 64 0.95, and 78 0.51, 80 0.52,
+#   83 0.78, 85 0.46, 87 0.68, 88 0.96, 92 0.98, 94 0.42, 96-98 0.55-0.71,
+#   100 0.32 (the BAD: the Pirate Lord comes at round 97, Cripple MOAB is a
+#   fill step).
+#   tests/test_expert_chimps_2_offline.py.
+#
+# Status: UNTESTED, never played. Untested guide build: base_success 0.5
+# (under the 0.80 CHIMPS bar: it plays when CHIMPS_WATCH or the NEXT file names it).
+id: ouch_chimps
+map: "#Ouch"
+hero: admiral_brickell
+starter: none         # the guide's own dart and sub open: no extra dart
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys (Executor.plan_first)
+modes: [chimps]
+planner:
+  towers: {dart: [0, 0, 2], sub: [2, 5, 2], sniper: [5, 1, 0], buccaneer: [5, 5, 0], skywarden: [0, 0, 0], village: [4, 2, 0], alchemist: [4, 2, 0], mermonkey: [4, 0, 1]}
+  revised: "2026-12-06T18:00"
+  maps: ["#Ouch"]
+  # an untested guide build: the map builds' lowest rate (tools/pin_spots.UNTESTED_SUCCESS)
+  base_success: {chimps: 0.5}
+plan:
+  - {do: place, id: x1, kind: dart, role: dps, at: [0.59, 0.283]}                       # R6 the guide's dart1 (top right), both upper lanes
+  - {do: place, id: sb1, kind: sub, role: dps, at: [0.377, 0.504]}                      # R6 the guide's sub1, in the pond: all four lanes
+  - {do: place, id: b1, kind: buccaneer, role: dps, at: [0.452, 0.521]}                 # R8 a boat in the pond (searched, 2026-12-06): rounds 11-20 1.1-2.4 with it, 0.3-0.7 on the guide's order
+  - {do: upgrade, id: b1, to: 0-1-0}                                                    # Grape Shot
+  - {do: place, id: sk1, kind: skywarden, role: dps, at: [0.59, 0.504]}                 # three skywardens by round 14 (searched): rounds 12-20
+  - {do: place, id: sk2, kind: skywarden, role: dps, at: [0.281, 0.504]}              
+  - {do: place, id: sk3, kind: skywarden, role: dps, at: [0.623, 0.521]}              
+  - {do: place, id: sb2, kind: sub, role: dps, target: strong, at: [0.494, 0.504]}      # the guide's sub2
+  - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.601, 0.078]}    # the guide's sniper1, top right, Strong
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.494, 0.572]}                    # Brickell in the pond (the guide's 'middle')
+  - {do: upgrade, id: s1, to: 0-1-0}                                                    # Night Vision before round 24's camo
+  - {do: upgrade, id: b1, to: 0-2-0}                                                    # Hot Shot before round 28's leads (4 lanes at once: the sniper alone rates 0.23)
+  - {do: upgrade, id: s1, to: 1-1-0}                                                    # Full Metal Jacket
+  - {do: upgrade, id: sb2, to: 0-0-1}                                                 
+  - {do: upgrade, id: sb2, to: 0-0-2}                                                 
+  - {do: upgrade, id: sb2, to: 1-0-2}                                                 
+  - {do: upgrade, id: sb2, to: 2-0-2}                                                 
+  - {do: upgrade, id: x1, to: 0-0-2}                                                  
+  - {do: upgrade, id: b1, to: 1-2-0}                                                  
+  - {do: upgrade, id: b1, to: 2-2-0}                                                  
+  - {do: upgrade, id: b1, to: 3-2-0}                                                    # Destroyer
+  - {do: place, id: b2, kind: buccaneer, role: dps, near: [b1], at: [0.409, 0.572]}     # the guide's boat2, for Pirate Lord
+  - {do: upgrade, id: b2, to: 0-2-0}                                                  
+  - {do: upgrade, id: b2, to: 2-3-0}                                                  
+  - {do: place, id: v1, kind: village, role: support, near: [b1, b2], at: [0.43, 0.743]}  # the guide's village: Radar for the pond
+  - {do: upgrade, id: v1, to: 0-2-0}                                                  
+  - {do: upgrade, id: b1, to: 4-2-0}                                                    # Aircraft Carrier
+  - {do: upgrade, id: b2, to: 2-4-0}                                                  
+  - {do: upgrade, id: v1, to: 2-2-0}                                                  
+  - {do: place, id: a1, kind: alchemist, role: support, near: [b1, b2], at: [0.516, 0.402]}
+  - {do: upgrade, id: a1, to: 4-2-0}                                                  
+  - {do: place, id: m1, kind: mermonkey, role: dps, near: [v1], at: [0.355, 0.743]}   
+  - {do: upgrade, id: m1, to: 4-0-1}                                                  
+  - {do: upgrade, id: b1, to: 5-2-0}                                                    # Carrier Flagship
+  - {do: upgrade, id: sb1, to: 2-4-0}                                                   # in place of the guide's Glue Storm, Sabotage ninja and Reactor sub (abilities)
+  - {do: upgrade, id: sb1, to: 2-5-0}                                                   # Pre-emptive Strike: rounds 90 0.57 -> 2.89, 95 0.21 -> 1.45, 99 0.34 -> 1.56
+  - {do: upgrade, id: b2, to: 2-5-0}                                                    # Pirate Lord
+  - {do: upgrade, id: v1, to: 4-2-0}                                                  
+  - {do: upgrade, id: s1, to: 3-1-0}                                                    # in place of the guide's boat3 (2026-12-06): on the way to Cripple MOAB, the BAD answer
+  - {do: upgrade, id: s1, to: 4-1-0}                                                    # Maim MOAB
+fill:
+  - {do: upgrade, id: s1, to: 5-1-0}                                                    # Cripple MOAB, if the cash comes
+answers:
+  camo: [{do: upgrade, id: s1, to: 0-1-0}]
+  lead: [{do: upgrade, id: b1, to: 0-2-0}]
+  ceramic: [{do: upgrade, id: b1, to: 3-2-0}]
+  moab: [{do: upgrade, id: b1, to: 3-2-0}]
+  bfb: [{do: upgrade, id: b1, to: 4-2-0}]
+  zomg: [{do: upgrade, id: b1, to: 5-2-0}]
+  ddt: [{do: upgrade, id: v1, to: 0-2-0}, {do: upgrade, id: sb1, to: 2-5-0}]
+  bad: [{do: upgrade, id: s1, to: 5-1-0}]
+  rush: [{do: upgrade, id: b1, to: 3-2-0}]

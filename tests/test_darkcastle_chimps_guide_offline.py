@@ -3,7 +3,7 @@
 Why
 ---
 Dark Castle (Expert) has its Impoppable medal and no CHIMPS medal.
-strategies/maps/darkcastle_chimps.yaml follows Yoboi3li's written no-ability, no-micro guide
+strategies/maps/darkcastle_chimps_guide.yaml follows Yoboi3li's written no-ability, no-micro guide
 (2026-08-22, about v57; docs/guide_transcription_expert.md): sub and skywarden, boomerang, Obyn, a
 Strong sniper, seven druids (six of them Poplust, one a 4-0-2 Spirit of the Forest stand-in per the
 guide), a 2-0-2 village and a Permanent Brew alchemist. Neither of the bot's checks credits druid
@@ -47,7 +47,7 @@ from btd6bot import strategy as S  # noqa: E402
 
 logging.getLogger().setLevel(logging.ERROR)
 
-BUILD = ROOT / "strategies" / "maps" / "darkcastle_chimps.yaml"
+BUILD = ROOT / "strategies" / "maps" / "darkcastle_chimps_guide.yaml"
 # the guide's purchases in its order (place: kind; upgrade: id:tiers)
 GUIDE_ORDER = ['sub', 'skywarden', 'boomerang', 'hero', 'sniper', 'druid', 'druid', 's1:0-1-0',
                's1:0-2-0', 's1:0-2-1', 'village', 'v1:0-0-2', 'd1:0-1-1', 'd2:0-1-1', 'druid',
