@@ -1976,3 +1976,9 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Bot task Running (pid 31408, recorder up, BTD6 up, no STOP/PAUSE). Still PAUSED since 14:58:52 by the owner's HUD stop ("press GO to continue"); not a loop or crash, left alone (state.txt updates every 2 min). Safe mode on (4 trips, streak 0).
 - No new results since 14:58 (last defeat Dark Dungeons impoppable r22). 12 case folders from today remain status new; no code edits again (check.py cannot finish in a foreground run, same blockers as the 15:20 entry).
 - Needs the owner: press GO on the HUD so open medals are played again.
+
+## 2026-12-07 17:25 (caretaker)
+- Supervisor had exited (code -1 at 17:00, task Ready, no STOP file): restarted with schtasks /run /tn BTD6Bot; bot is up but idles at the main menu because a PAUSE file (written 16:58) exists.
+- A developer session is active (sandbox_lab.py probe_ui_meadow and gen_builds.py running, commit 17:05, though logs\dev_active.txt is missing), so I left PAUSE in place and made no code edits; whoever owns it must remove PAUSE when the sandbox run is done.
+- Results since 13:21: 8 defeats (Ravine/Ouch half_cash, Flooded Valley r98, Muddy Puddles r25, Mesa r63, Dark Dungeons r22 impoppable) - many case folders still 'status: new' / in-progress; left for the next run. Safe mode on (4 trips, streak 0). Auto Start not checked.
+
