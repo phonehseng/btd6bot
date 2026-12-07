@@ -77,7 +77,13 @@ PARK_EVERY = 1.5     # seconds between checks of where the cursor rests
 # Park's round-7 false hold could not be explained without it, 2026-12-06).
 POP_READS_PER_WINDOW = 2       # towers read in one between-rounds window at most
 POP_READ_EVERY = 2.0           # seconds between two reads: purchases always come first
-POP_READ_ONE_LIFE_MARGIN = 1.5  # one-life games: the coming round must rate at least this
+# One-life games: the coming round and the one just played must rate at
+# least this. It was 1.5, and on Balance Impoppable (2026-12-07 00:23) that
+# stopped the reads after round 30 (12 reads in 95 rounds): 53 of the 70
+# rounds after it rated under 1.5, the rounds the reads are for. A read
+# happens with Play held, so the next round cannot start during it; the
+# crisis rules (_pop_read_ok) already keep reads out of rounds rated in doubt.
+POP_READ_ONE_LIFE_MARGIN = 1.0
 # kinds whose panel shows no pop counter of their own
 POP_READ_SKIP = {"hero", "village", "farm"}
 PARK_WINDOW = 15     # grid cells: the track density is measured over this square
@@ -2159,9 +2165,10 @@ class Match:
         Not under continuous sends, not while Play is held for a crisis, not
         when the coming round or the one after is a crisis round, not more
         than POP_READS_PER_WINDOW times in one window or more often than
-        POP_READ_EVERY; in a one-life game only when the coming round rates
-        at least POP_READ_ONE_LIFE_MARGIN, so no read ever stands in the
-        last seconds before a round in doubt."""
+        POP_READ_EVERY; in a one-life game only when both rounds are rated
+        and rate at least POP_READ_ONE_LIFE_MARGIN, so no read ever stands
+        before a round in doubt (Play is held during a read: the next round
+        cannot start before the panel is closed again)."""
         if rnd is None or self.ex.rules.get("continuous") or now - self._t_pop_read < POP_READ_EVERY:
             return False
         if self._pop_window[0] == rnd and self._pop_window[1] >= POP_READS_PER_WINDOW:
