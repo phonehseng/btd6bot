@@ -52,7 +52,7 @@ GUIDE_ORDER = ['dart', 'dart', 'dart', 'x3:0-1-0', 'dart', 'dart', 'x1:0-2-0', '
                'dr2:3-0-0', 'v1:0-0-2', 'spike', 'p2:0-0-2', 'p1:1-0-2', 'wizard', 'w1:1-0-3',
                'w1:2-0-3', 'p1:3-0-2', 'w1:2-0-4', 'v1:2-0-2', 'p2:3-0-2', 'alchemist', 'a1:3-2-0',
                'alchemist', 'a2:3-0-0', 'bo1:3-2-0', 'bomb', 'bo2:3-2-0', 'bo2:4-2-0', 'w1:2-0-5',
-               'boomerang', 'r1:0-1-4', 'r1:0-2-4', 'r1:0-2-5', 'village', 'v2:2-0-0', 'v1:3-2-0',
+               'boomerang', 'r1:0-1-4', 'r1:0-2-4', 'r1:0-2-5', 'village', 'v2:2-0-0', 'v1:3-0-2',
                'ninja', 'n1:0-4-0', 'bo1:4-2-0', 'p1:4-0-2']
 # (step id, "place" or the tiers reached, latest round) on CHIMPS cash: the guide's own round
 # plus the slack the cash curve needs

@@ -15,6 +15,8 @@
 #
 # Adapted, and why:
 #   * the guide's abilities are pressed by AbilityPlanner, not plan steps;
+#   * village 1's last step is 3-0-2, not 3-2-0: with its 0-0-2 it would be an
+#     illegal 3-2-2 crosspath (test_map_hints caught it);
 #   * the spots are the bot's (legal in plan order, never refused);
 #   * the ninja stands at (0.206, 0.751), the nearest legal cell
 #     because the planned cell was illegal in plan order.
@@ -33,7 +35,8 @@
 # known lane-model gap, not a build fault.
 #
 # Risk: medium-high; the opening pins are approximate.
-# needs-live-check: x1, x2, x3, x4, x5, x6 because the guide's words are
+# needs-live-check: r1 (re-pinned to (0.794, 0.325) 2026-12-07: the live map
+# refused (0.794, 0.47) meanwhile), x1, x2, x3, x4, x5, x6 because the guide's words are
 # pixel-tight and the legal cells are only the nearest ones.
 #
 # Status: UNTESTED, never played. base_success 0.5 (under the 0.80 CHIMPS
@@ -45,7 +48,7 @@ starter: none         # the guide's own first towers open: no extra dart (Execut
 plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
 modes: [chimps]
 planner:
-  towers: {dart: [0, 3, 0], druid: [3, 3, 0], spike: [4, 0, 2], bomb: [4, 2, 0], village: [3, 2, 0], wizard: [2, 0, 5], alchemist: [3, 2, 0], boomerang: [0, 2, 5], ninja: [0, 4, 0]}
+  towers: {dart: [0, 3, 0], druid: [3, 3, 0], spike: [4, 0, 2], bomb: [4, 2, 0], village: [3, 0, 2], wizard: [2, 0, 5], alchemist: [3, 2, 0], boomerang: [0, 2, 5], ninja: [0, 4, 0]}
   revised: "2026-12-07T12:00"
   maps: [Ravine]
   base_success: {chimps: 0.5}
@@ -96,13 +99,13 @@ plan:
   - {do: upgrade, id: bo2, to: 3-2-0}
   - {do: upgrade, id: bo2, to: 4-2-0}
   - {do: upgrade, id: w1, to: 2-0-5}
-  - {do: place, id: r1, kind: boomerang, role: dps, target: strong, at: [0.794, 0.47]}
+  - {do: place, id: r1, kind: boomerang, role: dps, target: strong, at: [0.794, 0.325]}
   - {do: upgrade, id: r1, to: 0-1-4}
   - {do: upgrade, id: r1, to: 0-2-4}
   - {do: upgrade, id: r1, to: 0-2-5}
   - {do: place, id: v2, kind: village, role: support, at: [0.12, 0.811]}
   - {do: upgrade, id: v2, to: 2-0-0}
-  - {do: upgrade, id: v1, to: 3-2-0}
+  - {do: upgrade, id: v1, to: 3-0-2}
   - {do: place, id: n1, kind: ninja, role: dps, at: [0.206, 0.751]}
   - {do: upgrade, id: n1, to: 0-4-0}
   - {do: upgrade, id: bo1, to: 4-2-0}
