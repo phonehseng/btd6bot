@@ -20,6 +20,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from btd6bot import pick_policy as PP   # noqa: E402
 from btd6bot import planner as P   # noqa: E402
 from btd6bot import progress       # noqa: E402
 from btd6bot import retry          # noqa: E402
@@ -162,7 +163,8 @@ def plan_with(b, cands, rows, wider=None):
             mock.patch.object(R, "planner_specs", lambda strats, account: []), \
             mock.patch.object(retry, "RESULTS_FILE", b.results(rows)), \
             mock.patch.object(retry, "DEATH_RATINGS_FILE", b.tmp / "death.json"), \
-            mock.patch.object(retry, "rate_round", lambda *a: None), \
+            mock.patch.object(retry, "rate_round", lambda *a, **k: None), \
+            mock.patch.object(PP, "SNAPSHOT_DIR", b.tmp / "snaps"), \
             mock.patch("btd6bot.safety.active", lambda: False), \
             mock.patch.object(R, "_show_choice", lambda *a: None):
         return b.bot.next_plan()
@@ -226,8 +228,19 @@ def test_with_everything_stale_the_best_xp_game_is_played():
              cand("Castle Revenge", "impoppable", "farmer", 4300, p=0.01)]
     rows = lost("Ravine", "half_cash", "poplust", 3) + lost("Castle Revenge", "impoppable", "farmer", 2)
     plan = plan_with(b, cands, rows)
-    assert plan is not None and plan.phase == "XP" and plan.map == "Castle Revenge", plan
+    # the Impoppable build scores higher but lost twice on this very build: a one-life game is not
+    # replayed unchanged (pick_policy.RetryJudge; Balance Impoppable, 15 games on one build in
+    # 3 days), so the multi-life stale build is the XP game
+    assert plan is not None and plan.phase == "XP" and plan.map == "Ravine", plan
     assert "stale" in plan.reason
+    # ... but an edit to the Impoppable build brings it back, once its map has rested the six hours
+    # a changed one-life build waits (pick_policy.WATCH_COOLDOWN_H)
+    rows = lost("Ravine", "half_cash", "poplust", 3) + lost("Castle Revenge", "impoppable", "farmer", 2,
+                                                            t0=time.time() - 8 * 3600)
+    fixed = {"id": "farmer", "plan": [3, {"do": "upgrade", "id": "x", "to": "1-0-0"}]}
+    b.bot.strats = dict(STRATS, farmer=fixed)
+    plan = plan_with(b, cands, rows)
+    assert plan is not None and plan.map == "Castle Revenge" and plan.phase == "LAST", plan
 
 
 def test_the_xp_fallback_respects_benches():

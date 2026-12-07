@@ -47,8 +47,9 @@ reasoning and the numbers.
 3. choose_fallback - what to play when the normal order has nothing:
    easier medals not yet won (multi-life first), achievement replays that
    are explicitly wanted, one-life games whose build changed since the loss,
-   a queued sandbox experiment (data/sandbox/queue.json), and only then
-   idle work. Nothing here replays a beaten map/mode other than an
+   and only then idle work and the Sandbox lab (which run() starts after
+   the fallback finds nothing, btd6bot/sandbox_queue.run_idle).
+   Nothing here replays a beaten map/mode other than an
    achievement plan (the planner never offers one), buys a continue, or
    plays CHIMPS except through the watch.
 """
@@ -68,7 +69,6 @@ log = logging.getLogger("pick_policy")
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 SNAPSHOT_DIR = ROOT_DIR / "logs" / "build_snapshots"
-SANDBOX_QUEUE_FILE = ROOT_DIR / "data" / "sandbox" / "queue.json"
 
 # ---------------------------------------------------------------------------
 # Retry judge constants
@@ -92,6 +92,10 @@ MATERIAL_RISE = 0.25
 # them do not make a build "different" for the diff.
 DIFF_IGNORED_KEYS = frozenset({"id", "planner", "bot_ready", "bot_ready_reasons", "bot_ready_reason",
                                "source", "notes", "generator"})
+
+# The last round of the one-life modes: the death round of a loss that did
+# not record one, so that every change in the plan counts as touching it.
+LAST_ROUND = 100
 
 # ---------------------------------------------------------------------------
 # Medals-per-hour constants
@@ -387,9 +391,10 @@ class RetryJudge:
             return Verdict(True, "first-try", "no game on record for this build")
         if last.get("outcome") in retry.WIN_OUTCOMES:
             return Verdict(True, "first-try", "its last game was won")
-        rnd = retry.death_round(self.rows, key)
-        if rnd is None:
-            return Verdict(True, "first-try", "the last loss gave no round")
+        # a loss that recorded no round cannot be rated, and any change may
+        # have touched it: the rating steps below are skipped, the rest apply
+        known = retry.death_round(self.rows, key)
+        rnd = known if known is not None else LAST_ROUND
         rest = self._last_row(map_name, mode)
         hours = (self.now - float((rest or last).get("t") or 0)) / 3600.0
         now_ver = self.version_of(sid)
@@ -397,9 +402,10 @@ class RetryJudge:
         then_ver = last.get("version")
         then_build = retry.version_parts(then_ver)[0]
         strat = self.strats.get(sid) or {}
-        r_now = self.death.rating_at(map_name, mode, sid, now_ver, rnd, strat, fresh=True)
+        r_now = (self.death.rating_at(map_name, mode, sid, now_ver, rnd, strat, fresh=True)
+                 if known is not None else None)
         v = Verdict(False, "", "", death_round=rnd, rating_now=r_now, hours_since=round(hours, 1))
-        tag = f"{map_name} {mode} {sid} lost round {rnd}"
+        tag = f"{map_name} {mode} {sid} lost " + (f"round {rnd}" if known is not None else "(no round recorded)")
         bar = retry.DEATH_ROUND_BAR
 
         if r_now is not None and r_now < bar:
@@ -421,7 +427,7 @@ class RetryJudge:
         # the build changed (or the lost version is not known)
         snap = self.store.load(then_build)
         v.rating_then = (self.death.rating_at(map_name, mode, sid, then_ver, rnd, snap, fresh=True)
-                         if snap is not None else None)
+                         if snap is not None and known is not None else None)
         rise = (r_now - v.rating_then) if (r_now is not None and v.rating_then is not None) else None
         material = rise is not None and rise >= MATERIAL_RISE
         if rise is not None and rise <= 0:
@@ -548,35 +554,17 @@ def top_lines(cands: Sequence[Any], n: int = 5) -> list[str]:
 # The idle fallback
 # ---------------------------------------------------------------------------
 
-def read_sandbox_queue(path: Path | str | None = None) -> list[dict]:
-    """The queued sandbox experiments of data/sandbox/queue.json, in order;
-    [] when the file is missing or unreadable. The file belongs to the
-    sandbox tooling: either a list or {"queue": [...]} of objects, those with
-    a "status" other than queued/pending skipped. This only reads it."""
-    path = Path(path) if path else SANDBOX_QUEUE_FILE
-    try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return []
-    if isinstance(data, Mapping):
-        data = data.get("queue") or data.get("jobs") or []
-    return [e for e in data if isinstance(e, Mapping)
-            and str(e.get("status", "queued")).lower() in ("queued", "pending")]
-
-
 @dataclass
 class FallbackChoice:
     """What to play (or do) when the normal order has nothing."""
-    kind: str                  # "easy", "achievement", "one-life", "sandbox", "idle-work"
+    kind: str                  # "easy", "achievement", "one-life", "idle-work"
     cand: Any = None           # the planner candidate (easy / achievement / one-life)
-    sandbox: Mapping | None = None
     reason: str = ""
 
 
 def choose_fallback(pool: Sequence[Any], *, unstartable: Callable[[Any], bool],
                     fresh_since_loss: Callable[[Any], bool],
-                    one_life_ok: Callable[[Any], Verdict],
-                    sandbox: Sequence[Mapping] = ()) -> FallbackChoice:
+                    one_life_ok: Callable[[Any], Verdict]) -> FallbackChoice:
     """The best allowed alternative when every normal choice is benched,
     stale or stopped (module docstring, rule 3).
 
@@ -588,9 +576,10 @@ def choose_fallback(pool: Sequence[Any], *, unstartable: Callable[[Any], bool],
     one_life_ok(c): the RetryJudge verdict for a one-life candidate.
 
     Order: easier medals not yet won (multi-life, best medals/h first), then
-    achievement replays, then one-life games the judge allows, then the
-    sandbox queue; with none of these, idle work. CHIMPS never appears: it
-    is played only through the watch."""
+    achievement replays, then one-life games the judge allows; with none of
+    these, idle work (and then the Sandbox lab's own idle hook, which
+    run() calls after it: btd6bot/sandbox_queue.run_idle). CHIMPS never
+    appears: it is played only through the watch."""
     from .strategy import MODE_RULES
 
     def one_life(c) -> bool:
@@ -613,7 +602,4 @@ def choose_fallback(pool: Sequence[Any], *, unstartable: Callable[[Any], bool],
         v = one_life_ok(c)
         if v.allow:
             return FallbackChoice("one-life", c, reason=f"one-life game whose build changed: {v.reason}")
-    if sandbox:
-        e = sandbox[0]
-        return FallbackChoice("sandbox", sandbox=e, reason=f"queued sandbox experiment {e.get('id', e)!s}")
     return FallbackChoice("idle-work", reason="nothing allowed to play: tower XP and Monkey Knowledge while waiting")

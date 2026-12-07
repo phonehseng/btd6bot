@@ -62,6 +62,16 @@ from btd6bot import pick_policy as PP  # noqa: E402
 from btd6bot import retry  # noqa: E402
 
 ONE_LIFE = ("chimps", "impoppable")
+# A verdict that only delays: the watch line is not used up and comes back
+# when the map has rested. Every other refusal stands until the build changes.
+DELAYED = frozenset({"cooldown"})
+# A game's minutes are capped here in the sums: one row of the window ran
+# 584 minutes (an unattended stall), a CHIMPS win takes 30-45.
+MINUTES_CAP = 120.0
+
+
+def mins_of(row: dict) -> float:
+    return min(float(row.get("minutes") or 0), MINUTES_CAP)
 NEXT_RE = re.compile(r"^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d),\d+ \w runner: NEXT: \[(\w+)\] (.+?) / (\w+) with (\S+?):")
 IDLE_RE = re.compile(r"^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d),\d+ \w runner: planner has nothing to play - waiting (\d+) min")
 
@@ -172,15 +182,7 @@ def simulate(rows: list[dict], window: list[dict], watches: list, account) -> li
                             "allow": True, "watch": False})
                 continue
             # the history the judge sees: every counted row before this game, versioned by blob hash
-            before = []
-            for r in rows:
-                if float(r["t"]) - float(r.get("minutes") or 0) * 60 >= start - 1:
-                    break
-                r2 = dict(r)
-                b, _ = hist.at(r["strategy"], float(r["t"]) - float(r.get("minutes") or 0) * 60) \
-                    if r["mode"] in ONE_LIFE else (None, None)
-                r2["version"] = f"{b}.sim" if b else None
-                before.append(r2)
+            before = [r for r in versioned if float(r["t"]) - float(r.get("minutes") or 0) * 60 < start - 1]
             then = next((r for r in reversed(before) if (r["map"], r["mode"], r["strategy"]) ==
                          (row["map"], row["mode"], sid) and retry.counts(r)), None)
             store = PP.SnapshotStore(tmp / f"snaps{n}")
@@ -205,42 +207,45 @@ def simulate(rows: list[dict], window: list[dict], watches: list, account) -> li
 
 
 def report(results: list[dict], window: list[dict], naps: list, alternatives: list[str]) -> None:
-    total_min = sum(float(r.get("minutes") or 0) for r in window)
-    one = [x for x in results]
-    avoided = [x for x in one if not x["allow"]]
-    wins_lost = [x for x in avoided if x["row"]["outcome"] == "victory"]
-    wasted = sum(float(x["row"].get("minutes") or 0) for x in avoided)
+    total_min = sum(mins_of(r) for r in window)
+    one = list(results)
+    hard = [x for x in one if not x["allow"] and x["code"] not in DELAYED]
+    late = [x for x in one if not x["allow"] and x["code"] in DELAYED]
+    mins = lambda xs: sum(mins_of(x["row"]) for x in xs)                       # noqa: E731
+    wins = lambda xs: sum(x["row"]["outcome"] == "victory" for x in xs)        # noqa: E731
     print(f"Window: {len(window)} games, {total_min / 60:.1f} h played "
           f"({time.strftime('%m-%d %H:%M', time.localtime(window[0]['t']))} to "
-          f"{time.strftime('%m-%d %H:%M', time.localtime(window[-1]['t']))}).")
-    print(f"One-life games (CHIMPS, Impoppable): {len(one)}; wins among them: "
-          f"{sum(x['row']['outcome'] == 'victory' for x in one)}.")
-    print(f"Refused by the policy: {len(avoided)} ({sum(x['watch'] for x in avoided)} CHIMPS_WATCH picks); "
-          f"{wasted:.0f} min = {wasted / 60:.1f} h freed ({100 * wasted / total_min:.0f}% of the window).")
-    print(f"Wins that would have been refused: {len(wins_lost)}"
-          + ("".join(f"\n   {x['row']['map']} {x['row']['mode']} ({x['code']}: {x['reason']})" for x in wins_lost)))
+          f"{time.strftime('%m-%d %H:%M', time.localtime(window[-1]['t']))}; a game counts at most "
+          f"{MINUTES_CAP:g} min).")
+    print(f"One-life games (CHIMPS, Impoppable): {len(one)} ({mins(one):.0f} min); wins among them: {wins(one)}.")
+    print(f"Refused for good (until the build changes): {len(hard)} games, {mins(hard):.0f} min = "
+          f"{mins(hard) / 60:.1f} h ({100 * mins(hard) / total_min:.0f}% of the window); "
+          f"{sum(x['watch'] for x in hard)} of them CHIMPS_WATCH picks; wins among them: {wins(hard)}.")
+    print(f"Delayed by the rest of the map (the watch line comes back later): {len(late)} games, "
+          f"{mins(late):.0f} min; wins among them: {wins(late)}"
+          + "".join(f"\n   {x['row']['map']} {x['row']['mode']} won ({x['reason']})"
+                    for x in late if x["row"]["outcome"] == "victory"))
     print("\nBy verdict:")
     for code, n in Counter(x["code"] for x in one).most_common():
-        mins = sum(float(x["row"].get("minutes") or 0) for x in one if x["code"] == code)
-        print(f"  {code:18s} {n:3d} games {mins:6.0f} min")
+        sel = [x for x in one if x["code"] == code]
+        print(f"  {code:18s} {n:3d} games {mins(sel):6.0f} min  {wins(sel)} won")
     by_map = defaultdict(list)
-    for x in avoided:
+    for x in hard + late:
         by_map[(x["row"]["map"], x["row"]["mode"])].append(x)
-    print("\nRefused attempts by map (the repeated deaths):")
+    print("\nRefused or delayed attempts by map (the repeated deaths):")
     for (m, mode), xs in sorted(by_map.items(), key=lambda kv: -len(kv[1])):
         rounds = ",".join(str(x["row"].get("round")) for x in xs)
-        print(f"  {m} {mode}: {len(xs)} refused (rounds {rounds}; {Counter(x['code'] for x in xs).most_common(2)})")
+        print(f"  {m} {mode}: {len(xs)} (rounds {rounds}; {Counter(x['code'] for x in xs).most_common(2)})")
     allowed_losses = [x for x in one if x["allow"] and x["row"]["outcome"] != "victory"]
-    print(f"\nAllowed one-life games that still lost: {len(allowed_losses)} "
-          f"({sum(float(x['row'].get('minutes') or 0) for x in allowed_losses):.0f} min)")
+    print(f"\nAllowed one-life games that still lost: {len(allowed_losses)} ({mins(allowed_losses):.0f} min)")
     print("\nThe 12 longest refused games:")
-    for x in sorted(avoided, key=lambda x: -float(x["row"].get("minutes") or 0))[:12]:
+    for x in sorted(hard + late, key=lambda x: -mins_of(x["row"]))[:12]:
         r = x["row"]
         print(f"  {time.strftime('%m-%d %H:%M', time.localtime(r['t']))} {r['map']} {r['mode']} "
-              f"r{r.get('round')} {r.get('minutes')} min [{x['code']}] {x['reason']}")
+              f"r{r.get('round')} {mins_of(r):.0f} min [{x['code']}] {x['reason']}")
     print(f"\nIdle naps in the window: {len(naps)} ({sum(m for _, m in naps)} min).")
     if alternatives:
-        print("\nWhat the freed minutes would buy (current planner ranking, medals per hour):")
+        print("\nWhat the freed minutes would buy (the planner's ranking now, each medal once):")
         for line in alternatives:
             print("  " + line)
 
@@ -249,16 +254,16 @@ def subset_line(results: list[dict], since: float, label: str) -> None:
     """The headline numbers for the games started at or after `since` (the
     stretch the owner's report describes: 2026-12-06 04:00 on)."""
     sub = [x for x in results if float(x["row"]["t"]) - float(x["row"].get("minutes") or 0) * 60 >= since]
+    mins = lambda xs: sum(mins_of(x["row"]) for x in xs)                       # noqa: E731
+    wins = lambda xs: sum(x["row"]["outcome"] == "victory" for x in xs)        # noqa: E731
     chimps = [x for x in sub if x["row"]["mode"] == "chimps"]
-    ref_c = [x for x in chimps if not x["allow"]]
-    ref = [x for x in sub if not x["allow"]]
-    mins = lambda xs: sum(float(x["row"].get("minutes") or 0) for x in xs)    # noqa: E731
-    wins = lambda xs: sum(x["row"]["outcome"] == "victory" for x in xs)       # noqa: E731
-    print(f"\n{label}: {len(sub)} one-life games ({wins(sub)} won, {mins(sub):.0f} min); "
-          f"CHIMPS {len(chimps)} games ({wins(chimps)} won, {mins(chimps):.0f} min).")
-    print(f"  refused: {len(ref)} one-life ({mins(ref):.0f} min, {wins(ref)} of them won), "
-          f"of which CHIMPS {len(ref_c)} ({mins(ref_c):.0f} min, {wins(ref_c)} won); "
-          f"left: {len(sub) - len(ref)} games, {mins(sub) - mins(ref):.0f} min, {wins(sub) - wins(ref)} won.")
+    for name, group in (("one-life", sub), ("CHIMPS", chimps)):
+        hard = [x for x in group if not x["allow"] and x["code"] not in DELAYED]
+        late = [x for x in group if not x["allow"] and x["code"] in DELAYED]
+        print(f"{label}, {name}: {len(group)} games ({wins(group)} won, {mins(group):.0f} min); refused for good "
+              f"{len(hard)} ({mins(hard):.0f} min, {wins(hard)} won), delayed {len(late)} ({mins(late):.0f} min, "
+              f"{wins(late)} won), played {len(group) - len(hard) - len(late)} "
+              f"({mins(group) - mins(hard) - mins(late):.0f} min, {wins(group) - wins(hard) - wins(late)} won).")
 
 
 def alternatives_now(freed_hours: float, account_path: str | None) -> list[str]:
@@ -273,11 +278,21 @@ def alternatives_now(freed_hours: float, account_path: str | None) -> list[str]:
     _, _, cands = rank_games(account, specs, below_bar=True, struck_too=True)
     ranked = sorted((c for c in cands if c.mode != "chimps"), key=lambda c: -c.mph)
     lines = PP.top_lines(ranked, 8)
-    top = [c.mph for c in ranked[:5]]
-    if top:
-        avg = sum(top) / len(top)
-        lines.append(f"freed {freed_hours:.1f} h x {avg:.2f} medals/h (mean of the top five) = "
-                     f"{freed_hours * avg:.1f} expected medals")
+    # each medal can be won once: fill the freed minutes with the best distinct games, each played once
+    left, expected, used, seen = freed_hours * 60.0, 0.0, 0, set()
+    for c in ranked:
+        if (c.map, c.mode) in seen:
+            continue
+        minutes = PP.expected_game_minutes(c.p, c.minutes, c.fail_minutes or c.minutes)
+        if minutes > left:
+            continue
+        seen.add((c.map, c.mode))
+        left -= minutes
+        expected += c.p * c.medal_value
+        used += 1
+    lines.append(f"freed {freed_hours:.1f} h = the best {used} distinct games once each "
+                 f"({freed_hours * 60 - left:.0f} min): {expected:.1f} expected medals "
+                 f"(win chances are the planner's, so as good as they are)")
     pool = [c for c in cands]
     choice = PP.choose_fallback(pool, unstartable=lambda c: False, fresh_since_loss=lambda c: True,
                                 one_life_ok=lambda c: PP.Verdict(False, "unchanged", "assumed unchanged"))
@@ -302,11 +317,12 @@ def main() -> None:
     account = AccountState.load(args.account or R.current_path())
     watches = watch_games(Path(args.log_dir))
     results = simulate(rows, window, watches, account)
-    avoided_h = sum(float(x["row"].get("minutes") or 0) for x in results if not x["allow"]) / 60
+    avoided_h = sum(mins_of(x["row"]) for x in results if not x["allow"] and x["code"] not in DELAYED) / 60
     naps = idle_naps(Path(args.log_dir), float(window[0]["t"]))
     alts = [] if args.no_alternatives else alternatives_now(avoided_h, args.account)
     report(results, window, naps, alts)
     since = time.mktime(time.strptime(args.since, "%Y-%m-%d %H:%M"))
+    print()
     subset_line(results, since, f"Since {args.since}")
 
 

@@ -23,7 +23,7 @@ from .menus import Menus
 from .scanner import scan_placement, scan_water
 from .screen import GameNotFound, Screen
 from .strategy import PRICE_FAMILY, Executor, coverage, hero_for, invested_cash, load_all, usable
-from .pick_policy import RetryJudge, SnapshotStore, choose_fallback, read_sandbox_queue, top_lines
+from .pick_policy import RetryJudge, SnapshotStore, choose_fallback, top_lines
 from .retry import STREAK_LIMIT, DeathRoundCheck, StaleCheck, loss_streak, version_birth
 from .vision import norm
 
@@ -1648,6 +1648,7 @@ class Bot:
                     log.error("planner has nothing to play - waiting %.0f min (%s)", nap / 60,
                               "benches expire, XP grows" if nap >= IDLE_NAP_S
                               else "until a benched loss is due for its retry")
+                    self._idle_work()
                     if self._sandbox_lab_while_idle(nap):
                         continue        # the lab used the window: plan again from the main menu
                     self._idle(nap, "idle: nothing to play", code_stamp)
@@ -2875,8 +2876,7 @@ class Bot:
             return loss_streak(rows, check.version(c.s.id), version_birth(c.s.id, self.strats)) == 0
 
         choice = choose_fallback(pool, unstartable=unstartable, fresh_since_loss=fresh_since_loss,
-                                 one_life_ok=lambda c: judge.judge(c.map, c.mode, c.s.id),
-                                 sandbox=read_sandbox_queue())
+                                 one_life_ok=lambda c: judge.judge(c.map, c.mode, c.s.id))
         log.warning("nothing in the normal order is playable - fallback: %s (%s)", choice.kind, choice.reason)
         if choice.kind in ("easy", "achievement", "one-life"):
             c = choice.cand
@@ -2884,27 +2884,22 @@ class Bot:
             phase = {"easy": "FALLBACK", "achievement": "ACH", "one-life": "FALLBACK"}[choice.kind]
             _show_choice(c, phase, (o for o in pool if o is not c))
             return self._plan_for(c, phase, reasons, check)
-        if choice.kind == "sandbox":
-            e = choice.sandbox
-            line = f"{e.get('map', '')} / {e.get('mode', '')}" + (f" / {e['strategy']}" if e.get("strategy") else "")
-            plan = self._pick_from_line(line, specs, force=False)
-            if plan is not None:
-                plan.phase = "SANDBOX"
-                plan.reason = f"[SANDBOX] {plan.reason}: {choice.reason}"
-                plan.reasons = [plan.reason]
-                plan.version = check.version(plan.strategy_id)
-                return plan
-            log.warning("sandbox queue entry %r cannot be played as a game - skipped", dict(e))
-        self._idle_work(pool)
+        # Nothing to play. The idle work (XP, Monkey Knowledge) is done by
+        # run() when the bot really idles, not here: the Sandbox lab asks
+        # next_plan() every couple of minutes while an experiment runs, and
+        # clicks in the menus would break it.
+        self._idle_pool = pool
         return None
 
-    def _idle_work(self, pool):
-        """Useful things to do before a nap: the next Monkey Knowledge visit
-        is brought forward (its points are read from the screen, and it
-        runs at the top of the next loop), and tower XP is spent on the
-        upgrades of the build the planner would play first - the same
-        unlock a game does before it starts, a nap earlier."""
+    def _idle_work(self):
+        """Useful things to do when the bot is about to nap (run() calls it
+        once per idle window, before the Sandbox lab and the nap): the next
+        Monkey Knowledge visit is brought forward (its points are read from
+        the screen; it runs at the top of the next loop), and tower XP is
+        spent on the upgrades of the build the planner would play first -
+        the same unlock a game does before it starts, a nap earlier."""
         self._games_since_mk = 99
+        pool = getattr(self, "_idle_pool", None)
         if not pool:
             return
         best = max(pool, key=lambda c: getattr(c, "mph", 0.0))

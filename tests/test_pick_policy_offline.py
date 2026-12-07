@@ -138,6 +138,17 @@ def test_a_build_that_lost_unchanged_is_not_replayed_by_the_watch():
         assert not judge_for(strats, [rows[0], later], tmp).judge(*KEY, allow_unchanged_once=True).allow
 
 
+def test_a_loss_without_a_round_is_judged_on_the_build_alone():
+    with tempfile.TemporaryDirectory() as tmp:
+        strats = {KEY[2]: build(*OLD["plan"], rating=0.5)}       # the rating is never asked
+        row = loss(strats[KEY[2]], 14, 10)
+        del row["round"]
+        j = judge_for(strats, [row], tmp)
+        assert j.judge(*KEY, allow_unchanged_once=True).code == "second-try"
+        assert j.judge(*KEY).code == "unchanged"
+        assert j.judge(*KEY).rating_now is None
+
+
 def test_a_round_the_model_still_rates_lost_stays_lost():
     with tempfile.TemporaryDirectory() as tmp:
         strats = {KEY[2]: build(*OLD["plan"], rating=0.84)}
@@ -267,7 +278,7 @@ def cand(map_name, mode, sid, p, mph, tier="LAST", first=True, ach=None):
 
 def _fallback(pool, **kw):
     args = dict(unstartable=lambda c: False, fresh_since_loss=lambda c: True,
-                one_life_ok=lambda c: PP.Verdict(True, "fix", "changed"), sandbox=())
+                one_life_ok=lambda c: PP.Verdict(True, "fix", "changed"))
     args.update(kw)
     return PP.choose_fallback(pool, **args)
 
@@ -294,23 +305,6 @@ def test_the_fallback_respects_benches_losses_and_the_judge():
     stop = lambda c: PP.Verdict(False, "unchanged", "still the lost build")        # noqa: E731
     got = _fallback(pool, fresh_since_loss=lambda c: False, one_life_ok=stop)
     assert got.kind == "idle-work"
-    # the sandbox queue comes after every real game and before idle work
-    q = [{"id": "e1", "map": "Bazaar", "mode": "chimps"}]
-    assert _fallback(pool, fresh_since_loss=lambda c: False, one_life_ok=stop, sandbox=q).kind == "sandbox"
-    assert _fallback(pool, sandbox=q).kind == "easy"
-
-
-def test_the_sandbox_queue_is_read_only_when_present():
-    with tempfile.TemporaryDirectory() as tmp:
-        path = Path(tmp) / "queue.json"
-        assert PP.read_sandbox_queue(path) == []
-        path.write_text(json.dumps({"queue": [{"id": 1, "status": "done"}, {"id": 2}, "junk",
-                                              {"id": 3, "status": "Queued"}]}), encoding="utf-8")
-        assert [e["id"] for e in PP.read_sandbox_queue(path)] == [2, 3]
-        path.write_text("[{\"id\": 9}]", encoding="utf-8")
-        assert PP.read_sandbox_queue(path) == [{"id": 9}]
-        path.write_text("{broken", encoding="utf-8")
-        assert PP.read_sandbox_queue(path) == []
 
 
 if __name__ == "__main__":

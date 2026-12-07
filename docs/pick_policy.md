@@ -107,14 +107,16 @@ bot no longer naps. In order:
 2. **Achievement runs** (tier ACH: the wanted, in-progress plans the planner
    already allows to replay a beaten map) on a changed version.
 3. **One-life games whose build changed** (the judge allows them).
-4. **The sandbox queue**, `data/sandbox/queue.json`, if the file exists (read
-   only; a list or `{"queue": [...]}` of objects with `map`, `mode` and an
-   optional `strategy`, `status` queued or pending). An entry is played as a
-   normal game through `_pick_from_line` (never a beaten map/mode); one that
-   cannot be is logged and skipped.
-5. **Idle work** and a nap: Monkey Knowledge is brought forward to the next
-   loop and tower XP is spent on the best candidate's build, the same unlock a
-   game does before it starts.
+4. **Idle work, then the Sandbox lab.** With nothing allowed, `next_plan`
+   returns None and `run()` does the idle work (Monkey Knowledge brought
+   forward, tower XP spent on the best candidate's build, the unlock a game
+   does before it starts) and then hands the window to the Sandbox lab
+   (`_sandbox_lab_while_idle`, `btd6bot/sandbox_queue.run_idle`; its queue is
+   `data/sandbox/experiments.yaml`, switched on by the `SANDBOX_LAB` file).
+   The lab polls `next_plan()` every couple of minutes, so `next_plan` itself
+   clicks nothing: the idle work is in `run()`, not in the fallback. A
+   fallback game is "a medal game playable" for the lab, which then steps
+   aside.
 
 Never in this list: CHIMPS (only the watch plays it), a replay of a beaten
 map/mode other than an achievement plan, a continue paid with Monkey Money.
@@ -128,4 +130,83 @@ file as it stood on main when the game started (git, first-parent history),
 and "watch" or "planner" by the `NEXT: [OWNER] ... CHIMPS_WATCH` lines of the
 bot log.
 
-SIMULATION_RESULTS
+Result (2026-12-07, `--last 200`). Caveats: each game is judged against the real history before it, not a counterfactual one; "delayed" games are not lost wins, the line comes back after the rest; the two delayed wins (Polyphemus, Spring Spring) are the cost of the cooldown.
+
+```
+Window: 200 games, 60.1 h played (12-03 21:26 to 12-07 01:16; a game counts at most 120 min).
+One-life games (CHIMPS, Impoppable): 129 (3158 min); wins among them: 6.
+Refused for good (until the build changes): 71 games, 2149 min = 35.8 h (60% of the window); 14 of them CHIMPS_WATCH picks; wins among them: 0.
+Delayed by the rest of the map (the watch line comes back later): 16 games, 282 min; wins among them: 2
+   Polyphemus chimps won (Polyphemus chimps polyphemus_chimps lost round 93; line edited but the map played 0.5 h ago (rests 3 h))
+   Spring Spring chimps won (Spring Spring chimps springspring_chimps lost round 37; line edited but the map played 1.8 h ago (rests 3 h))
+
+By verdict:
+  unchanged           50 games   1856 min  0 won
+  first-try           17 games    400 min  3 won
+  cooldown            16 games    282 min  2 won
+  rating-low          12 games     52 min  0 won
+  fix                  8 games    122 min  0 won
+  line-edit            7 games     63 min  0 won
+  no-touch             6 games    190 min  0 won
+  no-file              5 games     17 min  0 won
+  second-try           3 games    123 min  1 won
+  rating-not-better    3 games     50 min  0 won
+  unknown-baseline     2 games      1 min  0 won
+
+Refused or delayed attempts by map (the repeated deaths):
+  Balance impoppable: 15 (rounds 78,76,95,76,95,94,94,95,76,92,95,78,76,92,94; [('unchanged', 15)])
+  Chutes impoppable: 7 (rounds 98,40,63,98,63,95,97; [('unchanged', 7)])
+  Bloody Puddles impoppable: 7 (rounds 37,37,37,37,15,40,63; [('unchanged', 6), ('rating-not-better', 1)])
+  Last Resort impoppable: 6 (rounds 8,23,23,23,15,23; [('unchanged', 6)])
+  Cargo impoppable: 6 (rounds 98,78,93,92,93,98; [('unchanged', 6)])
+  Bazaar chimps: 6 (rounds 9,9,14,14,14,14; [('rating-low', 6)])
+  Dark Path impoppable: 6 (rounds 40,99,95,98,94,95; [('unchanged', 5), ('no-touch', 1)])
+  Castle Revenge impoppable: 6 (rounds 96,40,75,93,95,98; [('unchanged', 5), ('no-touch', 1)])
+  Haunted chimps: 6 (rounds 92,92,89,92,91,94; [('cooldown', 5), ('rating-not-better', 1)])
+  Lost Crevasse chimps: 5 (rounds 40,40,98,98,98; [('cooldown', 3), ('rating-low', 2)])
+  Rake chimps: 3 (rounds 15,15,22; [('rating-low', 2), ('cooldown', 1)])
+  Quiet Street chimps: 3 (rounds 49,40,40; [('cooldown', 2), ('rating-low', 1)])
+  Spring Spring chimps: 2 (rounds 27,100; [('rating-not-better', 1), ('cooldown', 1)])
+  Water Park chimps: 2 (rounds 7,7; [('cooldown', 2)])
+  X Factor impoppable: 1 (rounds 98; [('no-touch', 1)])
+  Party Parade impoppable: 1 (rounds 78; [('no-touch', 1)])
+  Sunken Columns impoppable: 1 (rounds 98; [('no-touch', 1)])
+  Peninsula impoppable: 1 (rounds 40; [('no-touch', 1)])
+  Underground chimps: 1 (rounds 8; [('rating-low', 1)])
+  Polyphemus chimps: 1 (rounds 100; [('cooldown', 1)])
+  Encrypted chimps: 1 (rounds 7; [('cooldown', 1)])
+
+Allowed one-life games that still lost: 38 (572 min)
+
+The 12 longest refused games:
+  12-05 01:58 Chutes impoppable r97 120 min [unchanged] Chutes impoppable chimps_ninja_sun lost round 95; the build is the one that lost, nothing edited
+  12-04 15:45 Balance impoppable r94 78 min [unchanged] Balance impoppable chimps_ninja_sun lost round 95; the build is the one that lost, nothing edited
+  12-04 12:36 Balance impoppable r95 77 min [unchanged] Balance impoppable chimps_ninja_sun lost round 76; the build is the one that lost, nothing edited
+  12-05 04:44 Balance impoppable r94 76 min [unchanged] Balance impoppable chimps_ninja_sun lost round 94; the build is the one that lost, nothing edited
+  12-04 07:17 Balance impoppable r95 75 min [unchanged] Balance impoppable chimps_ninja_sun lost round 76; the build is the one that lost, nothing edited
+  12-06 00:05 Balance impoppable r94 75 min [unchanged] Balance impoppable chimps_ninja_sun lost round 92; the build is the one that lost, nothing edited
+  12-05 06:59 Balance impoppable r95 71 min [unchanged] Balance impoppable chimps_ninja_sun lost round 94; the build is the one that lost, nothing edited
+  12-05 21:05 Balance impoppable r92 68 min [unchanged] Balance impoppable chimps_ninja_sun lost round 76; the build is the one that lost, nothing edited
+  12-05 13:53 Balance impoppable r95 68 min [unchanged] Balance impoppable chimps_ninja_sun lost round 92; the build is the one that lost, nothing edited
+  12-05 11:13 Balance impoppable r92 64 min [unchanged] Balance impoppable chimps_ninja_sun lost round 76; the build is the one that lost, nothing edited
+  12-06 02:57 Castle Revenge impoppable r98 60 min [unchanged] Castle Revenge impoppable chimps_ninja_sun lost round 95; the build is the one that lost, nothing edited
+  12-05 10:07 Castle Revenge impoppable r96 56 min [no-touch] Castle Revenge impoppable chimps_ninja_sun lost round 40; the edit (no change) touches no step bought by round 40
+
+Idle naps in the window: 2 (60 min).
+
+What the freed minutes would buy (the planner's ranking now, each medal once):
+  Dark Dungeons/apopalypse/darkdungeons_apopalypse p=0.63 5.61 medals/h (LAST)
+  Flooded Valley/impoppable/floodedvalley_impoppable p=0.66 2.45 medals/h (LAST)
+  Muddy Puddles/impoppable/muddypuddles_impoppable p=0.66 2.45 medals/h (LAST)
+  Bloody Puddles/impoppable/bloodypuddles_impoppable p=0.66 2.44 medals/h (LAST)
+  Bloody Puddles/impoppable/chimps_sub_druid_water p=0.58 2.21 medals/h (LAST)
+  Geared/impoppable/geared_impoppable p=0.47 1.85 medals/h (LAST)
+  Ravine/half_cash/ravine_half_cash p=0.34 1.53 medals/h (LAST)
+  Muddy Puddles/impoppable/chimps_ninja_sun p=0.17 0.74 medals/h (LAST)
+  freed 35.8 h = the best 30 distinct games once each (479 min): 5.2 expected medals (win chances are the planner's, so as good as they are)
+  idle fallback with every one-life game stopped: easy - easier medal not yet won: Dark Dungeons/apopalypse with darkdungeons_apopalypse p=0.63, 5.61 medals/h
+
+Since 2026-12-06 04:00, one-life: 64 games (5 won, 962 min); refused for good 13 (128 min, 0 won), delayed 16 (282 min, 2 won), played 35 (552 min, 3 won).
+Since 2026-12-06 04:00, CHIMPS: 45 games (2 won, 494 min); refused for good 10 (59 min, 0 won), delayed 16 (282 min, 2 won), played 19 (153 min, 0 won).
+```
+

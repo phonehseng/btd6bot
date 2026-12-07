@@ -20,6 +20,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from btd6bot import pick_policy as PP  # noqa: E402
 from btd6bot import planner  # noqa: E402
 from btd6bot import runner as R  # noqa: E402
 from btd6bot import safety  # noqa: E402
@@ -67,6 +68,7 @@ def plan_with(bot, short, struck, fallback=True):
         stack.enter_context(mock.patch.object(R, "planner_specs", lambda strats, account: {}))
         stack.enter_context(mock.patch.object(R, "_show_choice", lambda *a, **k: None))
         stack.enter_context(mock.patch.object(safety, "active", lambda: False))
+        stack.enter_context(mock.patch.object(PP, "SNAPSHOT_DIR", Path(tempfile.mkdtemp())))
         if not fallback:
             stack.enter_context(mock.patch.object(R.Bot, "_idle_fallback", lambda *a, **k: None))
         return bot.next_plan(), asked

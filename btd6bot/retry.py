@@ -52,7 +52,10 @@ The owner's NEXT file is never blocked (an owner's pick is a decision, not
 a retry); a CHIMPS_WATCH line is played once per version of its line and
 build, never again for a play code edit (runner.Bot.watched_chimps_pick).
 A one-life retry is also checked against the round it died on (see
-DeathRoundCheck at the end).
+DeathRoundCheck at the end), and since 2026-12-07 by pick_policy.RetryJudge:
+the edit must touch a step bought by that round and rate it better than the
+version that lost, the map rests between games, and an unchanged one-life
+build gets one second game at most (docs/pick_policy.md).
 """
 from __future__ import annotations
 

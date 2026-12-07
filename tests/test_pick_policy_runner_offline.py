@@ -2,7 +2,8 @@
 _watch_or_better, _idle_fallback): a CHIMPS_WATCH line is played only when
 the retry judge allows it and no other game has more medals per hour, and
 a bot with nothing in the normal order plays an allowed alternative instead
-of napping. docs/pick_policy.md.
+of napping (and leaves the clicking idle work to run(), so the Sandbox lab
+that polls next_plan() is not disturbed). docs/pick_policy.md.
 
 Offline: temporary watch/state files, a fake judge, fake candidates.
 Run: python tests/test_pick_policy_runner_offline.py"""
@@ -146,40 +147,37 @@ def test_with_everything_benched_the_bot_plays_an_allowed_alternative_not_a_nap(
     bot, check = _fallback_bot(wider)
     judge = FakeJudge("fix", True)
     with mock.patch.object(P, "rank_games", lambda *a, **k: ("LAST", ["r"], list(wider))), \
-            mock.patch.object(R, "read_sandbox_queue", lambda: []), \
             mock.patch.object(R, "_show_choice", lambda *a: None):
         plan = bot._idle_fallback([], [], None, [], judge, check, ["r"])
     assert plan is not None and plan.map == "Ravine" and plan.phase == "FALLBACK", plan
     assert "fallback (easy)" in " ".join(wider[0].notes)
 
 
-def test_with_nothing_allowed_the_idle_work_runs_and_the_bot_naps():
+def test_with_nothing_allowed_the_bot_keeps_its_candidates_for_the_idle_work():
     wider = [_spec_cand("Cargo", "impoppable", "cargo_imp", 2.0)]
     bot, check = _fallback_bot(wider)
     judge = FakeJudge("unchanged", False)
     with mock.patch.object(P, "rank_games", lambda *a, **k: ("LAST", ["r"], list(wider))), \
-            mock.patch.object(R, "read_sandbox_queue", lambda: []), \
             mock.patch.object(R, "_show_choice", lambda *a: None):
         assert bot._idle_fallback([], [], None, [], judge, check, ["r"]) is None
-    bot._idle_work.assert_called_once()
+    assert bot._idle_pool, 'the idle work knows what to unlock'
     # a benched-for-an-error game is never a fallback
     bot, check = _fallback_bot(wider)
     bot.bad = {("Cargo", "impoppable")}
-    with mock.patch.object(P, "rank_games", lambda *a, **k: ("LAST", ["r"], list(wider))), \
-            mock.patch.object(R, "read_sandbox_queue", lambda: []):
+    with mock.patch.object(P, "rank_games", lambda *a, **k: ("LAST", ["r"], list(wider))):
         assert bot._idle_fallback([], [], None, [], FakeJudge("fix", True), check, ["r"]) is None
 
 
-def test_a_queued_sandbox_entry_that_is_a_game_is_played_through_the_planners_checks():
-    bot, check = _fallback_bot([])
-    bot._pick_from_line = mock.Mock(return_value=SimpleNamespace(phase="X", reason="r", reasons=[], version=None,
-                                                                 strategy_id="s"))
-    queue = [{"id": "e1", "map": "Bazaar", "mode": "chimps", "strategy": "bazaar_chimps"}]
-    with mock.patch.object(P, "rank_games", lambda *a, **k: ("NONE", ["r"], [])), \
-            mock.patch.object(R, "read_sandbox_queue", lambda: queue):
-        plan = bot._idle_fallback([], [], None, [], FakeJudge("fix", True), check, ["r"])
-    assert plan is not None and plan.phase == "SANDBOX"
-    bot._pick_from_line.assert_called_once_with("Bazaar / chimps / bazaar_chimps", [], force=False)
+def test_idle_work_is_left_to_run_so_the_sandbox_lab_is_not_disturbed():
+    """The lab calls next_plan() every couple of minutes during an
+    experiment: next_plan must click nothing."""
+    wider = [_spec_cand("Cargo", "impoppable", "cargo_imp", 2.0)]
+    bot, check = _fallback_bot(wider)
+    bot._idle_work = mock.Mock()
+    with mock.patch.object(P, "rank_games", lambda *a, **k: ("LAST", ["r"], list(wider))):
+        assert bot._idle_fallback([], [], None, [], FakeJudge("unchanged", False), check, ["r"]) is None
+    bot._idle_work.assert_not_called()
+    assert [c.s.id for c in bot._idle_pool] == ["cargo_imp"]
 
 
 if __name__ == "__main__":
