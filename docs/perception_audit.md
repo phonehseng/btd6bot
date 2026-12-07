@@ -319,3 +319,72 @@ after stage 5; needs a package install (owner approval) and a hybrid-GPU test.
 (capture timing without the game), `research/action_times.py` (purchase
 timing from `bot.log`), `research/incident_census.py` (doubt signals in loss
 logs).
+
+## 10. Implementation status (2026-12-07, branch `feat/perception-shadow`)
+
+Stages 1-3 of section 7 are in code, each behind its own switch, nothing
+changes the bot's behaviour by default. Switches are flag files in the
+repository root (like STOP, HOLD, NO_RECORD):
+
+| Stage | Module | Default | Switch |
+|---|---|---|---|
+| 1 glyph reader | `glyphhud.py`, `perception.py`, hook: 3 decorators and 2 lines in `hud.py` | SHADOW: reads beside OCR, logs, returns the OCR value | `GLYPH_SHADOW_OFF` (no reads), `GLYPH_TIEBREAK` (glyph value only where OCR found nothing), `GLYPH_PRIMARY` (sure glyph value replaces OCR, OCR is the fallback) |
+| 2 frame budget | `framebudget.py`, `Screen.grab_box` | OFF, and not hooked: needs `framebudget.maybe_attach(game)` after `Game(...)` is built | `REGION_GRAB`, `FRAME_SHARE` |
+| 3 toggle guard | `toggleguard.py`, 8 lines in `Bot._set_fast_track` | LOG: checks run, behaviour unchanged | `TOGGLE_GUARD_ENFORCE` (a click on a row that is not the toggle's icon is not made), `TOGGLE_GUARD_OFF` |
+
+**Stage 1: exemplars from the game's own font.** The HUD numerals are the
+`Btd6FontTitleSDF` TextMeshPro asset (512 px atlas, 35 pt, Latin) in the
+localization bundle; `hudfont.py` reads it from the cache copy with UnityPy
+and draws synthetic HUD lines (white fill inside a dark outline), which
+`glyphhud.features` cuts apart with the code that reads a live crop.
+`tools/build_hud_glyphs.py` writes `data/hud_glyphs.npz` (1,189 exemplars,
+0.5 MB) with no stored frame; `--search` re-selects the font asset after
+an update. The two numbers tuned against frames are the digit height (31 px
+at 1920x1200) and the SDF level counted as fill (150; 140 loses cash reads,
+160 and above lose many).
+
+Accuracy of the shipped reader, `python tools/eval_hud_glyphs.py` (175 stored
+1920x1200 HUD frames, values settled by eye in `research/hud_truth.json`,
+else the OCR read; no frame was used to build the exemplars):
+
+| | exact | no read | wrong | OCR pipeline (audit) |
+|---|---|---|---|---|
+| cash, 163 | 158 | 5 | **0** | 158 / 2 / **3** |
+| lives, 163 | 154 | 9 | **0** | 150 / 8 / **5** |
+| round, 145 | 142 | 3 | **0** | 142 / 3 / 0 |
+
+Split by a hash of the frame name, as a check on the two tuned numbers: half
+0 (cash 79/80, lives 76/80, round 65/67) and half 1 (79/83, 78/83, 77/78),
+0 wrong in both. Stored round-counter crops (`round_stuck_*_round*.png`, 89
+captures, 14 of them without a stored frame, so judged against OCR): 87
+exact, 2 no read, 0 different. Speed: 2.1-2.2 ms per crop, one thread, on a
+loaded machine (OCR: 22-23 ms; the shadow hook adds about 3-5 ms per HUD read).
+Caveat as in section 4: about half of the frames are the bot's own "round
+stuck" captures, so this is a stress set, not a live error rate.
+
+**Why the tie-break and primary modes are flags and not on.** With OCR
+returning None the bot waits for the next frame; a glyph value would act at
+once. Offline there were 0 wrong values in 326 fields, but "provably safe"
+needs live evidence. The shadow log therefore records every None the
+tie-break would have filled (`would_fill`) and compares the next OCR read of
+that field with it (`fill_followup`).
+
+**Stage 2 (see `tools/replay_grab_budget.py`).** One real `Game.upgrade`
+replayed with real OCR on stored frames: 8 full grabs become 7 region grabs
+plus 1 shared frame, about 307 ms less grab time per upgrade (modelled: 45 ms
+per full grab, region 4 ms plus its pixel share), identical clicks and
+identical values from `cash_stable`, `path_costs`, `_upgrade_verdict` and
+`upgrade()`. Sharing alone saves nothing under a 0.05 s age rule; the saving
+is the region grabs. Needs live verification with `tools/compare_grabs.py`
+(overlays of the bot's own HUD windows could leak into a desktop region grab;
+a self-check compares every 25th region grab with a full one and switches the
+mode off after three mismatches).
+
+**Stage 3.** The two toggles have no text label, they are icons beside a check
+box; the guard finds each row by template match of its icon
+(`assets/toggle_*.png`, cut by `tools/build_toggle_icons.py`), checks the click
+point against that row before clicking and the box colour afterwards, and logs
+to `logs/toggle_guard.jsonl`. No frame of the new three-row stack is stored,
+so its test uses a synthetic one; the first live lines should show the
+located row near 0.860 (Double Cash) and 0.908 (Fast Track). Auto Start is
+never clicked by the bot (it only warns), so there is nothing to guard.

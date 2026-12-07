@@ -110,38 +110,39 @@ def score(reader, data, only=None):
 
 def round_crops(reader, main, data):
     """The round counter crops the bot saved when its round reader was stuck
-    (logs/round_stuck_*_round.png and *_round_shifted.png) against the value
-    of the same capture's frame (the truth above) or, for a crop without a
-    stored frame, against the bot's OCR path. Prints the counts and every
-    disagreement (to be looked at by eye)."""
-    from btd6bot.hud import Hud
+    (logs/round_stuck_<time>_round.png and _round_shifted.png: the two places
+    the counter can be), one capture at a time: the glyph reader reads both
+    crops and takes the one that parses, as HudGlyphs.read does. Truth is
+    the value of the same capture's frame (above) or, for a capture without
+    a stored frame, what the bot's OCR path reads from the crops. Prints
+    the counts and every disagreement (to be looked at by eye)."""
+    from btd6bot.hud import Hud, rec_text
+    stems = sorted({Path(f).name.rsplit("_round", 1)[0]
+                    for f in glob.glob(str(main / "logs" / "round_stuck_*_round*.png"))})
     n = same = none = 0
     other = []
-    for f in sorted(glob.glob(str(main / "logs" / "round_stuck_*_round*.png"))):
-        name = Path(f).name
-        stem = name.rsplit("_round", 1)[0]
-        img = cv2.imread(f)
-        if img is None:
-            continue
-        text, ok = reader.read(img)
-        glyph = G.value_of("round", text, ok)
+    for stem in stems:
+        crops = [cv2.imread(str(main / "logs" / f"{stem}_round{suffix}.png")) for suffix in ("", "_shifted")]
+        crops = [c for c in crops if c is not None]
+        glyph = next((v for v in (G.value_of("round", *reader.read(c)) for c in crops) if v is not None), None)
         rec = data.get(stem + "_frame.png")
         if rec and rec["round"] is not None:
             truth, source = rec["round"], "frame"
         else:
-            from btd6bot.hud import rec_text
-            truth, source = Hud(L.get(1920, 1200))._parse_round(rec_text(img)[0]), "ocr"
+            hud = Hud(L.get(1920, 1200))
+            truth, source = next((v for v in (hud._parse_round(rec_text(c)[0]) for c in crops)
+                                  if v is not None), None), "ocr"
         if truth is None and glyph is None:
-            continue                      # the counter is not in this crop
+            continue                      # the counter is in neither crop
         n += 1
         if glyph is None:
             none += 1
         elif glyph == truth:
             same += 1
         else:
-            other.append((name, source, truth, glyph, text))
-    print(f"stored round crops: {n} with a counter; glyph exact {same}, no read {none}, "
-          f"different {len(other)} (truth is the frame's value or the OCR read)")
+            other.append((stem, source, truth, glyph))
+    print(f"stored round-counter captures: {n}; glyph exact {same}, no read {none}, different {len(other)} "
+          f"(truth: the frame's value, else the OCR read of the crops)")
     for o in other:
         print("   differs:", o)
 
