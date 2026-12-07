@@ -454,6 +454,23 @@
 #   2.13 -> 1.02), none under 1.0. Maim R75, Pre-emptive Strike R88, Mines
 #   R93, Embrittlement R94, Crossbow Master R98.
 # UNPROVEN past 93.
+#
+# Round 98, 2026-12-07 (case 20261206_181908_LostCrevasse_chimps, the first
+# game on the late game above; the build used to die at round 40): round 98's
+# 30 fortified BFBs and 8 ZOMGs got out (live forecast 0.99, blimp check
+# 0.05x). The plan's last step, Crossbow Master ($23,220), waited from round
+# 94 with $3-23k idle behind Spiked Mines ($10,260, round 92) and the
+# Embrittlement ice (round 93), and was bought during round 98 (game.log
+# 18:18:29 "round 98 cash 23205", 18:18:36 "upgraded x1 -> 2-0-5"). It now
+# comes before the mines and the ice: bought at round 95 in the replay, the
+# mines at 97, the ice at 98. Replay, before -> after: 93 2.07 -> 1.66, 94
+# 1.61 -> 1.10, 95 1.53 -> 1.59, 96 1.40 -> 1.27, 97 1.70 -> 1.56, 98-100
+# unchanged (1.18, 1.03, 1.11); no round of 6-100 under 1.0 either way. The
+# model does not see this map's late blimp rounds (it rated the lost board
+# 0.99-1.18) and the blimp check on main reads 0.1x for every board (its hand
+# table stops at tier 4; branch chimps/blimp-figures adds the tier 5s), so the
+# order follows the game: the late answer was a round late. Cripple MOAB is a
+# fill step for round 100. tests/test_lostcrevasse_chimps_late_offline.py.
 id: lostcrevasse_chimps
 map: Lost Crevasse
 hero: quincy
@@ -502,11 +519,12 @@ plan:
   - {do: upgrade, id: s1, to: 4-2-0}                                      # Maim MOAB: round 80's ZOMG (the threat check pulls it there anyway)
   - {do: place, id: sb1, kind: sub, role: dps, at: [0.612, 0.726]}        # the lake, below the boat (the best legal sub cell)
   - {do: upgrade, id: sb1, to: 0-5-0}                                     # Pre-emptive Strike: every blimp, either lane, as it comes on (R95 0.18 -> 1.23 alone)
-  - {do: upgrade, id: p1, to: 4-2-0}                                      # Spiked Mines
+  - {do: upgrade, id: x1, to: 2-0-5}                                      # Crossbow Master (R95), before the mines and the ice (case 20261206_181908: at the end it came during round 98, too late)
+  - {do: upgrade, id: p1, to: 4-2-0}                                      # Spiked Mines (R97)
   - {do: place, id: i1, kind: ice, role: dps, at: [0.537, 0.624]}        # above the lake, where both lanes pass
-  - {do: upgrade, id: i1, to: 4-2-0}                                      # Embrittlement
-  - {do: upgrade, id: x1, to: 2-0-5}                                      # Crossbow Master (R98)
+  - {do: upgrade, id: i1, to: 4-2-0}                                      # Embrittlement (R98)
 fill:
+  - {do: upgrade, id: s1, to: 5-2-0}                                      # Cripple MOAB, if the cash comes: round 100's BAD (the bad answer too)
   # bought only if cash is left: the threat simulation ends the plan at round 98
   - {do: upgrade, id: v2, to: 2-2-0}                                      # Jungle Drums for the boomerang
   - {do: upgrade, id: r1, to: 5-0-2}                                      # Glaive Lord

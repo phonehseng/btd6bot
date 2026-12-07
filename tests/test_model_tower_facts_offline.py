@@ -38,7 +38,9 @@ def test_every_gap_tower_has_derived_facts_and_hand_facts_win():
         assert TH.model_facts(kind).get("blimp_dps"), kind
     for kind in ("ice", "dartling"):            # their hand attacks stay
         assert "attacks" not in TH.model_facts(kind) and TH.tower_facts(kind)["attacks"], kind
-    assert TH.model_facts("dart") == {} and TH.blimp_dps("dart", (0, 0, 4)) == 15
+    # a hand-covered tower gets from the model only the tier 5s its hand rows
+    # lack (blimp_dps_tier5, tools/build_bloon_kb.py); its hand figures win
+    assert set(TH.model_facts("dart")) <= {"blimp_dps_tier5"} and TH.blimp_dps("dart", (0, 0, 4)) == 15
 
 
 def test_derived_attacks_never_claim_what_the_game_denies():

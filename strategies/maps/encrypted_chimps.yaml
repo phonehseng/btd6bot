@@ -56,6 +56,20 @@
 # Status: UNTESTED, never played. Untested build: base_success 0.5, like the
 # guide builds before their first games (under the 0.80 CHIMPS bar: it plays
 # when the NEXT file names it with "!force").
+#
+# 2026-12-07: NO CREDIBLE OPENING YET (cases 20261206_155006 and
+# 20261206_184244, lost round 7 both, its first two games). The skywarden on
+# the crypt centre (0.430, 0.419) and the druid by the left exit (0.120,
+# 0.760) stood at their pins; the bloons came 97-100% along the route in
+# rounds 6 and 7 and greens left by both side exits (frames end_029). The
+# skywarden earned 52 XP, the druid 102: the crypt's walls hide most of the
+# X-shaped route from the centre, and the model rated round 7 at 2.54. No
+# CHIMPS-sized opening has held here; the Impoppable win opened with $1,680
+# (Double Cash, Monkey Knowledge) and its bloons too came 97-100% along the
+# route. Left unchanged on purpose (the retry rule keeps it off); it needs a
+# proven opening - e.g. the guide's crypt-interior towers (docs/
+# chimps_map_guides.md, Encrypted) once the map model knows which crypt cells
+# see the route through the walls - or a corrected skywarden rating.
 id: encrypted_chimps
 map: Encrypted
 hero: sauda

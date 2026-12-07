@@ -22,6 +22,11 @@ What is tested
     the replay has no more than MAX_WEAK rounds of 6-100 under 1.0 (the guide
     build had 26).
 
+  * round 31 (lost on 2026-12-06, case 20261206_182558_Rake_chimps, with
+    the plan idle from round 27 waiting for the Destroyer): the boomerang's
+    Red Hot Rangs and a desperado tier are bought before the Destroyer, by
+    round 30.
+
 Run: python tests/test_rake_chimps_revived_offline.py (no game).
 """
 import logging
@@ -45,7 +50,7 @@ logging.getLogger().setLevel(logging.ERROR)
 MAPS = ROOT / "strategies" / "maps"
 # rounds of 6-100 under 1.0 in the replay: 8 on 2026-12-06 (6, 7 and 9 are
 # the proven opening's own rounds), 26 for the parked guide build
-MAX_WEAK = 9
+MAX_WEAK = 8          # 7 since 2026-12-07 (Red Hot Rangs and a desperado tier before the Destroyer)
 
 
 def _load(sid):
@@ -92,6 +97,16 @@ def test_the_late_game_holds_more_rounds():
     weak = {r: round(v, 2) for r, v in m.items() if v < 1.0}
     assert len(weak) <= MAX_WEAK, weak
 
+
+
+def test_cleanup_comes_before_the_destroyer_by_round_30():
+    d = _load("rake_chimps")
+    plan = d["plan"]
+    bought = pin_spots.buy_rounds(plan, "chimps", d.get("hero"))
+    at = {(st.get("id"), st.get("to")): i for i, st in enumerate(plan) if st.get("do") == "upgrade"}
+    destroyer = at[("b1", "3-2-0")]
+    for key in (("r1", "0-0-2"), ("e4", "0-2-0")):
+        assert at[key] < destroyer and bought[at[key]] <= 30, (key, bought[at[key]])
 
 if __name__ == "__main__":
     import inspect

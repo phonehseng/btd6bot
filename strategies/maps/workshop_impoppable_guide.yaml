@@ -1,0 +1,104 @@
+# Workshop, Impoppable: the CHIMPS guide build below transcribed for Impoppable.
+#
+# Why: Impoppable is not won on this map yet. This is the CHIMPS guide
+# (strategies/maps/workshop_chimps_guide.yaml: same plan, same pins, same answers)
+# under mode impoppable, written 2026-12-07. INFERRED: no Impoppable guide of
+# this map was found; Impoppable has its own price family and the account has
+# Double Cash (optimizer scenario income_multiplier 2.0), but the guide's order
+# is a superset of what the Impoppable cash allows, and the first rounds run on
+# the same $650. Hero: see the CHIMPS file; Core towers: as the CHIMPS file.
+# Source: OneEyedDeacon (v53.2, https://www.youtube.com/watch?v=e2jZofvcaNQ).
+# Adapted: see the CHIMPS file's list (same adaptation, same unpinned towers, same
+# needs-live-check).
+# What differs from the CHIMPS file: id, modes [impoppable], base_success
+# {impoppable: 0.5}, the optimizer's Double Cash scenario, and the hard-mode
+# prices (no MOAB-class surprises: the Impoppable rounds are the same).
+# Replay (replay_plan, Double Cash, live sight, status effects on; rounds 6-100):
+# 35 rounds under 1.0 (worst 98 and 100 0.09, 94 0.10,
+# 92 and 96 0.15, 87 0.21, 88 0.22, 99 0.23; round 6 0.75, 9 0.71, 10 0.68, 80 0.60, 95
+# 0.25). Existing build above: 9 under 1.0 (best on this map's winning-style model).
+# For comparison the existing workshop_impoppable: 9 rounds under 1.0 (worst 9 0.62, 7 0.71,
+# 6 0.73, 15 0.74, 10 0.75, 87 0.78, 84 0.92, 38 0.93).
+# Status: UNTESTED, never played; INFERRED, base_success 0.5.
+id: workshop_impoppable_guide
+map: Workshop
+hero: sauda
+starter: none      # the guide's own opening is the opener: no extra dart
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
+modes: [impoppable]
+planner:
+  towers: {dart: [0, 0, 0], druid: [1, 3, 0], spike: [2, 0, 5], village: [4, 0, 2], alchemist: [4, 2, 0], tack: [2, 0, 5], glue: [0, 2, 4], ice: [5, 2, 0]}
+  revised: "2026-12-07T12:00"
+  maps: [Workshop]
+  base_success: {impoppable: 0.5}
+optimizer:
+  scenario: {income_multiplier: 2.0}   # Double Cash (tools/impoppable_builds.SCENARIO)
+plan:
+  - {do: place, id: x1, kind: dart, role: dps, target: last, at: [0.077, 0.606]}
+  - {do: place, id: x2, kind: dart, role: dps, target: strong, at: [0.035, 0.606]}
+  - {do: place, id: x3, kind: dart, role: dps, near: [x2], at: [0.291, 0.436]}
+  - {do: place, id: x4, kind: dart, role: dps, target: strong, near: [x1], at: [0.323, 0.453]}
+  - {do: place, id: d1, kind: druid, role: dps, at: [0.494, 0.606]}
+  - {do: place, id: p1, kind: spike, role: dps, at: [0.783, 0.606]}
+  - {do: place, id: hero, kind: hero, role: dps}
+  - {do: upgrade, id: p1, to: 0-0-1}
+  - {do: upgrade, id: p1, to: 0-0-2}
+  - {do: upgrade, id: p1, to: 1-0-2}
+  - {do: upgrade, id: d1, to: 0-1-0}
+  - {do: upgrade, id: d1, to: 1-1-0}
+  - {do: upgrade, id: d1, to: 1-2-0}
+  - {do: upgrade, id: d1, to: 1-3-0}
+  - {do: place, id: v1, kind: village, role: support, near: [p1], at: [0.708, 0.709]}
+  - {do: upgrade, id: v1, to: 0-0-2}
+  - {do: upgrade, id: p1, to: 1-0-3}
+  - {do: place, id: a1, kind: alchemist, role: support, near: [p1], at: [0.826, 0.606]}
+  - {do: upgrade, id: a1, to: 2-0-0}
+  - {do: upgrade, id: a1, to: 3-0-0}
+  - {do: upgrade, id: p1, to: 1-0-4}
+  - {do: upgrade, id: a1, to: 4-0-0}
+  - {do: upgrade, id: a1, to: 4-2-0}
+  - {do: upgrade, id: v1, to: 2-0-2}
+  - {do: place, id: p2, kind: spike, role: dps, near: [p1], at: [0.43, 0.658]}
+  - {do: upgrade, id: p2, to: 3-0-0}
+  - {do: upgrade, id: p2, to: 3-2-0}
+  - {do: place, id: v2, kind: village, role: support, near: [p2], at: [0.334, 0.709]}
+  - {do: upgrade, id: v2, to: 3-0-2}
+  - {do: upgrade, id: v2, to: 4-0-2}
+  - {do: place, id: t1, kind: tack, role: dps, at: [0.516, 0.453]}
+  - {do: upgrade, id: t1, to: 2-0-3}
+  - {do: upgrade, id: t1, to: 2-0-4}
+  - {do: upgrade, id: p2, to: 4-2-0}
+  - {do: place, id: g1, kind: glue, role: dps, target: strong, at: [0.473, 0.453]}
+  - {do: upgrade, id: g1, to: 0-0-3}
+  - {do: upgrade, id: p1, to: 2-0-5}
+  - {do: place, id: i1, kind: ice, role: dps, at: [0.387, 0.453]}
+  - {do: upgrade, id: i1, to: 4-1-0}
+  - {do: place, id: a2, kind: alchemist, role: support, near: [t1], at: [0.623, 0.368]}
+  - {do: upgrade, id: a2, to: 4-0-0}
+  - {do: upgrade, id: t1, to: 2-0-5}
+  - {do: upgrade, id: a2, to: 4-2-0}
+  - {do: upgrade, id: g1, to: 0-2-4}
+  - {do: upgrade, id: i1, to: 5-2-0}
+answers:
+  camo:
+    - {do: upgrade, id: v1, to: 0-0-2}
+  lead:
+    - {do: upgrade, id: a1, to: 3-0-0}
+  ceramic:
+    - {do: upgrade, id: d1, to: 1-3-0}
+  moab:
+    - {do: upgrade, id: p2, to: 3-2-0}
+  camo_ceramic:
+    - {do: upgrade, id: d1, to: 1-3-0}
+  camo_lead:
+    - {do: upgrade, id: a1, to: 3-0-0}
+  bfb:
+    - {do: upgrade, id: p2, to: 4-2-0}
+  rush:
+    - {do: upgrade, id: t1, to: 2-0-4}
+  zomg:
+    - {do: upgrade, id: p1, to: 2-0-5}
+  ddt:
+    - {do: upgrade, id: p1, to: 2-0-5}
+  bad:
+    - {do: upgrade, id: i1, to: 5-2-0}

@@ -25,6 +25,12 @@ Checked here:
 Legal spots and the plan's cost by round 100 are checked for every guide
 build in test_chimps_intermediate_guides_offline.py.
 
+Round 40 (2026-12-07, cases 20261206_154117 and 20261206_183748): the moab
+answer was Ring of Fire, a later plan step; the threat check held cash for it
+ahead of Spiked Balls and both games lost round 40's MOAB. Checked here: the
+moab answer is a step the plan buys before round 40, and no earlier plan step
+comes after it, and round 40 rates ROUND_40_FLOOR or more in plan order.
+
 Run: python tests/test_quietstreet_chimps_midgame_offline.py (no game)."""
 import sys
 from functools import lru_cache
@@ -46,6 +52,7 @@ HELD = range(40, 79)
 # rounds 31-100 under 1.0 left: 34 and 39 (held live at 0.77-0.87 in all
 # three games), 79, 92, 95, 98 and 99
 MAX_WEAK = 8
+ROUND_40_FLOOR = 1.1     # plan order (Spiked Balls first); the order the lost games bought: 0.65
 
 
 def _build():
@@ -101,6 +108,22 @@ def test_the_middle_game_holds_in_the_model():
     under = [r for r, v in m.items() if v < 1.0]
     assert len(under) <= MAX_WEAK, under
 
+
+
+def test_the_moab_answer_is_the_plans_next_step_before_round_40():
+    """The moab answer is not a later plan step the threat check would pull
+    ahead of earlier ones (Ring of Fire before Spiked Balls lost round 40
+    twice), and the plan buys it before round 40."""
+    import pin_spots
+    d = _build()
+    plan = d["plan"]
+    (answer,) = d["answers"]["moab"]
+    i = _upgrade(plan, answer["id"], answer["to"])
+    bought = pin_spots.buy_rounds(plan, "chimps", d.get("hero"))
+    assert bought[i] <= 40, (answer, bought[i])     # buy_rounds: bought before round 40 plays
+    later_ring = _upgrade(plan, "t1", "4-0-2")
+    assert i < later_ring, (answer, "Ring of Fire comes before the moab answer")
+    assert _margins()[40] >= ROUND_40_FLOOR, _margins()[40]
 
 if __name__ == "__main__":
     import inspect

@@ -78,6 +78,7 @@ BUILDS = {
     "balance_chimps": "Balance",
     "chutes_chimps": "Chutes",
     "encrypted_chimps": "Encrypted",
+    "scrapyardderby_chimps": "Scrapyard Derby",
 }
 # parked build -> the build that replaces it: the generic builds the guide
 # builds replaced (lost many times live), and a guide build that lost every
