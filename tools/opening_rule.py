@@ -261,6 +261,18 @@ GUIDE = {
     # OneEyedDeacon's no-ability Sauda guide (https://www.youtube.com/watch?v=e2jZofvcaNQ, v53.2):
     # R6 three darts, R8 the fourth, R10 the druid (docs/guide_transcription_expert.md)
     "Workshop": ("dart", "dart", "dart", "dart", "druid"),
+    # OneEyedDeacon's Quad guide (v54.2, Q2IEAOx5pVo): R6 two desperados, R9 the
+    # first sniper, R10 a dart, R14 Psi (docs/guide_transcription_expert.md)
+    "Quad": ("desperado", "desperado", "sniper", "dart", "hero"),
+    # G-Horizon's Muddy Puddles guide (v55, gJLFvkHiOBk): R6 boat, R7 sniper, R9 sub,
+    # R10 boomerang, R12 desperado
+    "Muddy Puddles": ("buccaneer", "sniper", "sub", "boomerang", "desperado"),
+    # ApexZ's Tricky Tracks guide (v56.2, fWry_CuR6GI): R6 three darts, then a
+    # Mermonkey at R8 and R10 (R11 and R12 follow, after the opening)
+    "Tricky Tracks": ("dart", "dart", "dart", "mermonkey", "mermonkey"),
+    # ApexZ's and G-Horizon's Flooded Valley guide (IzjGW0sUoic, 68Jbc9m1zts): R6
+    # two Mermonkeys, R11 Silas
+    "Flooded Valley": ("mermonkey", "mermonkey", "hero"),
 }
 # maps whose guide opening has lost live in its own rounds: the guide is no
 # warrant there (journals)

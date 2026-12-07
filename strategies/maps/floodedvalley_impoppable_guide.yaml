@@ -1,0 +1,114 @@
+# Flooded Valley, Impoppable: the CHIMPS guide build (floodedvalley_chimps_guide.yaml:
+# ApexZ, 2026-06-01, https://www.youtube.com/watch?v=IzjGW0sUoic, cross-checked
+# with G-Horizon 2026-02-25) transcribed for Impoppable, plan and pins unchanged.
+#
+# Why: Flooded Valley's Impoppable medal is not won and gates its CHIMPS medal. No
+# written Impoppable guide exists (researched 2026-12-07); the CHIMPS plan is the
+# best transcribed one. INFERRED superset, not a published Impoppable guide: both
+# modes start at round 6 with $650, but Impoppable prices are dearer than CHIMPS'
+# (tools/optimize_builds economy('impoppable')) and the game adds income, selling,
+# Monkey Knowledge and, on this account, Double Cash.
+#
+# Guide: ApexZ (see floodedvalley_chimps_guide.yaml for the full header).
+# Hero: Silas. Core towers: as the CHIMPS build. Adapted: as the CHIMPS build.
+# Patch drift: as the CHIMPS build.
+# needs-live-check: i1, i2, v1, p1 because the ice platform and village land are
+# illegal in the model (as the CHIMPS build).
+#
+# Ratings (2026-12-07): replay_plan(live_sight=True), margin under 1.0 in 47 of the rounds 6-100 on CHIMPS
+# (worst R99 0.13; R8-R18 0.29-0.75, R78-R100 0.13-0.96), 48 on Impoppable (worst R95
+# 0.11). The existing floodedvalley_impoppable.yaml (searched build) gives only 2 rounds under
+# 1.0 (R8 0.92, R100 0.54): the model prefers its boats and ice on the open water to this
+# guide's Mermonkey start; the guide's strength (Silas, the ice platform) is outside
+# the model. Opening: guide (tools/opening_rule GUIDE "Flooded Valley"). Plan bought by R99
+# on CHIMPS cash (all 48 steps).
+#
+# Status: UNTESTED, never played. base_success 0.5 under impoppable.
+id: floodedvalley_impoppable_guide
+map: Flooded Valley
+hero: silas
+starter: none         # the guide's own openers; no extra starter dart
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
+modes: [impoppable]
+planner:
+  towers: {mermonkey: [4, 0, 2], buccaneer: [4, 2, 0], ice: [5, 2, 0], village: [4, 0, 2], spike: [2, 5, 0], sniper: [4, 1, 0]}
+  maps: [Flooded Valley]
+  base_success: {impoppable: 0.5}
+plan:
+  - {do: place, id: m1, kind: mermonkey, role: dps, at: [0.526, 0.709]}
+  - {do: place, id: m2, kind: mermonkey, role: dps, at: [0.494, 0.164]}
+  - {do: place, id: hero, kind: hero, role: dps}
+  - {do: upgrade, id: m1, to: 1-0-0}
+  - {do: upgrade, id: m2, to: 1-0-0}
+  - {do: upgrade, id: m1, to: 1-0-1}
+  - {do: upgrade, id: m2, to: 1-0-1}
+  - {do: place, id: b1, kind: buccaneer, role: dps, at: [0.569, 0.743]}
+  - {do: upgrade, id: b1, to: 0-1-0}
+  - {do: upgrade, id: b1, to: 0-2-0}
+  - {do: upgrade, id: b1, to: 1-2-0}
+  - {do: upgrade, id: b1, to: 2-2-0}
+  - {do: upgrade, id: m1, to: 2-0-1}
+  - {do: upgrade, id: m1, to: 3-0-1}
+  - {do: upgrade, id: b1, to: 3-2-0}
+  - {do: place, id: i1, kind: ice, role: dps, at: [0.548, 0.624]}
+  - {do: upgrade, id: i1, to: 1-0-0}
+  - {do: upgrade, id: i1, to: 2-0-0}
+  - {do: upgrade, id: i1, to: 3-0-0}
+  - {do: upgrade, id: i1, to: 3-1-0}
+  - {do: upgrade, id: i1, to: 4-1-0}
+  - {do: upgrade, id: m1, to: 4-0-1}
+  - {do: place, id: v1, kind: village, role: support, near: [m1, m2], at: [0.355, 0.436]}
+  - {do: upgrade, id: v1, to: 0-0-1}
+  - {do: upgrade, id: v1, to: 0-0-2}
+  - {do: upgrade, id: v1, to: 1-0-2}
+  - {do: upgrade, id: v1, to: 2-0-2}
+  - {do: upgrade, id: v1, to: 3-0-2}
+  - {do: upgrade, id: v1, to: 4-0-2}
+  - {do: place, id: i2, kind: ice, role: dps, at: [0.569, 0.555]}
+  - {do: upgrade, id: i2, to: 0-1-0}
+  - {do: upgrade, id: i2, to: 0-1-1}
+  - {do: upgrade, id: i2, to: 0-1-2}
+  - {do: upgrade, id: i2, to: 0-1-3}
+  - {do: upgrade, id: i2, to: 0-1-4}
+  - {do: upgrade, id: m1, to: 4-0-2}
+  - {do: upgrade, id: b1, to: 4-2-0}
+  - {do: place, id: p1, kind: spike, role: dps, segment: [0.85, 1.0], at: [0.035, 0.112]}
+  - {do: upgrade, id: p1, to: 1-0-0}
+  - {do: upgrade, id: p1, to: 1-1-0}
+  - {do: upgrade, id: p1, to: 1-2-0}
+  - {do: upgrade, id: p1, to: 1-3-0}
+  - {do: upgrade, id: p1, to: 1-4-0}
+  - {do: upgrade, id: p1, to: 2-4-0}
+  - {do: upgrade, id: p1, to: 2-5-0}
+  - {do: upgrade, id: i1, to: 5-2-0}
+  - {do: upgrade, id: i2, to: 0-2-4}
+  - {do: upgrade, id: i2, to: 0-2-5}
+answers:
+  camo:
+    - {do: upgrade, id: m1, to: 2-0-1}
+  lead:
+    - {do: upgrade, id: i1, to: 3-0-0}
+  ceramic:
+    - {do: upgrade, id: b1, to: 2-2-0}
+  moab:
+    - {do: upgrade, id: b1, to: 3-2-0}
+  camo_lead:
+    - {do: upgrade, id: m1, to: 3-0-1}
+  camo_ceramic:
+    - {do: upgrade, id: m1, to: 3-0-1}
+  rush:
+    - {do: upgrade, id: b1, to: 3-2-0}
+  bfb:
+    - {do: upgrade, id: p1, to: 1-4-0}
+  zomg:
+    - {do: upgrade, id: p1, to: 2-5-0}
+  ddt:
+    - {do: place, id: h1, kind: sniper, role: dps}
+    - {do: upgrade, id: h1, to: 0-1-0}
+    - {do: upgrade, id: h1, to: 1-1-0}
+    - {do: upgrade, id: h1, to: 2-1-0}
+    - {do: upgrade, id: h1, to: 3-1-0}
+    - {do: upgrade, id: h1, to: 4-1-0}
+  bad:
+    - {do: upgrade, id: p1, to: 2-5-0}
+
