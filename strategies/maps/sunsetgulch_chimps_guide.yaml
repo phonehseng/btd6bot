@@ -1,0 +1,188 @@
+# Sunset Gulch, CHIMPS: OneEyedDeacon's no-ability Sauda + Axis of Havoc
+# sniper guide with Permanent Brew, step by step with plan_first.
+#
+# UNTESTED. Why: the owner's goal is CHIMPS black borders in tier order and
+# Sunset Gulch (Advanced) has no CHIMPS build; the planner would fall back to
+# the general chimps_ninja_sun (base_success 0.4, never played here) and the
+# map's own builds are all for other modes (sunsetgulch_impoppable is a ninja,
+# skywarden and ace build on Impoppable cash). Every Beginner CHIMPS map and
+# Cracked were won by following a written guide step by step with plan_first
+# (docs/chimps_map_guides.md, "Sunset Gulch", Strategy 1).
+#
+# Guide: OneEyedDeacon, "Sunset Gulch Chimps w/ NO ABILITIES and NO MICRO ft.
+# Axis of Havoc | BTD6 Black Border Guide (v53.1)" (2026-02-17;
+# https://www.youtube.com/watch?v=uZcfkclocAs), the order written round by
+# round in the description (confidence: verified-written-steps). He wrote it
+# because Bomb Blitz was nerfed and his older bomb axis stopped working.
+# Hero: Sauda (R6, "in back, as top left as possible").
+# Core towers: Sniper 5-2-0 (Cripple MOAB), Sniper 0-2-5 (Elite Defender),
+# Sniper 0-5-2 (Elite Sniper), three more Sniper 0-3-2, Alchemist 5-0-0
+# (Permanent Brew), Village 2-0-2 (Jungle Drums + Monkey Commerce).
+# Placements, in the guide's words: Sauda "in back, as top left as possible";
+# the first sniper "in back between two planks"; the village "lined up with
+# the plank on the right of the track". Read as: the cliff top-left of the map
+# (north of the rail, whose two planks stand at about x 0.06 and x 0.26), the
+# first sniper between them, the village by the right plank. Snipers see the
+# whole map, so their cells are the legal ones that see the most route
+# (tools/pin_spots.py): the cliff's south rim sees 910 of the 1,085 route
+# units, its inside 550-870.
+#
+# Adapted, and why:
+#   * Sauda: a lone Sauda must pop rounds 6-8 (the first sniper is bought
+#     round 8-9), and at the cliff's rim she reaches 37 route units (her range
+#     is 23), at the left canyon (0.195, 0.453) 66. The guide's "in back, top
+#     left" is read as the map's top-left quarter and she takes the canyon
+#     cell (the most track in her range inside it); the damage model rates
+#     rounds 6-7 at 1.28 / 1.22 there against 0.40 / 0.33 at the rim. A lone
+#     Sauda lost Lost Crevasse's round 6 twice (opening_rule.GUIDE_LOST), so
+#     this is the build's main risk: the opening is the guide's own;
+#   * Supply Drop (the guide's R50 sniper 0-4-2) is an income tier the
+#     executor skips in CHIMPS: Sniper3 goes 0-3-2 -> 0-5-2 in one target (the
+#     R56 step), as in the Cargo and X Factor guide builds;
+#   * the guide's R83 "alch 5-0-0 during round" and R94-style "during round"
+#     buys are plain plan steps;
+#   * the guide's targeting changes are `do: target` steps (Sniper1 and
+#     Sniper2 on Strong when placed, Sniper2 First at 0-2-2, Sniper3 First at
+#     0-5-2, Sniper1 First at 3-2-0); the guide names none for Snipers 4-6,
+#     which keep the sniper default (First);
+#   * the guide's "025 sniper1" at R88 is read as Sniper2 0-2-4 -> 0-2-5 (the
+#     only sniper that can be 0-2-5; Sniper1 is the top-path one);
+#   * no placement words are given for Snipers 2-6, the alchemist ("for
+#     sniper2") and the village beyond the plank: they stand on the cliff or
+#     the left canyon, on the legal cells that see most route (the alchemist
+#     within range of Sniper2, the village of Sniper1 and 2);
+#   * answers for every threat name the guide's own towers.
+#
+# Sources looked at and not used: bloon.games (BTD6 Master, 2025-06-22) Obyn +
+# Elite Defender + Monarch of Storms + Perma-Spike, written steps without
+# round numbers and an Engineer/Dart entrance line (the Perma-Spike would
+# need a set-target at the lane intersection; nothing to schedule by);
+# OneEyedDeacon v49.3 Striker + bomb axis (his own note: Bomb Blitz was nerfed;
+# Village 5-2-0 Primary Expertise is locked on this account); FroStee Mate
+# Desperado, MaxMonki, Mate_DLX, sYnce (Quincy + Perma-Spike + Lord of the
+# Abyss: Mermonkey tier 5 is locked) have no written steps.
+#
+# Patch: v53.1 (the guide, 2026-02-17); the game is v58.0 (2026-12-04).
+# Changes since:
+#   * 54.0 (after the guide): Sniper 0-2-5 Elite Defender's shrapnel damage 2 > 1 but
+#     it gains a Ceramic bonus of 1 (Sniper2's role: the guide's early carry; its early
+#     rounds are a little weaker than he filmed, a plain build step is unchanged);
+#   * 57.0: Sniper x4x Supply Drop gains an Ammo Drop toggle (the bot uses no timed
+#     abilities, and Supply Drop is skipped anyway); Semi-Automatic xx3 pierce is
+#     unchanged in effect; Quincy and Sauda untouched;
+#   * 58.0 (2026-12-04): Supply Drop Ammo Crate 6 > 24 shots and shrapnel pierce 5 > 3
+#     (Sniper3 at 0-5-2 carries x4x), Alchemist xx3 Lead to Gold counts Village xx4,
+#     Village xx3 Monkey Town tracks bonus cash: none changes a tier this build
+#     relies on. The 54.2, 55.x and 56.x notes name no change to Sniper, Alchemist,
+#     Village or Sauda that I found (the Steam notes of 54.1, 54.2 and 56.1 are
+#     not in the feed I read: unverified).
+#
+# Ratings (2026-12-07, replay_plan 6-100 with live sight and status effects on; it
+# under-rates snipers and counts no abilities):
+#   * this build: 56 rounds under 1.0; R6-14 = 1.28 1.22 0.71 0.53 0.76 1.30 1.13 0.79 0.94;
+#     the worst are R37-38 (0.08 / 0.06) and R94-98 (0.08-0.14), the same late
+#     shape the other sniper guide builds show;
+#   * the fallback chimps_ninja_sun pinned for the map: 70 rounds under 1.0, R6-12 =
+#     0.88 0.81 0.74 0.66 0.63 0.75 1.16 (worst R98 0.06);
+#   * sunsetgulch_impoppable on CHIMPS cash: 50 under 1.0, R6-12 = 0.89 0.81 0.75 0.66
+#     0.64 0.75 0.82 (worst R28 0.06);
+#   * opening source: guide (opening_rule.GUIDE); simulate_threats: plan_done 56/56,
+#     no gaps.
+# Status: untested live.
+id: sunsetgulch_chimps_guide
+map: Sunset Gulch
+hero: sauda
+starter: none         # the guide's own opening is the opener: no extra dart
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
+modes: [chimps]
+planner:
+  towers: {sniper: [5, 5, 5], village: [2, 0, 2], alchemist: [5, 0, 0]}
+  maps: [Sunset Gulch]
+  base_success: {chimps: 0.5}
+plan:
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.195, 0.453]}
+  - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.163, 0.266]}
+  - {do: upgrade, id: s1, to: 1-0-0}
+  - {do: place, id: s2, kind: sniper, role: dps, target: strong, at: [0.11, 0.266]}
+  - {do: upgrade, id: s2, to: 0-0-1}
+  - {do: upgrade, id: s2, to: 0-0-2}
+  - {do: upgrade, id: s2, to: 0-1-2}
+  - {do: upgrade, id: s2, to: 0-2-2}
+  - {do: target, id: s2, mode: first}
+  - {do: upgrade, id: s2, to: 0-2-3}
+  - {do: upgrade, id: s2, to: 0-2-4}
+  - {do: place, id: v1, kind: village, role: support, near: [s1, s2], at: [0.131, 0.164]}
+  - {do: upgrade, id: v1, to: 0-0-1}
+  - {do: upgrade, id: v1, to: 0-0-2}
+  - {do: place, id: a1, kind: alchemist, role: support, near: [s2], at: [0.174, 0.129]}
+  - {do: upgrade, id: a1, to: 1-0-0}
+  - {do: upgrade, id: a1, to: 2-0-0}
+  - {do: upgrade, id: a1, to: 3-0-0}
+  - {do: upgrade, id: a1, to: 4-0-0}
+  - {do: upgrade, id: v1, to: 1-0-2}
+  - {do: upgrade, id: v1, to: 2-0-2}
+  - {do: place, id: s3, kind: sniper, role: dps, target: strong, near: [v1], at: [0.077, 0.249]}
+  - {do: upgrade, id: s3, to: 0-1-0}
+  - {do: upgrade, id: s3, to: 0-2-0}
+  - {do: upgrade, id: s3, to: 0-3-0}
+  - {do: upgrade, id: s3, to: 0-3-1}
+  - {do: upgrade, id: s3, to: 0-3-2}
+  - {do: upgrade, id: s3, to: 0-5-2}
+  - {do: target, id: s3, mode: first}
+  - {do: upgrade, id: s1, to: 2-0-0}
+  - {do: upgrade, id: s1, to: 3-0-0}
+  - {do: upgrade, id: s1, to: 3-1-0}
+  - {do: upgrade, id: s1, to: 3-2-0}
+  - {do: target, id: s1, mode: first}
+  - {do: upgrade, id: s1, to: 4-2-0}
+  - {do: upgrade, id: a1, to: 5-0-0}
+  - {do: upgrade, id: s2, to: 0-2-5}
+  - {do: place, id: s4, kind: sniper, role: dps, at: [0.184, 0.198]}
+  - {do: upgrade, id: s4, to: 0-1-0}
+  - {do: upgrade, id: s4, to: 0-2-0}
+  - {do: upgrade, id: s4, to: 0-3-0}
+  - {do: upgrade, id: s4, to: 0-3-1}
+  - {do: upgrade, id: s4, to: 0-3-2}
+  - {do: place, id: s5, kind: sniper, role: dps, at: [0.088, 0.198]}
+  - {do: upgrade, id: s5, to: 0-1-0}
+  - {do: upgrade, id: s5, to: 0-2-0}
+  - {do: upgrade, id: s5, to: 0-3-0}
+  - {do: upgrade, id: s5, to: 0-3-1}
+  - {do: upgrade, id: s5, to: 0-3-2}
+  - {do: place, id: s6, kind: sniper, role: dps, at: [0.099, 0.453]}
+  - {do: upgrade, id: s6, to: 0-1-0}
+  - {do: upgrade, id: s6, to: 0-2-0}
+  - {do: upgrade, id: s6, to: 0-3-0}
+  - {do: upgrade, id: s6, to: 0-3-1}
+  - {do: upgrade, id: s6, to: 0-3-2}
+  - {do: upgrade, id: s1, to: 5-2-0}
+answers:
+  camo:
+    - {do: upgrade, id: s2, to: 0-1-2}
+  lead:
+    - {do: upgrade, id: a1, to: 2-0-0}
+  ceramic:
+    - {do: upgrade, id: s2, to: 0-2-2}
+  moab:
+    - {do: upgrade, id: s1, to: 3-2-0}
+  bfb:
+    - {do: upgrade, id: s1, to: 4-2-0}
+  zomg:
+    - {do: upgrade, id: s1, to: 4-2-0}
+  ddt:
+    - {do: upgrade, id: s1, to: 4-2-0}
+  bad:
+    - {do: upgrade, id: s1, to: 5-2-0}
+
+guide:
+  tier: advanced
+  patch: "v53.1 (2026-02-17)"
+  sources:
+    - {url: "https://www.youtube.com/watch?v=uZcfkclocAs", author: OneEyedDeacon, date: "2026-02-17", patch: "v53.1", confidence: verified-written-steps}
+  changes_since:
+    - "54.0: Sniper 0-2-5 Elite Defender shrapnel damage 2 > 1, gains a Ceramic bonus of 1"
+    - "57.0: Sniper x4x Supply Drop gains an Ammo Drop toggle (skipped: income tier, abilities unused)"
+    - "58.0: Supply Drop Ammo Crate 6 > 24 shots, shrapnel pierce 5 > 3; Lead to Gold counts Village xx4"
+  opening: guide
+  weak_rounds: 56
+  needs_live_check: [hero, s1, s2, v1, a1]
