@@ -27,7 +27,19 @@
 # $1,200 dearer on the Destroyers, $120 cheaper in all. Brickell's MEGA Mine
 # cooldown goes 60 -> 75 s on that branch; the late rounds do not rest on it.
 # The dartling is for strategy.coverage's rush check only (no sight here).
-# UNTESTED in a live Impoppable game; base_success is the map builds' lowest (0.5).
+# base_success is the map builds' lowest (0.5).
+#
+# 2026-12-06 (loss case 20261206_170843, round 99, the first game: 60 MOABs + 9
+# camo fortified DDTs leaked, rated 1.51 live): the plan waited from round 64
+# for b1 -> 0-5-2 (Pirate Lord, $34,800), which the blimp check counts as no
+# blimp damage (threats.blimp_dps has no Pirate Lord), so the check read the
+# blimp rounds short, took the plan's turn and spent off plan at round 81
+# (three 3-0-0 aces, two bare supers); the plan fell behind its replay and the
+# Maim sniper and Cripple MOAB at its end were never reached. Now the sub
+# (ps1 2-5-0) and the Maim sniper (sn1 4-2-0) come before the Pirate Lord, so
+# blimp damage the check counts is on the board through the wait. Replayed
+# (status on): rounds 83-100 unchanged (r90 1.98, r95 1.65, r99 1.54, r100
+# 0.54); rounds 74-82 1.72-3.05 (were 1.43-3.75).
 id: floodedvalley_impoppable
 map: Flooded Valley
 hero: admiral_brickell
@@ -83,11 +95,11 @@ plan:
   - {do: upgrade, id: b2, to: 2-0-2}
   - {do: upgrade, id: b4, to: 2-0-2}
   - {do: upgrade, id: b8, to: 4-0-2}
-  - {do: upgrade, id: b1, to: 0-5-2}
   - {do: place, id: ps1, kind: sub, role: dps, at: [0.537, 0.862]}
   - {do: upgrade, id: ps1, to: 2-5-0}
   - {do: place, id: sn1, kind: sniper, role: dps, at: [0.024, 0.112]}
   - {do: upgrade, id: sn1, to: 4-2-0}
+  - {do: upgrade, id: b1, to: 0-5-2}
   - {do: upgrade, id: b2, to: 4-0-2}
   - {do: upgrade, id: b4, to: 4-0-2}
   - {do: upgrade, id: b7, to: 5-0-2}
