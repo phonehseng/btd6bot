@@ -42,6 +42,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from . import perception
+from .glyphhud import CASH_LEFT_EXTEND    # the glyph reader's cash crop starts further left
 
 SHARE_MAX_AGE = 0.05            # s; the same as Game.frame()'s default
 SELF_CHECK_EVERY = 25           # region grabs between two checks against a full grab
@@ -49,8 +50,6 @@ SELF_CHECK_MAX_DIFF = 6.0       # mean absolute pixel difference that counts as 
 SELF_CHECK_FAILS = 3            # mismatches after which region mode is switched off
 # the panel's 'sell' word is read from a box this much wider/taller (game._expand)
 SELL_PAD = (0.04, 0.025)
-# the glyph reader's cash crop starts further left (glyphhud.CASH_LEFT_EXTEND)
-CASH_LEFT_EXTEND = 0.012
 
 # wrapped Game methods -> what box they read
 HUD_METHODS = ("cash", "cash_stable", "lives", "round")
