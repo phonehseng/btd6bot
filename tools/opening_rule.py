@@ -239,6 +239,9 @@ GUIDE = {
     # OneEyedDeacon's X Factor guide (v54.1, IRdVGDWzArY): R6 two darts, R7 and R9
     # the snipers, R12 Sauda (docs/chimps_map_guides.md, "X Factor")
     "X Factor": ("dart", "dart", "sniper", "sniper", "hero"),
+    # OneEyedDeacon's #Ouch Brickell guide (v51.2, ZAEURMORvUc): R6 dart + sub, R8 the
+    # second sub, R10 the sniper (docs/guide_transcription_expert.md)
+    "#Ouch": ("dart", "sub", "sub", "sniper"),
 }
 # maps whose guide opening has lost live in its own rounds: the guide is no
 # warrant there (journals)
