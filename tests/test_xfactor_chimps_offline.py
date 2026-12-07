@@ -85,6 +85,23 @@ def test_target_steps_name_placed_towers():
     assert len(targets) == 3 and all(st["id"] in placed for st in targets), targets
 
 
+# Each lane of rounds 6-10 must lie at least this far (world units) inside one
+# of the two opening darts' ranges (case 20261206_190342: the second dart
+# reached 13-32 units of the four left-hand lanes and round 6 was lost).
+DART_LANE_UNITS = 60
+
+
+def test_the_two_opening_darts_cover_every_early_lane():
+    d = build()
+    pinner = pin_spots.Pinner("X Factor", "chimps")
+    lanes = pinner.hold_lanes(range(6, 11))
+    darts = [st for st in d["plan"][:2] if st["kind"] == "dart"]
+    assert len(darts) == 2, darts
+    cover = [pinner.lane_cover("dart", pinner.model.frac_to_cell(*st["at"]), None, lanes) for st in darts]
+    best = [max(a, b) for a, b in zip(*cover)]
+    assert min(best) >= DART_LANE_UNITS, [round(x) for x in best]
+
+
 if __name__ == "__main__":
     import inspect
     fails = 0
