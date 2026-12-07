@@ -118,11 +118,16 @@ def test_never_in_a_crisis_or_a_doubtful_one_life_round():
     m = bare_match(_towers())
     m._crisis_round = 40
     assert not m._read_stale_pops(100.0, 40, 500)
-    # one life, the coming round holds but is in doubt
-    m = bare_match(_towers(), margins={41: 1.2})
+    # one life, the coming round cannot be rated
+    m = bare_match(_towers(), margins={41: None})
     assert not m._read_stale_pops(100.0, 40, 500)
-    # with lives to spare the same round is no reason to wait
-    m = bare_match(_towers(), margins={41: 1.2}, one_life=False)
+    # one life, the coming round rates thinly but holds: Play is held during
+    # the read, so it is read (Balance Impoppable 2026-12-07 read nothing
+    # after round 30 while this needed 1.5)
+    m = bare_match(_towers(), margins={41: 1.2})
+    assert m._read_stale_pops(100.0, 40, 500)
+    # with lives to spare an unrated round is no reason to wait
+    m = bare_match(_towers(), margins={41: None}, one_life=False)
     assert m._read_stale_pops(100.0, 40, 500)
     # continuous sends: there is no between-rounds window
     m = bare_match(_towers(), continuous=True, one_life=False)
