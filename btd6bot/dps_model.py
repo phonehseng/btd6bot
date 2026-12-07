@@ -1146,6 +1146,37 @@ def _surfaced_or_submerged(entry):
     return submerged or attacks
 
 
+# The Skywarden's export holds two weapons in one attack at the same rate, a
+# straight MainWeapon and a seeking LongWeapon, and every crosspath with a
+# MainWeapon has its LongWeapon beside it. Counted both, a skywarden pops 3.9
+# layers a second at tier 0 where a druid pops 4.5 and a dart 2.1; live it
+# popped about half of that, the one-weapon figure (1.9): Encrypted CHIMPS
+# 2026-12-06 52 pops against a druid's 102 over rounds 6-7, Ascent 45 against
+# 90 a tower-round over rounds 6-14 (docs/backlog.md 116), and the skywarden
+# opening boards lost at margins of 1.5-2.5 (docs/early_round_model.md). The
+# game fires one of the two at a time, by how far the target is (the
+# decompiled SkywardenAttack behaviour was not read; either weapon gives the
+# same rate, pierce and damage). True keeps the MainWeapon only.
+SKYWARDEN_ONE_WEAPON = True
+ONE_OF_TWO_WEAPONS = {"skywarden": ("MainWeapon", "LongWeapon")}   # kind: (kept, dropped)
+
+
+def _one_weapon(kind, attacks):
+    """`attacks` of a tower of this kind with the duplicate weapon of
+    ONE_OF_TWO_WEAPONS left out of every attack that holds both."""
+    pair = ONE_OF_TWO_WEAPONS.get(kind)
+    if not pair or not SKYWARDEN_ONE_WEAPON:
+        return attacks
+    kept, dropped = pair
+    out = []
+    for a in attacks:
+        names = [w.get("name") for w in a.get("weapons", [])]
+        if kept in names and dropped in names:
+            a = dict(a, weapons=[w for w in a["weapons"] if w.get("name") != dropped])
+        out.append(a)
+    return out
+
+
 # ===========================================================================
 # Heroes
 # ===========================================================================
@@ -1554,6 +1585,29 @@ def _timing_factor(src, st, stay=None):
     return out
 
 
+# Early rounds are rated with a credit per tower kind and per round: the
+# factor on a station's strength (the margin search scales it as it does the
+# rest). The early rounds of a one-life game are fought by two to five towers
+# against a few dozen bloons, where one bloon through is a lost game: the
+# model's fluid average credits some kinds more than they deliver there and
+# others less (docs/early_round_model.md: fitted on the 11,000 early rounds
+# of 460 journals, held out by game and by map). Empty: every kind as modelled.
+# {kind: factor} for the rounds up to EARLY_LAST; kinds are the model's
+# ("dart", "hero:sauda"). EARLY_ROUND_CREDIT: {round: factor on every
+# station} (the discreteness of the first rounds' few bloons).
+EARLY_KIND_CREDIT = {}
+EARLY_ROUND_CREDIT = {}
+EARLY_LAST = 39
+
+
+def _credit_of(kind, rnd):
+    """The strength credit of a station of `kind` in round `rnd` (None: not a
+    round of the mode's own) - EARLY_KIND_CREDIT and EARLY_ROUND_CREDIT."""
+    if rnd is None or rnd > EARLY_LAST:
+        return 1.0
+    return EARLY_KIND_CREDIT.get(kind, 1.0) * EARLY_ROUND_CREDIT.get(rnd, 1.0)
+
+
 def _set_windows(stations, lots_by_scenario, mode=None, rnd=None):
     """Station.windows for one round: per station (local parts too), the
     first entry and last exit of the round's spawned bloons in its zones -
@@ -1565,6 +1619,8 @@ def _set_windows(stations, lots_by_scenario, mode=None, rnd=None):
     ramp}. A station that sees none of a kind gets () for
     it. Popped layers' children are left out: they come later, and the
     window stays the shorter, safer one."""
+    for st in with_parts(stations):
+        st.credit = _credit_of(st.kind, rnd)
     info = {"slow": False, "blimp_s": None}
     if rnd is not None and mode is not None:
         from .abilities import is_slow_round
@@ -1960,7 +2016,8 @@ def profile(kind, tiers):
     sources = []
     aim_bound = False
     follows = (entry.get("air_unit") or {}).get("movement") == "follows"
-    entry = dict(entry, attacks=[_pulse_at_tower(a, entry) for a in _surfaced_or_submerged(entry)])
+    entry = dict(entry, attacks=[_pulse_at_tower(a, entry)
+                                 for a in _one_weapon(kind, _surfaced_or_submerged(entry))])
     aim = ""
     for a in entry.get("attacks", []):
         if a.get("targeting") in ("point", "cursor") and any(
@@ -2385,6 +2442,14 @@ class Track:
         if not self.paths:
             raise ValueError(f"map {map_name!r} has no visible bloon path")
         self._heights = None
+
+    def visible_end(self, route):
+        """Distance along route `route` (a Track.paths index) of the last point
+        a bloon can be hit at - what bloonwatch counts as the end of the
+        route (progress 1); the route's length when none of it is hittable."""
+        p = self.paths[route]
+        hittable = np.asarray(p["hittable"], bool)
+        return float(np.asarray(p["dist"])[hittable].max()) if hittable.any() else float(p["length"])
 
     def routes_for(self, scenario, moab):
         """Route indices of a scenario that bloons of this class (MOAB-class
@@ -2824,6 +2889,9 @@ class Station:
     # from `roam_reach` away; 0 = a tower that stays where it stands
     roam_speed: float = 0.0
     roam_reach: float = 0.0
+    # the share of its modelled strength the round gets from it (_credit_of),
+    # set by _set_windows before a round is played; 1 = as modelled
+    credit: float = 1.0
 
     def covers(self, path):
         return path < len(self.zones) and self.zones[path] is not None and self.zones[path].length > 0
@@ -3156,10 +3224,25 @@ class RoundResult:
     lives_lost: float
     leaked_rbe: float
     end_time: float        # when the last bloon was popped (seconds of game time at 1x)
+    # Diagnostics of the play, read by tools/early_calibration.py (nothing in
+    # the model or the bot uses them): how far along its route (0 entrance ..
+    # 1 the last point a bloon can be hit at, as bloonwatch measures it) the
+    # deepest bloon got before it was popped (1.0: some leaked), and the
+    # layers each tower popped, {tid: layers}.
+    deepest: float = 0.0
+    pops: dict = field(default_factory=dict)
 
     @property
     def safe(self):
         return self.lives_lost < LEAK_LIVES_EPS
+
+
+@lru_cache(maxsize=None)
+def _layers_popped(bloon_id, moab_hp, passed):
+    """Layers a station pops in one bloon of a small-layer job (_Job.passed):
+    the layers of its whole tree less those inside the pieces it hands on."""
+    whole = sum(n for _, n, _ in subtree(bloon_id, moab_hp))
+    return whole - sum(k * sum(n for _, n, _ in subtree(child, moab_hp)) for child, k in passed)
 
 
 @dataclass
@@ -3208,6 +3291,8 @@ class _Server:
         self.where = None
         self.working = None            # the job it is beside
         self.route = None              # the route (Track.paths index) it last worked on
+        self.deep = {}                 # route -> the farthest point it popped bloons at (diagnostic, RoundResult.deepest)
+        self.pops = 0.0                # layers it popped (diagnostic, RoundResult.pops)
 
     def job(self, lot, zone, release, pos, free, segs=None, r=None):
         """A job for a lot entering (or appearing in) the zone, or None when
@@ -3425,6 +3510,8 @@ class _Server:
             pos = min(end, max(job.pos, segs.pos_at(t - lot.t0)))
         else:
             pos = min(end, job.pos + lot.speed * (t - job.release))
+        self.deep[lot.path] = max(self.deep.get(lot.path, 0.0), pos)
+        self.pops += popped * (_layers_popped(lot.bloon, lot.moab_hp, job.passed) if job.passed is not None else 1.0)
         if job.passed is not None:
             # a small bloon's whole tree was worked at once: hand on the layers
             # this station cannot pop, from where the bloon was popped
@@ -4119,8 +4206,9 @@ def _play(stations, track, lots, strength, board=None):
         controls = _Controls(every, track, strength, board)
         if not controls.active:
             controls = None
+    deep_by_route, pops_by_tower = {}, {}
     for st in every:
-        st.strength = strength
+        st.strength = strength * st.credit
         out = []
         server = _Server(st, out, controls, track)
         for lot in lots:
@@ -4136,6 +4224,9 @@ def _play(stations, track, lots, strength, board=None):
                 server.push(job)
         server.run()
         end_time = max(end_time, server.last_pop)
+        for route, far in server.deep.items():
+            deep_by_route[route] = max(deep_by_route.get(route, 0.0), far)
+        pops_by_tower[st.tid] = pops_by_tower.get(st.tid, 0.0) + server.pops
         lots = out
     path_len = [p["length"] for p in track.paths]
     leaked, lives, leak_rbe = {}, 0.0, 0.0
@@ -4149,7 +4240,11 @@ def _play(stations, track, lots, strength, board=None):
         end_time = max(end_time, _time_at(lot, segs, path_len[lot.path]))
     for st in every:
         st.influence = None
-    return RoundResult(leaked=leaked, lives_lost=lives, leaked_rbe=leak_rbe, end_time=end_time)
+    deepest = 1.0 if lives >= LEAK_LIVES_EPS else 0.0     # a fluid residue of a bloon's tenth is a pop, not a leak
+    for route, far in deep_by_route.items():
+        deepest = max(deepest, min(1.0, far / max(track.visible_end(route), 1e-6)))
+    return RoundResult(leaked=leaked, lives_lost=lives, leaked_rbe=leak_rbe, end_time=end_time,
+                       deepest=deepest, pops=pops_by_tower)
 
 
 # The margin search looks between these strengths. A round that leaks even
