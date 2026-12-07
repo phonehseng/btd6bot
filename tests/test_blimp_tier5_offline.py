@@ -24,6 +24,10 @@ What is tested
   * a figure that is no damage (the Bloon Master Alchemist's shrink, which the
     model gives as 1,000,001) is left out;
   * the hand rows still win where they exist (the sniper's Cripple MOAB);
+  * pieces thrown off a struck bloon (frags, shrapnel) are not counted: they
+    never hit the struck blimp. Counted, a Pirate Lord read 686 a second, and
+    Pat's Pond ABR's blimp check bought nothing for round 79
+    (tests/test_patspond_abr_offline; 175 without them);
   * counters.json is up to date with tools/build_bloon_kb.py.
 
 Run: python tests/test_blimp_tier5_offline.py (no game).
@@ -67,6 +71,20 @@ def test_no_damage_sentinel_is_counted():
 
 def test_the_hand_rows_still_count():
     assert TH.blimp_dps("sniper", "5-0-0") == 180, TH.blimp_dps("sniper", "5-0-0")
+
+
+def test_thrown_off_pieces_do_not_count_against_one_blimp():
+    import build_bloon_kb as K
+    from btd6bot import dps_model as D
+    if not D.available():
+        return
+    moab = D.layer("Moab")
+    frags = [s for s in K._own_damage_sources(D, "buccaneer", (0, 5, 0)) if s.off_struck]
+    assert frags, "the Pirate Lord's cannons throw frags off"
+    with_frags = sum(s.shots_single * s.damage_vs(moab) for s in frags)
+    assert with_frags > 400, with_frags
+    assert K._blimp_dps_at(D, "buccaneer", (0, 5, 0), moab) < 200
+    assert TH.blimp_dps("buccaneer", "0-5-0") < 200, TH.blimp_dps("buccaneer", "0-5-0")
 
 
 def test_counters_json_is_up_to_date():

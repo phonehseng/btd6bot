@@ -189,8 +189,16 @@ NOT_DAMAGE = 100_000
 
 def _blimp_dps_at(D, kind, tiers, moab):
     """Single-target damage per second against a MOAB at ``tiers`` (the same
-    figure as a derived blimp_dps row; 0 when nothing there hurts blimps)."""
-    onto = [s for s in _own_damage_sources(D, kind, tiers) if _hurts_blimps(s, moab)]
+    figure as a derived blimp_dps row; 0 when nothing there hurts blimps).
+
+    A piece thrown off where its carrier struck (a frag, a shrapnel: the
+    source's off_struck) never hits the struck bloon (dps_model._hit_rate),
+    so it adds nothing against one blimp. Summed as if each piece hit, a
+    Pirate Lord's cannon frags made it 686 blimp damage a second, and on
+    Pat's Pond ABR the blimp check read rounds 62-77 at 3-14x and bought
+    none of the aces round 79 needed (tests/test_patspond_abr_offline)."""
+    onto = [s for s in _own_damage_sources(D, kind, tiers)
+            if _hurts_blimps(s, moab) and not s.off_struck]
     return sum(s.shots_single * s.damage_vs(moab) for s in onto) + max((s.dot_rate for s in onto), default=0.0)
 
 
@@ -249,8 +257,7 @@ def derive_model_towers():
             for s in sources:
                 key = (tuple(sorted(s.immune)), _hurts_blimps(s, moab))
                 groups.setdefault(key, []).append(cross)
-            onto = [s for s in sources if _hurts_blimps(s, moab)]
-            dps = sum(s.shots_single * s.damage_vs(moab) for s in onto) + max((s.dot_rate for s in onto), default=0.0)
+            dps = _blimp_dps_at(D, kind, t, moab)
             if dps > 0:
                 rows.append([cross, round(dps, 1)])
         entry = {}

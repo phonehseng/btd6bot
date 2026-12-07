@@ -139,7 +139,9 @@ def test_nothing_is_bought_when_nothing_matters():
                              for r in range(SUPER_ROUND, BLIMP_ROUND))
     opts = ex._dps_options(load)
     assert opts, "the check still has options to weigh"
-    assert all(o["gain"] < short for o in opts), "none closes the shortfall"
+    # a tier 5 (a $167,040 Super Mines) would close it, but not on the $6,036
+    # that comes before round 40: none the cash can pay closes it
+    assert all(o["gain"] < short for o in opts if o["cost"] <= money), "none closes the shortfall"
     assert not any(ex._worth_ramping(o, money, short) for o in opts), "none is worth its price"
     assert ex._worth_ramping({"gain": 3502.0, "cost": 3360}, 33_782, 47_263),         "Water Park round 84: an ace adding 7% for a tenth of the cash is"
     before = dict(ex.g.towers)

@@ -6257,8 +6257,15 @@ class Executor:
         # that left the reading at 0.1x, while the damage model had its own
         # purchases for round 40 waiting. That cash now stays with the plan
         # and with reinforce.
+        #
+        # Only options the cash before round R can pay are saved for: since the
+        # tier-5 blimp figures (data/counters.json blimp_dps_tier5) a $167,040
+        # Super Mines "closed" Workshop round 40's shortfall with $6,036 to come
+        # (tests/test_blimp_answer_copies_offline), and saving for it would
+        # have bought nothing at all before the MOAB.
         opts = self._dps_options(load)
-        closing = sorted((o for o in opts if o["gain"] >= short), key=lambda o: o["cost"])
+        closing = sorted((o for o in opts if o["gain"] >= short and o["cost"] <= money),
+                         key=lambda o: o["cost"])
         fits = [o for o in closing if o["cost"] <= money] or             [o for o in opts if o["cost"] <= money and o["gain"] >= self.RAMP_MIN_GAIN_SHARE * short]
         rest = closing or sorted((o for o in opts if self._worth_ramping(o, money, short)),
                                  key=lambda o: o["cost"])
@@ -6319,7 +6326,11 @@ class Executor:
         it. Workshop Impoppable round 40 (2026-11-11 17:30): 496 HP missing,
         about $5,500 before the round; a 0-3-0 bomb adds 16 for $2,430 - the
         whole cash at that rate adds 36, under the 50 that would be a tenth:
-        not worth it."""
+        not worth it. An option dearer than `money` is never worth starting:
+        it cannot stand before the blimp round, and its damage per dollar
+        (a tier 5's above all) is not had a part at a time."""
+        if opt["cost"] > money:
+            return False
         return opt["gain"] / max(opt["cost"], 1) * money >= self.RAMP_MIN_GAIN_SHARE * short
 
     def _plan_step_out_of_reach(self, st, money, R):
