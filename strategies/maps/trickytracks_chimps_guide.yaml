@@ -1,0 +1,235 @@
+# Tricky Tracks, CHIMPS: ApexZ's "Full Auto Start" guide - Etienne, six
+# Mermonkeys, boomerangs and tacks - step by step with plan_first.
+#
+# Why: the owner's goal is CHIMPS black borders (docs/medal_coverage.md); Tricky
+# Tracks (Expert) has no CHIMPS medal, no Impoppable medal and no Impoppable
+# build. Proven human guides won every Beginner CHIMPS map and Cracked when
+# followed step by step on pinned cells (docs/chimps_map_guides.md, "Tricky
+# Tracks"; docs/guide_transcription_expert.md).
+#
+# Guide: ApexZ, "Tricky Tracks CHIMPS - Full Auto Start", uploaded 2026-08-08
+# ("Recent Patch", about v56.2; https://www.youtube.com/watch?v=fWry_CuR6GI),
+# the order written round by round in the description (confidence:
+# verified-written-steps, read on 2026-12-07). Commenters on v56.2 report deaths
+# at R92-R94 (the R92 glue is too early for the R94 the list intends) and one
+# says Mermonkey 4 also gets 0-0-2 at R45 (not in the list: UNVERIFIED, not
+# bought here). OneEyedDeacon's v53.2 guide (ZaqClazQHSM, Archmage + Mermonkeys,
+# many ability presses) is the cross-check; it is not transcribed.
+# Hero: Etienne (R15).
+# Core towers: Dart x3 0-0-0, Mermonkey 4-0-2 x2 and 0-0-2 x4, Boomerang 4-0-2
+# and 0-2-4, Sniper 1-1-0, Village 4-0-2, Tack 2-0-4 x5, Engineer 5-0-0,
+# Alchemist 3-0-0 x2, Ice 5-2-0, Ninja 0-4-0, Glue 0-2-4 and 2-4-0.
+# Placements: the description gives none (OneEyedDeacon's words: darts and
+# Mermonkeys on the strips between the tracks near the middle, "under the top
+# pigeon", "lined up with the plank"). The bot's map data has six routes in
+# three crossing pairs that no strip reaches whole, so every damage tower
+# (darts, Mermonkeys, boomerangs, tacks, engineer, ice, ninja, glue) is pinned
+# in a box round the legal cell that adds the most route cover where the towers
+# before it left a route bare (scratch tool spread.py of the 2026-12-07
+# session, the pin inside the box is tools/pin_spots'); the village and
+# alchemists stand near the Mermonkeys. needs-live-check: EVERY pin (no
+# placement words), above all x1-x3 and m1-m6, and whether the train and the
+# interactive lights leave those cells legal.
+# The hero has no placement words: it keeps the executor's own cell.
+#
+# Adapted, and why:
+#   * Etienne's Drone Swarm and UCAV (R29-R99), Sabotage (R89-R99) and Glue
+#     Strike (R98, R100) presses are left to the AbilityPlanner; the guide's
+#     timings ("when 2 BFBs appear", "on DDTs") are not reproduced;
+#   * Glue 2-4-0 at R94 is Glue Strike, $6,000 since 58.0 ($4,500): the plan is
+#     in the guide's order, the late cash pays it a round or two later;
+#   * `answers: ddt` / `bad` add Sniper 4-1-0 and 5-1-0 on s1 (and the guide's Ice
+#     5-2-0 for the BAD): the bot's coverage check asks for a tower that sees camo
+#     and pops lead and black, the guide has none; NOT the guide's, bought only if
+#     cash is left at R88+;
+#   * the guide's two tacks "placed as 2-0-4" are placed bare and upgraded.
+#
+# Patch drift, guide v56.2 -> game v58.1: Glue Strike $4,500 -> $6,000 and glue
+# effects 9 s, not 11 s (R94-R100 stall pieces); Ice 5-2-0: the 5-x-x shard
+# distance went 40 -> 30 units (the guide keeps Ice mostly 4-2-0 until R85);
+# Mermonkey 3-x-x and up lost the pierce support for neighbouring towers (this
+# guide uses its Mermonkeys as attackers); the Mermonkey water range bonus is
+# irrelevant on this dry map. Dart, Boomerang, Sniper 1-1-0, Village, Tack,
+# Engineer, Alchemist, Ninja and Etienne are unchanged. The map: v52.1 cut the
+# track time and v53.0 shrank the lights' hitbox (OneEyedDeacon says the tracks
+# were "fattened"; the wiki says only the lights - UNVERIFIED); this guide is
+# after both. Verdict: likely still works, the R94 glue a round or two late.
+#
+# Ratings (2026-12-07): replay_plan(live_sight=True), margin under 1.0 in 92 of the rounds 6-100 on CHIMPS
+# (worst R24 0.06, R38 0.06, R40 0.06, R80 0.06, R85 0.06, R100 0.06; the late rounds
+# R72-R98 0.06-0.43), 93 on Impoppable (worst R24 0.06). There is no existing Tricky Tracks
+# Impoppable build to compare with. The map has six parallel routes in three crossing pairs;
+# no single cell sees them all, so the model leaves one or more routes bare in most
+# rounds (a first rating with every tower on one strip gave 0.06 in every round; the spread
+# pins above lifted it to these numbers). A floor, not a verdict: the guide wins with
+# tracks' overlap, Etienne's UCAV and tacks. Opening: guide (tools/opening_rule GUIDE
+# "Tricky Tracks"). Plan bought by R99 on CHIMPS cash (all 126 steps).
+#
+# Status: UNTESTED, never played. Untested guide build: base_success 0.5, like
+# the Beginner guide builds before their first games (under the 0.80 CHIMPS
+# bar: it plays when the NEXT file or CHIMPS_WATCH names it).
+id: trickytracks_chimps_guide
+map: Tricky Tracks
+hero: etienne
+starter: none         # the guide's own openers; no extra starter dart
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
+modes: [chimps]
+planner:
+  towers: {dart: [0, 0, 0], mermonkey: [4, 0, 2], boomerang: [4, 0, 2], sniper: [1, 1, 0], village: [4, 0, 2], tack: [2, 0, 4], engineer: [5, 0, 0], alchemist: [3, 0, 0], ice: [5, 2, 0], ninja: [0, 4, 0], glue: [2, 4, 0]}
+  maps: [Tricky Tracks]
+  base_success: {chimps: 0.5}
+plan:
+  - {do: place, id: x1, kind: dart, role: dps, at: [0.281, 0.487]}
+  - {do: place, id: x2, kind: dart, role: dps, at: [0.719, 0.317]}
+  - {do: place, id: x3, kind: dart, role: dps, at: [0.558, 0.215]}
+  - {do: place, id: m1, kind: mermonkey, role: dps, at: [0.035, 0.572]}
+  - {do: place, id: m2, kind: mermonkey, role: dps, at: [0.751, 0.504]}
+  - {do: place, id: m3, kind: mermonkey, role: dps, at: [0.452, 0.606]}
+  - {do: place, id: m4, kind: mermonkey, role: dps, at: [0.227, 0.334]}
+  - {do: place, id: hero, kind: hero, role: dps}
+  - {do: place, id: r1, kind: boomerang, role: dps, at: [0.655, 0.368]}
+  - {do: place, id: m5, kind: mermonkey, role: dps, at: [0.131, 0.453]}
+  - {do: place, id: m6, kind: mermonkey, role: dps, at: [0.569, 0.146]}
+  - {do: upgrade, id: r1, to: 0-0-1}
+  - {do: upgrade, id: r1, to: 0-0-2}
+  - {do: upgrade, id: r1, to: 1-0-2}
+  - {do: upgrade, id: r1, to: 2-0-2}
+  - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.815, 0.487]}
+  - {do: upgrade, id: s1, to: 1-0-0}
+  - {do: upgrade, id: r1, to: 3-0-2}
+  - {do: upgrade, id: m2, to: 0-0-1}
+  - {do: upgrade, id: m2, to: 0-0-2}
+  - {do: upgrade, id: m3, to: 0-0-1}
+  - {do: upgrade, id: m3, to: 0-0-2}
+  - {do: upgrade, id: m1, to: 0-0-1}
+  - {do: upgrade, id: m1, to: 0-0-2}
+  - {do: upgrade, id: m6, to: 0-0-1}
+  - {do: upgrade, id: m6, to: 0-0-2}
+  - {do: upgrade, id: r1, to: 4-0-2}
+  - {do: place, id: r2, kind: boomerang, role: dps, target: strong, at: [0.484, 0.555]}
+  - {do: upgrade, id: r2, to: 0-1-0}
+  - {do: upgrade, id: r2, to: 0-2-0}
+  - {do: upgrade, id: r2, to: 0-2-1}
+  - {do: upgrade, id: r2, to: 0-2-2}
+  - {do: upgrade, id: s1, to: 1-1-0}
+  - {do: upgrade, id: r2, to: 0-2-3}
+  - {do: upgrade, id: r2, to: 0-2-4}
+  - {do: upgrade, id: m3, to: 1-0-2}
+  - {do: upgrade, id: m3, to: 2-0-2}
+  - {do: place, id: v1, kind: village, role: support, near: [m1, m3], at: [0.227, 0.589]}
+  - {do: upgrade, id: v1, to: 0-0-1}
+  - {do: upgrade, id: v1, to: 0-0-2}
+  - {do: upgrade, id: m3, to: 3-0-2}
+  - {do: upgrade, id: m1, to: 1-0-2}
+  - {do: upgrade, id: m1, to: 2-0-2}
+  - {do: upgrade, id: m1, to: 3-0-2}
+  - {do: upgrade, id: v1, to: 1-0-2}
+  - {do: upgrade, id: v1, to: 2-0-2}
+  - {do: upgrade, id: v1, to: 3-0-2}
+  - {do: upgrade, id: v1, to: 4-0-2}
+  - {do: place, id: t1, kind: tack, role: dps, at: [0.302, 0.249]}
+  - {do: upgrade, id: t1, to: 1-0-0}
+  - {do: upgrade, id: t1, to: 2-0-0}
+  - {do: upgrade, id: t1, to: 2-0-1}
+  - {do: upgrade, id: t1, to: 2-0-2}
+  - {do: upgrade, id: t1, to: 2-0-3}
+  - {do: upgrade, id: t1, to: 2-0-4}
+  - {do: upgrade, id: m3, to: 4-0-2}
+  - {do: upgrade, id: m1, to: 4-0-2}
+  - {do: place, id: e1, kind: engineer, role: dps, at: [0.11, 0.726]}
+  - {do: upgrade, id: e1, to: 1-0-0}
+  - {do: upgrade, id: e1, to: 2-0-0}
+  - {do: upgrade, id: e1, to: 3-0-0}
+  - {do: upgrade, id: e1, to: 4-0-0}
+  - {do: place, id: a1, kind: alchemist, role: support, near: [m1, m3], at: [0.409, 0.624]}
+  - {do: upgrade, id: a1, to: 1-0-0}
+  - {do: upgrade, id: a1, to: 2-0-0}
+  - {do: upgrade, id: a1, to: 3-0-0}
+  - {do: place, id: i1, kind: ice, role: dps, at: [0.826, 0.402]}
+  - {do: upgrade, id: i1, to: 1-0-0}
+  - {do: upgrade, id: i1, to: 2-0-0}
+  - {do: upgrade, id: i1, to: 3-0-0}
+  - {do: upgrade, id: i1, to: 3-1-0}
+  - {do: upgrade, id: i1, to: 3-2-0}
+  - {do: upgrade, id: i1, to: 4-2-0}
+  - {do: upgrade, id: e1, to: 5-0-0}
+  - {do: upgrade, id: i1, to: 5-2-0}
+  - {do: place, id: n1, kind: ninja, role: dps, at: [0.708, 0.266]}
+  - {do: upgrade, id: n1, to: 0-1-0}
+  - {do: upgrade, id: n1, to: 0-2-0}
+  - {do: upgrade, id: n1, to: 0-3-0}
+  - {do: upgrade, id: n1, to: 0-4-0}
+  - {do: place, id: gl1, kind: glue, role: dps, target: strong, at: [0.323, 0.453]}
+  - {do: upgrade, id: gl1, to: 0-1-0}
+  - {do: upgrade, id: gl1, to: 0-2-0}
+  - {do: upgrade, id: gl1, to: 0-2-1}
+  - {do: upgrade, id: gl1, to: 0-2-2}
+  - {do: upgrade, id: gl1, to: 0-2-3}
+  - {do: upgrade, id: gl1, to: 0-2-4}
+  - {do: place, id: gl2, kind: glue, role: dps, target: strong, at: [0.43, 0.675]}
+  - {do: upgrade, id: gl2, to: 1-0-0}
+  - {do: upgrade, id: gl2, to: 2-0-0}
+  - {do: upgrade, id: gl2, to: 2-1-0}
+  - {do: upgrade, id: gl2, to: 2-2-0}
+  - {do: upgrade, id: gl2, to: 2-3-0}
+  - {do: upgrade, id: gl2, to: 2-4-0}
+  - {do: place, id: t2, kind: tack, role: dps, at: [0.398, 0.129]}
+  - {do: upgrade, id: t2, to: 1-0-0}
+  - {do: upgrade, id: t2, to: 2-0-0}
+  - {do: upgrade, id: t2, to: 2-0-1}
+  - {do: upgrade, id: t2, to: 2-0-2}
+  - {do: upgrade, id: t2, to: 2-0-3}
+  - {do: upgrade, id: t2, to: 2-0-4}
+  - {do: place, id: a2, kind: alchemist, role: support, near: [t1, t2], at: [0.334, 0.198]}
+  - {do: upgrade, id: a2, to: 1-0-0}
+  - {do: upgrade, id: a2, to: 2-0-0}
+  - {do: upgrade, id: a2, to: 3-0-0}
+  - {do: place, id: t3, kind: tack, role: dps, at: [0.088, 0.47]}
+  - {do: upgrade, id: t3, to: 1-0-0}
+  - {do: upgrade, id: t3, to: 2-0-0}
+  - {do: upgrade, id: t3, to: 2-0-1}
+  - {do: upgrade, id: t3, to: 2-0-2}
+  - {do: upgrade, id: t3, to: 2-0-3}
+  - {do: upgrade, id: t3, to: 2-0-4}
+  - {do: place, id: t4, kind: tack, role: dps, at: [0.612, 0.675]}
+  - {do: upgrade, id: t4, to: 1-0-0}
+  - {do: upgrade, id: t4, to: 2-0-0}
+  - {do: upgrade, id: t4, to: 2-0-1}
+  - {do: upgrade, id: t4, to: 2-0-2}
+  - {do: upgrade, id: t4, to: 2-0-3}
+  - {do: upgrade, id: t4, to: 2-0-4}
+  - {do: place, id: t5, kind: tack, role: dps, at: [0.184, 0.351]}
+  - {do: upgrade, id: t5, to: 1-0-0}
+  - {do: upgrade, id: t5, to: 2-0-0}
+  - {do: upgrade, id: t5, to: 2-0-1}
+  - {do: upgrade, id: t5, to: 2-0-2}
+  - {do: upgrade, id: t5, to: 2-0-3}
+  - {do: upgrade, id: t5, to: 2-0-4}
+answers:
+  camo:
+    - {do: upgrade, id: s1, to: 1-0-0}
+  lead:
+    - {do: upgrade, id: r1, to: 2-0-2}
+  ceramic:
+    - {do: upgrade, id: r1, to: 3-0-2}
+  moab:
+    - {do: upgrade, id: r1, to: 4-0-2}
+  camo_lead:
+    - {do: upgrade, id: m3, to: 2-0-2}
+  camo_ceramic:
+    - {do: upgrade, id: m3, to: 3-0-2}
+  rush:
+    - {do: upgrade, id: r2, to: 0-2-4}
+  bfb:
+    - {do: upgrade, id: m3, to: 4-0-2}
+  zomg:
+    - {do: upgrade, id: i1, to: 4-2-0}
+  ddt:
+    - {do: upgrade, id: t2, to: 2-0-4}
+    - {do: upgrade, id: s1, to: 2-1-0}
+    - {do: upgrade, id: s1, to: 3-1-0}
+    - {do: upgrade, id: s1, to: 4-1-0}
+  bad:
+    - {do: upgrade, id: i1, to: 5-2-0}
+    - {do: upgrade, id: s1, to: 5-1-0}
+
