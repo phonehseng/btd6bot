@@ -52,6 +52,7 @@ import importlib
 import json
 import os
 import re
+import subprocess
 import sys
 import tempfile
 import time
@@ -303,7 +304,8 @@ def capture_structure():
         if mod is None:
             continue
         for attr, val in vars(mod).items():
-            if isinstance(val, type) and val.__module__ == name and logical_module(name) == name:
+            if (isinstance(val, type) and val.__module__ == name
+                    and logical_class(val.__name__) == val.__name__):     # not a mixin: it has no attributes of its own to compare
                 classes[f"{logical_module(name)}.{val.__name__}"] = sorted(
                     a for c in val.__mro__ if c is not object for a in vars(c) if not a.startswith("__"))
     return {"members": members, "duplicates": dups, "resolved": resolved,
@@ -619,7 +621,9 @@ def main():
     # the lock must see the same hash order in every process
     if os.environ.get("PYTHONHASHSEED") != "0":
         os.environ["PYTHONHASHSEED"] = "0"
-        os.execv(sys.executable, [sys.executable, *sys.argv])
+        # (not os.execv: on Windows that ends this process with exit code 0
+        # at once, whatever the new one finds)
+        sys.exit(subprocess.call([sys.executable, *sys.argv]))
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cmd", choices=("capture", "compare", "check-determinism"))
     ap.add_argument("parts", nargs="*", choices=PARTS, help="default: all of them")
