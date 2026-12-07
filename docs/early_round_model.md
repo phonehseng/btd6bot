@@ -1,0 +1,100 @@
+# Early-round (6-39) accuracy of the damage model
+
+Worktree `.claude/worktrees/early-model-1207`, branch `fix/early-round-model`.
+Tool: `tools/early_calibration.py` (rate, report, fit, pops, errors, compare, credits, scan).
+
+## Data and method
+
+463 one-life games (CHIMPS and Impoppable): `logs/journal/*.jsonl` plus
+`~/.btd6bot_cache/losses/*/journal.jsonl`. About 13.4k rounds 6-39 of which
+158 leaked (79 CHIMPS, 79 Impoppable); rounds 40-100 are the guard.
+Every round is re-rated with `forecast.RoundForecast` plus one full-strength
+`simulate_round` (deepest pop and per-tower pops), CHIMPS with the live bot's
+status-effect setting (`live_status_rating`). Ratings are cached per variant.
+AUC = P(a held round rates above a leaked one). Held-out checks deal whole
+games (hash of the journal name) or whole maps into 5 folds; intervals are
+bootstraps that resample games. "Within-round AUC" only pairs leaked and held
+rounds of the same round number, which is what choosing between openings needs.
+
+## Baselines (CHIMPS, status effects as live)
+
+| Rounds | AUC base |
+|---|---|
+| 6-39 | 0.767 |
+| 6-10 | 0.636 |
+| 11-39 | 0.756 |
+| Impoppable 6-39 | 0.953 |
+| 40-100 CHIMPS / Impoppable | 0.948 / 0.891 |
+
+CHIMPS rounds 6-9 are close to chance (0.55-0.60 by round) and the model rates
+them too safe: round 7 leaked 16 times against 4.3 expected (z +5.8), round 6
+14 against 7.9. Sniper, sub and quincy boards leak less than rated (z -4.0,
+-2.5, -2.9); boomerang, druid and skywarden boards leak more (z +1.5, +0.8, +1.1).
+
+## Changes
+
+| Change | Flag | Effect | Default |
+|---|---|---|---|
+| Skywarden counted as one weapon (`MainWeapon` kept, `LongWeapon` dropped; backlog 116) | `SKYWARDEN_ONE_WEAPON` | CHIMPS 6-39 0.750 -> 0.773 (status-off base), 6-10 0.603 -> 0.646; Impoppable and 40-100 unchanged | ON |
+| 12 time slices per spawn group instead of 6 | `LOTS_PER_GROUP` | CHIMPS 6-39 0.767 -> 0.781 (+0.015, CI +0.006..+0.053, every fold up: +.034 +.053 +.045 +.017 +.006); 6-10 +0.023; 11-39 +0.007; Impoppable 6-39 +0.005 (CI includes 0); 40-100 CHIMPS +0.002, Impoppable +0.014 (CI +0.010..+0.022) | ON (6 to 12) |
+| Spray fans not radial | `SPRAY_RATING=False` | CHIMPS 6-39 +0.015 (CI -0.003..+0.110) but Impoppable 6-39 -0.003 and 40-100 Impoppable -0.018 (CIs below 0) | stays ON (mechanism is real; variant rejected) |
+| Early credits (below) | `EARLY_ROUND_CREDIT`, `EARLY_KIND_CREDIT`, CHIMPS only | see below | tables empty (inert) |
+
+Scan of other settings on CHIMPS 6-39 (base 0.767): TRAVEL_OVERLAP 0.0/0.15/0.6
+0.767/0.769/0.767; LOTS_PER_GROUP=3 0.751; STATUS_RATING off 0.773; HERO_RATING off
+0.725 (worse); ABILITY, UNEXPORTED, CONTACTS_PER_CARRIER no effect. None adopted.
+
+Instrumentation added (no behaviour change): `RoundResult.deepest`, `RoundResult.pops`.
+The bloon-depth idea (model deepest pop against the screen watch) was dropped:
+correlation 0.16-0.19 with the observed depth.
+
+## Fitted early credits (held out, not default)
+
+Fit: logit P(leak) = a + b*(log margin + round offsets + sum of pop-share*kind credit),
+credit = exp(gamma), reference band = rounds 10-39, L2 1, then exact re-rating on held-out folds.
+
+| Variant | By game: 6-39 CHIMPS delta (CI) | within-round 6-39 | By map: 6-39 delta (CI) | within-round 6-39 |
+|---|---|---|---|---|
+| Round credits only | +0.040 (-0.012..+0.078) | 0.686 -> 0.670 | +0.042 (-0.032..+0.062) | 0.627 |
+| Round + kind credits | +0.063 (+0.025..+0.103) | 0.686 -> 0.720 | +0.052 (-0.005..+0.081) | 0.655 |
+
+Fitted on all games: round credits 6/7/8/9 = 0.30/0.29/0.36/0.39, rounds 10+ 0.79;
+kinds: skywarden 0.60, tack 0.67, sniper 2.22, sub 2.15, obyn 1.23, desperado 1.15, spike 1.02.
+Impoppable and 40-100 are untouched by construction (mode and round gated), so the
+guard is exactly unchanged. Not default ON: by game it clears the bar, by map the
+interval includes 0 and within-round AUC falls, so it may be fitting game identity.
+The live forecast also keeps its raw margin by precedent (opening_rule already
+applies `EARLY_CREDIT = 0.6` to rounds 6-10, which a model credit would double count).
+The credits say what the data suggest: the model is about 3x too optimistic in
+rounds 6-9 and snipers and subs do about twice what is modelled.
+
+## Pop deltas
+
+Per-tower pop rates were fitted with confidence intervals. Thin data: no multiplier
+is supported at 95% apart from a flag on alchemist. Nothing is applied.
+
+## Openings (tools/opening_rule.py, all 46 CHIMPS builds)
+
+Base model (LOTS 6, skywarden double weapon) against new model: statuses
+25 NONE, 9 guide, 1 model, 11 proven in both. **No opening changes status.**
+Corrected margins moved a little: Ascent worst round 0.87 -> 0.92 (round 10),
+Another Brick 0.65 -> 0.76, Kartsndarts 0.52 -> 0.70, Quarry 0.74 -> 0.78,
+Alpine Run 0.47 -> 0.50, Balance still passes (1.00). The opening rule still refuses
+mostly-skywarden openings (Encrypted, Luminous Cove, Water Park) via `DOUBLE_COUNTED`; I left
+that unchanged because the one-weapon fix lifts rating only partly (skywarden boards
+still leak more than rated, z +1.1). Recommended (no yaml touched): none; Another Brick,
+Ascent, Kartsndarts, Quarry stay below `EARLY_HOLD` and need their guide opening.
+
+## Sandbox experiments (branch feat/sandbox-lab, data/sandbox/) that would resolve this
+
+- Lone druid + dart on Ascent r6-8 at 1x, logging pops, depth and leaks (model said 1.96, the game lost at r8).
+- Single dart pierce usage on a stream versus track angle (aimed darts, druid thorns).
+- Skywarden weapon alternation: shots/s and pops of 0-0-0 skywarden alone.
+- Sniper and sub early pops (credits 2.2x are the least trustworthy numbers).
+- Round 6-9 discreteness: the same board at 1x many times, to see whether leaks are a few chance bloons.
+
+## Caveats
+
+Early leaks are few (79 CHIMPS); many boards repeat, so effective sample size is
+smaller than the row count. Credits were fitted once and validated by game and map;
+refit when the sandbox data arrive.
