@@ -32,7 +32,16 @@
 # Late margins are relative evidence only: on 85 Impoppable journals the
 # model separates held late rounds from lost ones poorly (AUC ~0.64).
 # Prices: uses no upgrade whose price changed on 2026-12-04 (data/game-model-1204).
-# UNTESTED in a live Impoppable game; base_success is the map builds' lowest (0.5).
+# UNTESTED in a live Impoppable game; base_success is the map builds' lowest (0.5).#
+# 2026-12-06 (rounds 92+ still weak): sn1's Cripple MOAB ($38,400) now comes before
+# sn3/sn4 rather than after them (it was bought at round 96). Replayed (status on),
+# before -> after: r92 0.92 -> 1.43, r93 1.30 -> 2.11, r94 0.71 -> 0.83; r95 0.61,
+# r98 0.69, r99 0.82, r100 0.63 unchanged. Rated on the round-90 board, only the
+# plan's $150,000 Super Mines lifts round 95 past 1.0 (0.48 -> 1.19), and the
+# Double Cash income from round 85 (about $90-100k) does not reach it; a Primary
+# Expertise village before Apache Prime lifted 94/95 (0.87/0.81) but cost rounds
+# 96 and 100 (1.15 -> 0.78, 0.63 -> 0.55), so it is not in.
+# The late margins are relative evidence only (AUC ~0.64 on 85 Impoppable journals).
 id: workshop_impoppable
 map: Workshop
 hero: sauda
@@ -85,11 +94,11 @@ plan:
   - {do: upgrade, id: h1, to: 4-0-2}
   - {do: upgrade, id: bm1, to: 0-5-2}
   - {do: upgrade, id: d1, to: 2-0-5}
+  - {do: upgrade, id: sn1, to: 5-2-0}
   - {do: place, id: sn3, kind: sniper, role: dps, at: [0.7, 0.078]}
   - {do: upgrade, id: sn3, to: 4-2-0}
   - {do: place, id: sn4, kind: sniper, role: dps, at: [0.724, 0.112]}
   - {do: upgrade, id: sn4, to: 4-2-0}
-  - {do: upgrade, id: sn1, to: 5-2-0}
   - {do: upgrade, id: h1, to: 5-0-2}
   - {do: upgrade, id: sp3, to: 5-0-2}
 answers:

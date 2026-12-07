@@ -107,46 +107,87 @@ def plan_id(tid):
     return RENAMED_PREFIX + tid[len(ANSWER_PREFIX):] if tid.startswith(ANSWER_PREFIX) else tid
 
 
+# Why the bot placed a plan id a second time, besides a rename (RENAMED), as
+# game.log says it. The first tower is gone in both: "could not be selected 2
+# times in a row - not on the map; forgotten" (it was never there, or the
+# map took it: Pat's Pond d3 and sni517, Balance ac1/b1/sp1), or the game
+# sold it ("sold ans_blimps_bomb"). On Erosion "the map destroyed the
+# ground under n1, n2, ... - forgotten; N plan steps queued again": the
+# executor rebuilds the plan's towers itself when their ice melts, so the
+# rebuild is not a step of its own.
+FORGOTTEN = re.compile(r"strategy: (\S+) \(\w+\) could not be selected \d+ times in a row - not on the map")
+SOLD = re.compile(r"game: sold (\S+) ")
+DESTROYED = re.compile(r"the map destroyed the ground under (.+?) - forgotten")
+
+
+def _tiers(cross):
+    return tuple(int(c) for c in str(cross).split("-"))
+
+
 def opening(journal, until):
     """The plan steps of a played game: every placement and upgrade made
     before round `until`, in order, each placement at the spot the game
     placed it. Returns (steps, game_start event).
 
-    A tower the bot renamed (RENAMED, read from the case's game.log) keeps
-    the steps it had under its new name; blimp-check ids are renamed
-    (plan_id)."""
+    A plan id placed again (read from the case's game.log, if there is one):
+      * renamed (RENAMED): the standing tower keeps its steps under its new name;
+      * rebuilt after the map destroyed its ground (DESTROYED, Erosion's ice):
+        the rebuild and the upgrades it repeats are left out - the executor
+        queues the plan's steps again itself;
+      * forgotten or sold (FORGOTTEN, SOLD): the first tower's steps are left
+        out (it is not on the board), the new one stands for it.
+    Without game.log a second placement counts as the last case. A sale of a
+    tower drops its steps too. Blimp-check ids are renamed (plan_id)."""
     path = journal_path(journal)
     events = [json.loads(line) for line in open(path, encoding="utf-8")]
-    renames = []
+    renames, destroyed = [], set()
     log_file = path.parent / "game.log"
     if log_file.exists():
-        renames = [(m[1], m[2]) for m in RENAMED.finditer(log_file.read_text(encoding="utf-8", errors="replace"))]
+        text = log_file.read_text(encoding="utf-8", errors="replace")
+        renames = [(m[1], m[2]) for m in RENAMED.finditer(text)]
+        for m in DESTROYED.finditer(text):
+            destroyed.update(t.strip() for t in m[1].split(","))
     start = events[0]
-    steps, kinds = [], {}
+    steps, kinds, tiers, rebuilding = [], {}, {}, set()
+
+    def drop(tid):
+        steps[:] = [st for st in steps if st.get("id") != plan_id(tid)]
+
     for e in events:
         if e.get("rnd", 0) >= until:
             break
+        tid = e.get("tid")
         if e["ev"] == "place":
-            if e["tid"] in kinds:
-                # placed again: the standing one was renamed (RENAMED)
-                new = next((n for old, n in renames if old == e["tid"]), None)
-                if new is None:
-                    raise SystemExit(f"{path}: {e['tid']} placed twice and no rename in game.log")
-                renames.remove((e["tid"], new))
-                for st in steps:
-                    if st.get("id") == plan_id(e["tid"]):
-                        st["id"] = plan_id(new)
-                kinds[new] = kinds[e["tid"]]
-            kinds[e["tid"]] = e["kind"]
-            step = {"do": "place", "id": plan_id(e["tid"]), "kind": e["kind"]}
+            if tid in kinds:
+                new = next((n for old, n in renames if old == tid), None)
+                if new is not None:
+                    renames.remove((tid, new))
+                    for st in steps:
+                        if st.get("id") == plan_id(tid):
+                            st["id"] = plan_id(new)
+                    kinds[new], tiers[new] = kinds[tid], tiers.get(tid, (0, 0, 0))
+                elif tid in destroyed:
+                    rebuilding.add(tid)
+                    continue
+                else:
+                    drop(tid)
+            kinds[tid], tiers[tid] = e["kind"], (0, 0, 0)
+            rebuilding.discard(tid)
+            step = {"do": "place", "id": plan_id(tid), "kind": e["kind"]}
             if e["kind"] != "hero":
                 step["role"] = "dps"
             step["at"] = [round(e["x"], 3), round(e["y"], 3)]
             steps.append(step)
-        elif e["ev"] == "upgrade" and e["tid"] in kinds:
-            steps.append({"do": "upgrade", "id": plan_id(e["tid"]), "to": e["cross_after"]})
-        elif e["ev"] == "sell":
-            raise SystemExit(f"{path}: the game sold {e.get('tid')} - an opening with sales is not replayed here")
+        elif e["ev"] == "upgrade" and tid in kinds:
+            after = _tiers(e["cross_after"])
+            if tid in rebuilding and all(a <= b for a, b in zip(after, tiers[tid])):
+                continue          # the rebuild climbing back to where the plan had it
+            rebuilding.discard(tid)
+            tiers[tid] = tuple(max(a, b) for a, b in zip(after, tiers[tid]))
+            steps.append({"do": "upgrade", "id": plan_id(tid), "to": e["cross_after"]})
+        elif e["ev"] == "sell" and tid in kinds:
+            drop(tid)
+            kinds.pop(tid)
     return steps, start
 
 
@@ -160,11 +201,37 @@ def replay_to(opt, steps, until):
     optimizer's economy (Double Cash). towers: optimize_builds.Tower."""
     econ, setup = opt.econ, opt.setup
     towers, cash, i, hero_round = {}, econ.start_cash, 0, None
+    unplaced = {}     # id -> (kind, tiers): a tower with no `at` (an exit tower), paid for, off the board
     for rnd in range(econ.start_round, until):
         while i < len(steps):
             st = steps[i]
+            if st.get("round") and rnd < int(st["round"]):
+                break             # the step's `round:` gate, as the executor waits for it
+            if st["do"] not in ("place", "upgrade") or (st["do"] == "upgrade" and st["id"] not in towers
+                                                         and st["id"] not in unplaced):
+                i += 1            # targeting, abilities ...; or a tower whose ice melted (Erosion)
+                continue
             if st["do"] == "place" and st["kind"] == "hero":
                 cost = T.hero_cost(opt.hero, econ.family)
+            elif st["do"] == "place" and not st.get("at"):
+                # left to the executor's choice: paid for, but the model cannot know where
+                # it stands (optimize_builds.replay_plan does the same)
+                cost = O.place_cost(st["kind"], (0, 0, 0), econ.family, None, [])
+                if cost > cash:
+                    break
+                cash -= cost
+                unplaced[st.get("id") or f"unplaced{i}"] = (st["kind"], (0, 0, 0))
+                i += 1
+                continue
+            elif st["do"] == "upgrade" and st["id"] in unplaced:
+                kind, tiers = unplaced[st["id"]]
+                cost = O.upgrade_cost(kind, tiers, O.parse_cross(st["to"]), econ.family)
+                if cost > cash:
+                    break
+                cash -= cost
+                unplaced[st["id"]] = (kind, O.parse_cross(st["to"]))
+                i += 1
+                continue
             elif st["do"] == "place":
                 spot = setup.cell_spot(setup.model.frac_to_cell(*st["at"]))
                 cost = O.place_cost(st["kind"], (0, 0, 0), econ.family, spot, list(towers.values()))
@@ -182,11 +249,15 @@ def replay_to(opt, steps, until):
                 if spot is not None:
                     towers["hero"] = O.Tower("hero", "hero", spot, (1,), cost)
             elif st["do"] == "place":
+                # on Erosion's ice the tower lasts to the end of the phase it was bought in
+                spot.until = setup.spot_until(spot.cell, st["kind"], rnd)
                 towers[st["id"]] = O.Tower(st["id"], st["kind"], spot, (0, 0, 0), cost)
             else:
                 t = towers[st["id"]]
                 towers[st["id"]] = O.Tower(t.tid, t.kind, t.spot, O.parse_cross(st["to"]), t.spent + cost)
             i += 1
+        # the towers whose ice melted at a phase's end are gone (as replay_plan has it)
+        towers = {tid: t for tid, t in towers.items() if t.spot.until is None or rnd <= t.spot.until}
         opt.hero_at = hero_round
         cash += opt.round_cash(list(towers.values()), rnd)
     return list(towers.values()), cash, hero_round, steps[i:]
