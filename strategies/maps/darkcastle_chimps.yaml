@@ -27,6 +27,9 @@
 #   * the spots are the bot's (tools/pin_spots.py: legal in plan order, never
 #     refused in the live learned map), chosen inside the guide's areas;
 #   * the guide's abilities are not plan steps: AbilityPlanner presses them;
+#   * btd6bot/strategy.py ANSWERS lists the Avatar of Wrath druid (0-x-5) for
+#     BFB / ZOMG / BAD / DDT: the build's only answer to them, which the
+#     coverage check had not known;
 #   * answers for every threat name the guide's own towers.
 #
 # Patch drift: v58.0 (2026-12-04) and v58.1 are newer than the guide's v57;
