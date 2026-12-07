@@ -23,6 +23,10 @@ What is tested
   * the damage model rates every round 6-100 at 1.0 or more, and rounds 95, 99
     and 100 above the old late game's (0.59, 0.78, 0.82).
 
+  * Crossbow Master is bought by round CROSSBOW_BY, before the Spiked Mines
+    and the ice (case 20261206_181908_LostCrevasse_chimps: last in the plan,
+    it came during round 98, which was lost with $23k waiting for it).
+
 Run: python tests/test_lostcrevasse_chimps_late_offline.py (no game).
 """
 import logging
@@ -51,6 +55,7 @@ PROVEN_LAST = {"do": "upgrade", "id": "r1", "to": "3-0-2"}
 # the old late game's ratings on the same replay (spike factories, Glaive Lord)
 OLD_LATE = {95: 0.59, 99: 0.78, 100: 0.82}
 PRE_EMPTIVE_BY = 90
+CROSSBOW_BY = 96        # case 20261206_181908: bought during round 98 it was a round late
 
 
 @lru_cache(maxsize=None)
@@ -95,6 +100,16 @@ def test_no_round_under_one_and_the_late_rounds_above_the_old_late_game():
     for r, old in OLD_LATE.items():
         assert m[r] > old + 0.2, (r, m[r], old)
 
+
+
+def test_crossbow_master_comes_before_round_98_and_before_the_mines():
+    d = build()
+    plan = d["plan"]
+    bought = pin_spots.buy_rounds(plan, "chimps", d.get("hero"))
+    cb = next(i for i, st in enumerate(plan) if st.get("id") == "x1" and st.get("to") == "2-0-5")
+    mines = next(i for i, st in enumerate(plan) if st.get("id") == "p1" and st.get("to") == "4-2-0")
+    assert cb < mines, (cb, mines)
+    assert bought[cb] <= CROSSBOW_BY, bought[cb]
 
 if __name__ == "__main__":
     for name, fn in list(globals().items()):

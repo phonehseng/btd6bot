@@ -230,6 +230,12 @@ GUIDE = {
     "Cornfield": ("hero", "dart", "dart 3-0-1"),
     # the written order of https://www.youtube.com/watch?v=xIq0cgJh4nk (read 2026-12-06)
     "Chutes": ("dart", "sniper", "sniper", "druid", "hero", "dart 0-0-2"),
+    # Yoboi3li's written no-ability guide (https://www.youtube.com/watch?v=YUR_SIL0trE,
+    # 2026-08): R6 sub + skywarden, R7 boomerang, R10 Obyn (docs/chimps_map_guides.md)
+    "Dark Castle": ("sub", "skywarden", "boomerang", "hero"),
+    # OneEyedDeacon's #Ouch speedrun (https://www.youtube.com/watch?v=ZAEURMORvUc): R6 dart1 + sub1
+    # (docs/chimps_map_guides.md, "#Ouch"; the guide's next purchase, sub2, comes at R8)
+    "#Ouch": ("dart", "sub"),
     # BTD6 Fenix, Quincy subs -> Apache Prime (https://www.youtube.com/watch?v=hV74wqAusLI):
     # R6 dart + sub, R8 sub 0-0-1, R11 Quincy (docs/chimps_map_guides.md)
     "Off The Coast": ("dart", "sub", "sub 0-0-1", "hero"),
