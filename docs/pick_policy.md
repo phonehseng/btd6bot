@@ -28,7 +28,28 @@ Applies to every one-life game that lost (CHIMPS, Impoppable): the watch,
 the planner's own picks and the stale fallback. `judge(map, mode, strategy)`
 answers with a `Verdict` (allow, a code, one log line). In order:
 
-1. No game on record, or the last one was won: **first-try**.
+1. No game on record for this build: a **first attempt** (CHIMPS only,
+   `FIRST_ATTEMPT_MODES`). It is allowed when
+   * its opening is **live-proven** (`tools/opening_rule.opening_source` says
+     "proven"), whatever the model says; or
+   * the build's own replay rates each of the first `OPENING_ROUNDS` (10)
+     rounds (CHIMPS 6-15) at `DEATH_ROUND_BAR` (1.0) or more - checked round
+     by round, stopping at the first weak one, ratings cached per build
+     version; or
+   * its opening is the **guide's** and every one of those rounds rates
+     `GUIDE_FLOOR` (0.3) or more. The opening rule trusts a guide opening
+     over the bar (the model rated live-held rounds as low as 0.34), so the
+     bar is not applied to it, but a round under 0.3 is not noise: X Factor's
+     guide opening rated 0.18 at round 6 and died there (2026-12-06);
+     Sanctuary (0.06) and Ravine (0.15) rate lower still.
+   Otherwise **opening-low**. A round the replay cannot rate (a general build
+   without spots) does not count against a build; a model-only opening source
+   is not trusted. Impoppable first attempts are not checked: on the
+   last 200 games the same check refused 14 of them, 2 of which won and 9
+   reached round 90 or more. The watch still plays a line once per build
+   version: an **opening-low** verdict records the version as tried like any
+   refusal, so it comes back when the build changes.
+   If the last game was won: **first-try**, no check.
 2. The damage model rates the death round under `DEATH_ROUND_BAR` (1.0) on
    the build now: **rating-low** (the older `DeathRoundCheck` rule).
 3. The build is the one that lost (same build hash):
@@ -210,3 +231,24 @@ Since 2026-12-06 04:00, one-life: 64 games (5 won, 962 min); refused for good 13
 Since 2026-12-06 04:00, CHIMPS: 45 games (2 won, 494 min); refused for good 10 (59 min, 0 won), delayed 16 (282 min, 2 won), played 19 (153 min, 0 won).
 ```
 
+
+### First attempts (opening check), same 200 games
+
+Rerun with the opening check: the numbers above do not move (71 refused for
+good, 16 delayed, 17 first tries allowed, 0 refused as opening-low). With the
+check also on Impoppable, 14 more first attempts would have been refused (349
+min, 2 won - Cargo and Balance, 9 reached round 90 or more), which is why it
+is CHIMPS only. The one blind CHIMPS first attempt in the window, X Factor
+(2026-12-06 19:03, round 6, 0.3 min), cannot be judged by the tool (its
+build is not found in the first-parent history, verdict "no-file"); judged by
+hand on the build it played (`b495cf4`): guide opening, rounds 6-15 rated
+0.18 0.47 0.39 0.47 0.48 0.59 0.54 0.46 0.38 0.24, so round 6 is under
+`GUIDE_FLOOR` and the attempt is refused (**opening-low**). The same check
+over every `*_chimps` build now on main (worst rating of rounds 6-15):
+live-proven openings are always allowed; Bazaar, Chutes, Infernal,
+Cornfield, Covered Garden, Dark Castle, Bloonarius Prime and Off The Coast
+(guide, 0.32-0.63) are allowed; X Factor 0.24, Ravine 0.15 and Sanctuary 0.06
+(guide) are refused; of the builds with no trusted opening, only those whose
+ten rounds all reach 1.0 (Balance, Candy Falls, Downstream, Encrypted, Frozen
+Over, Haunted, Lost Crevasse, Lotus Island, Luminous Cove, Parkpath,
+Underground, Water Park) are allowed - the rest wait for a build change.

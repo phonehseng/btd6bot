@@ -77,6 +77,20 @@ def test_the_watch_uses_the_judge_and_a_cooldown_does_not_use_the_version_up():
             assert bot.watched_chimps_pick(specs, judge=ok) is None
 
 
+def test_a_first_attempt_with_a_weak_opening_is_not_played_and_the_version_is_used_up():
+    bot = _bot()
+    specs = R.planner_specs(bot.strats, bot.account)
+    with tempfile.TemporaryDirectory() as tmp:
+        watch, state, p1, p2 = _watch_files(tmp)
+        with p1, p2:
+            weak = FakeJudge("opening-low", False)
+            assert bot.watched_chimps_pick(specs, judge=weak) is None
+            assert json.loads(state.read_text()), "tried: it comes back when the build changes"
+            assert bot.watched_chimps_pick(specs, judge=FakeJudge("first-try", True)) is None
+            watch.write_text(LINE + "  # rev 2\n", encoding="utf-8")
+            assert bot.watched_chimps_pick(specs, judge=FakeJudge("first-try", True)) is not None
+
+
 def test_a_peeked_watch_game_is_recorded_only_when_it_is_played():
     bot = _bot()
     specs = R.planner_specs(bot.strats, bot.account)
