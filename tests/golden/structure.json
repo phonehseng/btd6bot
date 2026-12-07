@@ -304,6 +304,26 @@
    "stations_in",
    "worst"
   ],
+  "btd6bot.framebudget.FrameBudget": [
+   "_grab",
+   "_region_pixels",
+   "_self_check",
+   "counting",
+   "fresh",
+   "reading"
+  ],
+  "btd6bot.framebudget.FrameStats": [
+   "check_fails",
+   "checks",
+   "fallbacks",
+   "full",
+   "full_ms",
+   "region",
+   "region_ms",
+   "region_off",
+   "requested",
+   "shared"
+  ],
   "btd6bot.freeplay.Continue": [
    "add_note",
    "args",
@@ -512,6 +532,21 @@
    "position",
    "tree",
    "world"
+  ],
+  "btd6bot.glyphhud.Blob": [
+   "cx"
+  ],
+  "btd6bot.glyphhud.GlyphRead": [],
+  "btd6bot.glyphhud.GlyphReader": [
+   "classes",
+   "classify",
+   "read",
+   "subset"
+  ],
+  "btd6bot.glyphhud.HudGlyphs": [
+   "_crop",
+   "read",
+   "regions"
   ],
   "btd6bot.goldenticket.Abort": [
    "add_note",
@@ -894,6 +929,39 @@
    "_slide_to",
    "run"
   ],
+  "btd6bot.pick_policy.BuildDiff": [
+   "empty",
+   "summary",
+   "touching"
+  ],
+  "btd6bot.pick_policy.FallbackChoice": [
+   "cand",
+   "reason"
+  ],
+  "btd6bot.pick_policy.RetryJudge": [
+   "_fmt",
+   "_last_row",
+   "_no",
+   "_yes",
+   "blocks",
+   "diff_since",
+   "judge"
+  ],
+  "btd6bot.pick_policy.SnapshotStore": [
+   "_file",
+   "load",
+   "save",
+   "seed_from_current"
+  ],
+  "btd6bot.pick_policy.StepChange": [
+   "round"
+  ],
+  "btd6bot.pick_policy.Verdict": [
+   "death_round",
+   "hours_since",
+   "rating_now",
+   "rating_then"
+  ],
   "btd6bot.planner.AchievementGoal": [
    "assume_open",
    "assume_open_max_wins",
@@ -983,7 +1051,9 @@
    "ease",
    "fail_minutes",
    "learned",
+   "medal_value",
    "missing",
+   "mph",
    "ok",
    "paragon",
    "per_hour",
@@ -1064,7 +1134,8 @@
   ],
   "btd6bot.retry.DeathRoundCheck": [
    "blocks",
-   "rating"
+   "rating",
+   "rating_at"
   ],
   "btd6bot.retry.StaleCheck": [
    "split",
@@ -1095,6 +1166,8 @@
    "_game_done",
    "_game_error",
    "_idle",
+   "_idle_fallback",
+   "_idle_work",
    "_learn_track_if_needed",
    "_leave_finished_game",
    "_left_before_play",
@@ -1126,10 +1199,12 @@
    "_use_geometry",
    "_warn_auto_start",
    "_watch_fingerprint",
+   "_watch_or_better",
    "_weak_file",
    "account_selected_hero",
    "bench",
    "benched",
+   "commit_watch",
    "equip_hero_for",
    "idle_seconds",
    "next_plan",
@@ -1311,6 +1386,7 @@
    "_pid",
    "focus",
    "grab",
+   "grab_box",
    "is_foreground",
    "obscured_by",
    "owns_point",
@@ -5671,6 +5747,172 @@
     "14ea6031615c53d3"
    ]
   },
+  "btd6bot.framebudget": {
+   "COST_METHODS": [
+    "ea31b66023b95049",
+    "2555c57a291924b9"
+   ],
+   "FrameBudget.__init__": [
+    "d19b5a686b88d5a3",
+    "b48344d83ff33160"
+   ],
+   "FrameBudget._grab": [
+    "8ce5ce0b51b1c571",
+    "fbc60d69dd5c2e88"
+   ],
+   "FrameBudget._region_pixels": [
+    "d21d0e12ea1ddf89",
+    "f0368a96c025f7a7"
+   ],
+   "FrameBudget._self_check": [
+    "41d6e49ee94792fa",
+    "107514601258c04c"
+   ],
+   "FrameBudget.counting": [
+    "cc30e5aa9a29ea5d",
+    "711428c873f9da24"
+   ],
+   "FrameBudget.fresh": [
+    "826ed42bfccaebbd",
+    "e7625db69bf8793f"
+   ],
+   "FrameBudget.reading": [
+    "5b8eb005796a0e22",
+    "e11840f2faa2ea8c"
+   ],
+   "FrameBudget:doc": [
+    "f3abb4ea8f438a3a",
+    "5e86bedd2218fa27"
+   ],
+   "FrameBudget:header": [
+    "d5aff9dd23de07bc",
+    "d5aff9dd23de07bc"
+   ],
+   "FrameStats.check_fails": [
+    "78ab3eaee3c17487",
+    "1877f06e3197f300"
+   ],
+   "FrameStats.checks": [
+    "24ba4324738a6471",
+    "0cdb6edb023273ca"
+   ],
+   "FrameStats.fallbacks": [
+    "5428dee1beaa0197",
+    "e398c6b83ebcf6a3"
+   ],
+   "FrameStats.full": [
+    "9445337b6e8af640",
+    "a8f8ad252614126b"
+   ],
+   "FrameStats.full_ms": [
+    "5f8a3bda7c579dac",
+    "5f138313cde73420"
+   ],
+   "FrameStats.log": [
+    "057dd9e9ae4ae4ab",
+    "61b1eddb1de6c606"
+   ],
+   "FrameStats.region": [
+    "0e5fdb5da8fd1f47",
+    "392c3b545907f538"
+   ],
+   "FrameStats.region_ms": [
+    "cbdb0e4c0f37cb31",
+    "d47e5fa1c95b15a5"
+   ],
+   "FrameStats.region_off": [
+    "b1f137ebfa89302d",
+    "c1022992881f6b40"
+   ],
+   "FrameStats.requested": [
+    "a18ad5cc87308459",
+    "07dc1e41c3d2dd3e"
+   ],
+   "FrameStats.shared": [
+    "e2e9d23222c4c5b2",
+    "7a82b1dce046add5"
+   ],
+   "FrameStats:doc": [
+    "7506afd0a924c6d8",
+    "6b01d100a5cf031f"
+   ],
+   "FrameStats:header": [
+    "9a7358316694fa63",
+    "9a7358316694fa63"
+   ],
+   "HUD_METHODS": [
+    "40b4783c83262ccc",
+    "7d917826e4bb3acb"
+   ],
+   "INPUT_METHODS": [
+    "79c8840c60a46812",
+    "ceae2e38eb6e4171"
+   ],
+   "PIPS_METHODS": [
+    "0c20bfb57393d713",
+    "8a13385acf1491f5"
+   ],
+   "SELF_CHECK_EVERY": [
+    "59bf6c8248fee65d",
+    "f8dc11b5d428f345"
+   ],
+   "SELF_CHECK_FAILS": [
+    "219907faba635565",
+    "d5c95d6b3c25508e"
+   ],
+   "SELF_CHECK_MAX_DIFF": [
+    "605f64539158ac8d",
+    "f3c8ca9ca6ef86d8"
+   ],
+   "SELL_METHODS": [
+    "645c2fb5fcb43624",
+    "ec2b97e635e3ccf1"
+   ],
+   "SELL_PAD": [
+    "ae05aa48a4f97ba1",
+    "9a691f1632143456"
+   ],
+   "SHARE_MAX_AGE": [
+    "2959fcf1f6fc3524",
+    "fc96c82405937529"
+   ],
+   "VERDICT_METHODS": [
+    "87616e1cdc1f5f4c",
+    "79643cb5fc7e15f2"
+   ],
+   "attach": [
+    "23290d613bdfd2d2",
+    "7988b38eac81ffe0"
+   ],
+   "covers": [
+    "3a940accec4be9ac",
+    "e762db6abbddd5ca"
+   ],
+   "hud_regions": [
+    "09c1d4b11295587c",
+    "1e37229c6d6ad010"
+   ],
+   "maybe_attach": [
+    "e66461cba1743058",
+    "e4db041c1d5cba86"
+   ],
+   "pixel_box": [
+    "f35bbbef9278a904",
+    "49f434aa40b729dc"
+   ],
+   "sell_regions": [
+    "9fbe1fec817b4b81",
+    "157b56ece366191d"
+   ],
+   "sparse_frame": [
+    "6ec07fb1e716b3f9",
+    "eb5d5f0e172c02e9"
+   ],
+   "union": [
+    "76bbad07fbac2a1f",
+    "7445f2571f6008b4"
+   ]
+  },
   "btd6bot.freeplay": {
    "Continue:doc": [
     "37a88b8dbe835ad8",
@@ -7055,6 +7297,220 @@
     "fec9ac7b34f6518e"
    ]
   },
+  "btd6bot.glyphhud": {
+   "ANCHORS": [
+    "737a09b75dbf3348",
+    "55b23553972b9296"
+   ],
+   "ANCHOR_REF_H": [
+    "99cae22158fdbbc8",
+    "6201d07564a1fe73"
+   ],
+   "BASELINE_TOL": [
+    "892d98526bad7d71",
+    "f2a7529b6ffdd907"
+   ],
+   "Blob.cx": [
+    "6911a41547ba5a88",
+    "e7a6a20ce05ebafd"
+   ],
+   "Blob.h": [
+    "b74217d055dd5fb5",
+    "edc07c02e5ff51e7"
+   ],
+   "Blob.mask": [
+    "bc8fc62034c1d57f",
+    "e4f16ebe4dc17a0c"
+   ],
+   "Blob.w": [
+    "c37244f470cd70e6",
+    "c2b62882669e9445"
+   ],
+   "Blob.x": [
+    "1e1344f2b2453da9",
+    "0dd0528f91a65ae5"
+   ],
+   "Blob.y": [
+    "68a75c5f6489c8b9",
+    "31005044a7d6c3c6"
+   ],
+   "Blob:doc": [
+    "4c87851fe5ad676f",
+    "05ea51da9b920550"
+   ],
+   "Blob:header": [
+    "731c46573edd59fa",
+    "731c46573edd59fa"
+   ],
+   "CANVAS_H": [
+    "1112b26b7c67af6b",
+    "a9c5e92bbfedf394"
+   ],
+   "CANVAS_W": [
+    "1112b26b7c67af6b",
+    "a9c5e92bbfedf394"
+   ],
+   "CASH_LEFT_EXTEND": [
+    "32fc1b0192e8be74",
+    "c5157ca340887050"
+   ],
+   "DATA_FILE": [
+    "ab2a0fe2dd39b752",
+    "b4bae76dcc9ce8ea"
+   ],
+   "FILL_MIN": [
+    "57b3c36e6387dc26",
+    "0e395ef7cf97a07e"
+   ],
+   "FRAGMENT_GAP": [
+    "eb9fed0d1627c697",
+    "9053ac772de277fe"
+   ],
+   "GLYPH_H": [
+    "71978fc3aaf91236",
+    "f73c1d5781664803"
+   ],
+   "GlyphRead.field": [
+    "30d17f60f9755a6d",
+    "d108500a94a33def"
+   ],
+   "GlyphRead.ok": [
+    "fda84a5527515bf0",
+    "58d9170c301b6d5e"
+   ],
+   "GlyphRead.text": [
+    "9238f739b4f2c3ad",
+    "58698f672ffbe0a8"
+   ],
+   "GlyphRead.value": [
+    "70f205d52cad1d56",
+    "b0d3246f38b5a748"
+   ],
+   "GlyphRead:doc": [
+    "ce2f62c1ebc87afe",
+    "8bc9bf221930a091"
+   ],
+   "GlyphRead:header": [
+    "3e25743fd17160c3",
+    "3e25743fd17160c3"
+   ],
+   "GlyphReader.__init__": [
+    "1758bbe59ae94ac3",
+    "16c3a3444e639168"
+   ],
+   "GlyphReader.classes": [
+    "6f2496ecbbe73a61",
+    "24bc2861cb3c1833"
+   ],
+   "GlyphReader.classify": [
+    "fc38fa6fe8efe30f",
+    "f1c336d4a461bd4b"
+   ],
+   "GlyphReader.read": [
+    "1fc7e24cfa004c3d",
+    "b165219b7794d5a3"
+   ],
+   "GlyphReader.subset": [
+    "6cf659a8c3a690fb",
+    "20371e41da0c2759"
+   ],
+   "GlyphReader:doc": [
+    "e948ecf2f296d6d6",
+    "f6bca997258b1e3d"
+   ],
+   "GlyphReader:header": [
+    "469a7fd198db023d",
+    "469a7fd198db023d"
+   ],
+   "HudGlyphs.__init__": [
+    "95c3ad088b310eb0",
+    "d404d95ea90db322"
+   ],
+   "HudGlyphs._crop": [
+    "61aa7dd2231ff4b2",
+    "d8ef93b04e517eb0"
+   ],
+   "HudGlyphs.read": [
+    "828c0927ede1ad94",
+    "c7d53083b645e5cb"
+   ],
+   "HudGlyphs.regions": [
+    "4c1bec0b42780d01",
+    "e9136df2399889e6"
+   ],
+   "HudGlyphs:doc": [
+    "72c8badb6effb9e3",
+    "c3d37b4887ff2ecc"
+   ],
+   "HudGlyphs:header": [
+    "8f5b4c0ee3903bcc",
+    "8f5b4c0ee3903bcc"
+   ],
+   "LOST_WIDTH": [
+    "16233a16b37c71d6",
+    "96b1725190ba993b"
+   ],
+   "MIN_AREA": [
+    "e0960ddd975b0346",
+    "9c2546800c98ca2e"
+   ],
+   "MIN_LEAD": [
+    "ddb4dcd8ef4375fe",
+    "77ade61d9be6d9a2"
+   ],
+   "MIN_SIM": [
+    "8b057f16c2584da1",
+    "2f232bd07dcbb516"
+   ],
+   "OUTLINE_MAX": [
+    "4d522c6bbaf64d37",
+    "4d42b28036010f49"
+   ],
+   "OUTLINE_MIN_SHARE": [
+    "08f30e2814babf29",
+    "4b26392c79b4df1d"
+   ],
+   "SMALL_SHARE": [
+    "5cbd60d61e65fc5d",
+    "66321ac31c5d5aa3"
+   ],
+   "blobs": [
+    "343c14b9aff1d068",
+    "4ffc688b8e994fb0"
+   ],
+   "canvas": [
+    "223124ec19982378",
+    "23f1168187131a51"
+   ],
+   "digit_row": [
+    "8dd82002992fdf54",
+    "fdcab204ba8cd8a3"
+   ],
+   "features": [
+    "06f2219e7a6d5971",
+    "a9231a7a3d84c905"
+   ],
+   "load_exemplars": [
+    "21b98cac6d31239e",
+    "45b7ed287ee9913a"
+   ],
+   "merge": [
+    "db2d1cec570e2212",
+    "f798baf964b1ea6f"
+   ],
+   "round_total": [
+    "0ce260666720bd75",
+    "fe9c37f8d4bd8d48"
+   ],
+   "save_exemplars": [
+    "1d079f444291a6f9",
+    "0706813680835b14"
+   ],
+   "value_of": [
+    "6c1aee11c12e1ad5",
+    "84541209c0eff0b5"
+   ]
+  },
   "btd6bot.goldenticket": {
    "Abort:doc": [
     "b049f99833e48e83",
@@ -7689,12 +8145,12 @@
     "2f4fe5b6c5bfb04a"
    ],
    "Hud.cash": [
-    "e8a22cad24855884",
-    "2b188f895883d4d1"
+    "61e9d987a509c805",
+    "63675e872cc33f58"
    ],
    "Hud.lives": [
     "d9d6f9af814cb5f2",
-    "f8d5284fd006c7a3"
+    "7b7555ea37c365b4"
    ],
    "Hud.read": [
     "462a6495cfb85264",
@@ -7702,7 +8158,7 @@
    ],
    "Hud.round": [
     "8a17d0c3f1106274",
-    "c5c5dfd4363dda7b"
+    "cb26bab3a3821b46"
    ],
    "Hud:header": [
     "d2b7c6c89f58a1cf",
@@ -7755,6 +8211,24 @@
    "trim_to_digits": [
     "d4c90e6608936a38",
     "fa20f389ceb686ee"
+   ]
+  },
+  "btd6bot.hudfont": {
+   "BUNDLE_CACHE": [
+    "5f9aeb37f1eb505c",
+    "f88be6c7c99e5725"
+   ],
+   "CHARS": [
+    "621e864a18dc01d8",
+    "dfdd9a4c467bad38"
+   ],
+   "load_fonts": [
+    "1276d87588f8020b",
+    "5a9cc527d3e19057"
+   ],
+   "render_line": [
+    "6c1bd9aceaf42ef2",
+    "b2d9cb0dda0304a2"
    ]
   },
   "btd6bot.hudstate": {
@@ -9549,8 +10023,8 @@
     "94d4e511b01b0678"
    ],
    "Match._pop_read_ok": [
-    "272eb5ce342ff2fa",
-    "ac9733eaf58ca09d"
+    "73a276d5e93d110b",
+    "be2dc4f3c5ae3ccf"
    ],
    "Match._pre_round": [
     "78ae8c50a1839208",
@@ -9669,8 +10143,8 @@
     "4f9fb8ddf97ef556"
    ],
    "POP_READ_ONE_LIFE_MARGIN": [
-    "9db986a52042f01f",
-    "18514e5059742a02"
+    "52d96dc8c579776d",
+    "955e16305e619129"
    ],
    "POP_READ_SKIP": [
     "e0ea1908050c4cd0",
@@ -11171,6 +11645,378 @@
     "adeb0cb08e11ba90"
    ]
   },
+  "btd6bot.perception": {
+   "CROP_DIR": [
+    "79f4bfec8bf3416a",
+    "c069f6736c167378"
+   ],
+   "FLAG_TTL_S": [
+    "d894307ed348c30d",
+    "22ace510d9715a7b"
+   ],
+   "FOLLOWUP_WINDOW_S": [
+    "d252b9c58476ef9b",
+    "d64724044065b8e3"
+   ],
+   "LOG_FILE": [
+    "1c24775e99fc3360",
+    "2179bc9e99e932de"
+   ],
+   "LOG_KIND": [
+    "53c861ef0ea63738",
+    "e065fb083a38d054"
+   ],
+   "LOG_MAX_BYTES": [
+    "f24ef686054284fa",
+    "d7abbc4662bb8542"
+   ],
+   "MAX_CROPS": [
+    "ef1b02cb13cf0a12",
+    "90ef554475365306"
+   ],
+   "ROOT": [
+    "3bb308ba78189cb2",
+    "85e5d30e7f87ad91"
+   ],
+   "STATS_EVERY": [
+    "e9b4b74efb61fcc9",
+    "997bc53553bb6c4d"
+   ],
+   "_count": [
+    "f653672472422b8a",
+    "80acbf9390d200ad"
+   ],
+   "_crops_saved": [
+    "170ed02fd1837515",
+    "d712075f0865ab3e"
+   ],
+   "_decide": [
+    "ad623ef1459ee132",
+    "4f9e747feecd3cde"
+   ],
+   "_flag_cache": [
+    "8d25a753234fb406",
+    "49d0220f40506474"
+   ],
+   "_follow_up": [
+    "8ea32c412cf8299d",
+    "75e24d8319e366eb"
+   ],
+   "_glyphs_of": [
+    "2cc9baa9b4911ac5",
+    "2766d2ca4d875c30"
+   ],
+   "_pending_fill": [
+    "e1489501b0ba570d",
+    "dc2b85f92aba4131"
+   ],
+   "_save_crop": [
+    "0d7cf8774c2719f6",
+    "a2cfae33af140853"
+   ],
+   "_stats": [
+    "7866899efdc6f38d",
+    "812e8af67fa143d0"
+   ],
+   "append": [
+    "15eaa5d00afdb095",
+    "ace98feef8fc5d4e"
+   ],
+   "flag": [
+    "5734547fd79c5d4b",
+    "90f8b12ef4ad96ba"
+   ],
+   "observe": [
+    "f291dd8ba263e35d",
+    "6424deeeef77aa63"
+   ],
+   "reset": [
+    "5d902a80bb1f37c8",
+    "154c56eefbf18b93"
+   ],
+   "watched": [
+    "0ff92b795c05f506",
+    "8f964f03128ff0d9"
+   ]
+  },
+  "btd6bot.pick_policy": {
+   "BLACK_BORDER_BONUS": [
+    "44db477a9f29048a",
+    "98af70ada6da9715"
+   ],
+   "BuildDiff.empty": [
+    "8c77705aec80a7c9",
+    "7682671094346bbb"
+   ],
+   "BuildDiff.settings": [
+    "d28027afe223d2cf",
+    "67900ff547c152b0"
+   ],
+   "BuildDiff.steps": [
+    "c20dce742514956d",
+    "0473fb23e3d6d31c"
+   ],
+   "BuildDiff.summary": [
+    "64da9e289470ed45",
+    "8a54ef120cdc67ce"
+   ],
+   "BuildDiff.touching": [
+    "a871071534d26e89",
+    "5f78a408093b45a1"
+   ],
+   "BuildDiff:doc": [
+    "e0e2b4b9acbe7b05",
+    "b6461b4a02961fc3"
+   ],
+   "BuildDiff:header": [
+    "f08186cc09e19256",
+    "f08186cc09e19256"
+   ],
+   "DIFF_IGNORED_KEYS": [
+    "2a41b9e036ae9c91",
+    "424950325af2139b"
+   ],
+   "FallbackChoice.cand": [
+    "6f76cde89d591823",
+    "0d49ca8f16c08c01"
+   ],
+   "FallbackChoice.kind": [
+    "28b31a5c484cff30",
+    "7ddd01eb54a25e4e"
+   ],
+   "FallbackChoice.reason": [
+    "deb28ace977bdd38",
+    "e666d31374227cad"
+   ],
+   "FallbackChoice:doc": [
+    "b626536fbac12136",
+    "5658bf7287553533"
+   ],
+   "FallbackChoice:header": [
+    "c85ee6643e4aea82",
+    "c85ee6643e4aea82"
+   ],
+   "LAST_ROUND": [
+    "06c1ce5400f99647",
+    "6f162cf19fcefe4e"
+   ],
+   "MATERIAL_RISE": [
+    "3f9c34598e2bee96",
+    "2b9c35c043d94a60"
+   ],
+   "REV_COOLDOWN_H": [
+    "c531ab5fff4e8701",
+    "0442964944e8a421"
+   ],
+   "ROOT_DIR": [
+    "c0711f34412167d5",
+    "5cd9efd19e750d6a"
+   ],
+   "RetryJudge.__init__": [
+    "eeeabdfbbbd98e60",
+    "be213e142ad69a07"
+   ],
+   "RetryJudge._fmt": [
+    "88a693acb6be0bee",
+    "2ba959372e10db16"
+   ],
+   "RetryJudge._last_row": [
+    "8453533cb89be891",
+    "f5f7d7d8a6b7d085"
+   ],
+   "RetryJudge._no": [
+    "4773a44b9b69bf49",
+    "d435f567e29b10a2"
+   ],
+   "RetryJudge._yes": [
+    "81ca43dac150056d",
+    "db921986aea0804a"
+   ],
+   "RetryJudge.blocks": [
+    "cfb44218bf003535",
+    "fb16bbac40d98f67"
+   ],
+   "RetryJudge.diff_since": [
+    "1f68eb9ae5572261",
+    "061950be0cb34573"
+   ],
+   "RetryJudge.judge": [
+    "b81d6952f6e9cb7b",
+    "fe88f7c8042c3988"
+   ],
+   "RetryJudge:doc": [
+    "5f3f27229e5c2aba",
+    "676357bdf4846225"
+   ],
+   "RetryJudge:header": [
+    "3c0aec071cae9dc7",
+    "3c0aec071cae9dc7"
+   ],
+   "SNAPSHOT_DIR": [
+    "92955c920a59d4c8",
+    "1cf06bf259eb4c1e"
+   ],
+   "SnapshotStore.__init__": [
+    "f1c44eeb847166bc",
+    "699dc96c8a405d81"
+   ],
+   "SnapshotStore._file": [
+    "a29d0019f7f94c6e",
+    "60bbfcc3b7dc5e42"
+   ],
+   "SnapshotStore.load": [
+    "6fa30e2e8b4ac936",
+    "f94215e58ad6c0b8"
+   ],
+   "SnapshotStore.save": [
+    "d366f1aad0fb36ac",
+    "dd39ec4028320206"
+   ],
+   "SnapshotStore.seed_from_current": [
+    "e48c9422a32b78a8",
+    "6992756fb33dffb0"
+   ],
+   "SnapshotStore:doc": [
+    "528326671af9bbdd",
+    "5b22a1d3f5564d60"
+   ],
+   "SnapshotStore:header": [
+    "fd6526048a6c3492",
+    "fd6526048a6c3492"
+   ],
+   "StepChange.index": [
+    "25472211b143de56",
+    "a344d42bea561017"
+   ],
+   "StepChange.kind": [
+    "28b31a5c484cff30",
+    "7ddd01eb54a25e4e"
+   ],
+   "StepChange.label": [
+    "c025ca5adb0a2a8f",
+    "76a4bf9622ff0c93"
+   ],
+   "StepChange.round": [
+    "cb8c34b6e50b796b",
+    "a33f58e67f288ab7"
+   ],
+   "StepChange.side": [
+    "59358a229508404d",
+    "9e5bd251774a32b7"
+   ],
+   "StepChange:doc": [
+    "2f71722d35bfe4b0",
+    "823e2fc1960d6842"
+   ],
+   "StepChange:header": [
+    "0ef9671080b17fab",
+    "0ef9671080b17fab"
+   ],
+   "UNLOCK_CREDIT": [
+    "ce41efa9837f223f",
+    "23f2a16cc6a0ad0d"
+   ],
+   "Verdict.__bool__": [
+    "f00bb3723f5229ca",
+    "7153392c749c1dd3"
+   ],
+   "Verdict.allow": [
+    "ab71487589c32a84",
+    "505ec5cdb72de453"
+   ],
+   "Verdict.code": [
+    "45dad9fbe2fc3f9a",
+    "c5dce191d3299c0d"
+   ],
+   "Verdict.death_round": [
+    "97684e524e2d103a",
+    "1212029239a5fc80"
+   ],
+   "Verdict.hours_since": [
+    "7eb5e8e4628f041b",
+    "4908e610bbed8e57"
+   ],
+   "Verdict.rating_now": [
+    "155c7805c1d070f6",
+    "25148de5e9eb2c3b"
+   ],
+   "Verdict.rating_then": [
+    "57a3a08e2b9ce08c",
+    "1206710eee04de67"
+   ],
+   "Verdict.reason": [
+    "9c944887358a77cf",
+    "c5cafaee61c4dc8c"
+   ],
+   "Verdict.touched": [
+    "66f3438591da61c7",
+    "2581c3cce01ca1f9"
+   ],
+   "Verdict:doc": [
+    "e875c1981424f290",
+    "9f19fa20d200093f"
+   ],
+   "Verdict:header": [
+    "f200afb1bba6994a",
+    "f200afb1bba6994a"
+   ],
+   "WATCH_COOLDOWN_H": [
+    "76633b4fce8a9805",
+    "fc8acfd9e216a32e"
+   ],
+   "_canon": [
+    "69587c5f33ed4e72",
+    "cb52ff32dc3f5538"
+   ],
+   "annotate_candidates": [
+    "db38dfd21ea269f3",
+    "8042d39cd67c84e8"
+   ],
+   "choose_fallback": [
+    "6986766730268667",
+    "cfa49f18b4ba5980"
+   ],
+   "diff_builds": [
+    "8681a1b87393feb6",
+    "6def03f59825e03d"
+   ],
+   "expected_game_minutes": [
+    "67f8e62049fad0b4",
+    "3083c80cd27a2f36"
+   ],
+   "log": [
+    "4ec1195c76b7b2ec",
+    "4f74c196c6386702"
+   ],
+   "losses_on_build": [
+    "7f260eca41b4df80",
+    "678646d443e4ecd3"
+   ],
+   "medal_value": [
+    "a53ca79a912b2bcd",
+    "b24500bed2ffe424"
+   ],
+   "medals_per_hour": [
+    "aff1f8ff2f019f45",
+    "41c6a8990da2ac71"
+   ],
+   "plan_medals_per_hour": [
+    "c65f23a487701961",
+    "0fb5ed9068ac40d2"
+   ],
+   "step_label": [
+    "778d702f3a227b8c",
+    "464f24c40e6b2d38"
+   ],
+   "top_lines": [
+    "d930f5dd768babed",
+    "d15ce9c8e627e367"
+   ],
+   "with_rounds": [
+    "f3b3a2864f0bdc2c",
+    "508989162493ce31"
+   ]
+  },
   "btd6bot.placement": {
    "CASH_DIGITS_BOTTOM": [
     "0dee318d8ec47f4d",
@@ -12126,6 +12972,10 @@
     "e19d001ef20c38a5",
     "9e7ff7c95810511b"
    ],
+   "_Cand.medal_value": [
+    "bce58fc4dda3887c",
+    "465a10fd22e04920"
+   ],
    "_Cand.minutes": [
     "4ecf359d4575f83a",
     "1012655fcaa1e76e"
@@ -12141,6 +12991,10 @@
    "_Cand.mode": [
     "146e5c15384a4f72",
     "3385ee2402fa152b"
+   ],
+   "_Cand.mph": [
+    "bf3ec16031fa893d",
+    "55d02c6533fbbc8f"
    ],
    "_Cand.n": [
     "149fe8be72580b2a",
@@ -12583,8 +13437,8 @@
     "03ebbfd807215745"
    ],
    "rank_games": [
-    "29e9ea72ddff61f1",
-    "58ad0bd426cd9a8b"
+    "61677ea0424cb509",
+    "629b7cdd5664b3a1"
    ],
    "split_tower_xp": [
     "fb56dd05fd9e5721",
@@ -14011,8 +14865,12 @@
     "dfbb8063f37bb59d"
    ],
    "DeathRoundCheck.rating": [
-    "bdbad65afa4497f2",
-    "977055fbc193050c"
+    "b4958b0309c3531e",
+    "883eafeee925aa7e"
+   ],
+   "DeathRoundCheck.rating_at": [
+    "b7dc2450b82d516b",
+    "835e27d5ab628633"
    ],
    "DeathRoundCheck:doc": [
     "67c7ee36eb56dc0d",
@@ -14127,12 +14985,16 @@
     "5c3617ccedc75cc1"
    ],
    "rate_round": [
-    "81eae0b3a341da7b",
-    "647ca5724e29e97d"
+    "598427445f088123",
+    "a7a7737fd737f1b5"
    ],
    "read_results": [
     "04f1ffbe4a8232e8",
     "2e3e6cea95632470"
+   ],
+   "replay_buys": [
+    "9772876e7ec5ee7e",
+    "e31d2977ed027fc5"
    ],
    "stale_builds": [
     "4aaf860df66f4d28",
@@ -14237,8 +15099,8 @@
     "43b981e6b593bd11"
    ],
    "Bot._best_xp_stale": [
-    "4a77a111045591b7",
-    "cc534f1ba1fb9a43"
+    "c9f9daac4e38eab4",
+    "956eb625b90dd686"
    ],
    "Bot._check_account": [
     "88434ee0b6d0a79f",
@@ -14267,6 +15129,14 @@
    "Bot._idle": [
     "c0a200cbff2a4145",
     "d43f75afe2f6f7fe"
+   ],
+   "Bot._idle_fallback": [
+    "471e877f956c6664",
+    "6fb4bad325594e62"
+   ],
+   "Bot._idle_work": [
+    "b1de6efb6f9d992a",
+    "12bc47999ec1e295"
    ],
    "Bot._learn_track_if_needed": [
     "85b353664f542f3e",
@@ -14317,8 +15187,8 @@
     "597e5e312ab8294e"
    ],
    "Bot._plan_for": [
-    "1185691be3ce52b0",
-    "5b267ada5868096a"
+    "d943606d8404349d",
+    "d02d3e8ab76a911f"
    ],
    "Bot._playable_now": [
     "31a2d75eab93abb1",
@@ -14357,8 +15227,8 @@
     "ab678087d8b83d3b"
    ],
    "Bot._set_fast_track": [
-    "2ca66f728ab6f9c2",
-    "a52b6a9460bdf8e6"
+    "2e168ca75b81ad71",
+    "66090eb679acdf31"
    ],
    "Bot._settle_unfinished_game": [
     "24474afb199ba4d0",
@@ -14392,6 +15262,10 @@
     "77872f56e4421ea2",
     "5a67844e6651d26a"
    ],
+   "Bot._watch_or_better": [
+    "7672965b75b67b63",
+    "a009ee9ca0a9969e"
+   ],
    "Bot._weak_file": [
     "6bc5cf6ec3f840c3",
     "2ee905dd114dae63"
@@ -14408,6 +15282,10 @@
     "ab070181a6e0d898",
     "89d29a98827e6868"
    ],
+   "Bot.commit_watch": [
+    "1891da2005aa9fff",
+    "c5fb870230e36009"
+   ],
    "Bot.equip_hero_for": [
     "f3280d08b932e95c",
     "d0b77593d81d4b5d"
@@ -14417,8 +15295,8 @@
     "bdcda06770f9320e"
    ],
    "Bot.next_plan": [
-    "490935d993196d5b",
-    "38435a9de40c2f55"
+    "c9b40c4b1542e7d7",
+    "15209448c4dd4eec"
    ],
    "Bot.open_map": [
     "e3ab6810dee3bf22",
@@ -14445,8 +15323,8 @@
     "6d1e2b5767e68347"
    ],
    "Bot.run": [
-    "f0fe5ae5c8eda99c",
-    "515f37be8688619d"
+    "38aafed61c7aa3a7",
+    "8b3a2fac033d3b61"
    ],
    "Bot.scan_all_medals": [
     "c1515593f04c2557",
@@ -14477,8 +15355,8 @@
     "1f05f04b9b90b7dc"
    ],
    "Bot.watched_chimps_pick": [
-    "ad643a42407113ba",
-    "f9447d200d9633e6"
+    "130ec7076f76c3c7",
+    "619f0036a6339429"
    ],
    "Bot:header": [
     "30540828da232f7a",
@@ -16002,6 +16880,10 @@
     "d5dc147608ec03dd",
     "e62e74e5dc7ae6f6"
    ],
+   "Screen.grab_box": [
+    "177593ba07ee691c",
+    "cca04245f975b765"
+   ],
    "Screen.is_foreground": [
     "6e6af4a9b9155bef",
     "205048aeb6d88015"
@@ -16531,8 +17413,8 @@
     "bd3eefb2d3d26f28"
    ],
    "Executor._answer_ramp": [
-    "fa63189de92f9177",
-    "e2480867620664bc"
+    "9e771c30fbdd4d83",
+    "8d20c8a0b1c4b41e"
    ],
    "Executor._any_legal_spot": [
     "45a7ed68e5815fd3",
@@ -16683,8 +17565,8 @@
     "cc95868261d481a6"
    ],
    "Executor._dps_options": [
-    "5409dd12c4637b3e",
-    "90ba48a3aa87bedf"
+    "23254aa216306d5b",
+    "fb82d4d13b51c5c8"
    ],
    "Executor._edge_band": [
     "5a6a556d64167dda",
@@ -17375,8 +18257,8 @@
     "d478839aa56f11a8"
    ],
    "Executor._worth_ramping": [
-    "4d5a1e98b2fc63ec",
-    "9d3fc31bb2f6fa48"
+    "e7a3377d22384694",
+    "2aa518a3ed2e8eea"
    ],
    "Executor.answer_threat": [
     "ef59e106a88f5089",
@@ -18149,12 +19031,16 @@
     "d7142c481a4a9d8c"
    ],
    "blimp_dps": [
-    "cac3b4b715c00e57",
-    "85313425e46620e1"
+    "863dc78bae14683a",
+    "a68552cb86d6a137"
    ],
    "blimp_hp": [
     "eb1ac3704148cbdd",
     "24f8d36da62075f7"
+   ],
+   "blimp_rows": [
+    "9bd22c22f92604eb",
+    "9cbc90cd1f23cc5f"
    ],
    "bloons": [
     "ac1652a1c2710a54",
@@ -18373,6 +19259,104 @@
    "wanted": [
     "0c9237b7f7dcb644",
     "7d010f6020342316"
+   ]
+  },
+  "btd6bot.toggleguard": {
+   "BOX_HALF": [
+    "3f49e435048deb4c",
+    "e1be6904650e87e2"
+   ],
+   "BOX_OFFSET_PX": [
+    "dfa3e0924b669e30",
+    "2c3afc5d3f386c32"
+   ],
+   "CHECK_GREEN": [
+    "64a66f2519d88f7b",
+    "b5b46429871bed7e"
+   ],
+   "CHECK_X": [
+    "5a667a44e38b6d3c",
+    "4e9830677a239bc9"
+   ],
+   "ENFORCE_FILE": [
+    "4decae79d8fc4365",
+    "539c67d9a5c6aa5d"
+   ],
+   "ICON_BAND": [
+    "5b2b3cc48388bee4",
+    "c94f3c9a42337e1c"
+   ],
+   "LOG_FILE": [
+    "82efaa5b09d533d4",
+    "37cc3442256a5977"
+   ],
+   "LOG_MAX_BYTES": [
+    "9b4508f521ce47c3",
+    "49ec5352b449cc8f"
+   ],
+   "MIN_GREEN": [
+    "ec3824c304c2702a",
+    "eb27fb454c148c7c"
+   ],
+   "MIN_SCORE": [
+    "053d0d76ae809604",
+    "b566dde279fb15f2"
+   ],
+   "OFF_FILE": [
+    "a5adf306cf9e92cd",
+    "a4cbfc603a4f625f"
+   ],
+   "ROOT": [
+    "3bb308ba78189cb2",
+    "85e5d30e7f87ad91"
+   ],
+   "ROW_TOLERANCE": [
+    "e100966e5a66c080",
+    "aae5782439b45850"
+   ],
+   "_template": [
+    "5cae4cfbb8a5bb84",
+    "2f3c58ac53c71304"
+   ],
+   "_templates": [
+    "8d6300642ddf6ef1",
+    "fc959188c6fa2d00"
+   ],
+   "_write": [
+    "c08e7866aa12f497",
+    "e67f700707bab5b8"
+   ],
+   "box_on": [
+    "c380b9de6965f04e",
+    "cc008aa321ccc6b3"
+   ],
+   "check_click": [
+    "ecc0494a2d8e19f8",
+    "c7cb50c179ac4943"
+   ],
+   "click_allowed": [
+    "be8238cb5650097e",
+    "3e503ceb283c9997"
+   ],
+   "locate": [
+    "b25e2c6f31696c00",
+    "222d8738b3ab328b"
+   ],
+   "log": [
+    "52184c6246422b65",
+    "c91a44c873c28beb"
+   ],
+   "mode": [
+    "7b73a3588f1f7637",
+    "e5bc73cde7d4f0a9"
+   ],
+   "note_after": [
+    "f03bafd0d0180afa",
+    "06955dcbcbce91a1"
+   ],
+   "verify_after": [
+    "4b225b3adb3eeff7",
+    "d39e928f77e91646"
    ]
   },
   "btd6bot.towers": {
@@ -21472,6 +22456,88 @@
     "min": "builtin"
    }
   },
+  "btd6bot.framebudget": {
+   "FrameBudget.__init__": {
+    "FrameStats": "cls:btd6bot.framebudget.FrameStats"
+   },
+   "FrameBudget._grab": {
+    "sparse_frame": "fn:btd6bot.framebudget.sparse_frame",
+    "time": "mod:time"
+   },
+   "FrameBudget._region_pixels": {
+    "Exception": "builtin"
+   },
+   "FrameBudget._self_check": {
+    "SELF_CHECK_EVERY": "val:int:f6e1126cedebf23e",
+    "SELF_CHECK_FAILS": "val:int:77de68daecd823ba",
+    "SELF_CHECK_MAX_DIFF": "val:float:2ce6ddc84d93a3a1",
+    "float": "builtin",
+    "list": "builtin",
+    "max": "builtin",
+    "np": "mod:numpy",
+    "perception": "mod:btd6bot.perception",
+    "round": "builtin",
+    "time": "mod:time"
+   },
+   "FrameBudget.counting": {
+    "getattr": "builtin",
+    "setattr": "builtin"
+   },
+   "FrameBudget.fresh": {
+    "SHARE_MAX_AGE": "val:float:8b49d70e9c2aadf3",
+    "covers": "fn:btd6bot.framebudget.covers",
+    "time": "mod:time"
+   },
+   "FrameBudget.reading": {
+    "getattr": "builtin",
+    "setattr": "builtin"
+   },
+   "FrameStats.__eq__": {
+    "NotImplemented": "builtin"
+   },
+   "FrameStats.__init__": {},
+   "FrameStats.__repr__": {
+    "_thread": "mod:_thread",
+    "id": "builtin"
+   },
+   "attach": {
+    "COST_METHODS": "val:tuple:4d24b25bda3c9b3f",
+    "FrameBudget": "cls:btd6bot.framebudget.FrameBudget",
+    "HUD_METHODS": "val:tuple:4b01b82044652bcd",
+    "INPUT_METHODS": "val:tuple:c570cb402eeb1180",
+    "PIPS_METHODS": "val:tuple:60b5f446b59f3a47",
+    "SELL_METHODS": "val:tuple:b62a8f15440fe40c",
+    "VERDICT_METHODS": "val:tuple:cb2dee5e2929468b",
+    "hasattr": "builtin",
+    "hud_regions": "fn:btd6bot.framebudget.hud_regions",
+    "pixel_box": "fn:btd6bot.framebudget.pixel_box",
+    "sell_regions": "fn:btd6bot.framebudget.sell_regions",
+    "union": "fn:btd6bot.framebudget.union"
+   },
+   "covers": {},
+   "hud_regions": {
+    "CASH_LEFT_EXTEND": "val:float:6d8d2b72b9ab62a3",
+    "max": "builtin"
+   },
+   "maybe_attach": {
+    "Exception": "builtin",
+    "attach": "fn:btd6bot.framebudget.attach",
+    "perception": "mod:btd6bot.perception"
+   },
+   "pixel_box": {
+    "int": "builtin"
+   },
+   "sell_regions": {
+    "SELL_PAD": "val:tuple:92d716d164c4afba"
+   },
+   "sparse_frame": {
+    "np": "mod:numpy"
+   },
+   "union": {
+    "max": "builtin",
+    "min": "builtin"
+   }
+  },
   "btd6bot.freeplay": {
    "Freeplay.__init__": {
     "PG": "mod:btd6bot.paragon",
@@ -22470,6 +23536,132 @@
     "upgrade": "fn:btd6bot.gamemodel.upgrade"
    }
   },
+  "btd6bot.glyphhud": {
+   "Blob.__eq__": {
+    "NotImplemented": "builtin"
+   },
+   "Blob.__init__": {},
+   "Blob.__repr__": {
+    "_thread": "mod:_thread",
+    "id": "builtin"
+   },
+   "Blob.cx": {},
+   "GlyphRead.__eq__": {
+    "NotImplemented": "builtin"
+   },
+   "GlyphRead.__init__": {},
+   "GlyphRead.__repr__": {
+    "_thread": "mod:_thread",
+    "id": "builtin"
+   },
+   "GlyphReader.__init__": {
+    "len": "builtin",
+    "list": "builtin",
+    "np": "mod:numpy",
+    "set": "builtin",
+    "sorted": "builtin"
+   },
+   "GlyphReader.classes": {
+    "int": "builtin"
+   },
+   "GlyphReader.classify": {
+    "float": "builtin",
+    "len": "builtin",
+    "np": "mod:numpy",
+    "sorted": "builtin"
+   },
+   "GlyphReader.read": {
+    "ANCHOR_REF_H": "val:int:eb4ac3033e8ab359",
+    "MIN_LEAD": "val:float:cd83b0fb0ccee723",
+    "MIN_SIM": "val:float:48026248575be074",
+    "abs": "builtin",
+    "features": "fn:btd6bot.glyphhud.features",
+    "next": "builtin",
+    "zip": "builtin"
+   },
+   "GlyphReader.subset": {
+    "GlyphReader": "cls:btd6bot.glyphhud.GlyphReader"
+   },
+   "HudGlyphs.__init__": {
+    "load_exemplars": "fn:btd6bot.glyphhud.load_exemplars"
+   },
+   "HudGlyphs._crop": {},
+   "HudGlyphs.read": {
+    "ANCHORS": "val:dict:d835fd406a36118e",
+    "GlyphRead": "cls:btd6bot.glyphhud.GlyphRead",
+    "value_of": "fn:btd6bot.glyphhud.value_of"
+   },
+   "HudGlyphs.regions": {
+    "CASH_LEFT_EXTEND": "val:float:6d8d2b72b9ab62a3"
+   },
+   "blobs": {
+    "Blob": "cls:btd6bot.glyphhud.Blob",
+    "MIN_AREA": "val:int:c1dfd96eea8cc2b6",
+    "OUTLINE_MIN_SHARE": "val:float:d35816767ed90057",
+    "cv2": "mod:cv2",
+    "int": "builtin",
+    "max": "builtin",
+    "min": "builtin",
+    "np": "mod:numpy",
+    "range": "builtin",
+    "sorted": "builtin"
+   },
+   "canvas": {
+    "CANVAS_H": "val:int:fc074d501302eb2b",
+    "CANVAS_W": "val:int:4d134bc072212ace",
+    "GLYPH_H": "val:int:0a57cb53ba59c46f",
+    "cv2": "mod:cv2",
+    "int": "builtin",
+    "max": "builtin",
+    "min": "builtin",
+    "np": "mod:numpy",
+    "round": "builtin"
+   },
+   "digit_row": {
+    "BASELINE_TOL": "val:float:9588c3fcb43fc86f",
+    "FRAGMENT_GAP": "val:float:bdedc3fe4985c37a",
+    "abs": "builtin",
+    "len": "builtin",
+    "max": "builtin",
+    "merge": "fn:btd6bot.glyphhud.merge",
+    "min": "builtin",
+    "sorted": "builtin"
+   },
+   "features": {
+    "GLYPH_H": "val:int:0a57cb53ba59c46f",
+    "LOST_WIDTH": "val:float:d35816767ed90057",
+    "SMALL_SHARE": "val:float:d35816767ed90057",
+    "any": "builtin",
+    "blobs": "fn:btd6bot.glyphhud.blobs",
+    "canvas": "fn:btd6bot.glyphhud.canvas",
+    "digit_row": "fn:btd6bot.glyphhud.digit_row",
+    "max": "builtin",
+    "min": "builtin"
+   },
+   "load_exemplars": {
+    "GlyphReader": "cls:btd6bot.glyphhud.GlyphReader",
+    "Path": "cls:pathlib.Path",
+    "np": "mod:numpy"
+   },
+   "merge": {
+    "Blob": "cls:btd6bot.glyphhud.Blob",
+    "max": "builtin",
+    "min": "builtin",
+    "np": "mod:numpy"
+   },
+   "round_total": {
+    "int": "builtin",
+    "re": "mod:re"
+   },
+   "save_exemplars": {
+    "list": "builtin",
+    "np": "mod:numpy"
+   },
+   "value_of": {
+    "int": "builtin",
+    "re": "mod:re"
+   }
+  },
   "btd6bot.goldenticket": {
    "GoldenTicket.__init__": {
     "Path": "cls:pathlib.Path",
@@ -23000,26 +24192,17 @@
     "sorted": "builtin"
    },
    "Hud.cash": {
-    "_shift": "fn:btd6bot.hud._shift",
-    "cash_prefixes": "fn:btd6bot.hud.cash_prefixes",
-    "crop": "fn:btd6bot.vision.crop",
-    "len": "builtin",
-    "next": "builtin",
-    "parse_cash": "fn:btd6bot.hud.parse_cash",
-    "rec_text": "fn:btd6bot.hud.rec_text",
-    "sorted": "builtin",
-    "trim_to_digits": "fn:btd6bot.hud.trim_to_digits"
+    "getattr": "builtin",
+    "observe": "fn:btd6bot.perception.observe"
    },
    "Hud.lives": {
-    "_shift": "fn:btd6bot.hud._shift",
-    "crop": "fn:btd6bot.vision.crop",
-    "parse_int": "fn:btd6bot.hud.parse_int",
-    "rec_text": "fn:btd6bot.hud.rec_text"
+    "getattr": "builtin",
+    "observe": "fn:btd6bot.perception.observe"
    },
    "Hud.read": {},
    "Hud.round": {
-    "crop": "fn:btd6bot.vision.crop",
-    "rec_text": "fn:btd6bot.hud.rec_text"
+    "getattr": "builtin",
+    "observe": "fn:btd6bot.perception.observe"
    },
    "_binarize": {
     "cv2": "mod:cv2"
@@ -23065,6 +24248,30 @@
     "max": "builtin",
     "min": "builtin",
     "np": "mod:numpy"
+   }
+  },
+  "btd6bot.hudfont": {
+   "load_fonts": {
+    "CHARS": "val:str:2ed3024b6d25de78",
+    "Path": "cls:pathlib.Path",
+    "all": "builtin",
+    "dict": "builtin",
+    "float": "builtin",
+    "glob": "mod:glob",
+    "len": "builtin",
+    "max": "builtin",
+    "np": "mod:numpy",
+    "ord": "builtin",
+    "sorted": "builtin",
+    "str": "builtin"
+   },
+   "render_line": {
+    "cv2": "mod:cv2",
+    "int": "builtin",
+    "max": "builtin",
+    "min": "builtin",
+    "np": "mod:numpy",
+    "round": "builtin"
    }
   },
   "btd6bot.hudstate": {
@@ -24839,7 +26046,7 @@
    "Match._pop_read_ok": {
     "POP_READS_PER_WINDOW": "val:int:da4b9237bacccdf1",
     "POP_READ_EVERY": "val:float:70142f66475ae2fb",
-    "POP_READ_ONE_LIFE_MARGIN": "val:float:aa8f289ebe6d4db1",
+    "POP_READ_ONE_LIFE_MARGIN": "val:float:e8dc057d3346e56a",
     "any": "builtin",
     "list": "builtin"
    },
@@ -25956,6 +27163,229 @@
    "tier5_trio_cost": {
     "T": "mod:btd6bot.towers",
     "sum": "builtin"
+   }
+  },
+  "btd6bot.perception": {
+   "_count": {
+    "STATS_EVERY": "val:int:9f9af029585ba014",
+    "_stats": "val:dict:bf21a9e8fbc5a384",
+    "append": "fn:btd6bot.perception.append",
+    "round": "builtin"
+   },
+   "_decide": {
+    "flag": "fn:btd6bot.perception.flag"
+   },
+   "_follow_up": {
+    "FOLLOWUP_WINDOW_S": "val:float:bdc1408a91f161da",
+    "_pending_fill": "val:dict:bf21a9e8fbc5a384",
+    "append": "fn:btd6bot.perception.append",
+    "round": "builtin",
+    "time": "mod:time"
+   },
+   "_glyphs_of": {
+    "getattr": "builtin"
+   },
+   "_save_crop": {
+    "CROP_DIR": "val:WindowsPath:f9d2d5f943307712",
+    "Exception": "builtin",
+    "MAX_CROPS": "val:int:13682ac418603aa0",
+    "_crops_saved": "val:int:b6589fc6ab0dc82c",
+    "_glyphs_of": "fn:btd6bot.perception._glyphs_of",
+    "str": "builtin",
+    "time": "mod:time"
+   },
+   "append": {
+    "Exception": "builtin",
+    "LOG_FILE": "val:WindowsPath:023412dbdc62b5ff",
+    "LOG_MAX_BYTES": "val:int:b27585828a675f5a",
+    "Path": "cls:pathlib.Path",
+    "json": "mod:json",
+    "len": "builtin",
+    "open": "builtin",
+    "time": "mod:time"
+   },
+   "flag": {
+    "FLAG_TTL_S": "val:float:70142f66475ae2fb",
+    "ROOT": "val:WindowsPath:363cfe3ac360d9ba",
+    "_flag_cache": "val:dict:bf21a9e8fbc5a384",
+    "time": "mod:time"
+   },
+   "observe": {
+    "Exception": "builtin",
+    "LOG_KIND": "val:dict:d683244ec2f1cdf1",
+    "_count": "fn:btd6bot.perception._count",
+    "_decide": "fn:btd6bot.perception._decide",
+    "_follow_up": "fn:btd6bot.perception._follow_up",
+    "_glyphs_of": "fn:btd6bot.perception._glyphs_of",
+    "_save_crop": "fn:btd6bot.perception._save_crop",
+    "append": "fn:btd6bot.perception.append",
+    "flag": "fn:btd6bot.perception.flag",
+    "time": "mod:time"
+   },
+   "reset": {
+    "_crops_saved": "val:int:b6589fc6ab0dc82c",
+    "_flag_cache": "val:dict:bf21a9e8fbc5a384",
+    "_pending_fill": "val:dict:bf21a9e8fbc5a384",
+    "_stats": "val:dict:bf21a9e8fbc5a384"
+   },
+   "watched": {
+    "functools": "mod:functools",
+    "getattr": "builtin",
+    "observe": "fn:btd6bot.perception.observe"
+   }
+  },
+  "btd6bot.pick_policy": {
+   "BuildDiff.__eq__": {
+    "NotImplemented": "builtin"
+   },
+   "BuildDiff.__init__": {},
+   "BuildDiff.__repr__": {
+    "_thread": "mod:_thread",
+    "id": "builtin"
+   },
+   "BuildDiff.empty": {},
+   "BuildDiff.summary": {
+    "len": "builtin"
+   },
+   "BuildDiff.touching": {},
+   "FallbackChoice.__eq__": {
+    "NotImplemented": "builtin"
+   },
+   "FallbackChoice.__init__": {},
+   "FallbackChoice.__repr__": {
+    "_thread": "mod:_thread",
+    "id": "builtin"
+   },
+   "RetryJudge.__init__": {
+    "SnapshotStore": "cls:btd6bot.pick_policy.SnapshotStore",
+    "list": "builtin",
+    "retry": "mod:btd6bot.retry",
+    "time": "mod:time"
+   },
+   "RetryJudge._fmt": {},
+   "RetryJudge._last_row": {
+    "retry": "mod:btd6bot.retry"
+   },
+   "RetryJudge._no": {},
+   "RetryJudge._yes": {},
+   "RetryJudge.blocks": {
+    "log": "val:Logger:3a611254b8df16f4"
+   },
+   "RetryJudge.diff_since": {
+    "diff_builds": "fn:btd6bot.pick_policy.diff_builds",
+    "with_rounds": "fn:btd6bot.pick_policy.with_rounds"
+   },
+   "RetryJudge.judge": {
+    "BuildDiff": "cls:btd6bot.pick_policy.BuildDiff",
+    "LAST_ROUND": "val:int:310b86e0b62b8285",
+    "MATERIAL_RISE": "val:float:bdedc3fe4985c37a",
+    "Verdict": "cls:btd6bot.pick_policy.Verdict",
+    "float": "builtin",
+    "losses_on_build": "fn:btd6bot.pick_policy.losses_on_build",
+    "retry": "mod:btd6bot.retry",
+    "round": "builtin"
+   },
+   "SnapshotStore.__init__": {
+    "Path": "cls:pathlib.Path",
+    "SNAPSHOT_DIR": "val:WindowsPath:593b8677357132cd"
+   },
+   "SnapshotStore._file": {},
+   "SnapshotStore.load": {
+    "OSError": "builtin",
+    "ValueError": "builtin",
+    "json": "mod:json"
+   },
+   "SnapshotStore.save": {
+    "OSError": "builtin",
+    "json": "mod:json",
+    "log": "val:Logger:3a611254b8df16f4",
+    "str": "builtin"
+   },
+   "SnapshotStore.seed_from_current": {
+    "retry": "mod:btd6bot.retry",
+    "str": "builtin"
+   },
+   "StepChange.__eq__": {
+    "NotImplemented": "builtin"
+   },
+   "StepChange.__init__": {},
+   "StepChange.__repr__": {
+    "_thread": "mod:_thread",
+    "id": "builtin"
+   },
+   "Verdict.__bool__": {},
+   "Verdict.__eq__": {
+    "NotImplemented": "builtin"
+   },
+   "Verdict.__init__": {},
+   "Verdict.__repr__": {
+    "_thread": "mod:_thread",
+    "id": "builtin"
+   },
+   "_canon": {
+    "json": "mod:json",
+    "str": "builtin"
+   },
+   "annotate_candidates": {
+    "getattr": "builtin",
+    "medal_value": "fn:btd6bot.pick_policy.medal_value",
+    "medals_per_hour": "fn:btd6bot.pick_policy.medals_per_hour"
+   },
+   "choose_fallback": {
+    "FallbackChoice": "cls:btd6bot.pick_policy.FallbackChoice",
+    "bool": "builtin",
+    "getattr": "builtin",
+    "sorted": "builtin"
+   },
+   "diff_builds": {
+    "BuildDiff": "cls:btd6bot.pick_policy.BuildDiff",
+    "DIFF_IGNORED_KEYS": "val:frozenset:7a2569eab986e1a3",
+    "Mapping": "val:_SpecialGenericAlias:0abf00ce7f8f896b",
+    "StepChange": "cls:btd6bot.pick_policy.StepChange",
+    "_canon": "fn:btd6bot.pick_policy._canon",
+    "difflib": "mod:difflib",
+    "isinstance": "builtin",
+    "range": "builtin",
+    "set": "builtin",
+    "sorted": "builtin",
+    "step_label": "fn:btd6bot.pick_policy.step_label",
+    "str": "builtin"
+   },
+   "expected_game_minutes": {},
+   "losses_on_build": {
+    "list": "builtin",
+    "retry": "mod:btd6bot.retry",
+    "reversed": "builtin"
+   },
+   "medal_value": {
+    "BLACK_BORDER_BONUS": "val:float:1b390cd54a0c0d4f",
+    "UNLOCK_CREDIT": "val:float:bdedc3fe4985c37a",
+    "len": "builtin"
+   },
+   "medals_per_hour": {
+    "expected_game_minutes": "fn:btd6bot.pick_policy.expected_game_minutes"
+   },
+   "plan_medals_per_hour": {
+    "float": "builtin",
+    "len": "builtin",
+    "medal_value": "fn:btd6bot.pick_policy.medal_value",
+    "medals_per_hour": "fn:btd6bot.pick_policy.medals_per_hour",
+    "retry": "mod:btd6bot.retry",
+    "sum": "builtin"
+   },
+   "step_label": {
+    "list": "builtin",
+    "str": "builtin"
+   },
+   "top_lines": {
+    "getattr": "builtin",
+    "sorted": "builtin"
+   },
+   "with_rounds": {
+    "BuildDiff": "cls:btd6bot.pick_policy.BuildDiff",
+    "StepChange": "cls:btd6bot.pick_policy.StepChange",
+    "int": "builtin",
+    "list": "builtin"
    }
   },
   "btd6bot.placement": {
@@ -28124,9 +29554,11 @@
     "log": "val:Logger:9f683538124fa635"
    },
    "DeathRoundCheck.rating": {
+    "death_round": "fn:btd6bot.retry.death_round"
+   },
+   "DeathRoundCheck.rating_at": {
     "Exception": "builtin",
     "OSError": "builtin",
-    "death_round": "fn:btd6bot.retry.death_round",
     "float": "builtin",
     "json": "mod:json",
     "round": "builtin"
@@ -28214,6 +29646,9 @@
     "isinstance": "builtin",
     "json": "mod:json"
    },
+   "replay_buys": {
+    "rate_round": "fn:btd6bot.retry.rate_round"
+   },
    "stale_builds": {
     "any": "builtin",
     "by_build": "fn:btd6bot.retry.by_build",
@@ -28223,7 +29658,7 @@
    "version_birth": {
     "OSError": "builtin",
     "PACKAGE_DIR": "val:WindowsPath:0707efae9f4a30b0",
-    "PLAY_CODE_MODULES": "val:tuple:7013d0d7cec5b393",
+    "PLAY_CODE_MODULES": "val:tuple:0a7da4c258f8fc2c",
     "Path": "cls:pathlib.Path",
     "build_files": "fn:btd6bot.retry.build_files",
     "max": "builtin"
@@ -28232,7 +29667,7 @@
    "version_stamps": {
     "OSError": "builtin",
     "PACKAGE_DIR": "val:WindowsPath:0707efae9f4a30b0",
-    "PLAY_CODE_MODULES": "val:tuple:7013d0d7cec5b393",
+    "PLAY_CODE_MODULES": "val:tuple:0a7da4c258f8fc2c",
     "Path": "cls:pathlib.Path",
     "build_files": "fn:btd6bot.retry.build_files",
     "max": "builtin"
@@ -28367,6 +29802,27 @@
     "set_state": "fn:btd6bot.status.set_state",
     "time": "mod:time"
    },
+   "Bot._idle_fallback": {
+    "RETRYABLE_BENCHES": "val:frozenset:3bbb444a574a6158",
+    "_show_choice": "fn:btd6bot.runner._show_choice",
+    "choose_fallback": "fn:btd6bot.pick_policy.choose_fallback",
+    "list": "builtin",
+    "log": "val:Logger:54e1731fbdd93f39",
+    "loss_streak": "fn:btd6bot.retry.loss_streak",
+    "set": "builtin",
+    "str": "builtin",
+    "version_birth": "fn:btd6bot.retry.version_birth"
+   },
+   "Bot._idle_work": {
+    "Aborted": "cls:btd6bot.inputs.Aborted",
+    "Exception": "builtin",
+    "FocusLost": "cls:btd6bot.inputs.FocusLost",
+    "getattr": "builtin",
+    "log": "val:Logger:54e1731fbdd93f39",
+    "max": "builtin",
+    "set_state": "fn:btd6bot.status.set_state",
+    "unlock_for_strategy": "fn:btd6bot.xpspend.unlock_for_strategy"
+   },
    "Bot._learn_track_if_needed": {
     "Aborted": "cls:btd6bot.inputs.Aborted",
     "Exception": "builtin",
@@ -28441,6 +29897,7 @@
     "round": "builtin"
    },
    "Bot._plan_for": {
+    "getattr": "builtin",
     "round": "builtin"
    },
    "Bot._playable_now": {
@@ -28502,6 +29959,7 @@
     "log": "val:Logger:54e1731fbdd93f39"
    },
    "Bot._set_fast_track": {
+    "bool": "builtin",
     "log": "val:Logger:54e1731fbdd93f39",
     "range": "builtin",
     "time": "mod:time"
@@ -28541,6 +29999,12 @@
    "Bot._watch_fingerprint": {
     "str": "builtin"
    },
+   "Bot._watch_or_better": {
+    "_one_life": "fn:btd6bot.runner._one_life",
+    "getattr": "builtin",
+    "log": "val:Logger:54e1731fbdd93f39",
+    "max": "builtin"
+   },
    "Bot._weak_file": {
     "ROOT_DIR": "val:WindowsPath:363cfe3ac360d9ba"
    },
@@ -28553,6 +30017,12 @@
     "time": "mod:time"
    },
    "Bot.benched": {},
+   "Bot.commit_watch": {
+    "CHIMPS_WATCH_STATE": "val:WindowsPath:611f1aa68e39398e",
+    "OSError": "builtin",
+    "ValueError": "builtin",
+    "getattr": "builtin"
+   },
    "Bot.equip_hero_for": {
     "getattr": "builtin",
     "hero_for": "fn:btd6bot.strategy.hero_for"
@@ -28567,6 +30037,8 @@
    "Bot.next_plan": {
     "BENCH_RETRY_AFTER_H": "val:float:e8dc057d3346e56a",
     "DeathRoundCheck": "cls:btd6bot.retry.DeathRoundCheck",
+    "RetryJudge": "cls:btd6bot.pick_policy.RetryJudge",
+    "SnapshotStore": "cls:btd6bot.pick_policy.SnapshotStore",
     "StaleCheck": "cls:btd6bot.retry.StaleCheck",
     "_one_life": "fn:btd6bot.runner._one_life",
     "_show_choice": "fn:btd6bot.runner._show_choice",
@@ -28576,7 +30048,8 @@
     "len": "builtin",
     "log": "val:Logger:54e1731fbdd93f39",
     "planner_specs": "fn:btd6bot.runner.planner_specs",
-    "sorted": "builtin"
+    "sorted": "builtin",
+    "top_lines": "fn:btd6bot.pick_policy.top_lines"
    },
    "Bot.open_map": {
     "log": "val:Logger:54e1731fbdd93f39",
@@ -29800,6 +31273,10 @@
     "int": "builtin",
     "np": "mod:numpy",
     "win32gui": "mod:win32gui"
+   },
+   "Screen.grab_box": {
+    "Exception": "builtin",
+    "np": "mod:numpy"
    },
    "Screen.is_foreground": {
     "win32gui": "mod:win32gui",
@@ -31727,16 +33204,20 @@
    "blimp_dps": {
     "_tiers": "fn:btd6bot.threats._tiers",
     "all": "builtin",
-    "counters": "fn:btd6bot.threats.counters",
+    "blimp_rows": "fn:btd6bot.threats.blimp_rows",
     "float": "builtin",
     "max": "builtin",
-    "model_facts": "fn:btd6bot.threats.model_facts",
     "zip": "builtin"
    },
    "blimp_hp": {
     "blimp_hp": "fn:btd6bot.threats.blimp_hp",
     "bloons": "fn:btd6bot.threats.bloons",
     "sum": "builtin"
+   },
+   "blimp_rows": {
+    "counters": "fn:btd6bot.threats.counters",
+    "list": "builtin",
+    "model_facts": "fn:btd6bot.threats.model_facts"
    },
    "bloons": {
     "_load": "val:_lru_cache_wrapper:3eabb3d9ff68c49e"
@@ -31941,6 +33422,73 @@
     "_requested_starts": "fn:btd6bot.timelapse._requested_starts",
     "datetime": "cls:datetime.datetime",
     "set": "builtin"
+   }
+  },
+  "btd6bot.toggleguard": {
+   "_template": {
+    "FileNotFoundError": "builtin",
+    "ROOT": "val:WindowsPath:363cfe3ac360d9ba",
+    "_templates": "val:dict:bf21a9e8fbc5a384",
+    "cv2": "mod:cv2",
+    "str": "builtin"
+   },
+   "_write": {
+    "LOG_FILE": "val:WindowsPath:5b3ef2af83a95300",
+    "LOG_MAX_BYTES": "val:int:d8cd7d68c3532d53",
+    "OSError": "builtin",
+    "json": "mod:json",
+    "len": "builtin"
+   },
+   "box_on": {
+    "BOX_HALF": "val:tuple:1b71cc194827f820",
+    "CHECK_GREEN": "val:tuple:80c7685036234029",
+    "CHECK_X": "val:float:a39f6e192c495ec6",
+    "MIN_GREEN": "val:float:5b08b72ad1fe7c69",
+    "bool": "builtin",
+    "cv2": "mod:cv2",
+    "int": "builtin",
+    "np": "mod:numpy"
+   },
+   "check_click": {
+    "ROW_TOLERANCE": "val:float:d59267eca93c1777",
+    "abs": "builtin",
+    "locate": "fn:btd6bot.toggleguard.locate",
+    "round": "builtin"
+   },
+   "click_allowed": {
+    "Exception": "builtin",
+    "_write": "fn:btd6bot.toggleguard._write",
+    "check_click": "fn:btd6bot.toggleguard.check_click",
+    "log": "val:Logger:441c0109b2ebe183",
+    "mode": "fn:btd6bot.toggleguard.mode",
+    "time": "mod:time"
+   },
+   "locate": {
+    "BOX_OFFSET_PX": "val:dict:b7ba2fae04af2c72",
+    "ICON_BAND": "val:tuple:7d198864c31bc98f",
+    "MIN_SCORE": "val:float:48026248575be074",
+    "_template": "fn:btd6bot.toggleguard._template",
+    "cv2": "mod:cv2",
+    "float": "builtin",
+    "int": "builtin"
+   },
+   "mode": {
+    "ENFORCE_FILE": "val:WindowsPath:3beb0c7e102cdf7f",
+    "OFF_FILE": "val:WindowsPath:06e593145c278497"
+   },
+   "note_after": {
+    "Exception": "builtin",
+    "_write": "fn:btd6bot.toggleguard._write",
+    "bool": "builtin",
+    "log": "val:Logger:441c0109b2ebe183",
+    "mode": "fn:btd6bot.toggleguard.mode",
+    "time": "mod:time",
+    "verify_after": "fn:btd6bot.toggleguard.verify_after"
+   },
+   "verify_after": {
+    "bool": "builtin",
+    "box_on": "fn:btd6bot.toggleguard.box_on",
+    "locate": "fn:btd6bot.toggleguard.locate"
    }
   },
   "btd6bot.towers": {
