@@ -233,7 +233,7 @@ plan:
   - {do: upgrade, id: sp3, to: 2-3-0}
   - {do: upgrade, id: s1, to: 2-1-0}
   - {do: upgrade, id: s1, to: 3-1-0}
-  - {do: upgrade, id: s1, to: 4-1-0, note: "R96 sniper1 4-1-0 Maim MOAB (replaces boomerangs 5 and 6: see Adapted)"}   # R96 sniper1 4-1-0 Maim MOAB (replaces boomerangs 5 and 6: see Adapted)
+  - {do: upgrade, id: s1, to: 4-1-0}   # R96 sniper1 4-1-0 Maim MOAB (replaces boomerangs 5 and 6: see Adapted)
   - {do: upgrade, id: sp3, to: 2-4-0}   # R99 Spike Storm (the R100 ability press is left to the bot's ability planner)
 answers:
   camo: [{do: upgrade, id: s1, to: 1-1-0}]
