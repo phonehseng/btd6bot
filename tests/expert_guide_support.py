@@ -17,8 +17,9 @@ does); the checks every one of them needs are written once here:
     nearest legal cell, the guide's own words could not be turned into one);
   * no upgrade asks for a tier the main account cannot buy;
   * the opening meets tools/opening_rule from the expected source;
-  * the offline threat simulation has no gap and buys the whole plan (the
-    Impoppable copy: at least half, its prices are dearer);
+  * the offline threat simulation has no gap and buys the plan but for its last
+    two steps, which the threat answers' cash may take (the Impoppable copy: at
+    least half, its prices are dearer);
   * the plan is affordable by round 100 on CHIMPS cash (the copy: by 110).
 
 Run a map's file directly (no game): python tests/test_<map>_chimps_guide_offline.py
@@ -161,10 +162,12 @@ def check_threat_simulation(map_id, map_name):
                          account=acct)
         assert not r["gaps"], (sid, r["gaps"][:3])
         done, total = (int(x) for x in r["plan_done"].split("/"))
-        # CHIMPS buys the whole plan. The Impoppable copy pays the dearer
+        # CHIMPS buys the plan, but for its last step or two: the threat answers
+        # (a DDT sniper, a BAD upgrade) are bought on their rounds, from the same
+        # cash (affordability of the plan alone: the check below). The Impoppable copy pays the dearer
         # Impoppable prices for the same plan, so it may leave the plan's last
         # steps (the late tail) unbought; up to half of it (Tricky Tracks' 126 steps: 73 are bought).
-        need = total if d["modes"][0] == "chimps" else total // 2
+        need = total - 2 if d["modes"][0] == "chimps" else total // 2
         assert done >= need, (sid, r["plan_done"])
 
 
