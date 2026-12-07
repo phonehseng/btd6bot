@@ -613,14 +613,24 @@ def covering_crosspaths(kind, sig, others=(), caps=(5, 5, 5), start=(0, 0, 0), i
 RED_SPEED_UNITS_S = 25.0   # bloonswiki base speed of a red bloon (bloons.json speeds are relative)
 
 
+def blimp_rows(kind):
+    """[[cross, dps]] the blimp check counts for ``kind``: the hand rows of
+    counters.json blimp_dps and the game model's figures for the tier 5s they
+    stop short of (model_towers.<kind>.blimp_dps_tier5, tools/build_bloon_kb.py),
+    or, for a tower with no hand row, the model's own rows."""
+    hand = (counters().get("blimp_dps") or {}).get(kind)
+    facts = model_facts(kind)
+    if hand is None:
+        return list(facts.get("blimp_dps") or ())
+    return list(hand) + list(facts.get("blimp_dps_tier5") or ())
+
+
 def blimp_dps(kind, tiers):
-    """Rough single-target damage per second against blimps (counters.json
-    blimp_dps; the highest entry the crosspath reaches). A tower with no hand
-    entry there uses the figures derived from the game model (model_facts)."""
+    """Rough single-target damage per second against blimps (blimp_rows; the
+    highest entry the crosspath reaches)."""
     tiers = _tiers(tiers)
     best = 0.0
-    rows = (counters().get("blimp_dps") or {}).get(kind) or model_facts(kind).get("blimp_dps") or ()
-    for cross, dps in rows:
+    for cross, dps in blimp_rows(kind):
         if all(t >= c for t, c in zip(tiers, _tiers(cross))):
             best = max(best, float(dps))
     return best

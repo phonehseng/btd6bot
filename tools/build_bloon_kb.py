@@ -177,6 +177,37 @@ def _own_damage_sources(D, kind, tiers):
     return [s for s in prof.sources if not s.ability and (s.damage > 0 or s.dot_total > 0 or s.dot_rate > 0)]
 
 
+# The tier 5 of each path, as the blimp check rates it: the pure crosspath.
+# A tower with a crosspath on top (2-0-5) reaches the row too (threats.blimp_dps
+# takes the highest row the tiers reach).
+TIER5_CROSSPATHS = ("5-0-0", "0-5-0", "0-0-5")
+# A figure this large is not damage: the model's MOAB-shrinking effect (the
+# Bloon Master Alchemist, 0-0-5, comes out at 1,000,001) would read as an
+# answer to every blimp round. Left out; the hand table judges such towers.
+NOT_DAMAGE = 100_000
+
+
+def _blimp_dps_at(D, kind, tiers, moab):
+    """Single-target damage per second against a MOAB at ``tiers`` (the same
+    figure as a derived blimp_dps row; 0 when nothing there hurts blimps)."""
+    onto = [s for s in _own_damage_sources(D, kind, tiers) if _hurts_blimps(s, moab)]
+    return sum(s.shots_single * s.damage_vs(moab) for s in onto) + max((s.dot_rate for s in onto), default=0.0)
+
+
+def _missing_tier5(kind, hand_rows, D, moab):
+    """[[cross, dps]] for the tier-5 crosspaths no hand row of ``kind``
+    reaches on that path (a hand row at 5 on the path covers it)."""
+    out = []
+    for cross in TIER5_CROSSPATHS:
+        path = _t(cross).index(5)
+        if any(_t(c)[path] >= 5 for c, _ in hand_rows):
+            continue
+        dps = _blimp_dps_at(D, kind, _t(cross), moab)
+        if 0 < dps < NOT_DAMAGE:
+            out.append([cross, round(dps, 1)])
+    return out
+
+
 def derive_model_towers():
     """{tower: {"attacks": [...], "blimp_dps": [[cross, dps], ...]}} for the
     towers whose hand facts in counters.json lack them (see above):
@@ -188,6 +219,15 @@ def derive_model_towers():
                crosspath that hurts MOAB-class bloons: shots per second at a
                lone target x damage to a MOAB, plus the strongest damage
                over time per second.
+    blimp_dps_tier5  (only for a tower WITH a hand blimp_dps row) the same
+               figure for each path's tier 5 the hand row does not reach
+               (TIER5_CROSSPATHS). The hand rows stop at the tiers the wiki
+               quotes: the blimp check counted a Flying Fortress as a
+               Spectre, an Elite Defender as Full Auto, a Superstorm as Ball
+               Lightning and a Prince of Darkness as a 0-0-0 wizard, so it
+               could not judge the CHIMPS builds that end in them (2026-12-06:
+               Polyphemus, Covered Garden, X Factor, Underground; backlog 113 (a)
+               for the engineer). threats.blimp_dps reads both.
     Empty when the game model is missing."""
     from btd6bot import dps_model as D
     if not D.available():
@@ -197,8 +237,10 @@ def derive_model_towers():
     out = {}
     for kind, facts in (co.get("towers") or {}).items():
         need_attacks = not any(TH._counted(a) for a in facts.get("attacks") or ())
-        need_blimp = kind not in (co.get("blimp_dps") or {})
-        if not (need_attacks or need_blimp):
+        hand_rows = (co.get("blimp_dps") or {}).get(kind)
+        need_blimp = hand_rows is None
+        tier5 = [] if need_blimp else _missing_tier5(kind, hand_rows, D, moab)
+        if not (need_attacks or need_blimp or tier5):
             continue
         groups, rows = {}, []
         for t in TH.all_crosspaths():
@@ -220,6 +262,8 @@ def derive_model_towers():
                 for (immune, blimp), crosses in sorted(groups.items())]
         if need_blimp and rows:
             entry["blimp_dps"] = rows
+        if tier5:
+            entry["blimp_dps_tier5"] = tier5
         if entry:
             out[kind] = entry
     return out

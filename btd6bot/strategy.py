@@ -6116,18 +6116,17 @@ class Executor:
 
     def _dps_options(self, load):
         """Blimp damage to buy, most damage per dollar first: a placed tower
-        upgraded to a crosspath listed in counters.json blimp_dps (on its plan
+        upgraded to a crosspath listed in TH.blimp_rows (on its plan
         path), or a new tower at such a crosspath - unless the towers this
         check placed before speak against another one (_copy_speaks_against)."""
         fam = PRICE_FAMILY.get(self.mode, "hard")
         track, rng, reach = self._track_length(), self._range_units, self._reach_fn()
-        table = TH.counters().get("blimp_dps") or {}
         opts = []
         for p in self._towers():
             plan_t = self.targets.get(p.tid) or self.kind_targets.get(p.kind)
             caps = self._caps(p.kind, p)
             before = TH.blimp_capacity([p], load, track, rng, reach)
-            for cross, _ in table.get(p.kind) or ():
+            for cross, _ in TH.blimp_rows(p.kind):
                 t = [max(a, b) for a, b in zip(p.tiers, TH._tiers(cross))]
                 if t == list(p.tiers) or any(a > c for a, c in zip(t, caps)) or not TH.legal(t) or \
                         (plan_t is not None and not TH.legal([max(a, b) for a, b in zip(t, plan_t)])):
@@ -6142,11 +6141,11 @@ class Executor:
                     opts.append({"gain": gain, "cost": cost, "desc": f"upgrade {p.tid} to {cross}",
                                  "steps": [{"do": "upgrade", "id": p.tid, "to": cross}]})
         if not self.at_tower_cap():
-            for kind, entries in (TH.counters().get("blimp_dps") or {}).items():
+            for kind in (TH.counters().get("blimp_dps") or {}):
                 if kind not in T.TOWERS or not self._answer_kind_ok(kind):
                     continue
                 caps = self._caps(kind)
-                for cross, _ in entries:
+                for cross, _ in TH.blimp_rows(kind):
                     t = TH._tiers(cross)
                     if any(a > c for a, c in zip(t, caps)) or (self.no_income and self._is_income(kind, list(t))):
                         continue
