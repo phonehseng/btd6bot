@@ -178,3 +178,5 @@ floors 6 / 19 / 24: 1.9 / 1.2 / 3.8 -> 1.1 / 1.15 / 2.0; lastresort round 15 flo
 water park lift pinned per lane and round; apopalypse side-room ninjas 1.1 -> 1.0 (still needs
 no leak); military round 53 short again (0.88); firingrange sniper gain +0.03 -> +0.02;
 partyparade round 92 floor 1.2 -> 1.15; underground weak rounds 16 -> 18.
+
+Finer slicing moves Water Park Easy round 30 (the lost board of test_forecast_offline) from crisis (0.489) to weak (0.684), so crisis detection is slightly less sensitive there; round 28 stays a crisis (0.449).

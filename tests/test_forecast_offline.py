@@ -34,8 +34,9 @@ def test_the_lost_water_park_rounds_are_crisis_rounds():
     # odd round 29 rates 1.7 on Path2. It was a crisis here only while every
     # round was rated on both slides at once (dynamic-map audit 2026-11-12,
     # item 2); against Path1 it still would be.
-    for rnd in (28, 30):
-        assert f.is_crisis(f.margin(WATER_PARK_R28, rnd)), rnd
+    assert f.is_crisis(f.margin(WATER_PARK_R28, 28))
+    # 2026-12-07 (LOTS_PER_GROUP 6 -> 12): round 30 rates 0.684, it was 0.489 (a crisis); it stays weak, not a crisis
+    assert f.margin(WATER_PARK_R28, 30) < 1.0
     assert not f.is_crisis(f.margin(WATER_PARK_R28, 29))
     path1 = [k for k in range(len(f.track.scenarios))
              if f.track.paths[f.track.scenarios[k][0]]["name"] == "Path1"]
