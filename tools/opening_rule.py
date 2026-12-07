@@ -251,12 +251,22 @@ GUIDE = {
     # OneEyedDeacon's Cargo guide (v49.3, 9OiV2P_YvCA, still reported working on v53-v57):
     # R6 Sauda alone, R8 a boomerang, R10 the first sniper (docs/guide_transcription.md)
     "Cargo": ("hero", "boomerang", "sniper"),
+    # 0Python's Peninsula guide (2025-12-19, bkeuo0q7XbY, tested in four runs): R6 a sub,
+    # R7 a dart, R9 the sub's 0-0-1, R11 its 1-0-1; Brickell comes mid-round 14
+    # (docs/guide_transcription.md)
+    "Peninsula": ("sub", "dart", "sub 0-0-1", "sub 1-0-1"),
     # OneEyedDeacon's Mesa guide (v54.1, CVxEdZq3I2c): R6 three darts, R8 the first
     # sniper, R10 the second, R14 Etienne (docs/guide_transcription.md)
     "Mesa": ("dart", "dart", "dart", "sniper", "sniper"),
     # OneEyedDeacon's Sunken Columns guide (v54.2, _GHS1QFoyUY): R6 three darts on top, R8 a
     # fourth, R11 Sauda, R13 the druid (docs/guide_transcription.md)
     "Sunken Columns": ("dart", "dart", "dart", "dart", "hero"),
+    # OneEyedDeacon's Sunset Gulch guide (v53.1, uZcfkclocAs): R6 Sauda alone, R9 the
+    # first sniper (1-0-0 on R11), R12 the second (0-0-1 on R14) (docs/guide_transcription.md)
+    "Sunset Gulch": ("hero", "sniper", "sniper 1-0-0", "sniper", "sniper 0-0-1"),
+    # OneEyedDeacon's Mushroom Grotto guide (v54.0, hO9LkFVka6M): R6 two mermonkeys, R8 and
+    # R9 a dart each, R12 Sauda, R13 dart 0-1-0, R14 the first sniper (docs/guide_transcription.md)
+    "Mushroom Grotto": ("mermonkey", "mermonkey", "dart", "dart", "hero", "dart 0-1-0", "sniper"),
 }
 # maps whose guide opening has lost live in its own rounds: the guide is no
 # warrant there (journals)
