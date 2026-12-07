@@ -266,11 +266,27 @@ Match, by `tools/split_match.py all --commit` (match.py 2,526 -> 526 lines):
 
 ### 6.1 Evidence
 
-* Structure lock: identical after every one of the 39 commits since main `b25bdc0`
-  (source and AST hashes per logical module, global-name resolution of every function,
-  class attributes). The only accepted difference is `retry.PLAY_CODE_MODULES`.
-* Behaviour lock on the final code: `replay` (464 build/mode pairs), `sim` (103
+* Structure lock: identical after every stage commit (source and AST hashes per
+  logical module, global-name resolution of every function, class attributes). The only
+  accepted difference is `retry.PLAY_CODE_MODULES`.
+* Main moved three times while this was built. Each time the split was redone with the
+  tools on the new main (recipe in 6.3), so the goldens in `tests/golden` are those of
+  main `26743b0` (unsplit, plus the tools and `retry.py`).
+* Behaviour lock on the final code: `replay` (488 build/mode pairs), `sim` (106
   games on the fake clock) and `planner` (4 seeds x 400 games) all report identical.
+* The `ANSWERS` change of `chimps/guides-expert` (a `("druid", 3, 5)` answer for bfb,
+  ddt and bad) was carried by hand into `strategy_tables.py`; the lock compares against
+  goldens captured on that main, so it proves the carry.
+* `tools/check.py` on the final branch: 353 steps pass, 10 fail. All 10 fail the same
+  way on main `26743b0` when run alone (`test_alternating_openings_offline`,
+  `test_blimp_tier5_offline`, `test_chimps_intermediate_guides_offline`,
+  `test_expert_chimps_2_offline`, `test_map_hints_offline`,
+  `test_muddypuddles_chimps_guide_offline`, `test_optimizer_tier5_offline`,
+  `test_scrapyardderby_chimps_offline`, `test_threats_offline`,
+  `test_waterpark_chimps_round7_offline`): guide/data states on main, not the split.
+  One test of the earlier run (`test_spend_constraint_offline`) patched `strategy.log`
+  and was fixed to patch the module that holds `_note_spend`; `test_apopalypse_apache_offline`
+  failed once under machine load and passes alone.
 * Determinism: two independent captures of the sim lock, in different checkouts of
   main, are byte-identical.
 * After `git merge main` (sandbox lab: new `sandbox*.py`, 32 lines in `runner.py`)
