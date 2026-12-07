@@ -36,6 +36,7 @@ from __future__ import annotations
 
 import logging
 import time
+from collections import deque
 from pathlib import Path
 
 import cv2
@@ -61,6 +62,7 @@ HUD_PAD = (0.06, 0.05)  # HUD boxes grow left (icons) and down (badges) by this 
 DEEP = 0.8              # "deep": past this share of the route
 SNAP_DEPTH = 0.9        # rounds this deep are saved as pictures ...
 SNAPS_PER_GAME = 3      # ... at most this many per game
+TRAIL_LOOKS = 60        # deepest-bloon positions kept (trail): ~12 s at WATCH_EVERY
 
 
 def route_progress(track, shape, band_cells=2):
@@ -124,6 +126,9 @@ class BloonWatch:
         self.flicker = np.zeros((h, w), np.float32)
         self._t_prev = None
         self._prev_depths = []
+        # (time, depth, fx, fy) of the deepest confirmed bloon of the latest
+        # looks: where a leak happened (trace.py reads it)
+        self.trail = deque(maxlen=TRAIL_LOOKS)
         self._tower_key = None
         self._tower_mask = np.zeros((h, w), bool)
         self.snaps = 0
@@ -240,8 +245,19 @@ class BloonWatch:
         confirmed = [d for d in depths if any(p >= d - CONFIRM_DROP for p in self._prev_depths)]
         self._prev_depths = depths
         depth = max(confirmed, default=0.0)
+        if confirmed:
+            self._remember_deepest(now, depth, boxes)
         self._note(depth, frame, boxes)
         return depth
+
+    def _remember_deepest(self, now, depth, boxes):
+        """Put the screen position (fractions of the window) of the deepest
+        bloon blob, whose depth is `depth`, on the trail."""
+        box = next(b for d, b in boxes if d == depth)
+        x0, y0, x1, y1 = self.playfield
+        h, w = self.shape
+        cx, cy = box[0] + box[2] / 2, box[1] + box[3] / 2
+        self.trail.append((now, depth, x0 + cx / w * (x1 - x0), y0 + cy / h * (y1 - y0)))
 
     # -- per round ------------------------------------------------------------
     def reset_round(self):

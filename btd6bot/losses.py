@@ -14,8 +14,12 @@ is needed to find out why, in its own folder:
                          game's own sound when it was recorded
         frames/          stills: every FINAL_STEP s over the last FINAL_SPAN s,
                          and one every OVERVIEW_STEP s over the whole game
-        diagnosis.md     written by the caretaker once it has looked (it then
-                         sets "status: handled" in report.md)
+        timeline.md      the last rounds as a timeline, the likely causes
+                         ranked, model against game (lossreport.py, automatic)
+        diagnosis.md     starts as an automatic draft (lossreport.py marks it);
+                         the caretaker rewrites it once it has looked (the
+                         mark goes, the draft is never overwritten again) and
+                         sets "status: handled" in report.md
 
 Games lost before the recorder had them (older than its buffer) still get
 the log and the report. Run by hand:  python -m btd6bot.losses
@@ -30,6 +34,7 @@ from datetime import datetime
 from pathlib import Path
 
 from . import journal
+from . import lossreport
 from .highlights import LOG_FILE, REC_DIR, SEGMENT_SECONDS, chunks, read_games
 
 log = logging.getLogger("losses")
@@ -190,6 +195,15 @@ def file_loss(ffmpeg, game):
     (folder / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     log.info("loss filed: %s (%s)", folder.name, "; ".join(kept + saved) or "log only")
     return folder
+
+
+def _auto_report(folder):
+    """timeline.md, the diagnosis.md draft and report.md's auto block
+    (lossreport.write_case); the case is filed without them if that fails."""
+    try:
+        lossreport.write_case(folder)
+    except Exception:
+        log.exception("the automatic report for %s failed - the case is filed without it", folder.name)
 
 
 def prune(now=None):

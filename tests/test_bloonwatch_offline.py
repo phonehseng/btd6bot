@@ -58,6 +58,21 @@ def test_a_moving_bloon_is_seen_at_its_depth():
     assert s["round"] == 5 and abs(s["deepest"] - depths[-1]) < 0.01
 
 
+def test_the_trail_keeps_where_the_deepest_bloon_was_seen():
+    """trace.py places a leak from it: the screen position (fractions of the
+    window) of the deepest confirmed blob, newest last, a bounded number."""
+    w = watch()
+    for i, fx in enumerate(np.linspace(0.1, 0.8, 30)):
+        w.look(with_bloon(background(i), fx), now=100 + i * 0.2)
+    assert 20 <= len(w.trail) <= 29       # every confirmed look after the first
+    t, depth, fx, fy = w.trail[-1]
+    assert abs(t - (100 + 29 * 0.2)) < 1e-6 and abs(fx - 0.8) < 0.02 and abs(fy - ROUTE_Y) < 0.02
+    assert depth > w.trail[0][1]
+    w2 = watch()
+    w2.look(with_bloon(background(0), 0.5), now=0.0)       # a first sighting is not confirmed: no trail
+    assert not w2.trail
+
+
 def test_animated_scenery_and_empty_rounds_read_zero():
     w = watch()
     assert all(w.look(background(i), now=i * 0.2) == 0.0 for i in range(10))
