@@ -1641,6 +1641,8 @@ class Bot:
                     log.error("planner has nothing to play - waiting %.0f min (%s)", nap / 60,
                               "benches expire, XP grows" if nap >= IDLE_NAP_S
                               else "until a benched loss is due for its retry")
+                    if self._sandbox_lab_while_idle(nap):
+                        continue        # the lab used the window: plan again from the main menu
                     self._idle(nap, "idle: nothing to play", code_stamp)
                     continue
                 if self._audit_black_bordered_pick(plan):
@@ -1939,6 +1941,30 @@ class Bot:
         # the loss longest ago first, so the retries go round the benched
         # games instead of replaying the planner's favourite every hour
         return min(ready, key=lambda t: (t[0], t[1]))[2] if ready else None
+
+    def _sandbox_lab_while_idle(self, window_s):
+        """Use an idle window for queued Sandbox experiments (btd6bot/sandbox.py,
+        docs/sandbox_lab.md). Only while the SANDBOX_LAB file exists, never
+        while a medal game is playable (the lab asks the planner before each
+        experiment and every two minutes during one). True when at least one
+        experiment ran, so run() plans again; the lab always ends at the main
+        menu. Nothing it raises reaches the main loop."""
+        try:
+            from . import sandbox_queue as Q
+            if not Q.enabled():
+                return False
+            from .sandbox import LabAdapter
+            set_state("idle: running Sandbox lab experiments")
+            return Q.run_idle(LabAdapter(self), window_s, reraise=(FocusLost, Aborted)) > 0
+        except (FocusLost, Aborted):
+            raise
+        except Exception:
+            log.exception("sandbox lab failed - idling instead")
+            try:
+                self.to_main_menu()
+            except Exception:
+                pass
+            return False
 
     def idle_seconds(self):
         """How long run() naps when the planner has nothing to play:
