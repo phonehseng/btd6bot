@@ -1,0 +1,214 @@
+# Last Resort, CHIMPS: OneEyedDeacon's no-ability Quincy + Axis of Havoc
+# sniper guide with a Perma-Spike on the top lane, step by step with plan_first.
+#
+# UNTESTED. Why: the owner's goal is CHIMPS black borders in tier order and
+# Last Resort (Advanced) has no CHIMPS build; the planner would fall back to a
+# general build (never played here on this map) and the map's own builds are
+# for other modes (lastresort_impoppable). Every Beginner CHIMPS map and
+# Cracked were won by following a written guide step by step with plan_first
+# (docs/chimps_map_guides.md, "Last Resort", Strategy 1).
+#
+# Guide: OneEyedDeacon, Last Resort CHIMPS with Quincy, Axis of Havoc and
+# Perma-Spike (v49.3; https://www.youtube.com/watch?v=7fpYt6w9ziE), the order
+# written round by round in the description (confidence:
+# verified-written-steps, recorded in docs/chimps_map_guides.md; the video
+# itself was not played by me).
+# Hero: Quincy (R6, "in middle of pole").
+# Core towers: Sniper 5-2-0 (Strong, then First at 3-2-0), Sniper 0-2-5,
+# Sniper 0-5-2 (First), Spike Factory 2-0-5 (Perma-Spike), two Alchemists
+# 4-2-0 (one for the third sniper, one for the spike), Village 2-2-0, Glue 0-2-4.
+# Placements, in the guide's words: Quincy "in middle of pole"; the first
+# sniper "right of Quincy"; the spike "as far right as possible"; the glue
+# "left of Quincy"; the village "left of the glue"; the second sniper "left of
+# the village". Read as: the right edge of the top lane (the legal ground right
+# of the lane's start, the only land beside the lane every round uses), the
+# glue, village and later snipers a row further left on the legal cells the map
+# model offers (the pole itself, about (0.65, 0.20), is a cell the model marks
+# unplaceable: the live game has not refused it, nothing accepts it either).
+#
+# Adapted, and why:
+#   * Quincy: the pole cell (about (0.65, 0.20)) is not offered by the model
+#     (its small-loop interior is marked unplaceable), so he stands at the
+#     top lane's left end, (0.024, 0.266): the legal cell with the most track in
+#     his range (244 route units; the right edge gives 187 at best, and the
+#     Perma-Spike needs that corner). R6-8 are his and the first sniper's
+#     (opening_rule.GUIDE); the guide's "right of Quincy" is read as "the
+#     right edge" for the sniper, which sees the map from there (1,370 route
+#     units; the best cell, the left corner, 1,840);
+#   * the Perma-Spike goes where the top lane leaves the map, the legal cell
+#     with the most route in its range, (0.794, 0.436) (72 units: all the
+#     land beside the exit is a few cells wide; the guide's "as far right as
+#     possible"). The other three lanes' routes get no spike cover there;
+#   * "Smart" targeting for the spike is not a step: the bot cannot aim a
+#     spike and the executor leaves its targeting at the default (the guide's
+#     Perma-Spike on Smart is flagged: needs_live_check, risk below);
+#   * 0-0-1 is bought on the way to 0-0-2 (the guide names only the 0-0-2
+#     round); the glue's 0-0-0 is bought at R40 with the guide's order kept;
+#   * the glue, village, second and third sniper and first alchemist stand
+#     on the legal cells beside the lanes' middle stretch (the guide's "left of
+#     Quincy / the glue / the village" row has no land of its own for them
+#     in the model): glue (0.601, 0.606), village (0.505, 0.658), Sniper2
+#     (0.612, 0.658), Sniper3 (0.569, 0.624), Alchemist1 (0.462, 0.624);
+#   * the second alchemist ("for the spike") has no legal cell next to the spike
+#     in this block: it stands at (0.836, 0.419), beside the first sniper
+#     and the spike's corner, within reach of both;
+#   * Sniper3 goes 0-3-2 -> 0-5-2 in one step each as the guide's R84 Sniper3
+#     0-5-2 First (a `do: target` step), no Supply Drop (skipped as an
+#     income tier);
+#   * the guide's "during round" buys are plain plan steps;
+#   * answers for every threat name the guide's own towers.
+#
+# Sources looked at and not used: FroStee Mate (v46, VQd2aoDI_70) Quincy +
+# Glaive Lord + Perma-Spike + Spike Storm + Carpet, upgrade names by round,
+# crosspaths inferred; SnartFarts (v52.2, RUf6olKIK0k) Quincy + Ninja 2-0-5 +
+# Wizard Lord Phoenix + Perma-Spike, order only, the spike crosspaths written
+# wrongly; G-Horizon (v52.2, ZMNP7TvNo4U) Silas + Engineer + ice army + Tack 2-0-5
+# + Spike 2-0-5, ice Super Brittle tiers and an Engineer entrance (more
+# micro); wiki Perma-Spike advice (Smart, far right on the top section) is
+# the same line as this build's spike; wellordering Carrier Flagship and a
+# v56.2 Silas + Golden Justice guide were not read in full.
+#
+# Patch: v49.3 (the guide); the game is v58.0 (2026-12-04).
+# Changes since:
+#   * 50.0 (the first after the guide): Perma-Spike (xx5) range 42, cooldown
+#     6.0625 s, pierce 50, damage 10 sharp, projectile age 300 s, spike duration
+#     changed (its inner workings rewritten, "in an in-depth dive"): the exit
+#     tower of this build, its behaviour is no longer the guide's;
+#     Sniper x5x Elite Sniper $14,000 > $12,000, xx3 Semi-Auto $2,900 > $2,700,
+#     xx5 Elite Defender $14,700 > $14,900 (the plan's cash check uses the
+#     bot's price table, not these);
+#   * 51.0: Glue xx3 MOAB Glue slow 12s > 9s, xx4 Relentless Glue unchanged
+#     (the 0-2-4 glue holds MOABs a little less); Alchemist xx5 untouched;
+#   * 53.0: Sniper Deadly Precision cheaper, Maim MOAB dearer (neither in the plan);
+#   * 54.0: Sniper 0-2-5 Elite Defender shrapnel damage 2 > 1 with a Ceramic
+#     bonus of 1 (Sniper2, the guide's ceramic answer, is weaker early);
+#   * 55.0: Glue x4x Glue Strike layers 3 > 5, cooldown 30s > 40s (not used);
+#   * 57.0: Sniper x4x Supply Drop ability toggles Cash Drop / Ammo Drop,
+#     Semi-Automatic xx3 pierce unchanged in effect, Quincy gains a Focus toggle
+#     at level 4 (off by default; the bot leaves it), Glue x2x Splatter cheaper
+#     and x4x Glue Strike dearer, Alchemist xx4 Rubber to Gold pays out at
+#     once;
+#   * 58.0 (2026-12-04): Glue 000 duration 11 > 9 (the 0-2-4 glue is on 000
+#     base, a little shorter), Glue Strike $4,500 > $6,000 (not used), Sniper
+#     Supply Drop ammo 6 > 24 shots and pierce 5 > 3 (skipped tier), Spike
+#     Factory x4x/x5x prices only, Permaspike unchanged;
+#   * 52.x, 53.x and 56.x name no change to the towers this build uses beyond the
+#     above that I found; the Steam notes of some point releases (54.1, 54.2,
+#     56.1) are not in the feed I read: unverified.
+#
+# Ratings (2026-12-07, replay_plan 6-100 with live sight and status effects on; it
+# under-rates snipers and counts no abilities):
+#   * this build: 66 rounds under 1.0; R6-14 = 0.58 0.56 0.60 0.59 0.57 0.59 0.48 1.23
+#     1.38; model opening margins 0.35 0.34 0.36 0.19 0.23 (R6-10); the worst are
+#     R96 0.07, R92 0.09, R100 0.09, R80 0.10 and R88 0.10, the late shape the other sniper
+#     guide builds show;
+#   * the fallback chimps_ninja_sun pinned for the map: 85 rounds under 1.0,
+#     R6-12 = 0.45 0.56 0.29 0.48 0.21 0.43 0.44;
+#   * lastresort_impoppable on CHIMPS cash: 47 under 1.0, R6-12 = 0.45 0.70 0.39 0.48
+#     0.30 0.43 0.67 (worst R100 0.07);
+#   * opening source: guide (opening_rule.GUIDE: hero, sniper, spike, spike 0-0-2);
+#     simulate_threats: plan_done 58/58, no gaps.
+# Status: untested live. Risks: Quincy alone on R6-7 at the lane's left end (the
+# early rounds on the model are 0.58, not 1); the spike's Smart targeting;
+# the rounds where the three shorter loops outrun the snipers (R63, R76, R98-100).
+id: lastresort_chimps_guide
+map: Last Resort
+hero: quincy
+starter: none         # the guide's own opening is the opener: no extra dart
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
+modes: [chimps]
+planner:
+  towers: {sniper: [5, 5, 5], spike: [2, 0, 5], glue: [0, 2, 4], village: [2, 2, 0], alchemist: [4, 2, 0]}
+  maps: [Last Resort]
+  base_success: {chimps: 0.5}
+plan:
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.024, 0.266]}
+  - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.826, 0.487]}
+  - {do: place, id: sp1, kind: spike, role: dps, at: [0.794, 0.436]}
+  - {do: upgrade, id: sp1, to: 0-0-1}
+  - {do: upgrade, id: sp1, to: 0-0-2}
+  - {do: upgrade, id: sp1, to: 1-0-2}
+  - {do: upgrade, id: s1, to: 1-0-0}
+  - {do: upgrade, id: sp1, to: 1-0-3}
+  - {do: upgrade, id: sp1, to: 1-0-4}
+  - {do: upgrade, id: s1, to: 2-0-0}
+  - {do: upgrade, id: s1, to: 2-1-0}
+  - {do: upgrade, id: s1, to: 2-2-0}
+  - {do: upgrade, id: s1, to: 3-2-0}
+  - {do: place, id: g1, kind: glue, role: dps, target: strong, at: [0.601, 0.606]}
+  - {do: place, id: v1, kind: village, role: support, near: [g1], at: [0.505, 0.658]}
+  - {do: upgrade, id: v1, to: 1-0-0}
+  - {do: upgrade, id: v1, to: 2-0-0}
+  - {do: place, id: s2, kind: sniper, role: dps, near: [v1], at: [0.612, 0.658]}
+  - {do: upgrade, id: s2, to: 0-1-0}
+  - {do: upgrade, id: s2, to: 0-2-0}
+  - {do: upgrade, id: s2, to: 0-2-1}
+  - {do: upgrade, id: s2, to: 0-2-2}
+  - {do: upgrade, id: s2, to: 0-2-3}
+  - {do: upgrade, id: s2, to: 0-2-4}
+  - {do: place, id: s3, kind: sniper, role: dps, near: [s2], at: [0.569, 0.624]}
+  - {do: upgrade, id: s3, to: 0-1-0}
+  - {do: upgrade, id: s3, to: 0-2-0}
+  - {do: upgrade, id: s3, to: 0-3-0}
+  - {do: upgrade, id: s3, to: 0-3-1}
+  - {do: upgrade, id: s3, to: 0-3-2}
+  - {do: place, id: a1, kind: alchemist, role: support, near: [s3], at: [0.462, 0.624]}
+  - {do: upgrade, id: a1, to: 1-0-0}
+  - {do: upgrade, id: a1, to: 2-0-0}
+  - {do: upgrade, id: a1, to: 3-0-0}
+  - {do: upgrade, id: a1, to: 3-1-0}
+  - {do: upgrade, id: a1, to: 3-2-0}
+  - {do: upgrade, id: a1, to: 4-2-0}
+  - {do: place, id: a2, kind: alchemist, role: support, near: [s1, sp1], at: [0.836, 0.419]}
+  - {do: upgrade, id: a2, to: 1-0-0}
+  - {do: upgrade, id: a2, to: 2-0-0}
+  - {do: upgrade, id: a2, to: 3-0-0}
+  - {do: upgrade, id: a2, to: 3-1-0}
+  - {do: upgrade, id: a2, to: 3-2-0}
+  - {do: upgrade, id: s1, to: 4-2-0}
+  - {do: upgrade, id: a2, to: 4-2-0}
+  - {do: upgrade, id: sp1, to: 2-0-5}
+  - {do: upgrade, id: s3, to: 0-5-2}
+  - {do: target, id: s3, mode: first}
+  - {do: upgrade, id: s1, to: 5-2-0}
+  - {do: upgrade, id: s2, to: 0-2-5}
+  - {do: upgrade, id: g1, to: 0-0-1}
+  - {do: upgrade, id: g1, to: 0-0-2}
+  - {do: upgrade, id: g1, to: 0-0-3}
+  - {do: upgrade, id: g1, to: 0-1-3}
+  - {do: upgrade, id: g1, to: 0-1-4}
+  - {do: upgrade, id: g1, to: 0-2-4}
+  - {do: upgrade, id: v1, to: 2-1-0}
+  - {do: upgrade, id: v1, to: 2-2-0}
+answers:
+  camo:
+    - {do: upgrade, id: s2, to: 0-1-0}
+  lead:
+    - {do: upgrade, id: s1, to: 1-0-0}
+  ceramic:
+    - {do: upgrade, id: s1, to: 2-2-0}
+  moab:
+    - {do: upgrade, id: s1, to: 3-2-0}
+  bfb:
+    - {do: upgrade, id: s1, to: 4-2-0}
+  zomg:
+    - {do: upgrade, id: s1, to: 4-2-0}
+  ddt:
+    - {do: upgrade, id: s1, to: 4-2-0}
+  bad:
+    - {do: upgrade, id: s1, to: 5-2-0}
+
+guide:
+  tier: advanced
+  patch: "v49.3"
+  sources:
+    - {url: "https://www.youtube.com/watch?v=7fpYt6w9ziE", author: OneEyedDeacon, date: "unknown", patch: "v49.3", confidence: verified-written-steps}
+  changes_since:
+    - "50.0: Perma-Spike xx5 range 42, cooldown 6.0625 s, pierce 50, damage 10 sharp, spike duration reworked (its rewritten inner workings: this is the guide's exit tower)"
+    - "51.0: Glue xx3 MOAB Glue slow duration 12s > 9s"
+    - "54.0: Sniper 0-2-5 Elite Defender shrapnel damage 2 > 1, gains a Ceramic bonus of 1"
+    - "57.0: Sniper Supply Drop Ammo Drop toggle (skipped tier); Quincy Focus toggle; Alchemist xx4 pays at once"
+    - "58.0: Glue 000 duration 11 > 9; Glue Strike $6,000; Supply Drop ammo 6 > 24 and pierce 5 > 3 (skipped tier)"
+  opening: guide
+  weak_rounds: 66
+  needs_live_check: [hero, sp1, s1, g1, v1, s2, s3, a1, a2]
