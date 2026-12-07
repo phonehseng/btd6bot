@@ -339,6 +339,10 @@ GUIDE = {
     # then a sniper at R8, 10, 12, 13 and 15, Psi at R19. Its R6 dart has no legal cell on the gears (all
     # of Geared's land turns), so the build opens with the guide's snipers alone, in the guide's order.
     "Geared": ("sniper", "sniper", "sniper", "sniper", "sniper", "sniper", "hero"),
+    # wellordering's Midnight Mansion CHIMPS guide (https://www.youtube.com/watch?v=rOM6jI0VuYA, 2025-04-24),
+    # the pinned comment's round list: R6 dart + tack 0-0-1, tack 1-0-1 at R7, 1-0-2 at R8, 2-0-2 at R9,
+    # 2-0-3 at R11, Etienne at R19
+    "Midnight Mansion": ("dart", "tack", "tack 0-0-1", "tack 1-0-1", "tack 1-0-2", "tack 2-0-2", "tack 2-0-3", "hero"),
 }
 # maps whose guide opening has lost live in its own rounds: the guide is no
 # warrant there (journals)
