@@ -55,6 +55,21 @@
 # rounds 28, 29 and 37 (0.94, 0.51, 0.76); rounds 34-35 stay 0.41/0.64. Round 6 stays 0.06 in the replay: $650 pays one tower and
 # the shop's free dart, which takes the first route live, is not modelled.
 # The late margins are relative evidence only (AUC ~0.64 on 85 Impoppable journals).
+#
+# 2026-12-06 (evening): rounds 27-40. On the round-26 board every single
+# purchase was rated by its gain on rounds 29, 34, 35 and 40: a heli led
+# (3-0-0: r34 0.16 -> 1.00, r35 0.32 -> 1.41) - it follows the bloons onto
+# both routes, where each skywarden or desperado the greedy plan bought at
+# rounds 27-33 sees one; on the round-36 board a druid 0-3-0
+# (r40 0.44 -> 0.75 for $2,460; pinned at 0.441,0.146, the cell legal beside the whole
+# plan that rates round 40 best) and the dart's Sharp Shooter (0-0-4) led for
+# round 40's MOAB. So hel518 (the plan's own heli, from round 41) now comes
+# right after the bomb, then the new druid dru540, the Sharp Shooter and n3's
+# 4-0-2. Replay (Double Cash, status effects on), before -> after: r29 0.99
+# -> 1.76, r34 0.41 -> 1.30, r35 0.64 -> 2.04, r37 1.35 -> 2.13, r40 0.78 ->
+# 1.20; worse: r28 1.34 -> 0.94, r33 1.63 -> 0.95. Rounds 41-100 as before on the
+# same replay (with fix/plan-blimp-step's rule rounds 90-94 read 0.09-0.69 either way).
+# The late margins are relative evidence only (AUC ~0.64).
 id: mesa_impoppable
 map: Mesa
 hero: etienne
@@ -85,6 +100,14 @@ plan:
   - {do: upgrade, id: a1, to: 1-0-0}
   - {do: upgrade, id: a1, to: 2-0-0}   # Acidic Mixture Dip: n3 pops lead
   - {do: place, id: bom541, kind: bomb, role: support, at: [0.281, 0.675]}
+  - {do: place, id: hel518, kind: heli, role: support, at: [0.302, 0.232]}
+  - {do: upgrade, id: hel518, to: 0-0-2}
+  - {do: upgrade, id: hel518, to: 1-0-2}
+  - {do: upgrade, id: hel518, to: 3-0-2}
+  - {do: place, id: dru540, kind: druid, role: dps, at: [0.441, 0.146]}
+  - {do: upgrade, id: dru540, to: 0-3-0}
+  - {do: upgrade, id: dar521, to: 0-0-4}   # Sharp Shooter on the second route, before round 40 (2026-12-06)
+  - {do: upgrade, id: n3, to: 4-0-2}
   # rounds 27-100: bought by tools/optimize_builds.py's greedy on the damage model,
   # saving for the carry (`*_carry*`) by its round
   - {do: place, id: ace_carry3, kind: ace, role: support, at: [0.697, 0.112]}
@@ -107,11 +130,9 @@ plan:
   - {do: place, id: eng513, kind: engineer, role: support, at: [0.665, 0.325]}
   - {do: upgrade, id: des505, to: 0-1-0}
   - {do: upgrade, id: sky508, to: 1-0-0}
-  - {do: upgrade, id: n3, to: 4-0-2}
   - {do: place, id: dru514, kind: druid, role: support, at: [0.398, 0.436]}
   - {do: upgrade, id: dru514, to: 1-0-0}
   - {do: upgrade, id: sni512, to: 1-0-0}
-  - {do: upgrade, id: dar521, to: 0-0-4}   # Sharp Shooter on the second route, before round 40 (2026-12-06)
   - {do: upgrade, id: sni512, to: 1-0-1}
   - {do: upgrade, id: dru514, to: 1-0-1}
   - {do: place, id: eng515, kind: engineer, role: support, at: [0.644, 0.112]}
@@ -122,10 +143,6 @@ plan:
   - {do: upgrade, id: sky506, to: 1-0-0}
   - {do: upgrade, id: eng511, to: 1-0-0}
   - {do: place, id: des517, kind: desperado, role: support, at: [0.708, 0.317]}
-  - {do: place, id: hel518, kind: heli, role: support, at: [0.302, 0.232]}
-  - {do: upgrade, id: hel518, to: 0-0-2}
-  - {do: upgrade, id: hel518, to: 1-0-2}
-  - {do: upgrade, id: hel518, to: 3-0-2}
   - {do: upgrade, id: n2, to: 2-0-3}   # Flash Bomb, after the heli: straight after the opening its $2,700 took round 40 from 1.02 to 0.58
   - {do: place, id: dar519, kind: dart, role: support, at: [0.441, 0.334]}
   - {do: upgrade, id: dar519, to: 0-0-1}

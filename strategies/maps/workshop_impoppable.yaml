@@ -42,13 +42,34 @@
 # Expertise village before Apache Prime lifted 94/95 (0.87/0.81) but cost rounds
 # 96 and 100 (1.15 -> 0.78, 0.63 -> 0.55), so it is not in.
 # The late margins are relative evidence only (AUC ~0.64 on 85 Impoppable journals).
+#
+# 2026-12-06 (evening): the economy. Rounds 92-100 waited on the $150,000
+# Super Mines, which the income never reached, and on the round-88 board no
+# other purchase lifted round 95 per dollar (every single purchase rated by
+# its gain on rounds 94-100: the Super Mines 0.58 -> 1.34, Primary Expertise
+# 0.58 -> 0.81, the rest under 0.1 per $10k). So the build now earns more:
+#   * Benjamin instead of Sauda (Cyber Cash: economy.hero_income, paid by the
+#     game with no clicks), placed after the druid so the opening keeps its
+#     cash: rounds 12-18 rate 1.24-2.68 (Sauda's opening 0.93-2.57);
+#   * three Marketplaces (farm 2-0-3, auto-collected: Game.drops_bananas is
+#     False from path 3 tier 3) after the round-50 Bloon Crush spike, two of
+#     them later Central Markets (2-0-4); optimize_builds.board_cash counts
+#     their income in the replay, as the game pays it;
+#   * the Super Mines step right after the second Maim sniper, so the plan
+#     saves for it (with fix/plan-blimp-step the plan's own later blimp steps
+#     are still bought first while it cannot be paid before a blimp round).
+# Replay (Double Cash, status effects on), before -> after: r94 0.83 -> 1.45,
+# r96 1.15 -> 1.46, r98 0.69 -> 0.91, r99 0.82 -> 1.63, r100 0.63 -> 1.10,
+# r38 0.93 -> 1.78; worse: r80 1.70 -> 0.90, r54 1.31 -> 1.09; r95 stays 0.59
+# (the Super Mines still come too late for it). Farm and Benjamin income are
+# replay estimates; the late margins are relative evidence only.
 id: workshop_impoppable
 map: Workshop
-hero: sauda
+hero: benjamin
 plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
 modes: [impoppable]
 planner:
-  towers: {ninja: [4, 0, 2], druid: [1, 3, 0], village: [0, 2, 0], spike: [5, 0, 5], bomb: [0, 5, 2], dart: [2, 0, 5], heli: [5, 0, 2], sniper: [5, 2, 0]}
+  towers: {ninja: [4, 0, 2], druid: [1, 3, 0], village: [0, 2, 0], spike: [5, 0, 5], bomb: [0, 5, 2], dart: [2, 0, 5], heli: [5, 0, 2], sniper: [5, 2, 0], farm: [2, 0, 4]}
   base_success: {impoppable: 0.5}
   maps: [Workshop]
 optimizer:
@@ -59,9 +80,9 @@ plan:
   - {do: place, id: starter, kind: sniper, role: dps, at: [0.307, 0.377]}
   - {do: place, id: bonus_dart, kind: dart, role: dps, at: [0.072, 0.598]}
   - {do: upgrade, id: n0, to: 2-0-1}
-  - {do: place, id: hero, kind: hero, role: dps, at: [0.393, 0.453]}
   - {do: place, id: dr1, kind: druid, role: dps, at: [0.318, 0.453]}
   - {do: upgrade, id: dr1, to: 1-3-0}
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.393, 0.453]}
   - {do: place, id: v1, kind: village, role: support, near: ["dr1"], at: [0.265, 0.342]}
   - {do: upgrade, id: v1, to: 0-2-0}
   - {do: place, id: n1, kind: ninja, role: dps, at: [0.516, 0.453]}
@@ -80,6 +101,12 @@ plan:
   - {do: upgrade, id: sp2, to: 2-0-4}
   - {do: place, id: sp3, kind: spike, role: exit, at: [0.633, 0.351]}
   - {do: upgrade, id: sp3, to: 4-0-2}
+  - {do: place, id: f1, kind: farm, role: support, at: [0.232, 0.146]}
+  - {do: upgrade, id: f1, to: 2-0-3}
+  - {do: place, id: f2, kind: farm, role: support, at: [0.04, 0.257]}
+  - {do: upgrade, id: f2, to: 2-0-3}
+  - {do: place, id: f3, kind: farm, role: support, at: [0.313, 0.845]}
+  - {do: upgrade, id: f3, to: 2-0-3}
   - {do: upgrade, id: n1, to: 4-0-2}
   - {do: upgrade, id: bm1, to: 0-4-2}
   - {do: place, id: d2, kind: dart, role: dps, at: [0.804, 0.65]}
@@ -87,10 +114,13 @@ plan:
   - {do: place, id: h1, kind: heli, role: dps, at: [0.152, 0.129]}
   - {do: upgrade, id: h1, to: 3-0-2}
   - {do: upgrade, id: sp1, to: 2-0-5}
+  - {do: upgrade, id: f1, to: 2-0-4}
+  - {do: upgrade, id: f2, to: 2-0-4}
   - {do: place, id: sn1, kind: sniper, role: dps, at: [0.623, 0.078]}
   - {do: upgrade, id: sn1, to: 4-2-0}
   - {do: place, id: sn2, kind: sniper, role: dps, at: [0.66, 0.078]}
   - {do: upgrade, id: sn2, to: 4-2-0}
+  - {do: upgrade, id: sp3, to: 5-0-2}
   - {do: upgrade, id: h1, to: 4-0-2}
   - {do: upgrade, id: bm1, to: 0-5-2}
   - {do: upgrade, id: d1, to: 2-0-5}
@@ -100,7 +130,6 @@ plan:
   - {do: place, id: sn4, kind: sniper, role: dps, at: [0.724, 0.112]}
   - {do: upgrade, id: sn4, to: 4-2-0}
   - {do: upgrade, id: h1, to: 5-0-2}
-  - {do: upgrade, id: sp3, to: 5-0-2}
 answers:
   camo:
     - {do: upgrade, id: v1, to: 0-2-0}
