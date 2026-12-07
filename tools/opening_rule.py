@@ -267,6 +267,15 @@ GUIDE = {
     # OneEyedDeacon's Mushroom Grotto guide (v54.0, hO9LkFVka6M): R6 two mermonkeys, R8 and
     # R9 a dart each, R12 Sauda, R13 dart 0-1-0, R14 the first sniper (docs/guide_transcription.md)
     "Mushroom Grotto": ("mermonkey", "mermonkey", "dart", "dart", "hero", "dart 0-1-0", "sniper"),
+    # OneEyedDeacon's Last Resort guide (v49.3, 7fpYt6w9ziE): R6 Quincy alone, R8 the first
+    # sniper, R13 the Spike Factory, R16 its 0-0-2 (docs/chimps_map_guides.md)
+    "Last Resort": ("hero", "sniper", "spike", "spike 0-0-2"),
+    # BTD6 BluePrint's Lazy CHIMPS Dark Path guide (eyIX-967nps, v56.x): R6 a desperado and
+    # a skywarden, R9 a dart, R12 Etienne (docs/guide_transcription.md)
+    "Dark Path": ("desperado", "skywarden", "dart", "hero"),
+    # OneEyedDeacon's Party Parade guide (v53.0, FgmIs2s7cL0): R6 a desperado in each lane,
+    # R8 and R9 a dart each, R12 Sauda, R13 the tack (docs/guide_transcription.md)
+    "Party Parade": ("desperado", "desperado", "dart", "dart", "hero", "tack"),
 }
 # maps whose guide opening has lost live in its own rounds: the guide is no
 # warrant there (journals)
