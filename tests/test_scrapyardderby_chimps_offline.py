@@ -9,7 +9,7 @@ CHIMPS. No guide exists, and the Impoppable win's opening is not affordable
 on CHIMPS cash, so strategies/maps/scrapyardderby_chimps.yaml opens with a
 searched board that meets tools/opening_rule's model rule and follows the
 general build with a Maim MOAB sniper and a Glaive Lord in place of its Sun
-Avatar (rounds 6-100 under 1.0: 49 for the pinned general build, 16 here).
+Avatar (rounds 6-100 under 1.0: 49 for the pinned general build, 13 here).
 
 What is tested
 --------------
@@ -40,7 +40,7 @@ from btd6bot import dps_model as D  # noqa: E402
 logging.getLogger().setLevel(logging.ERROR)
 
 BUILD = ROOT / "strategies" / "maps" / "scrapyardderby_chimps.yaml"
-MAX_WEAK = 16           # rounds of 6-100 under 1.0 when written (2026-12-06)
+MAX_WEAK = 13           # rounds of 6-100 under 1.0 when written (2026-12-06)
 THREATS = ("camo", "lead", "ceramic", "moab", "bfb", "zomg", "ddt", "bad")
 
 

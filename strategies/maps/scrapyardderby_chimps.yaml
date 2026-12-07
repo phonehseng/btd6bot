@@ -32,12 +32,15 @@
 #     from 24 to 12;
 #   * no exit spike factory in the plan (it stays a fill step);
 #   * the second ninja moves to (0.526, 0.368): the general build's cell is
-#     not legal beside the opening's druid (round 40 0.86 -> 1.04).
+#     not legal beside the opening's druid (round 40 0.86 -> 1.04);
+#   * Obyn pinned by the first ninja (0.59, 0.368), and the general build's
+#     id-less fill steps (any ace, an exit spike factory) left out: every
+#     tower has its own legal, never-refused cell.
 # Replay (optimize_builds.replay_plan, live sight, status effects on): rounds
-# 6-100 under 1.0: the pinned general build 49 -> this build 16: 15 0.91,
-# 54 0.85, 60 0.60, 63 0.58, 65 0.37, 67 0.83, 68 0.63, 70 0.83, 71 0.67,
-# 72 0.44, 73 0.45, 74 0.66, 83 0.93, 95 0.49, 96 0.97, 99 0.53. Round 40
-# 1.04, round 90 (camo DDTs) 1.40. tools/simulate_threats: plan 36/36, no
+# 6-100 under 1.0: the pinned general build 49 -> this build 13: 15 0.91,
+# 54 0.96, 60 0.62, 63 0.63, 65 0.49, 68 0.73, 71 0.97, 72 0.59, 73 0.59,
+# 74 0.78, 95 0.51, 96 0.97, 99 0.53. Round 40 1.06, round 90 (camo DDTs)
+# 1.48. tools/simulate_threats: plan 36/36, no
 # threat gaps, lowest blimp ratio 0.13 (an extra ace bought at rounds 96-97). tests/test_scrapyardderby_chimps_offline.py.
 #
 # Status: UNTESTED, never played. base_success 0.5, the untested CHIMPS map
@@ -59,51 +62,47 @@ plan:
   - {do: place, id: sk1, kind: skywarden, role: dps, at: [0.195, 0.606]}              # R6 skywarden, left
   - {do: place, id: sk2, kind: skywarden, role: dps, at: [0.227, 0.675]}              # R8 skywarden, left, below it
   - {do: place, id: n1, kind: ninja, role: dps, segment: [0.0, 0.5], at: [0.633, 0.385]}  # R10 ninja (camo); the general build's first tower, same cell
-  - {do: upgrade, id: n1, to: 1-0-1}                                                
-  - {do: place, id: hero, kind: hero, role: dps, segment: [0.0, 0.6]}               
-  - {do: upgrade, id: n1, to: 2-0-1}                                                
-  - {do: upgrade, id: d1, to: 0-1-0}                                                
-  - {do: upgrade, id: d1, to: 0-2-0}                                                
-  - {do: upgrade, id: d1, to: 0-3-0}                                                
+  - {do: upgrade, id: n1, to: 1-0-1}
+  - {do: place, id: hero, kind: hero, role: dps, near: [n1], at: [0.59, 0.368]}       # Obyn by the first ninja (2026-12-06): rounds under 1.0 16 -> 13
+  - {do: upgrade, id: n1, to: 2-0-1}
+  - {do: upgrade, id: d1, to: 0-1-0}
+  - {do: upgrade, id: d1, to: 0-2-0}
+  - {do: upgrade, id: d1, to: 0-3-0}
   - {do: upgrade, id: d1, to: 1-3-0}                                                  # R26 Druid of the Jungle + Hard Thorns: lead and ceramics
   - {do: place, id: n2, kind: ninja, role: dps, segment: [0.2, 0.8], at: [0.526, 0.368]}
-  - {do: upgrade, id: n2, to: 2-0-2}                                                
+  - {do: upgrade, id: n2, to: 2-0-2}
   - {do: place, id: a1, kind: alchemist, role: support, near: [n1], near_radius: 6, at: [0.751, 0.402]}
-  - {do: upgrade, id: a1, to: 2-0-0}                                                
-  - {do: upgrade, id: n1, to: 3-0-2}                                                
+  - {do: upgrade, id: a1, to: 2-0-0}
+  - {do: upgrade, id: n1, to: 3-0-2}
   - {do: upgrade, id: n2, to: 2-0-3}                                                  # MOAB answer (Bloon Sabotage path)
-  - {do: upgrade, id: n2, to: 2-0-4}                                                
-  - {do: upgrade, id: a1, to: 3-2-0}                                                
+  - {do: upgrade, id: n2, to: 2-0-4}
+  - {do: upgrade, id: a1, to: 3-2-0}
   - {do: place, id: v1, kind: village, role: support, near: [n1, a1], near_radius: 7, at: [0.665, 0.3]}
-  - {do: upgrade, id: v1, to: 2-0-2}                                                
-  - {do: upgrade, id: n1, to: 4-0-2}                                                
+  - {do: upgrade, id: v1, to: 2-0-2}
+  - {do: upgrade, id: n1, to: 4-0-2}
   - {do: place, id: s2, kind: sniper, role: dps, target: strong, at: [0.761, 0.351]}  # added 2026-12-06: Maim MOAB sniper, rounds 60-100 (weak rounds 34 -> 22 alone)
   - {do: upgrade, id: s2, to: 4-2-0}                                                  # Maim MOAB
   - {do: place, id: r1, kind: boomerang, role: dps, at: [0.644, 0.215]}               # added: Glaive Ricochet then Glaive Lord by the village
-  - {do: upgrade, id: r1, to: 3-0-2}                                                
+  - {do: upgrade, id: r1, to: 3-0-2}
   - {do: upgrade, id: r1, to: 5-0-2}                                                  # Glaive Lord
   - {do: place, id: v2, kind: village, role: support, near: [v1], near_radius: 7, at: [0.804, 0.385]}
   - {do: upgrade, id: v2, to: 2-3-0}                                                  # MIB: camo DDTs
   - {do: place, id: ac1, kind: ace, role: support, near: [v2], near_radius: 7, at: [0.74, 0.504]}
   - {do: place, id: n4, kind: ninja, role: support, near: [v1, v2], near_radius: 8, at: [0.665, 0.402]}
-  - {do: upgrade, id: n4, to: 0-4-0}                                                
+  - {do: upgrade, id: n4, to: 0-4-0}
   - {do: place, id: b1, kind: bomb, role: support, near: [v2], near_radius: 7, at: [0.623, 0.453]}
-  - {do: upgrade, id: b1, to: 0-4-0}                                                
-  - {do: upgrade, id: ac1, to: 2-4-0}                                               
+  - {do: upgrade, id: b1, to: 0-4-0}
+  - {do: upgrade, id: ac1, to: 2-4-0}
   - {do: upgrade, id: b1, to: 0-5-0}                                                  # MOAB Eliminator: round 100's BAD
 fill:
-  - {do: upgrade, id: a1, to: 4-2-0}                                                
-  - {do: place, kind: ace, role: support, near: [v2], near_radius: 9, max: 3}       
-  - {do: upgrade, kind: ace, to: 2-4-0}                                             
-  - {do: upgrade, id: b1, to: 2-5-0}                                                
-  - {do: place, kind: spike, role: exit, max: 3}                                    
-  - {do: upgrade, kind: spike, to: 2-0-4}                                           
+  - {do: upgrade, id: a1, to: 4-2-0}
+  - {do: upgrade, id: b1, to: 2-5-0}
   - {do: place, id: h1, kind: heli, role: support, near: [v2], near_radius: 9, at: [0.719, 0.879]}
-  - {do: upgrade, id: h1, to: 4-0-2}                                                
-  - {do: upgrade, id: h1, to: 5-0-2}                                                
+  - {do: upgrade, id: h1, to: 4-0-2}
+  - {do: upgrade, id: h1, to: 5-0-2}
   - {do: place, id: sn1, kind: sniper, role: support, near: [v2], near_radius: 9, at: [0.772, 0.3]}
-  - {do: upgrade, id: sn1, to: 4-0-2}                                               
-  - {do: target, id: sn1, mode: strong}                                             
+  - {do: upgrade, id: sn1, to: 4-0-2}
+  - {do: target, id: sn1, mode: strong}
 answers:
   lead: [{do: upgrade, id: a1, to: 1-0-0}, {do: place, id: a1, kind: alchemist, role: support, near: [n1], near_radius: 6, at: [0.751, 0.402]}]
   ceramic: [{do: upgrade, id: n1, to: 3-0-2}]
