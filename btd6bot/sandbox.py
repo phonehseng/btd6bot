@@ -314,7 +314,18 @@ class GuardedInput:
         return self._inner.press(key, hold)
 
     def type_text(self, text):
-        if self.guard.phase_name != "sandbox" or not str(text).isdigit():
+        """Digits on the Sandbox screen (round, count, spacing fields); in the
+        menu phase only a map name (letters, spaces, an apostrophe), which
+        `Bot.open_map` types into the map search box. Anything else is refused.
+        The first live run (2026-12-07) aborted here on 'Monkey Meadow'."""
+        text = str(text)
+        if self.guard.phase_name == "sandbox":
+            allowed = text.isdigit()
+        elif self.guard.phase_name == "menu":
+            allowed = (0 < len(text) <= 40 and text.replace(" ", "").replace("'", "").isalpha())
+        else:
+            allowed = False
+        if not allowed:
             raise ForbiddenInput(f"typing {text!r} is not allowed here")
         return self._inner.type_text(text)
 
