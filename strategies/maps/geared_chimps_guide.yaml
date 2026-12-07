@@ -1,0 +1,205 @@
+# Geared, CHIMPS: G-Horizon's no-ability Psi + seven snipers guide, step by
+# step with plan_first. Second pass (2026-12-07): the first attempt wrote no
+# build because the model gave the support towers no cell on the gears.
+#
+# UNTESTED. Why: the owner's goal is CHIMPS black borders in tier order; Geared
+# (Advanced) has no CHIMPS build (strategies/maps/geared_impoppable.yaml is
+# the only map build, for Impoppable with Pursuit helis). Every Beginner CHIMPS
+# map and Cracked were won by following a written guide step by step with
+# plan_first (docs/chimps_map_guides.md, "Geared", Strategy 3).
+#
+# Guide: G-Horizon, "BTD6 Geared CHIMPS Easy Guide (No Abilites/Micro)
+# Update53" (https://www.youtube.com/watch?v=6QOiPh3CY1w, published
+# 2025-11-19, v53), the chapter list in the video description (confidence:
+# verified-written-steps: every purchase has its round). Not used:
+# retrogaming fun's and OneEyedDeacon's Geraldo guides (31FN4VAul_Q v50,
+# x66sSCIgVe0 v54.1: Geraldo shop items every few rounds, which the bot cannot
+# buy) and the heli / Rosalia / Flagship videos (video only, no text).
+# Hero: Psi (R19, Strong).
+# Core towers: Sniper 1 0-2-5 Elite Defender (First), Sniper 2 0-5-2 Elite
+# Sniper (First), four more snipers to 0-2-4 (First), a seventh at 2-0-4
+# (Strong), Village 2-0-2, Alchemist 5-2-0 Permanent Brew.
+# Placements, in the guide's words: none - the description gives no spot
+# ("on Strong" is all it says). Geared has no sight blockers, so a sniper
+# sees the whole route from anywhere; the only question is the ground. All of
+# Geared's land is on a turning gear (the big gear 45 degrees a round, the
+# small one 108), and the model allows only a global tower there. So:
+#   * s3-s7 stand on the big gear's rim cells the live game took for snipers
+#     on 2026-12-06 (the Impoppable game's o1, o2, o3, s2, s3); Psi on a
+#     nearby cell of the big gear (Psi is global in the model since the
+#     placement fix, 3,195 legal cells);
+#   * Sniper 1 and 2, the Village and the Alchemist stand together on the
+#     SMALL gear, which turns in place: any two towers on it stay within about
+#     21 world units of each other whatever the round (the village's range is
+#     40+, the alchemist's 45+), so the buffs reach the carry snipers all
+#     game. The village and the alchemist ride on moving ground as the
+#     executor allows a buffer beside its damage towers (Executor._legal_cells
+#     moving=True, _beside_riders: Geared ABR, 2026-11-13).
+#
+# Adapted, and why:
+#   * the guide's R6 Dart and its Druid (R21-R28: 0-1-0, 0-3-0, 1-3-0) are
+#     dropped: the model allows a ranged non-buffer tower on the gears only
+#     where it keeps track in reach in every pose of the turning ground
+#     (mapgeom.steady_spots), and on Geared that is eight cells at the gear's
+#     centre, none big enough for a dart or a druid (0 legal cells for either).
+#     In the game they would stand and be carried. Their money (about $4,000 by
+#     R28) goes to the next plan steps, which come 3-6 rounds earlier than the
+#     guide's (offline cash curve: Sniper 1 0-2-4 R37 against the guide's R40);
+#     the guide's Druid is an early mid-game helper, not a carry;
+#   * Sniper 2's R82 0-4-2 (Supply Drop) is an income tier the executor skips:
+#     Sniper 2 goes 0-3-2 -> 0-5-2 in one target at the R85 step;
+#   * answers for zomg, ddt and bad: the guide has no top-path sniper (no Maim /
+#     Cripple MOAB), and the build coverage check (strategy.coverage) wants one
+#     for those threats. A spare Sniper 8 (answers only, never in the plan: the
+#     plan_first plan owns the cash) goes 4-2-0 / 5-2-0 when the threat is due;
+#   * Psi's targeting is set to Strong in the step; no abilities are used (the
+#     guide uses none);
+#   * the answers name the guide's own towers.
+#
+# Patch: v53 (the guide, 2025-11-19).
+# Changes since: Elite Defender (0-2-5) shrapnel damage 2 -> 1 with +1 against
+# ceramics (v54.0): Sniper 1 buys it at R53 as the guide does, so the nerf
+# reaches its late game (OneEyedDeacon switched his own builds to 2-0-5);
+# 2026-12-04: Sniper Supply Drop / Elite Sniper shrapnel pierce 5 -> 3 (Sniper
+# 2's 0-5-2); no Village, Alchemist, Psi or Sniper 0-2-x / 2-0-4 change since
+# v53 found (docs/update_2026-12-04.md; the wiki's v54-v58 pages were not
+# re-read).
+#
+# Opening: R6 Sniper 1, R8-R15 Sniper 2-6, R19 Psi: the guide's own order minus
+# the dart (tools/opening_rule.GUIDE["Geared"]).
+#
+# Ratings (2026-12-07): the damage model (optimize_builds.replay_plan, live
+# sight, status effects on) puts 57 rounds of 6-100 under 1.0 (worst: 28 and 30
+# 0.06, 77 and 81 0.17, 91 0.19, 99 0.20, 83 0.21, 78 0.23) against 35 for
+# geared_impoppable replayed on CHIMPS cash (Double Cash left out; worst 24 and
+# 95 0.06, 99 0.16, 28 0.23, 93 0.26) - the only other map build, which
+# the planner does not use in CHIMPS. The model under-rates what this guide is
+# built on (map-wide snipers, Psi's stun) and does not see the druid it lacks;
+# rounds 6-10 rate 0.45, 0.74, 0.65, 0.67, 0.71 (one to four snipers, no dart):
+# the early risk the guide's own opening rule leaves to the guide, which its
+# author won. Rounds 28 and 30 at 0.06 do not move with a seventh sniper
+# (checked); why the model rates them so low was not established.
+#
+# Status: never played. Untested guide build: base_success 0.5, like the
+# Beginner guide builds before their first games (under the 0.80 CHIMPS bar:
+# it plays when the NEXT file or CHIMPS_WATCH names it). No CHIMPS game on
+# this map has been played.
+id: geared_chimps_guide
+map: Geared
+hero: psi
+starter: none         # the guide's own opening is the opener: no extra dart (a dart has no cell on Geared)
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
+modes: [chimps]
+planner:
+  towers: {sniper: [5, 5, 5], village: [2, 0, 2], alchemist: [5, 2, 0]}
+  maps: [Geared]
+  base_success: {chimps: 0.5}
+plan:
+  - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.446, 0.658]}   # R6 Sniper 1, Strong (the guide also buys a Dart here: no cell for it, see Adapted)
+  - {do: place, id: s2, kind: sniper, role: dps, target: strong, at: [0.441, 0.751]}   # R8 Sniper 2, Strong
+  - {do: place, id: s3, kind: sniper, role: dps, target: strong, at: [0.43, 0.198]}   # R10 Sniper 3, Strong
+  - {do: place, id: s4, kind: sniper, role: dps, target: strong, at: [0.355, 0.215]}   # R12 Sniper 4, Strong
+  - {do: place, id: s5, kind: sniper, role: dps, target: strong, at: [0.398, 0.215]}   # R13 Sniper 5, Strong (mid-round)
+  - {do: place, id: s6, kind: sniper, role: dps, target: strong, at: [0.462, 0.215]}   # R15 Sniper 6, Strong
+  - {do: place, id: hero, kind: hero, role: dps, target: strong, at: [0.59, 0.3]}   # R19 Psi, Strong
+  - {do: target, id: s1, mode: first}   # R21 Sniper 1 on First (the guide's Druid is dropped, see Adapted)
+  - {do: upgrade, id: s1, to: 0-1-0}
+  - {do: upgrade, id: s1, to: 0-2-0}   # R30
+  - {do: upgrade, id: s1, to: 0-2-1}
+  - {do: upgrade, id: s1, to: 0-2-2}   # R32
+  - {do: upgrade, id: s1, to: 0-2-3}   # R36
+  - {do: upgrade, id: s1, to: 0-2-4}   # R40
+  - {do: place, id: v1, kind: village, role: support, near: [s1, s2], at: [0.403, 0.7]}   # R44 Village (beside Sniper 1 and 2 on the small gear)
+  - {do: upgrade, id: v1, to: 1-0-0}
+  - {do: upgrade, id: v1, to: 2-0-0}
+  - {do: upgrade, id: v1, to: 2-0-1}
+  - {do: upgrade, id: v1, to: 2-0-2}   # R44
+  - {do: place, id: a1, kind: alchemist, role: support, near: [s1], at: [0.462, 0.709]}   # R46 Alchemist (for Sniper 1)
+  - {do: upgrade, id: a1, to: 1-0-0}
+  - {do: upgrade, id: a1, to: 2-0-0}
+  - {do: upgrade, id: a1, to: 3-0-0}
+  - {do: upgrade, id: a1, to: 3-1-0}
+  - {do: upgrade, id: a1, to: 3-2-0}   # R46
+  - {do: upgrade, id: s1, to: 0-2-5}   # R53 Elite Defender
+  - {do: upgrade, id: a1, to: 4-2-0}   # R55
+  - {do: upgrade, id: a1, to: 5-2-0}   # R80 Permanent Brew
+  - {do: upgrade, id: s2, to: 0-1-0}
+  - {do: upgrade, id: s2, to: 0-2-0}
+  - {do: upgrade, id: s2, to: 0-3-0}
+  - {do: upgrade, id: s2, to: 0-3-1}
+  - {do: upgrade, id: s2, to: 0-3-2}   # R81
+  - {do: target, id: s2, mode: first}   # R81 on First
+  - {do: upgrade, id: s2, to: 0-5-2}   # R82 0-4-2 (Supply Drop, an income tier the executor skips) and R85 0-5-2 Elite Sniper, in one target
+  - {do: upgrade, id: s3, to: 0-1-0}
+  - {do: upgrade, id: s3, to: 0-2-0}
+  - {do: upgrade, id: s3, to: 0-2-1}
+  - {do: upgrade, id: s3, to: 0-2-2}
+  - {do: upgrade, id: s3, to: 0-2-3}
+  - {do: upgrade, id: s3, to: 0-2-4}   # R90 Sniper 3
+  - {do: target, id: s3, mode: first}   # on First
+  - {do: upgrade, id: s4, to: 0-1-0}
+  - {do: upgrade, id: s4, to: 0-2-0}
+  - {do: upgrade, id: s4, to: 0-2-1}
+  - {do: upgrade, id: s4, to: 0-2-2}
+  - {do: upgrade, id: s4, to: 0-2-3}
+  - {do: upgrade, id: s4, to: 0-2-4}   # R92 Sniper 4
+  - {do: target, id: s4, mode: first}   # on First
+  - {do: upgrade, id: s5, to: 0-1-0}
+  - {do: upgrade, id: s5, to: 0-2-0}
+  - {do: upgrade, id: s5, to: 0-2-1}
+  - {do: upgrade, id: s5, to: 0-2-2}
+  - {do: upgrade, id: s5, to: 0-2-3}
+  - {do: upgrade, id: s5, to: 0-2-4}   # R94 Sniper 5
+  - {do: target, id: s5, mode: first}   # on First
+  - {do: upgrade, id: s6, to: 0-1-0}
+  - {do: upgrade, id: s6, to: 0-2-0}
+  - {do: upgrade, id: s6, to: 0-2-1}
+  - {do: upgrade, id: s6, to: 0-2-2}
+  - {do: upgrade, id: s6, to: 0-2-3}
+  - {do: upgrade, id: s6, to: 0-2-4}   # R96 Sniper 6
+  - {do: target, id: s6, mode: first}   # on First
+  - {do: place, id: s7, kind: sniper, role: dps, target: strong, at: [0.505, 0.215]}   # R97 Sniper 7, Strong
+  - {do: upgrade, id: s7, to: 1-0-0}
+  - {do: upgrade, id: s7, to: 2-0-0}
+  - {do: upgrade, id: s7, to: 2-0-1}
+  - {do: upgrade, id: s7, to: 2-0-2}
+  - {do: upgrade, id: s7, to: 2-0-3}
+  - {do: upgrade, id: s7, to: 2-0-4}   # R97
+answers:
+  camo:
+    - {do: upgrade, id: s1, to: 0-1-0}
+  lead:
+    - {do: upgrade, id: s1, to: 0-2-0}
+  ceramic:
+    - {do: upgrade, id: s1, to: 0-2-2}
+  moab:
+    - {do: upgrade, id: s2, to: 0-3-2}
+  bfb:
+    - {do: upgrade, id: s2, to: 0-3-2}
+  zomg:
+    - {do: upgrade, id: s2, to: 0-5-2}
+    - {do: upgrade, id: s8, to: 4-2-0}
+    - {do: place, id: s8, kind: sniper, role: dps, at: [0.313, 0.249]}
+  ddt:
+    - {do: upgrade, id: s2, to: 0-5-2}
+    - {do: upgrade, id: s8, to: 4-2-0}
+    - {do: place, id: s8, kind: sniper, role: dps, at: [0.313, 0.249]}
+  bad:
+    - {do: upgrade, id: s2, to: 0-5-2}
+    - {do: upgrade, id: s8, to: 5-2-0}
+    - {do: place, id: s8, kind: sniper, role: dps, at: [0.313, 0.249]}
+
+guide:
+  tier: advanced
+  patch: "v53 (2025-11-19)"
+  sources:
+    - {url: "https://www.youtube.com/watch?v=6QOiPh3CY1w", author: G-Horizon, date: "2025-11-19", patch: "v53", confidence: verified-written-steps}
+  changes_since:
+    - "Elite Defender (0-2-5) shrapnel damage 2 -> 1 (+1 ceramic), v54.0; Sniper 1 buys it at R53 as the guide does"
+    - "2026-12-04: Sniper Supply Drop / Elite Sniper shrapnel pierce 5 -> 3 (Sniper 2's 0-5-2)"
+    - "no Village, Alchemist or Psi change since v53 found that touches the plan (docs/update_2026-12-04.md)"
+  opening: guide
+  weak_rounds: 57
+  needs_live_check:
+    - "s1, s2, v1, a1: the small gear's ground (the model allows it for a global tower and a buffer on the same carrier); no earlier game stood there"
+    - "s3-s8, hero: big-gear rim cells the live game accepted for snipers on 2026-12-06 (Impoppable); Psi's cell is new"

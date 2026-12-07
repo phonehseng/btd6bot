@@ -1,0 +1,154 @@
+# Another Brick, CHIMPS: BlueCliff's Quincy + Archmage + Sentry Champion
+# guide, round by round, step by step with plan_first.
+#
+# Why: anotherbrick_chimps (Fynn's v27.3 Sauda guide with a model-searched
+# druid + dart opening) lost round 6 in both its games (2026-12-06 five
+# skywardens, 2026-12-07 druid + dart); the owner's bot has no opening it can
+# trust here. The brief for this build was to find a better or newer written
+# guide and an opening a human uses in rounds 6-10 that the bot can reproduce
+# on one life with $650. The one newer written, round-by-round guide found is
+# BlueCliff's (Nov 2024, three years after Fynn's): the hero alone on round 6,
+# one dart on round 7, then a wizard.
+#
+# Guide: BlueCliff, "BTD6 - Another Brick - CHIMPS | Black Border (ft.
+# Quincy)" (about v46.x, 2024-11-24,
+# https://www.youtube.com/watch?v=jDZRuo5_5vA), written round by round in the
+# video description (confidence: verified-written-steps; it names no spots).
+# Hero: Quincy (R6, alone).
+# Core towers: Wizard 5-0-2 (Archmage), Dart 5-0-2 (Ultra-Juggernaut),
+# Alchemist 4-0-2, Engineer 5-2-0 (Sentry Champion), Village 2-4-0, Glue 0-2-4.
+# Placements: none in the text but "Dart (bottom)" on R7 and "502 Dart (top)"
+# on R59; the bot's spots are pinned (tools/pin_spots.py): Quincy on the strip
+# right of the U-turn, where both halves of the track pass, the dart on the
+# bottom band, the wizard, alchemist, engineer, village and glue on the top
+# band beside each other (the village `near` the wizard and engineer).
+# The steps, in its words: R6 Quincy; R7 Dart; R9 Wizard; R10 1-0-0; R11
+# 1-0-1; R13 2-0-1; R15 Quincy ability; R19 3-0-1; R20 3-0-2; R26 Alchemist
+# 2-0-0 (Strong); R30 3-0-1; R35 4-0-2; R38 Engineer 3-2-0; R39 Village
+# 1-0-0; R41 2-0-0; R43 2-2-0; R49 Wizard 4-0-2; R59 Dart 5-0-2; R77 Wizard
+# 5-0-2; R79 Village 2-3-0; R80 Engineer 4-2-0; R89 5-2-0; R96 Village 2-4-0
+# and Glue 0-2-4; R98 and R100 the village ability.
+#
+# Adapted, and why:
+#   * Quincy's abilities (R15, R40, R94-100) are on the executor's own
+#     cooldown schedule (towers.HEROES on_cooldown); the village ability is
+#     not pressed by the bot; the guide's "turn off auto-start" is the bot's
+#     own setting;
+#   * "Dart (bottom)" is read as the one dart, bought on R7 and upgraded to
+#     5-0-2 on R59 ("502 Dart (top)" is ambiguous: a second dart is not
+#     bought, so the dart stays on the bottom band, d1 in needs_live_check);
+#   * Alchemist 4-0-2 goes through 3-0-0 (a step the bot buys in order);
+#   * the Alchemist on Strong is a `target` on its placing step;
+#   * no income tier and no locked tier is used (the village stops at 2-4-0);
+#   * answers for every threat name the guide's own towers.
+#
+# Patch: written for about v46.x (2024-11-24); the game is v58.0 (2026-12-04),
+# so every change since v47.0 counts. Changes since: 47.0 Archmage Dragon's
+# Breath +6 to +10 MOAB damage, Overclock and Ultraboost no longer target
+# sentries; 48.0 Sentry Expert and Overclock/Ultraboost foam pierce nerfs,
+# Faster Engineering cooldown 6 s to 5 s, Guided Magic / Arcane Mastery cost
+# moves (overall cost about the same); 49.0 Dragon's Breath MOAB bonus 10 to 8
+# but range 40 to 60; 50.0 Overclock village range +25% to +10% (not
+# pressed); 51.0 and 58.0 glue changes (MOAB glue 12 s to 9 s, 58.0 glue
+# effects 11 s to 9 s and Glue Strike $6,000; the glue stops at 0-2-4); 53.0
+# Ultra-Juggernaut knockback; 57.0 Quincy gets a Focus toggle at level 4+
+# (never used by the bot); 57.0 Lead-to-Gold makes income in CHIMPS (not
+# bought); the village, alchemist 4-0-2 and wizard 5-0-2 otherwise only have
+# fixes. Dart 5-0-2 and Engineer 5-2-0 detail changes were not read row by row.
+#
+# Sources looked at and not used: Fynn (a6PNBW8MGtE, 2021-10-07, v27.3: the
+# existing build's guide, Sauda + ninja/heli/wizard/spike, old); a community
+# Steam guide (3241860974, 2024, Sauda + dart 0-2-4, removed); Hbomb
+# (zL5BBauQ4C8, v24.0, Sauda + subs); Bloons mind (GJbsdCb_XTI, 2026-07-25,
+# v55.1, Archmage, no rounds written); Cosmos (MM1PxQ_ePro, 2026-08-14,
+# Quincy, no abilities, no text); eLeaf (8lEAJiQYy9w, 2026-01-23, Quincy, no
+# steps); about ten more videos with no description text.
+#
+# Ratings (2026-12-07): tools/opening_rule reads the opening as the guide's
+# own (GUIDE["Another Brick"]); the corrected model alone gives margins 0.40,
+# 0.45, 0.38, 0.37, 0.42 for rounds 6-10, far under its 1.0 bar, because the
+# model counts no hero and this opening is the hero alone on round 6. Damage
+# model (optimize_builds.replay_plan, live sight, status effects on): 49
+# rounds of 6-100 under 1.0 (6-13 0.61-0.76, 15 0.32, 25 0.32, 32 0.30, 34
+# 0.32, 40 0.32, 49 0.32, 95 0.44), against 29 for anotherbrick_chimps
+# (header figure, 2026-12-07). Plan affordable by round 96 ($161k). The
+# model is the worse for this build; the guide's own players won with it.
+# Risk: $650 buys Quincy ($583) and nothing else on round 6; lone Sauda lost
+# round 6 twice on Lost Crevasse. Try after a bot-searched opening that has
+# not lost, before the existing build's druid + dart (which lost twice).
+# Status: UNTESTED guide build: base_success 0.5 (the existing build lost
+# both its games), under the 0.80 CHIMPS bar: it plays when the NEXT file or
+# CHIMPS_WATCH names it.
+#
+id: anotherbrick_chimps_guide
+map: Another Brick
+hero: quincy
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
+starter: none         # the opening is the plan's first purchases: Quincy, dart, wizard, wizard 1-0-0
+modes: [chimps]
+planner:
+  towers: {dart: [5, 0, 2], wizard: [5, 0, 2], alchemist: [4, 0, 2], engineer: [5, 2, 0], village: [2, 4, 0], glue: [0, 2, 4]}
+  revised: "2026-12-07T14:00"
+  maps: [Another Brick]
+  base_success: {chimps: 0.5}   # anotherbrick_chimps (a different guide's plan, model-searched opening) lost its two games on round 6: untested guide build
+plan:
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.836, 0.47]}
+  - {do: place, id: d1, kind: dart, role: dps, at: [0.419, 0.658]}
+  - {do: place, id: w1, kind: wizard, role: dps, at: [0.323, 0.283]}
+  - {do: upgrade, id: w1, to: 1-0-0}
+  - {do: upgrade, id: w1, to: 1-0-1}
+  - {do: upgrade, id: w1, to: 2-0-1}
+  - {do: upgrade, id: w1, to: 3-0-1}
+  - {do: upgrade, id: w1, to: 3-0-2}
+  - {do: place, id: a1, kind: alchemist, role: support, near: [w1], target: strong, at: [0.419, 0.164]}
+  - {do: upgrade, id: a1, to: 1-0-0}
+  - {do: upgrade, id: a1, to: 2-0-0}
+  - {do: upgrade, id: a1, to: 3-0-0}
+  - {do: upgrade, id: a1, to: 3-0-1}
+  - {do: upgrade, id: a1, to: 4-0-1}
+  - {do: upgrade, id: a1, to: 4-0-2}
+  - {do: place, id: e1, kind: engineer, role: dps, near: [w1], at: [0.302, 0.215]}
+  - {do: upgrade, id: e1, to: 1-0-0}
+  - {do: upgrade, id: e1, to: 2-0-0}
+  - {do: upgrade, id: e1, to: 3-0-0}
+  - {do: upgrade, id: e1, to: 3-1-0}
+  - {do: upgrade, id: e1, to: 3-2-0}
+  - {do: place, id: v1, kind: village, role: support, near: [w1, e1], at: [0.377, 0.198]}
+  - {do: upgrade, id: v1, to: 1-0-0}
+  - {do: upgrade, id: v1, to: 2-0-0}
+  - {do: upgrade, id: v1, to: 2-1-0}
+  - {do: upgrade, id: v1, to: 2-2-0}
+  - {do: upgrade, id: w1, to: 4-0-2}
+  - {do: upgrade, id: d1, to: 5-0-2}
+  - {do: upgrade, id: w1, to: 5-0-2}
+  - {do: upgrade, id: v1, to: 2-3-0}
+  - {do: upgrade, id: e1, to: 4-2-0}
+  - {do: upgrade, id: e1, to: 5-2-0}
+  - {do: upgrade, id: v1, to: 2-4-0}
+  - {do: place, id: g1, kind: glue, role: dps, near: [v1], at: [0.462, 0.3]}
+  - {do: upgrade, id: g1, to: 0-2-4}
+answers:
+  camo: [{do: upgrade, id: v1, to: 2-2-0}]
+  lead: [{do: upgrade, id: w1, to: 1-0-0}]
+  ceramic: [{do: upgrade, id: w1, to: 3-0-2}]
+  moab: [{do: upgrade, id: w1, to: 4-0-2}]
+  rush: [{do: upgrade, id: w1, to: 4-0-2}]
+  bfb: [{do: upgrade, id: w1, to: 5-0-2}]
+  zomg: [{do: upgrade, id: w1, to: 5-0-2}]
+  ddt: [{do: upgrade, id: e1, to: 5-2-0}]
+  bad: [{do: upgrade, id: e1, to: 5-2-0}]
+
+guide:
+  tier: advanced
+  patch: "about v46.x (2024-11-24)"
+  sources:
+    - {url: "https://www.youtube.com/watch?v=jDZRuo5_5vA", author: BlueCliff, date: "2024-11-24", patch: "about v46.x", confidence: verified-written-steps-no-placements}
+  changes_since:
+    - "47.0 Archmage Dragon's Breath MOAB bonus 6 -> 10; 49.0 10 -> 8 with range 40 -> 60"
+    - "48.0 Sentry Expert, Overclock and Ultraboost nerfs; Faster Engineering cooldown 6 s -> 5 s"
+    - "50.0 Overclock village range bonus +25% -> +10% (ability not pressed by the bot)"
+    - "51.0/58.0 glue: MOAB glue 12 s -> 9 s, effects 11 s -> 9 s, Glue Strike $6,000 (glue stays 0-2-4)"
+    - "53.0 Ultra-Juggernaut knockback change; 57.0 Quincy Focus toggle (unused)"
+  opening: guide
+  weak_rounds: 49
+  needs_live_check: [hero, d1, w1]   # no placements in the guide: the hero's reach of both halves, the dart's band and the wizard's top-band spot are untested live

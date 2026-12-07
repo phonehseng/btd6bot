@@ -1,0 +1,205 @@
+# Midnight Mansion, CHIMPS: wellordering's Etienne + Tack Zone guide, step by
+# step with plan_first. Second pass (2026-12-07): the first attempt wrote no
+# build, reading 63 legal cells and no reach on the top floor as a model gap.
+#
+# UNTESTED. Why: the owner's goal is CHIMPS black borders in tier order;
+# Midnight Mansion (Advanced) has no CHIMPS build (strategies/maps/
+# midnightmansion_impoppable.yaml, Obyn with ninjas, snipers and darts, is the
+# only map build; its games lost at rounds 63, 77 and 63). Every Beginner CHIMPS
+# map and Cracked were won by following a written guide step by step with
+# plan_first (docs/chimps_map_guides.md, "Midnight Mansion", Strategy 2).
+#
+# Guide: wellordering, "BTD6 Updated Midnight Mansion CHIMPS Black Border
+# Guide" (https://www.youtube.com/watch?v=rOM6jI0VuYA, published 2025-04-24;
+# a commenter says it still works on 53). The round list is the pinned comment
+# "Written guide" (read 2026-12-07; the description only links the older
+# Update 45.3 video ZayLw4rqpY0 and says to place Sauda at R18 instead of
+# Etienne, plus a 0-3-2 dart). Confidence: verified-written-steps for tiers and
+# rounds; the guide gives NO placement words in text (the spots are in the video).
+# Not used: NamelessBandicoot's Sauda + Tack Zone + Super Brittle list (KVlfBvOU0F0:
+# order only, Sauda's ability presses, v50-52), Doreo's Bloon Solver + Impale
+# (TC_QN-SJ2VI, snippet only), the Steam-thread builds (before the Sauda nerf).
+# Hero: Etienne (R19).
+# Core towers: Tack 1 2-0-5 Tack Zone, Tack 2 4-0-2, Dart 0-3-2, Druid 1-5-0
+# Spirit of the Forest, Village 3-0-2, Alchemist 3-2-0, Ice 5-1-0, Glue 0-2-5,
+# Spike Factory 1-4-0 (the guide's R99).
+#
+# Is the first attempt's "63 cells, zero reach" a model limit? Partly:
+#   * 63 cells is real for the live learned map: the geometry alone allows 202
+#     small-tower cells, but the live game refused the top-left strip and most
+#     of the strips beside the lanes (587 refused cells in data/maps/
+#     midnightmansion.npz); a village or a spike factory has none until a $250
+#     drawer is bought (mapgeom.removables; `do: clear` steps below);
+#   * "no reach on the top floor" is the game's own data: the top floor and the
+#     stairs are the path's `bloonsInvulnerable` stretches (ranges [0,1] and
+#     [10,12], 55% of each lane), so nothing there can be hit. The reaching
+#     cells are the ledges beside the two long lanes and the bottom-left
+#     corner: 25 of the 63 reach any track (tack 49 world units at best),
+#     the drawers add about 60 more (their top corners, 43 for a Tack Zone).
+#     The live Impoppable games stood their towers on exactly those cells
+#     (bottom-left corner, left and right ledges) and held to round 76.
+# So a pinning exists, but it is tight: about nine reaching spots, one tower per
+# ledge (a ledge is three cells wide), and the guide's ten towers do not all fit.
+#
+# Placements, in the guide's words: none. The cells (from tools/pin_spots.py on
+# the live learned map, `area` hints only to fix the order of use):
+#   * Tack 1 (the Tack Zone carry) in the bottom-left corner, the cell with the
+#     most route in range for 2-0-5 (83 units; the live ninja stood there);
+#   * Dart (0-3-2, range 48) on the right ledge (the live dart/ninja cell, the
+#     cell that rates best for the opening), Druid (1-5-0) on the left ledge,
+#     Etienne, Alchemist and Glue on the top strip (the live alchemist and
+#     sniper cells; nothing there reaches, glue 17 units);
+#   * Tack 2 in the LEFT drawer's top corner, Village in the RIGHT drawer's
+#     (a drawer is too small for both a village and a second tower);
+#   * Ice with `role: exit` and Spike Factory with `role: exit`: no cell that
+#     reaches the track is left in the model once the others stand, so the
+#     executor picks their cells.
+#
+# Adapted, and why:
+#   * both drawers ($250 each) are bought by `do: clear` steps: the left one
+#     at the guide's R33 for the second tack (the 63 cells hold one tower per
+#     ledge, and the guide's second tack needs a spot), the right one at the
+#     guide's R43 for the village (which needs a drawer anyway);
+#   * the guide's Ice 0-0-0 (R46) has no pinned cell (`role: exit`, see above);
+#   * Etienne's Drone Swarm (L3, "use L3") and UCAV (L10, R93, R95, "use all
+#     abilities" at R100) go on cooldown, not timed to the guide's rounds
+#     (tools: ability planner "on_cooldown", no `do: ability` step);
+#   * the guide's R62 Druid 1-4-0 (Jungle's Bounty) is an income tier the
+#     executor skips: the druid goes 1-3-0 -> 1-5-0 in one target at the R79 step;
+#   * "Turn on Auto Start" (R46) is not a plan step;
+#   * the answers name the guide's own towers, except the DDT: the coverage
+#     check (strategy.coverage) counts no Spirit of the Forest or Tack Zone
+#     against it, so a Sniper 4-2-0 (camo sight, global range, role exit) is an
+#     answer-only buy, bought when the threat is due; the BAD takes Tack 2 to
+#     5-0-2 the same way (neither is in the guide);
+#
+# Patch: v50-v53 (the guide, 2025-04-24; "still works on 53").
+# Changes since: no Dart, Tack, Druid, Alchemist, Village, Ice, Glue or Spike
+# Factory change that touches the plan found in docs/update_2026-12-04.md
+# (Etienne's level-8 drones travel towards the tower there; the wiki's v54-v58
+# pages were not re-read). The Sauda nerf the guide itself mentions is why it
+# uses Etienne.
+#
+# Opening: R6 dart + tack, the tack to 2-0-3 by R11 and Etienne at R19 are the
+# guide's own (tools/opening_rule.GUIDE["Midnight Mansion"]).
+#
+# Ratings (2026-12-07): the damage model (optimize_builds.replay_plan, live
+# sight, status effects on) puts 90 rounds of 6-100 under 1.0 (rounds 6-15:
+# 0.75, 0.72, 0.47, 0.22, 0.24, 0.38, 0.37, 0.25, 0.39, 0.95; most of 24-100
+# at the 0.06 floor) against 92 for midnightmansion_impoppable replayed on
+# CHIMPS cash (rounds 6-10 at 0.06). The model reads this map at its floor
+# (every Impoppable game popped rounds 6-76 at the same 0.06): a tack's range
+# is short against 45% visible track, and it counts neither Etienne nor the
+# collisions on the shared top floor, so the rating separates nothing here.
+#
+# Status: never played. Untested guide build: base_success 0.5 (the map build
+# lost its three games): it plays when the NEXT file or CHIMPS_WATCH names it.
+id: midnightmansion_chimps_guide
+map: Midnight Mansion
+hero: etienne
+starter: none         # the guide's own opening is the opener: no extra dart
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
+modes: [chimps]
+planner:
+  towers: {dart: [0, 3, 2], tack: [4, 0, 5], druid: [1, 5, 0], alchemist: [3, 2, 0], village: [3, 0, 2], ice: [5, 1, 0], glue: [0, 2, 5], spike: [1, 4, 0]}
+  maps: [Midnight Mansion]
+  base_success: {chimps: 0.5}
+plan:
+  - {do: place, id: d1, kind: dart, role: dps, at: [0.644, 0.334]}   # R6 dart 0-0-0
+  - {do: place, id: t1, kind: tack, role: dps, at: [0.216, 0.845]}   # R6 tack 0-0-1
+  - {do: upgrade, id: t1, to: 0-0-1}
+  - {do: upgrade, id: t1, to: 1-0-1}   # R7
+  - {do: upgrade, id: t1, to: 1-0-2}   # R8
+  - {do: upgrade, id: t1, to: 2-0-2}   # R9
+  - {do: upgrade, id: t1, to: 2-0-3}   # R11
+  - {do: upgrade, id: d1, to: 0-1-0}
+  - {do: upgrade, id: d1, to: 0-2-0}   # R13
+  - {do: upgrade, id: d1, to: 0-2-1}
+  - {do: upgrade, id: d1, to: 0-3-1}   # R15
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.484, 0.164]}   # R19 Etienne
+  - {do: place, id: dr1, kind: druid, role: dps, at: [0.216, 0.334]}   # R21 druid
+  - {do: upgrade, id: dr1, to: 0-1-0}   # R22
+  - {do: upgrade, id: dr1, to: 1-1-0}   # R23
+  - {do: upgrade, id: d1, to: 0-3-2}   # R24
+  - {do: upgrade, id: dr1, to: 1-2-0}
+  - {do: upgrade, id: dr1, to: 1-3-0}   # R28
+  - {do: place, id: a1, kind: alchemist, role: support, target: strong, at: [0.526, 0.164]}   # R30 alchemist 0-0-0 on Strong
+  - {do: clear, obstacle: RemovableLeft}   # R33 the left drawer ($250), bought before the village (R43) for the second tack: the 63 cells off the drawers hold one tower per ledge
+  - {do: place, id: t2, kind: tack, role: dps, at: [0.184, 0.129]}   # R33 second tack
+  - {do: upgrade, id: t2, to: 1-0-0}
+  - {do: upgrade, id: t2, to: 2-0-0}
+  - {do: upgrade, id: t2, to: 3-0-0}
+  - {do: upgrade, id: t2, to: 3-0-1}
+  - {do: upgrade, id: t2, to: 3-0-2}   # R33 3-0-2
+  - {do: upgrade, id: t2, to: 4-0-2}   # R37
+  - {do: upgrade, id: t1, to: 2-0-4}   # R40
+  - {do: clear, obstacle: RemovableRight}   # R43 the right drawer ($250): the village needs it
+  - {do: place, id: v1, kind: village, role: support, at: [0.687, 0.112]}   # R43 village 2-0-0
+  - {do: upgrade, id: v1, to: 1-0-0}
+  - {do: upgrade, id: v1, to: 2-0-0}
+  - {do: upgrade, id: v1, to: 2-0-1}   # R46 village 3-0-2
+  - {do: upgrade, id: v1, to: 2-0-2}
+  - {do: upgrade, id: v1, to: 3-0-2}
+  - {do: upgrade, id: a1, to: 1-0-0}   # R46 alchemist 3-2-0
+  - {do: upgrade, id: a1, to: 2-0-0}
+  - {do: upgrade, id: a1, to: 3-0-0}
+  - {do: upgrade, id: a1, to: 3-1-0}
+  - {do: upgrade, id: a1, to: 3-2-0}
+  - {do: place, id: ice1, kind: ice, role: exit}   # R46 ice 0-0-0 (no cell left for it: the executor picks)
+  - {do: place, id: gl1, kind: glue, role: dps, target: strong, at: [0.58, 0.164]}   # R46 glue 0-0-0 on Strong
+  - {do: upgrade, id: t1, to: 2-0-5}   # R56 Tack Zone
+  - {do: upgrade, id: ice1, to: 1-0-0}   # R59 ice 4-1-0
+  - {do: upgrade, id: ice1, to: 2-0-0}
+  - {do: upgrade, id: ice1, to: 3-0-0}
+  - {do: upgrade, id: ice1, to: 4-0-0}
+  - {do: upgrade, id: ice1, to: 4-1-0}
+  - {do: upgrade, id: dr1, to: 1-5-0}   # R62 1-4-0 (Jungle's Bounty, income, skipped) and R79 1-5-0 Spirit of the Forest, in one target
+  - {do: upgrade, id: gl1, to: 0-1-0}   # R82 glue 0-2-4
+  - {do: upgrade, id: gl1, to: 0-2-0}
+  - {do: upgrade, id: gl1, to: 0-2-1}
+  - {do: upgrade, id: gl1, to: 0-2-2}
+  - {do: upgrade, id: gl1, to: 0-2-3}
+  - {do: upgrade, id: gl1, to: 0-2-4}
+  - {do: upgrade, id: gl1, to: 0-2-5}   # R89
+  - {do: upgrade, id: ice1, to: 5-1-0}   # R97
+  - {do: place, id: sp1, kind: spike, role: exit}   # R99 spike factory 1-4-0
+  - {do: upgrade, id: sp1, to: 1-0-0}
+  - {do: upgrade, id: sp1, to: 1-1-0}
+  - {do: upgrade, id: sp1, to: 1-2-0}
+  - {do: upgrade, id: sp1, to: 1-3-0}
+  - {do: upgrade, id: sp1, to: 1-4-0}
+answers:
+  camo:
+    - {do: upgrade, id: d1, to: 0-3-2}
+  lead:
+    - {do: upgrade, id: t2, to: 3-0-2}
+  ceramic:
+    - {do: upgrade, id: t2, to: 3-0-2}
+  moab:
+    - {do: upgrade, id: t2, to: 4-0-2}
+  bfb:
+    - {do: upgrade, id: dr1, to: 1-5-0}
+  zomg:
+    - {do: upgrade, id: dr1, to: 1-5-0}
+  ddt:
+    - {do: place, id: sn1, kind: sniper, role: exit, target: strong}
+    - {do: upgrade, id: sn1, to: 4-2-0}
+  bad:
+    - {do: upgrade, id: t2, to: 5-0-2}
+
+guide:
+  tier: advanced
+  patch: "v53 (comment: still works on 53; video 2025-04-24)"
+  sources:
+    - {url: "https://www.youtube.com/watch?v=rOM6jI0VuYA", author: wellordering, date: "2025-04-24", patch: "v50-v53", confidence: verified-written-steps}
+  changes_since:
+    - "Sauda nerf (2025): the guide's Etienne replaces Sauda, as the guide says"
+    - "2026-12-04: no Dart, Tack, Druid, Alchemist, Village, Ice, Glue or Spike Factory change that touches the plan found (docs/update_2026-12-04.md)"
+  opening: guide
+  weak_rounds: 90
+  reach_known: [t2, gl1]
+  needs_live_check:
+    - "d1, t1, dr1, a1, hero: the cells the model leaves (63 for small towers; the guide gives no spot words); t1 and d1 stand on the cells the live Impoppable games used (bottom-left corner, right ledge), dr1 on the left ledge (a live dart stood there), a1 and the hero on the top strip (the live alchemist and sniper stood there)"
+    - "t2, v1: on the drawers' ground the model frees after the $250 purchase (the left drawer's top corner, the right drawer's); no earlier game bought a drawer"
+    - "gl1: the last cell of the top strip, 17 units of reach (reach_known); ice1 has no cell and is `role: exit`: the executor picks"
+    - "sp1: role exit, the executor's own choice on a drawer"

@@ -1926,3 +1926,23 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Haunted and Flooded Valley: the long 'idle ... wait (None)' runs are saving for tier-5 steps (Haunted sniper 5-1-0 $34,560, bought 06:10) - not a stall; both died within a few rounds of the end with the last tier-5 just bought, so the next change is spending order/speed earlier (build issue). Case folders still status new.
 - Ravine half_cash r36 diagnosed (diagnosis.md, status in-progress): wizard wM spot 0.302,0.777 refused (fell back to 0.270,0.777), tack reinforces replaced planned upgrades during r29-34; fix pending in strategies/maps/ravine_half_cash.yaml.
 - No code edit: check.py exceeds this run's foreground limit and many older folders (Ouch/Ravine half_cash, impoppable set, Ascent CHIMPS) still need a build change from a developer session.
+
+## 2026-12-07 07:20 (unattended caretaker)
+- Bot running (BTD6Bot Running, recorder up, main menu -> next game starting, state fresh, no STOP/PAUSE, dev_active.txt absent); safe mode on (4 trips). Since 06:30: losses Rake CHIMPS r40, Chutes impoppable r98 (1 life), Dark Dungeons apopalypse r47 (150 lives, same cause as the 05:08 loss: Pursuit heli cannot be selected for its later upgrade); no wins. Auto Start not flagged.
+- Dark Dungeons has now lost twice to the same heli-select cause; the Lock-in-Place-until-last-upgrade fix in Executor._aim is the top item for a developer session (folder 05:08 in-progress, 07:13 new = same cause, not yet fixed in code).
+- No code edit: check.py cannot finish inside the foreground limit and background waiting is forbidden. Still open: Rake CHIMPS, Chutes/Flooded Valley/Castle Revenge/Last Resort impoppable (late-round leaks with last tier-5 just bought: spend order/speed), Ravine half_cash, Ascent CHIMPS.
+
+## 2026-12-07 08:20 (unattended caretaker)
+- Bot running (BTD6Bot Running, game open, Quad impoppable r73 in progress with 1 life, state fresh, no STOP/PAUSE, dev_active.txt absent); safe mode on (4 trips). Since 07:20: loss Muddy Puddles impoppable r100 (1 life, one round from the medal); no wins. Auto Start not flagged.
+- Muddy Puddles joins the late-round impoppable leak group (Chutes, Flooded Valley, Castle Revenge, Last Resort): the build is a round or two short at the end, so the next change is spending order/speed earlier. Case folder still status new.
+- No code edit: check.py cannot finish inside the foreground limit and background waiting is forbidden. Top items for a developer session: Dark Dungeons heli-select fix in Executor._aim (lost twice, 05:08 and 07:13), Ravine half_cash wizard spot, Ascent/Rake CHIMPS, the impoppable late-round group.
+
+## 2026-12-07 09:20 (unattended caretaker)
+- Bot running (BTD6Bot Running, Peninsula impoppable starting from the main menu, state fresh, no STOP/PAUSE, dev_active.txt absent); safe mode on (0/64 wins to leave, no game clears the bar so the last-resort pick plays rather than idling). Since 08:20: one win (Quad impoppable r100, +1320 MM) and losses Glacial Trail impoppable r53, Dark Dungeons impoppable r30, Sunken Columns impoppable r40 (1 life each). Auto Start not flagged.
+- Case folders for these three stay status new, with 8 older ones; Dark Dungeons heli-select fix in Executor._aim is still the top code item (apopalypse lost twice, now impoppable too).
+- No code edit this run: check.py (11-12 min) cannot finish inside the foreground limit and waiting in the background is forbidden, so nothing could be committed safely. Needs a developer session.
+
+## 2026-12-07 10:40
+- Bot Running (pid 45460, recorder up, BTD6 up, no STOP/PAUSE); state.txt fresh, Pat's Pond impoppable r31. Safe mode on (4 trips, streak 0).
+- Since 09:20: 8 defeats (DarkDungeons impoppable r30 + apopalypse r16, SunkenColumns impoppable r40, Peninsula impoppable r93, Ravine half_cash x2, Ouch half_cash x2); half_cash builds die at r26-40 with the MOAB answer unaffordable.
+- Diagnosed the Ravine half_cash pair (wM spot 0.302,0.777 refused -> use 0.270,0.777); the edit was tried, but check.py hit the 10 min foreground limit (shards 7/8 of the threat sim failed, probably the kill), so it was reverted, nothing committed. Next run: apply the wM spot and run check.py with a longer window; ~15 losses still "new".
