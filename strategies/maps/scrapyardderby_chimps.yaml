@@ -22,6 +22,16 @@
 # search (10 kinds, 3 cells each, everything by round 10) found a druid and a
 # skywarden at round 6, a second skywarden at 8 and the general build's ninja
 # at 10: raw 1.74-2.20 on rounds 6-10 (corrected worst 1.04).
+#   Caveat (2026-12-07, backlog 116): the model counts both skywarden
+#   weapons; live a skywarden pops about what one does. With one weapon this
+#   opening rates 0.77-0.95 corrected on rounds 6-10, under the rule's 1.0.
+#   It still passes opening_rule (two skywardens of four damage towers is not
+#   more than half), but it is not a credible opening. No skywarden-free one
+#   reaches the rule: a beam search without skywardens or boats (druid, dart,
+#   ninja, sub, boomerang, tack, bomb, wizard, mermonkey; 3 cells each) tops
+#   out at 0.62, held down by round 6, where $650 buys one druid (raw 1.04).
+#   The map needs a proven opening (a learning game the owner allows) or the
+#   one-weapon model fix before CHIMPS_WATCH should name it.
 #
 # Adapted from chimps_ninja_sun (pinned on this map with tools/pin_spots.py):
 #   * the opening above in place of its lone ninja + starter;
