@@ -50,7 +50,7 @@ def fake_rate(strat, m, mode, rnd, account):
     return strat["planner"]["rating"]
 
 
-def judge_for(strats, rows, tmp, snapshots=(), now=NOW):
+def judge_for(strats, rows, tmp, snapshots=(), now=NOW, opening_source=None):
     """A RetryJudge over fake builds: snapshots are the builds kept per version."""
     store = PP.SnapshotStore(Path(tmp) / "snaps")
     for s in snapshots:
@@ -58,7 +58,8 @@ def judge_for(strats, rows, tmp, snapshots=(), now=NOW):
     death = retry.DeathRoundCheck(strats, lambda sid: f"{build_fingerprint(strats[sid])}.code", rows=rows,
                                   path=Path(tmp) / "death.json", rate=fake_rate)
     return PP.RetryJudge(strats, rows, lambda sid: f"{build_fingerprint(strats[sid])}.code", death, store,
-                         buys=fake_buys, now=now)
+                         buys=fake_buys, now=now, opening_source=lambda *a: opening_source,
+                         opening_rounds=lambda mode: [6, 7, 8])
 
 
 def loss(strat, rnd, hours_ago, **kw):
@@ -110,10 +111,48 @@ def test_only_steps_bought_by_the_death_round_touch_it():
 
 def test_a_first_game_and_a_won_game_need_no_checks():
     with tempfile.TemporaryDirectory() as tmp:
-        strats = {KEY[2]: OLD}
+        strats = {KEY[2]: dict(OLD, planner={"rating": 1.2})}
         assert judge_for(strats, [], tmp).judge(*KEY).code == "first-try"
         won = dict(loss(OLD, 0, 1), outcome="victory")
         assert judge_for(strats, [won], tmp).judge(*KEY).allow
+
+
+def test_a_first_attempt_needs_a_trusted_opening_or_rated_opening_rounds():
+    """X Factor CHIMPS was played blind and lost round 6, opening rated 0.18."""
+    weak = build(place("x1", "dart", [0.7, 0.5]), rating=0.18)
+    strong = build(place("x1", "dart", [0.7, 0.5]), rating=1.4)
+    with tempfile.TemporaryDirectory() as tmp:
+        v = judge_for({KEY[2]: weak}, [], tmp).judge(*KEY)
+        assert not v.allow and v.code == "opening-low" and v.death_round == 6 and v.rating_now == 0.18, v
+        assert judge_for({KEY[2]: strong}, [], tmp).judge(*KEY).allow
+        # a live-proven opening is trusted whatever the model says; a guide opening
+        # down to PP.GUIDE_FLOOR (X Factor's 0.18 is under it); a model-only one is not
+        got = judge_for({KEY[2]: weak}, [], tmp, opening_source="proven").judge(*KEY)
+        assert got.allow and "trusted" in got.reason, got
+        assert not judge_for({KEY[2]: weak}, [], tmp, opening_source="guide").judge(*KEY).allow
+        middling = build(place("x1", "dart", [0.7, 0.5]), rating=0.45)
+        assert judge_for({KEY[2]: middling}, [], tmp, opening_source="guide").judge(*KEY).allow
+        assert not judge_for({KEY[2]: middling}, [], tmp, opening_source="model").judge(*KEY).allow
+        # Impoppable first attempts are not checked (the opening rule is CHIMPS's)
+        assert judge_for({KEY[2]: weak}, [], tmp).judge(KEY[0], "impoppable", KEY[2]).allow
+        # a build the replay cannot rate (no spots) is not blocked; a won game needs no check
+        assert judge_for({KEY[2]: dict(weak, planner={"rating": None})}, [], tmp).judge(*KEY).allow
+        won = dict(loss(weak, 0, 1), outcome="victory")
+        assert judge_for({KEY[2]: weak}, [won], tmp).judge(*KEY).allow
+
+
+def test_the_opening_check_stops_at_the_first_weak_round():
+    asked = []
+
+    def rate(strat, m, mode, rnd, account):
+        asked.append(rnd)
+        return {6: 1.5, 7: 0.4}.get(rnd, 2.0)
+    with tempfile.TemporaryDirectory() as tmp:
+        strats = {KEY[2]: OLD}
+        j = judge_for(strats, [], tmp)
+        j.death.rate = rate
+        v = j.judge(*KEY)
+        assert not v.allow and v.death_round == 7 and asked == [6, 7], (v, asked)
 
 
 def test_a_build_that_lost_unchanged_is_not_replayed_by_the_watch():

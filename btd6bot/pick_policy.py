@@ -36,6 +36,11 @@ reasoning and the numbers.
      code edits notwithstanding (losses_on_build).
    When the lost version has no snapshot (games from before this module) the
    diff and the rise cannot be known: the bar and the cooldown decide.
+   A first attempt (no game on record for the build) is played only when
+   its opening is live-proven (tools/opening_rule), or the build's own replay
+   rates each of its first OPENING_ROUNDS rounds (CHIMPS 6-15) at
+   DEATH_ROUND_BAR or more - a guide opening at GUIDE_FLOOR or more: X Factor
+   CHIMPS was played blind and lost round 6 with the opening rated 0.18.
 
 2. medals_per_hour - the one number candidates are compared by: the win
    chance on the build's current version x the value of the medal (its
@@ -69,6 +74,22 @@ log = logging.getLogger("pick_policy")
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 SNAPSHOT_DIR = ROOT_DIR / "logs" / "build_snapshots"
+
+# A first one-life attempt must rate this many rounds from the mode's first
+# round (CHIMPS 6-15) at retry.DEATH_ROUND_BAR, unless its opening is trusted.
+OPENING_ROUNDS = 10
+# Only CHIMPS: the opening rule and the early-round calibration are CHIMPS
+# (the 2026-12-07 simulation over 200 games: the same check on Impoppable
+# refused 14 first attempts, 2 of them won, 9 reached round 90 or more).
+FIRST_ATTEMPT_MODES = ("chimps",)
+TRUSTED_OPENING_SOURCES = ("proven", "guide")   # tools/opening_rule.opening_source
+# A guide opening is trusted over the bar, but not over this floor: the model
+# rated live-held rounds as low as 0.34 (tools/opening_rule calibration, Alpine
+# Run), so a round under 0.3 is not noise. X Factor's guide opening, rated 0.18
+# at round 6, died there on 2026-12-06; Sanctuary (0.06) and Ravine (0.15)
+# rate lower still. A live-proven opening has no floor.
+GUIDE_FLOOR = 0.3
+_SOURCE_CACHE: dict[tuple, str | None] = {}      # (map, mode, build text) -> opening source
 
 # ---------------------------------------------------------------------------
 # Retry judge constants
@@ -309,7 +330,7 @@ def losses_on_build(rows: Sequence[Mapping], build: str | None) -> int:
 class Verdict:
     """The judge's answer for one one-life retry."""
     allow: bool
-    code: str                 # first-try, fix, line-edit, unknown-baseline, second-try,
+    code: str                 # first-try, opening-low, fix, line-edit, unknown-baseline, second-try,
                               # unchanged, rating-low, rating-not-better, no-touch, cooldown
     reason: str               # one log line
     death_round: int | None = None
@@ -336,6 +357,7 @@ class RetryJudge:
                  version_of: Callable[[str], str], death: "retry.DeathRoundCheck",
                  store: SnapshotStore | None = None, account=None,
                  buys: Callable | None = None, now: float | None = None,
+                 opening_source: Callable | None = None, opening_rounds: Callable | None = None,
                  cooldown_h: float = WATCH_COOLDOWN_H, rev_cooldown_h: float = REV_COOLDOWN_H):
         self.strats = strats
         self.rows = list(rows)
@@ -347,6 +369,8 @@ class RetryJudge:
         self.now = time.time() if now is None else now
         self.cooldown_h = cooldown_h
         self.rev_cooldown_h = rev_cooldown_h
+        self._opening_source = opening_source or self._rule_source
+        self._opening_rounds = opening_rounds or self._mode_rounds
 
     # -- pieces -----------------------------------------------------------
 
@@ -373,6 +397,78 @@ class RetryJudge:
         return with_rounds(d, self.buys(old, map_name, mode, death_round),
                            self.buys(new, map_name, mode, death_round))
 
+    # -- the first attempt --------------------------------------------------
+
+    def _rule_source(self, strat: Mapping, map_name: str, mode: str) -> str | None:
+        """tools/opening_rule's source of the build's opening ("proven",
+        "guide", "model") or None. Only CHIMPS has that rule; a build the rule
+        cannot read counts as having no trusted source."""
+        if mode != "chimps":
+            return None
+        key = (map_name, mode, json.dumps(strat, sort_keys=True, default=str))
+        if key not in _SOURCE_CACHE:
+            _SOURCE_CACHE[key] = self._read_source(strat, map_name, mode)
+        return _SOURCE_CACHE[key]
+
+    @staticmethod
+    def _read_source(strat: Mapping, map_name: str, mode: str) -> str | None:
+        try:
+            import sys
+            tools = str(ROOT_DIR / "tools")
+            if tools not in sys.path:
+                sys.path.insert(0, tools)
+            import opening_rule
+            d = dict(strat)
+            d["map"], d["modes"] = map_name, [mode]
+            return opening_rule.opening_source(d)[0]
+        except Exception:
+            log.exception("opening source of %s on %s %s could not be read", strat.get("id"), map_name, mode)
+            return None
+
+    def _mode_rounds(self, mode: str) -> list[int]:
+        """The first OPENING_ROUNDS rounds of the mode on this account."""
+        import sys
+        tools = str(ROOT_DIR / "tools")
+        if tools not in sys.path:
+            sys.path.insert(0, tools)
+        import optimize_builds as OB
+        boosts = dict(getattr(self.account, "boosts", None) or {}) if self.account is not None else {}
+        econ = OB.economy(mode, boosts)
+        return [r for r in range(econ.start_round, econ.start_round + OPENING_ROUNDS) if r <= econ.end_round]
+
+    def first_attempt(self, map_name: str, mode: str, sid: str, why: str) -> Verdict:
+        """The verdict for a build with no game on record (or a won one is
+        not asked): allowed when its opening is live-proven, or each of the
+        first OPENING_ROUNDS rounds rates DEATH_ROUND_BAR or more on the
+        build's own replay (a guide opening: GUIDE_FLOOR or more). A round the replay cannot rate (a general build
+        without spots) does not count against it."""
+        strat = self.strats.get(sid) or {}
+        v = Verdict(True, "first-try", why)
+        if mode not in FIRST_ATTEMPT_MODES:
+            return v
+        src = self._opening_source(strat, map_name, mode)
+        if src == "proven":
+            v.reason = f"{why}; opening trusted (proven live)"
+            return v
+        ver = self.version_of(sid)
+        bar = GUIDE_FLOOR if src == "guide" else retry.DEATH_ROUND_BAR
+        rated = []
+        for rnd in self._opening_rounds(mode):
+            m = self.death.rating_at(map_name, mode, sid, ver, rnd, strat)
+            if m is None:
+                continue
+            rated.append(m)
+            if m < bar:
+                v.allow, v.code, v.death_round, v.rating_now = False, "opening-low", rnd, m
+                v.reason = (f"{map_name} {mode} {sid}: no game yet, opening source "
+                            f"{src or 'none'}; the model rates round {rnd} {m:.2f} (under {bar:.1f})")
+                return v
+        if src == "guide" and rated:
+            v.reason = f"{why}; guide opening trusted (rounds rated {min(rated):.2f} or more, floor {bar:g})"
+        elif rated:
+            v.reason = f"{why}; opening rounds rated {min(rated):.2f} or more"
+        return v
+
     # -- the rule ---------------------------------------------------------
 
     def judge(self, map_name: str, mode: str, sid: str, *, line_changed: bool = False,
@@ -388,7 +484,7 @@ class RetryJudge:
                 and retry.counts(r)]
         last = mine[-1] if mine else None
         if last is None:
-            return Verdict(True, "first-try", "no game on record for this build")
+            return self.first_attempt(map_name, mode, sid, "no game on record for this build")
         if last.get("outcome") in retry.WIN_OUTCOMES:
             return Verdict(True, "first-try", "its last game was won")
         # a loss that recorded no round cannot be rated, and any change may
