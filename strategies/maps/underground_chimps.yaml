@@ -31,13 +31,26 @@
 # 77-80 0.91-0.99, 93 0.92, 95 0.43, 99 0.72, 100 0.70.
 # tests/test_advanced_chimps_builds_offline.py.
 #
-# Status: UNTESTED, never played. Untested guide build: base_success 0.5
+# Status: lost round 10 in its one game (2026-12-06), opening changed 2026-12-07. Untested guide build: base_success 0.5
 # (under the 0.80 CHIMPS bar: it plays when CHIMPS_WATCH or the NEXT file names it).
 #
 # 2026-12-06, after main's re-extract of the 2026-12-04 game model (3917f49):
 # round 40's MOAB rates 0.76 (rounds 6-100 under 1.0: 18 -> 19). A sniper tier
 # before the second village lifts it to 0.87 but drops round 78 to 0.31, so the
 # order stays; watch round 40 in the first game.
+#
+# Opening again, 2026-12-07 (case 20261206_185857_Underground_chimps, lost
+# round 10): the guide's two desperados and the dart (0-2-0 by round 8, a
+# round ahead of the guide) let rounds 6-10 come 78-83% along the route and
+# round 10 leaked with $303 waiting for Triple Shot. The guide's opening has
+# lost as written (tools/opening_rule.GUIDE_LOST). It now opens with a druid
+# (0.323, 0.351) and a dart (0.494, 0.317) on round 6, a second druid (0.334,
+# 0.641) and a wizard (0.387, 0.487) after them; the guide's dart and the
+# Archmage keep their cells. Corrected rounds 6-10: 0.99, 1.07, 0.84, 0.76,
+# 1.09 (no board meets 1.0 on $650). Rounds 6-100 under 1.0: 19 -> 16; round 78
+# rates 0.17 with any druid on the board and 0.92 without - fewer towers
+# rating higher, which looks like the model's, not the game's; watch it.
+# tests/test_advanced_chimps_builds_offline.py.
 id: underground_chimps
 map: Underground
 hero: churchill
@@ -51,9 +64,11 @@ planner:
   # an untested guide build: the map builds' lowest rate (tools/pin_spots.UNTESTED_SUCCESS)
   base_success: {chimps: 0.5}
 plan:
-  - {do: place, id: e1, kind: desperado, role: dps, at: [0.398, 0.504]}   # R6 the guide's desperado, inside the ring, left
-  - {do: place, id: e2, kind: desperado, role: dps, at: [0.43, 0.555]}   # R6 the second, inside the ring
-  - {do: place, id: x1, kind: dart, role: dps, at: [0.516, 0.487]}   # R8-9 the guide's dart
+  - {do: place, id: d1, kind: druid, role: dps, at: [0.323, 0.351]}   # R6 above the ring, left (the Archmage keeps 0.345, 0.487) (2026-12-07, case 20261206_185857: the guide's two desperados lost round 10, see "Opening again")
+  - {do: place, id: x0, kind: dart, role: dps, at: [0.494, 0.317]}   # R6 beside the druid: two towers on round 6 (2026-12-07)
+  - {do: place, id: d2, kind: druid, role: dps, at: [0.334, 0.641]}   # R7 the ring's lower left (the dart keeps 0.516, 0.487)
+  - {do: place, id: w0, kind: wizard, role: dps, at: [0.387, 0.487]}   # R8 between them
+  - {do: place, id: x1, kind: dart, role: dps, at: [0.516, 0.487]}   # the guide's dart, after the opening (2026-12-07)
   - {do: upgrade, id: x1, to: 0-2-0}
   - {do: upgrade, id: x1, to: 0-3-0}   # R11
   - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.323, 0.078]}   # R13 top sniper on Strong
@@ -62,7 +77,7 @@ plan:
   - {do: upgrade, id: s1, to: 1-0-0}
   - {do: upgrade, id: s2, to: 1-0-0}
   - {do: place, id: hero, kind: hero, role: dps, at: [0.623, 0.385]}   # R27 Churchill, top right
-  - {do: place, id: v1, kind: village, role: support, near: [e1, e2, x1], at: [0.441, 0.453]}   # R30 the guide's first village, by the ring
+  - {do: place, id: v1, kind: village, role: support, near: [d1, d2, x1], at: [0.441, 0.453]}   # R30 the guide's first village, by the ring (near the opening druids since 2026-12-07)
   - {do: place, id: g1, kind: glue, role: dps, near: [v1, v2], at: [0.484, 0.538]}   # the guide's R39 glue, moved before the villages' tiers (reorder search)
   - {do: upgrade, id: v1, to: 0-0-2}
   - {do: upgrade, id: v1, to: 3-0-2}   # the guide's R39, earlier
