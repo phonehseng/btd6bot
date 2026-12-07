@@ -282,7 +282,11 @@ def depth_report(rows, rts):
 
 
 # -- fitting credits ------------------------------------------------------------
-ROUND_BANDS = ((6, 6), (7, 7), (8, 8), (9, 9), (10, 12), (13, 20), (21, 39))   # rounds that share a fitted offset
+# Rounds that share a fitted offset. The fit found the first rounds apart from
+# the rest and little among the rest (cross-validated AUC 0.829 with rounds
+# 6-9 apart, 0.825 with seven bands), so the last band is every later round
+# and is the reference the credits are read against.
+ROUND_BANDS = ((6, 6), (7, 7), (8, 8), (9, 9), (10, 39))
 MIN_KIND_ROWS = 25              # a kind on fewer boards than this is not given a credit of its own
 
 
@@ -306,6 +310,9 @@ def shares(row, rt, by="pops"):
 
 
 def band_index(rnd):
+    """Index of the round's band in ROUND_BANDS; rounds before the first band's
+    start have none. Rounds past the last band count with it (the fit is
+    on rounds 6-39; later ones are not fitted)."""
     return next((i for i, (a, b) in enumerate(ROUND_BANDS) if a <= rnd <= b), None)
 
 
@@ -434,18 +441,20 @@ def fit_report(rows, rts, l2=3.0, by="pops", boot=200, seed=7, mode=None):
 
 
 # -- credits as model settings ---------------------------------------------------
-def fit_credits(rows, rts, l2=1.0, by="pops", boot=100, seed=3, ref_band=-1, supported_only=True):
+def fit_credits(rows, rts, l2=1.0, by="pops", boot=100, seed=3, kinds_on=True, supported_only=True):
     """The settings (dps_model.EARLY_KIND_CREDIT, EARLY_ROUND_CREDIT) the first-
     order fit gives, from the CHIMPS early rounds among `rows`.
 
-    The fit leaves the level of the credits open (a share-weighted sum of
-    kind credits plus a round offset: add a constant to one, take it from the
-    other), so it is fixed here: the offset of the last round band
-    (ROUND_BANDS[ref_band], rounds 21-39) is 1 and the kinds' credits are
-    shifted so that the rounds of that band average 1 - the later early
-    rounds are rated as before and the first rounds and the kinds are rated
-    against them. With supported_only a kind keeps its credit only when the
-    bootstrap interval (games resampled whole) of its log credit leaves 0."""
+    The fit leaves the level of the credits open (kind credits enter as a
+    share-weighted sum, round offsets as a constant: add one to every kind,
+    take it from the offsets), so the level is fixed here: the last round
+    band (ROUND_BANDS[-1], rounds 10-39) is the reference and its rounds
+    average a credit of 1 - those rounds are rated as before, the first
+    rounds and the kinds are rated against them.
+
+    kinds_on False fits the round offsets alone. With supported_only a kind
+    keeps its credit only when the bootstrap interval (games resampled whole)
+    of its log credit leaves 0; the others stay at 1."""
     import numpy as np
     sel = [r for r in rows if EARLY[0] <= r["rnd"] <= EARLY[1] and r["mode"] == "chimps"
            and margin_of(rts.get(L._row_key(r)))]
@@ -453,23 +462,13 @@ def fit_credits(rows, rts, l2=1.0, by="pops", boot=100, seed=3, ref_band=-1, sup
     for r in sel:
         for k in {kind_of(r, t[0], t[1]) for t in r["board"]}:
             count[k] += 1
-    kinds = sorted(k for k, n in count.items() if n >= MIN_KIND_ROWS)
+    kinds = sorted(k for k, n in count.items() if n >= MIN_KIND_ROWS) if kinds_on else []
+    nk = len(kinds)
     X, y, w, keep = design(sel, rts, kinds, by, True)
     beta = logistic(X, y, w, l2)
     gamma = beta[2:] / beta[1]
-    nk = len(kinds)
-    ref = ref_band % len(ROUND_BANDS)
-    # fix the level: ref band's offset to 0, then the kinds so that ref-band rounds average 0
-    gamma = gamma.copy()
-    shift = gamma[nk + ref]
-    gamma[nk:] -= shift
-    gamma[:nk] += shift
-    in_ref = np.array([band_index(r["rnd"]) == ref for r in keep])
-    mean_ref = float(np.average((X[in_ref, 1:1 + nk] @ gamma[:nk]), weights=w[in_ref])) if in_ref.any() else 0.0
-    gamma[:nk] -= mean_ref
-    gamma[nk:] += mean_ref
     keepk = np.ones(nk, bool)
-    if supported_only:
+    if supported_only and nk:
         games = sorted({r["game"] for r in keep})
         gi = {g: [i for i, r in enumerate(keep) if r["game"] == g] for g in games}
         rng = np.random.default_rng(seed)
@@ -480,13 +479,21 @@ def fit_credits(rows, rts, l2=1.0, by="pops", boot=100, seed=3, ref_band=-1, sup
             draws.append(b[2:2 + nk] / b[1])
         lo, hi = np.percentile(np.array(draws), [2.5, 97.5], axis=0)
         keepk = (lo > 0) | (hi < 0)
-        # a kind left at 1 is read against the mean of the others: re-centre nothing, the rest stays as fitted
-    kind_credit = {k: round(math.exp(gamma[i]), 2) for i, k in enumerate(kinds) if keepk[i]}
+    kind_g = np.where(keepk, gamma[:nk], 0.0)
+    round_g = gamma[nk:] - gamma[-1]                      # the reference band's offset is 0
+    # rounds of the reference band average a credit of 1: take what the kinds give there off the offsets
+    in_ref = np.array([band_index(r["rnd"]) == len(ROUND_BANDS) - 1 for r in keep])
+    if nk and in_ref.any():
+        round_g = round_g - float(np.average(X[in_ref, 1:1 + nk] @ kind_g, weights=w[in_ref]))
+    kind_credit = {k: round(math.exp(kind_g[i]), 2) for i, k in enumerate(kinds) if keepk[i]}
     round_credit = {}
     for j, (a, b) in enumerate(ROUND_BANDS):
-        c = round(math.exp(gamma[nk + j]), 2)
-        for rnd in range(a, b + 1):
-            round_credit[rnd] = c
+        if a > EARLY[0] or b < EARLY[1]:                  # the last band is the reference: no entry needed when it is 1
+            for rnd in range(a, b + 1):
+                round_credit[rnd] = round(math.exp(round_g[j]), 2)
+        elif abs(round_g[j]) > 0.005:
+            for rnd in range(a, b + 1):
+                round_credit[rnd] = round(math.exp(round_g[j]), 2)
     return {"dps_model.EARLY_KIND_CREDIT": kind_credit, "dps_model.EARLY_ROUND_CREDIT": round_credit}
 
 
@@ -495,17 +502,19 @@ def as_settings(credits):
     return [(k, v) for k, v in credits.items() if v]
 
 
-def credit_cv(rows, base_rts, workers, split="game", l2=1.0, supported_only=True):
+def credit_cv(rows, base_rts, workers, split="game", l2=1.0, kinds_on=True):
     """Held-out check of the whole procedure: for each fold, fit the credits
-    on the CHIMPS rounds of the other folds, rate the fold's rounds with the
-    credits set in the model, and pool. Returns {row key: rating} for the
-    CHIMPS rows (the rest keep the base ratings)."""
+    on the CHIMPS rounds of the other folds, rate the fold's early rounds with
+    the credits set in the model, and pool. Returns {row key: rating} (rounds
+    after EARLY_LAST and the other modes keep the base ratings: the credits
+    do not touch them)."""
     out = dict(base_rts)
     for k in range(FOLDS):
         train = [r for r in rows if split_of(r, split) != k]
-        test = [r for r in rows if split_of(r, split) == k and r["mode"] == "chimps"]
-        credits = fit_credits(train, base_rts, l2, supported_only=supported_only)
-        print(f"fold {k}: kinds {credits['dps_model.EARLY_KIND_CREDIT']}", file=sys.stderr, flush=True)
+        test = [r for r in rows if split_of(r, split) == k and r["mode"] == "chimps" and r["rnd"] <= EARLY[1]]
+        credits = fit_credits(train, base_rts, l2, kinds_on=kinds_on)
+        print(f"fold {k}: kinds {credits['dps_model.EARLY_KIND_CREDIT']} rounds "
+              f"{ {r: c for r, c in credits['dps_model.EARLY_ROUND_CREDIT'].items() if r <= 10} }", file=sys.stderr, flush=True)
         out.update(rate(test, as_settings(credits), workers))
     return out
 
@@ -681,8 +690,9 @@ def compare(rows, base, other, boot=300, seed=5):
     for r in rows:
         games[r["game"]].append(r)
     names = sorted(games)
-    bands = {"6-39 both": (6, 39, None), "6-39 chimps": (6, 39, "chimps"), "6-10 chimps": (6, 10, "chimps"),
-             "40-100 both": (40, 100, None)}
+    bands = {"6-39 chimps": (6, 39, "chimps"), "6-10 chimps": (6, 10, "chimps"), "11-39 chimps": (11, 39, "chimps"),
+             "6-39 impoppable": (6, 39, "impoppable"), "40-100 chimps": (40, 100, "chimps"),
+             "40-100 impoppable": (40, 100, "impoppable")}
     print(f"{'rounds':14s} {'base':>6s} {'variant':>7s} {'delta':>7s}   {'95% interval of delta':>22s}   per fold delta")
     rng = np.random.default_rng(seed)
     picks = [rng.choice(len(names), len(names)) for _ in range(boot)]
@@ -711,6 +721,7 @@ def main(argv=None):
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) // 3))
     ap.add_argument("--affects", action="append", default=[], help="tower kind the variant changes")
     ap.add_argument("--mode", choices=MODES, help="fit: only this mode's rounds (impoppable games have Monkey Knowledge, CHIMPS none)")
+    ap.add_argument("--no-kinds", action="store_true", help="credits: fit the round offsets alone")
     ap.add_argument("--l2", type=float, default=3.0, help="fit: ridge on the credits")
     ap.add_argument("--base-set", action="append", default=[], help="compare: settings of the reference variant")
     args = ap.parse_args(argv)
@@ -729,13 +740,14 @@ def main(argv=None):
         return
     if args.cmd == "credits":
         # the fitted credits, checked on held-out folds (game, then map), then fitted on everything
+        kinds_on = not args.no_kinds
         for split in ("game", "map"):
-            cv = credit_cv(rows, rts, args.workers, split, args.l2)
-            print(f"== credits fitted on {FOLDS - 1} folds by {split}, rated on the fifth (CHIMPS rounds):")
+            cv = credit_cv(rows, rts, args.workers, split, args.l2, kinds_on)
+            print(f"== credits fitted on {FOLDS - 1} folds by {split}, rated on the fifth (CHIMPS rounds):", flush=True)
             compare(rows, rts, cv)
-        credits = fit_credits(rows, rts, args.l2)
-        print("== fitted on all games:", json.dumps(credits))
-        final = rate([r for r in rows if r["mode"] == "chimps"], as_settings(credits), args.workers)
+        credits = fit_credits(rows, rts, args.l2, kinds_on=kinds_on)
+        print("== fitted on all games:", json.dumps(credits), flush=True)
+        final = rate([r for r in rows if r["mode"] == "chimps" and r["rnd"] <= EARLY[1]], as_settings(credits), args.workers)
         compare(rows, rts, {**rts, **{k: v for k, v in final.items() if v}})
         return
     if args.cmd == "errors":
