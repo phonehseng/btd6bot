@@ -1,0 +1,340 @@
+23:42:13 I match: round 89  cash 27372  lives 1
+23:42:13 I match: round 89: the damage model rates the defence 1.23
+23:42:23 W match: rounds 89-98: the damage model rates round 98 at 0.26 - reinforcing where it helps most
+23:42:25 I game: ninja4: a pop count of 0 from a panel that is not provably its own (prices [('cash', 420), ('cash', 300), ('cash', 540)]) - not counted
+23:42:25 I strategy: blimp check round 89: 37760 blimp HP, 404 units of track; the defence deals about 1.0x that in reach - short of the 2.5x wanted
+23:42:25 W strategy: blimp check round 89: the damage model rates it 1.23 (held) and round 98 0.26 (likely lost, one life) - nothing is bought or held for round 89's blimps; the cash goes to the round that ends the game
+23:42:28 I game: upgraded ff4 -> 2-0-2 for $660
+23:42:31 W match: match loop was held up 20 s (12 s of it in round change) - looking for an end screen
+23:42:34 I match: round 89: bloons got 0% along the route at most, past 80% in 0% of 1 looks
+23:42:34 I match: round 90  cash 31114  lives 1
+23:42:34 I match: round 90: the damage model rates the defence 1.24
+23:42:44 W match: rounds 90-99: the damage model rates round 99 at 0.26 - reinforcing where it helps most
+23:42:46 I game: ninja5: a pop count of 0 from a panel that is not provably its own (prices [('cash', 420), ('cash', 300), ('cash', 360)]) - not counted
+23:42:46 I strategy: blimp check round 90: 1440 blimp HP, 404 units of track; the defence deals about 4.6x that in reach
+23:42:46 I strategy: blimp check round 91: 36600 blimp HP, 404 units of track; the defence deals about 0.9x that in reach - short of the 2.5x wanted
+23:42:46 W strategy: blimp check round 91: the damage model rates it 1.11 (held) and round 99 0.26 (likely lost, one life) - nothing is bought or held for round 91's blimps; the cash goes to the round that ends the game
+23:42:49 I game: upgraded ff4 -> 2-0-3 for $3060
+23:42:52 W match: match loop was held up 21 s (13 s of it in round change) - looking for an end screen
+23:42:54 I match: round 90: bloons got 78% along the route at most, past 80% in 0% of 1 looks
+23:42:55 I match: round 91  cash 31132  lives 1
+23:42:55 I match: round 91: the damage model rates the defence 1.11
+23:43:04 W match: rounds 91-100: the damage model rates round 99 at 0.27 - reinforcing where it helps most
+23:43:06 I game: ninja1: a pop count of 0 from a panel that is not provably its own (prices [('cash', 420), ('cash', 300), ('cash', 360)]) - not counted
+23:43:09 I game: upgraded ff4 -> 2-0-4 for $28080
+23:43:12 W match: holding Play: the damage model rates the coming round at 0.92 - spending the $31132 first
+23:43:12 W match: match loop was held up 20 s (12 s of it in round change) - looking for an end screen
+23:43:26 I match: idle with $8374: plan step 119 {'do': 'upgrade', 'id': 'ff1', 'to': '2-0-5'} -> wait (None)
+23:43:26 W strategy: plan_first: plan step {'do': 'upgrade', 'id': 'ff1', 'to': '2-0-5'} ($108000) cannot be paid before round 95 from $8374 and the income until then, and the damage model rates round 95 at 0.39 - reinforce may spend for that round (up to $34080 of given-up plan steps)
+23:43:28 I reinforce: reinforce: round 92 would end the game at full strength (1 lives left) - judging purchases on it, not on round 98
+23:43:33 I reinforce: reinforce: the 6 s look budget ran out while rating growth paths - the next look goes on from there
+23:43:35 I reinforce: reinforce: round 92 would end the game at full strength (1 lives left) - judging purchases on it, not on round 98
+23:43:40 I reinforce: reinforce: the 6 s look budget ran out while rating growth paths - the next look goes on from there
+23:43:41 I reinforce: reinforce: round 92 would end the game at full strength (1 lives left) - judging purchases on it, not on round 98
+23:43:46 I reinforce: reinforce: the 6 s look budget ran out while rating growth paths - the next look goes on from there
+23:43:47 I match: idle with $8374: plan step 119 {'do': 'upgrade', 'id': 'ff1', 'to': '2-0-5'} -> wait (None)
+23:43:47 I reinforce: reinforce: the look at $8374 has been cut short 3 times - this pass chooses from what is rated
+23:43:47 I reinforce: reinforce: round 92 would end the game at full strength (1 lives left) - judging purchases on it, not on round 98
+23:43:52 I reinforce: reinforce: the 6 s look budget ran out while rating purchases for round 92 (4 of 20 rated) - choosing from what is rated (the look's last pass)
+23:43:52 I reinforce: reinforce: nothing rated so far helps round 92 (0.92) - the next pass rates the rest of the 20 purchases
+23:43:53 I reinforce: reinforce: the look at $8374 has been cut short 4 times - this pass chooses from what is rated
+23:43:53 I reinforce: reinforce: round 92 would end the game at full strength (1 lives left) - judging purchases on it, not on round 98
+23:43:58 I reinforce: reinforce: the 6 s look budget ran out while rating purchases for round 92 (7 of 20 rated) - choosing from what is rated (the look's last pass)
+23:43:58 I reinforce: reinforce: nothing rated so far helps round 92 (0.92) - the next pass rates the rest of the 20 purchases
+23:43:58 I match: holding Play over after 48 s ($8374 left)
+23:43:59 I match: round 91: bloons got 0% along the route at most, past 80% in 0% of 1 looks
+23:43:59 I match: round 92  cash 8374  lives 1
+23:43:59 W match: round 92: the damage model rates the defence 0.92 and expected to cost 2372 of the 1 lives left - crisis round: abilities as soon as bloons are out, no saving up
+23:43:59 W match: rounds 92-100: the damage model rates round 99 at 0.34 - reinforcing where it helps most
+23:44:00 I game: ninja4: a pop count of 0 from a panel that is not provably its own (prices [('cash', 420), ('cash', 300), ('cash', 540)]) - not counted
+23:44:01 I strategy: blimp check round 92: 74400 blimp HP, 404 units of track; the defence deals about 0.8x that in reach - short of the 2.5x wanted
+23:44:01 W strategy: blimp ramp round 92: plan step {'do': 'upgrade', 'id': 'ff1', 'to': '2-0-5'} ($108000) cannot be paid before it ($8374) - the plan gives its turn to blimp damage
+23:44:02 W strategy: blimp ramp round 92 (0.8x): 127086 blimp HP are missing and the best purchase per dollar (new ace 3-0-0, $3360) adds 2685 - all the cash before that round would not add a tenth at that rate, so nothing is bought for it here
+23:44:02 I reinforce: reinforce: the look at $8374 has been cut short 5 times - this pass chooses from what is rated
+23:44:02 I reinforce: reinforce: round 92 would end the game at full strength (1 lives left) - judging purchases on it, not on round 98
+23:44:07 I reinforce: reinforce: the 6 s look budget ran out while rating purchases for round 92 (10 of 20 rated) - choosing from what is rated (the look's last pass)
+23:44:07 I reinforce: reinforce: nothing rated so far helps round 92 (0.92) - the next pass rates the rest of the 20 purchases
+23:44:08 I match: idle with $8374: plan step 119 {'do': 'upgrade', 'id': 'ff1', 'to': '2-0-5'} -> wait (None)
+23:44:08 I reinforce: reinforce: the look at $8374 has been cut short 6 times - this pass chooses from what is rated
+23:44:08 I reinforce: reinforce: round 92 would end the game at full strength (1 lives left) - judging purchases on it, not on round 98
+23:44:14 I reinforce: reinforce: the 6 s look budget ran out while rating purchases for round 92 (19 of 20 rated) - choosing from what is rated (the look's last pass)
+23:44:14 I reinforce: reinforce: plan step {'do': 'upgrade', 'id': 'ff1', 'to': '2-0-5'} ($108000) cannot be paid before round 92, the round in danger, from $8374 and the income until then - upgrade sniper1 -> 2-0-4 lifts that round 0.92 -> 0.98 and comes first
+23:44:17 I game: upgraded sniper1 -> 2-0-4 for $4920
+23:44:17 W reinforce: reinforce: upgrade sniper1 -> 2-0-4 ($4920) - round 92, the weakest ahead, goes 0.92 -> 0.98 in the model
+23:44:18 W match: holding Play: the damage model rates the coming round at 0.98 - spending the $8374 first
+23:44:19 I strategy: ace: no legal spot reaches the blimp route - scoring the whole track
+23:44:19 I strategy: ace: no legal spot reaches the blimp route - scoring the whole track
+23:44:19 I strategy: ace: no legal spot left (3 legal cells, all tried)
+23:44:20 W strategy: giving up on step {'do': 'place', 'id': 'ans_blimps_ace', 'kind': 'ace', 'role': 'dps', 'segment': [0.0, 0.7], 'lane': 'blimp'} for this game after 0 refused spots
+23:44:28 I reinforce: reinforce: round 92 would end the game at full strength (1 lives left) - judging purchases on it, not on round 98
+23:44:33 I reinforce: reinforce: the 6 s look budget ran out while rating growth paths - the next look goes on from there
+23:44:34 I match: idle with $12529: plan step 119 {'do': 'upgrade', 'id': 'ff1', 'to': '2-0-5'} -> wait (None)
+23:44:34 I reinforce: reinforce: round 92 would end the game at full strength (1 lives left) - judging purchases on it, not on round 98
+23:44:40 I reinforce: reinforce: the 6 s look budget ran out while rating growth paths - the next look goes on from there
+23:44:41 I reinforce: reinforce: round 92 would end the game at full strength (1 lives left) - judging purchases on it, not on round 98
+23:44:46 I reinforce: reinforce: the 6 s look budget ran out while rating purchases for round 92 (1 of 20 rated) - the next look goes on from there
+23:44:47 I reinforce: reinforce: the look at $12529 has been cut short 3 times - this pass chooses from what is rated
+23:44:47 I reinforce: reinforce: round 92 would end the game at full strength (1 lives left) - judging purchases on it, not on round 98
+23:44:53 I reinforce: reinforce: the 6 s look budget ran out while rating purchases for round 92 (6 of 20 rated) - choosing from what is rated (the look's last pass)
+23:44:53 I reinforce: reinforce: plan step {'do': 'upgrade', 'id': 'ff1', 'to': '2-0-5'} ($108000) cannot be paid before round 92, the round in danger, from $12529 and the income until then - another dart (to grow to 0-2-4) lifts that round 0.98 -> 0.99 and comes first
+23:44:54 I game: spot 0.596,0.232 invalid for dart
+23:44:56 I game: placed dart3 (dart) at 0.617,0.232 for $200
+23:44:56 I strategy: spot (111,22) refused beside n1 - not learned (the game keeps towers apart; the ground may be fine on an empty map)
+23:44:56 W reinforce: reinforce: another dart (to grow to 0-2-4) ($4080) - round 92, the weakest ahead, goes 0.98 -> 0.99 in the model
+23:44:57 I game: dart3 (dart 0-0-0): pop counter text '.' is not a count - ignored
+23:44:58 I game: upgraded dart3 -> 0-0-1 for $90
+23:44:59 I reinforce: reinforce: dart3 -> 0-0-1 on the way to 0-2-4 (the goal for round 92)
+23:45:00 I game: dart3 (dart 0-0-1): pop counter text '.' is not a count - ignored
+23:45:01 I game: upgraded dart3 -> 0-1-1 for $100
+23:45:02 I reinforce: reinforce: dart3 -> 0-1-1 on the way to 0-2-4 (the goal for round 92)
+23:45:03 I game: dart3 (dart 0-1-1): pop counter text '.' is not a count - ignored
+23:45:04 W bot: match loop stuck 16 s in reinforce - stacks in C:\Users\phone\OneDrive\Documents\Projects\btd6bot\logs\stalls\stall_20261206_234504.txt
+23:45:05 I game: upgraded dart3 -> 0-2-1 for $196
+23:45:05 I reinforce: reinforce: dart3 -> 0-2-1 on the way to 0-2-4 (the goal for round 92)
+23:45:06 I game: dart3 (dart 0-2-1): pop counter text '.' is not a count - ignored
+23:45:08 I game: upgraded dart3 -> 0-2-2 for $200
+23:45:09 I reinforce: reinforce: dart3 -> 0-2-2 on the way to 0-2-4 (the goal for round 92)
+23:45:10 I game: dart3 (dart 0-2-2): pop counter text '.' is not a count - ignored
+23:45:12 I game: upgraded dart3 -> 0-2-3 for $575
+23:45:12 I reinforce: reinforce: dart3 -> 0-2-3 on the way to 0-2-4 (the goal for round 92)
+23:45:13 I game: dart3 (dart 0-2-3): pop counter text '.' is not a count - ignored
+23:45:15 I game: upgraded dart3 -> 0-2-4 for $2335
+23:45:15 I reinforce: reinforce: dart3 -> 0-2-4 on the way to 0-2-4 (the goal for round 92)
+23:45:16 I match: holding Play over after 58 s ($12529 left)
+23:45:16 W match: match loop was held up 30 s (28 s of it in reinforce) - looking for an end screen
+23:45:19 I match: round 92: bloons got 94% along the route at most, past 80% in 50% of 2 looks
+23:45:19 I match: round 93  cash 11174  lives 1
+23:45:20 I match: round 93: the damage model rates the defence 1.00
+23:45:28 W match: rounds 93-100: the damage model rates round 99 at 0.37 - reinforcing where it helps most
+23:45:29 I game: ninja5: a pop count of 0 from a panel that is not provably its own (prices [('cash', 420), ('cash', 300), ('cash', 360)]) - not counted
+23:45:30 I strategy: blimp check round 93: 40824 blimp HP, 404 units of track; the defence deals about 1.0x that in reach - short of the 2.5x wanted
+23:45:30 W strategy: blimp ramp round 93: plan step {'do': 'upgrade', 'id': 'ff1', 'to': '2-0-5'} ($108000) cannot be paid before it ($11174) - the plan gives its turn to blimp damage
+23:45:31 W strategy: blimp ramp round 93 (1.0x): 63144 blimp HP are missing and the best purchase per dollar (new ace 3-0-0, $3360) adds 1782 - all the cash before that round would not add a tenth at that rate, so nothing is bought for it here
+23:45:32 W match: holding Play: the damage model rates the coming round at 0.66 - spending the $11174 first
+23:45:32 W match: match loop was held up 15 s (11 s of it in round change) - looking for an end screen
+23:45:35 I match: idle with $11174: plan step 119 {'do': 'upgrade', 'id': 'ff1', 'to': '2-0-5'} -> wait (None)
+23:45:37 I reinforce: reinforce: round 94 would end the game at full strength (1 lives left) - judging purchases on it, not on round 98
+23:45:42 I reinforce: reinforce: the 6 s look budget ran out while rating growth paths - the next look goes on from there
+23:45:44 I reinforce: reinforce: round 94 would end the game at full strength (1 lives left) - judging purchases on it, not on round 98
+23:45:48 I reinforce: reinforce: the 6 s look budget ran out while rating growth paths - the next look goes on from there
+23:45:49 I reinforce: reinforce: round 94 would end the game at full strength (1 lives left) - judging purchases on it, not on round 98
+23:45:55 I reinforce: reinforce: the 6 s look budget ran out while rating growth paths - the next look goes on from there
+23:45:56 I match: idle with $12732: plan step 119 {'do': 'upgrade', 'id': 'ff1', 'to': '2-0-5'} -> wait (None)
+23:45:56 I reinforce: reinforce: the look at $11174 has been cut short 3 times - this pass chooses from what is rated
+23:45:56 I reinforce: reinforce: round 94 would end the game at full strength (1 lives left) - judging purchases on it, not on round 98
+23:46:02 I reinforce: reinforce: the 6 s look budget ran out while rating purchases for round 94 (3 of 20 rated) - choosing from what is rated (the look's last pass)
+23:46:02 I reinforce: reinforce: plan step {'do': 'upgrade', 'id': 'ff1', 'to': '2-0-5'} ($108000) cannot be paid before round 94, the round in danger, from $11174 and the income until then - another dart (to grow to 0-2-4) lifts that round 0.66 -> 0.71 and comes first
+23:46:02 I strategy: dart: probing a spot the map file marks blocked (reaches 312 track cells, the best legal one 180)
+23:46:03 I game: spot 0.628,0.266 invalid for dart
+23:46:03 I game: spot 0.414,0.751 invalid for dart
+23:46:05 I game: placed dart4 (dart) at 0.393,0.734 for $240
+23:46:05 I strategy: spot (117,26) refused beside n1 - not learned (the game keeps towers apart; the ground may be fine on an empty map)
+23:46:05 I strategy: spot (77,83) refused beside dart2 - not learned (the game keeps towers apart; the ground may be fine on an empty map)
+23:46:05 I strategy: learned: dart stands at (73,81) - forgot 4 refused cells there
+23:46:05 W reinforce: reinforce: another dart (to grow to 0-2-4) ($4080) - round 94, the weakest ahead, goes 0.66 -> 0.71 in the model
+23:46:05 I game: dart4 (dart 0-0-0): pop counter text '.' is not a count - ignored
+23:46:07 I game: upgraded dart4 -> 0-0-1 for $105
+23:46:07 I reinforce: reinforce: dart4 -> 0-0-1 on the way to 0-2-4 (the goal for round 94)
+23:46:08 I game: dart4 (dart 0-0-1): pop counter text '.' is not a count - ignored
+23:46:10 I game: upgraded dart4 -> 0-1-1 for $120
+23:46:11 I reinforce: reinforce: dart4 -> 0-1-1 on the way to 0-2-4 (the goal for round 94)
+23:46:12 I game: dart4 (dart 0-1-1): pop counter text '.' is not a count - ignored
+23:46:13 I game: upgraded dart4 -> 0-2-1 for $225
+23:46:14 I reinforce: reinforce: dart4 -> 0-2-1 on the way to 0-2-4 (the goal for round 94)
+23:46:14 W bot: match loop stuck 18 s in reinforce - stacks in C:\Users\phone\OneDrive\Documents\Projects\btd6bot\logs\stalls\stall_20261206_234614.txt
+23:46:15 I game: dart4 (dart 0-2-1): pop counter text '.' is not a count - ignored
+23:46:17 I game: upgraded dart4 -> 0-2-2 for $240
+23:46:17 I reinforce: reinforce: dart4 -> 0-2-2 on the way to 0-2-4 (the goal for round 94)
+23:46:18 I game: dart4 (dart 0-2-2): pop counter text '.' is not a count - ignored
+23:46:20 I game: upgraded dart4 -> 0-2-3 for $690
+23:46:20 I reinforce: reinforce: dart4 -> 0-2-3 on the way to 0-2-4 (the goal for round 94)
+23:46:21 I game: dart4 (dart 0-2-3): pop counter text '.' is not a count - ignored
+23:46:23 I game: upgraded dart4 -> 0-2-4 for $2335
+23:46:23 I reinforce: reinforce: dart4 -> 0-2-4 on the way to 0-2-4 (the goal for round 94)
+23:46:23 I match: holding Play over after 52 s ($12732 left)
+23:46:24 W match: match loop was held up 29 s (27 s of it in reinforce) - looking for an end screen
+23:46:26 I match: round 93: bloons got 58% along the route at most, past 80% in 0% of 1 looks
+23:46:26 I match: round 94  cash 11112  lives 1
+23:46:28 W match: round 94: the damage model rates the defence 0.66 and expected to cost 31348 of the 1 lives left - crisis round: abilities as soon as bloons are out, no saving up
+23:46:35 W match: rounds 94-100: the damage model rates round 99 at 0.37 - reinforcing where it helps most
+23:46:36 I game: ninja1: a pop count of 0 from a panel that is not provably its own (prices [('cash', 420), ('cash', 300), ('cash', 360)]) - not counted
+23:46:37 I strategy: blimp check round 94: 124800 blimp HP, 404 units of track; the defence deals about 0.4x that in reach - short of the 2.5x wanted
+23:46:37 W strategy: blimp ramp round 94: plan step {'do': 'upgrade', 'id': 'ff1', 'to': '2-0-5'} ($108000) cannot be paid before it ($11112) - the plan gives its turn to blimp damage
+23:46:38 W strategy: blimp ramp round 94 (0.4x): 266998 blimp HP are missing and the best purchase per dollar (new ace 3-0-0, $3360) adds 2128 - all the cash before that round would not add a tenth at that rate, so nothing is bought for it here
+23:46:38 I match: idle with $11112: plan step 119 {'do': 'upgrade', 'id': 'ff1', 'to': '2-0-5'} -> wait (None)
+23:46:38 W strategy: plan_first: plan step {'do': 'upgrade', 'id': 'ff1', 'to': '2-0-5'} ($108000) cannot be paid before round 98 from $11112 and the income until then, and the damage model rates round 98 at 0.37 - reinforce may spend for that round
+23:46:40 I reinforce: reinforce: round 94 would end the game at full strength (1 lives left) - judging purchases on it, not on round 98
+23:46:46 I reinforce: reinforce: the 6 s look budget ran out while rating growth paths - the next look goes on from there
+23:46:46 W match: holding Play: the damage model rates the coming round at 0.43 - spending the $11112 first
+23:46:46 W match: match loop was held up 22 s (11 s of it in round change) - looking for an end screen
+23:46:49 I match: idle with $11112: plan step 119 {'do': 'upgrade', 'id': 'ff1', 'to': '2-0-5'} -> wait (None)
+23:46:49 I reinforce: reinforce: round 94 would end the game at full strength (1 lives left) - judging purchases on it, not on round 98
+23:46:54 I reinforce: reinforce: the 6 s look budget ran out while rating growth paths - the next look goes on from there
+23:46:55 I reinforce: reinforce: round 94 would end the game at full strength (1 lives left) - judging purchases on it, not on round 98
+23:46:59 I reinforce: reinforce: the 6 s look budget ran out while rating growth paths - the next look goes on from there
+23:47:00 I reinforce: reinforce: the look at $11112 has been cut short 3 times - this pass chooses from what is rated
+23:47:00 I reinforce: reinforce: round 94 would end the game at full strength (1 lives left) - judging purchases on it, not on round 98
+23:47:06 I reinforce: reinforce: the 6 s look budget ran out while rating purchases for round 94 (4 of 20 rated) - choosing from what is rated (the look's last pass)
+23:47:06 I reinforce: reinforce: nothing rated so far helps round 94 (0.66) - the next pass rates the rest of the 20 purchases
+23:47:07 I reinforce: reinforce: the look at $11112 has been cut short 4 times - this pass chooses from what is rated
+23:47:07 I reinforce: reinforce: round 94 would end the game at full strength (1 lives left) - judging purchases on it, not on round 98
+23:47:13 I reinforce: reinforce: the 6 s look budget ran out while rating growth paths - choosing from what is rated (the look's last pass)
+23:47:13 I reinforce: reinforce: plan step {'do': 'upgrade', 'id': 'ff1', 'to': '2-0-5'} ($108000) cannot be paid before round 94, the round in danger, from $11112 and the income until then - another super (to grow to 0-2-1) lifts that round 0.66 -> 0.68 and comes first
+23:47:13 I strategy: super: probing a spot the map file marks blocked (reaches 447 track cells, the best legal one 246)
+23:47:14 I game: spot 0.558,0.283 invalid for super
+23:47:15 I game: placed super1 (super) at 0.339,0.300 for $3000
+23:47:15 I strategy: spot (104,28) refused beside n1 - not learned (the game keeps towers apart; the ground may be fine on an empty map)
+23:47:15 W reinforce: reinforce: another super (to grow to 0-2-1) ($10680) - round 94, the weakest ahead, goes 0.66 -> 0.68 in the model
+23:47:18 I game: upgraded super1 -> 0-1-0 for $1800
+23:47:18 I reinforce: reinforce: super1 -> 0-1-0 on the way to 0-2-1 (the goal for round 94)
+23:47:21 I game: upgraded super1 -> 0-2-0 for $2280
+23:47:22 I reinforce: reinforce: super1 -> 0-2-0 on the way to 0-2-1 (the goal for round 94)
+23:47:24 W bot: match loop stuck 17 s in reinforce - stacks in C:\Users\phone\OneDrive\Documents\Projects\btd6bot\logs\stalls\stall_20261206_234724.txt
+23:47:24 I game: upgraded super1 -> 0-2-1 for $3600
+23:47:25 I reinforce: reinforce: super1 -> 0-2-1 on the way to 0-2-1 (the goal for round 94)
+23:47:25 I match: holding Play over after 39 s ($24112 left)
+23:47:26 W match: match loop was held up 20 s (18 s of it in reinforce) - looking for an end screen
+23:47:28 I match: round 94: bloons got 67% along the route at most, past 80% in 0% of 1 looks
+23:47:28 I match: round 95  cash 17032  lives 1
+23:47:30 W match: round 95: the damage model rates the defence 0.44 - crisis round: abilities as soon as bloons are out, no saving up
+23:47:35 W match: rounds 95-100: the damage model rates round 98 at 0.37 - reinforcing where it helps most
+23:47:36 I game: ninja4: a pop count of 0 from a panel that is not provably its own (prices [('cash', 420), ('cash', 300), ('cash', 540)]) - not counted
+23:47:37 I strategy: blimp check round 95: 41600 blimp HP, 404 units of track; the defence deals about 1.0x that in reach - short of the 2.5x wanted
+23:47:37 I match: idle with $17032: plan step 119 {'do': 'upgrade', 'id': 'ff1', 'to': '2-0-5'} -> wait (None)
+23:47:38 I reinforce: reinforce: round 95 would end the game at full strength (1 lives left) - judging purchases on it, not on round 98
+23:47:44 I reinforce: reinforce: the 6 s look budget ran out while rating growth paths - the next look goes on from there
+23:47:45 W match: holding Play: the damage model rates the coming round at 0.44 - spending the $17032 first
+23:47:45 W match: match loop was held up 19 s (8 s of it in round change) - looking for an end screen
+23:47:47 I reinforce: reinforce: round 95 would end the game at full strength (1 lives left) - judging purchases on it, not on round 98
+23:47:53 I reinforce: reinforce: the 6 s look budget ran out while rating growth paths - the next look goes on from there
+23:47:54 I match: idle with $20868: plan step 119 {'do': 'upgrade', 'id': 'ff1', 'to': '2-0-5'} -> wait (None)
+23:47:54 I reinforce: reinforce: round 95 would end the game at full strength (1 lives left) - judging purchases on it, not on round 98
+23:47:59 I reinforce: reinforce: the 6 s look budget ran out while rating purchases for round 95 (2 of 20 rated) - the next look goes on from there
+23:48:00 I reinforce: reinforce: the look at $17032 has been cut short 3 times - this pass chooses from what is rated
+23:48:00 I reinforce: reinforce: round 95 would end the game at full strength (1 lives left) - judging purchases on it, not on round 98
+23:48:05 I reinforce: reinforce: the 6 s look budget ran out while rating purchases for round 95 (6 of 20 rated) - choosing from what is rated (the look's last pass)
+23:48:05 I reinforce: reinforce: nothing rated so far helps round 95 (0.44) - the next pass rates the rest of the 20 purchases
+23:48:06 I reinforce: reinforce: the look at $17032 has been cut short 4 times - this pass chooses from what is rated
+23:48:06 I reinforce: reinforce: round 95 would end the game at full strength (1 lives left) - judging purchases on it, not on round 98
+23:48:12 I reinforce: reinforce: the 6 s look budget ran out while rating purchases for round 95 (10 of 20 rated) - choosing from what is rated (the look's last pass)
+23:48:12 I reinforce: reinforce: nothing rated so far helps round 95 (0.44) - the next pass rates the rest of the 20 purchases
+23:48:13 I reinforce: reinforce: the look at $17032 has been cut short 5 times - this pass chooses from what is rated
+23:48:13 I reinforce: reinforce: round 95 would end the game at full strength (1 lives left) - judging purchases on it, not on round 98
+23:48:19 I reinforce: reinforce: the 6 s look budget ran out while rating purchases for round 95 (15 of 20 rated) - choosing from what is rated (the look's last pass)
+23:48:19 I reinforce: reinforce: plan step {'do': 'upgrade', 'id': 'ff1', 'to': '2-0-5'} ($108000) cannot be paid before round 95, the round in danger, from $17032 and the income until then - upgrade ninja2 -> 4-0-2 lifts that round 0.44 -> 0.45 and comes first
+23:48:21 I game: upgraded ninja2 -> 4-0-2 for $3300
+23:48:22 W reinforce: reinforce: upgrade ninja2 -> 4-0-2 ($3300) - round 95, the weakest ahead, goes 0.44 -> 0.45 in the model
+23:48:22 I match: holding Play over after 37 s ($20868 left)
+23:48:23 I match: round 95: bloons got 99% along the route at most, past 80% in 100% of 1 looks
+23:48:23 I match: round 96  cash 20868  lives 1 (read 0)
+23:48:26 W match: round 96: the damage model rates the defence 0.65 and expected to cost 40882 of the 1 lives left - crisis round: abilities as soon as bloons are out, no saving up
+23:48:28 W match: rounds 96-100: the damage model rates round 98 at 0.37 - reinforcing where it helps most
+23:48:29 I game: ninja5: a pop count of 0 from a panel that is not provably its own (prices [('cash', 420), ('cash', 300), ('cash', 360)]) - not counted
+23:48:30 I strategy: blimp check round 96: 159720 blimp HP, 404 units of track; the defence deals about 0.4x that in reach - short of the 2.5x wanted
+23:48:30 W strategy: blimp ramp round 96: plan step {'do': 'upgrade', 'id': 'ff1', 'to': '2-0-5'} ($108000) cannot be paid before it ($20868) - the plan gives its turn to blimp damage
+23:48:32 W strategy: blimp ramp round 96 (0.4x): 342128 blimp HP are missing and the best purchase per dollar (new ace 3-0-0, $3360) adds 2503 - all the cash before that round would not add a tenth at that rate, so nothing is bought for it here
+23:48:32 I match: idle with $20868: plan step 119 {'do': 'upgrade', 'id': 'ff1', 'to': '2-0-5'} -> wait (None)
+23:48:33 I reinforce: reinforce: round 96 would end the game at full strength (1 lives left) - judging purchases on it, not on round 98
+23:48:41 I reinforce: reinforce: the 6 s look budget ran out while rating growth paths - the next look goes on from there
+23:48:41 W match: match loop was held up 19 s (9 s of it in reinforce) - looking for an end screen
+23:48:43 I match: idle with $20868: plan step 119 {'do': 'upgrade', 'id': 'ff1', 'to': '2-0-5'} -> wait (None)
+23:48:43 I reinforce: reinforce: round 96 would end the game at full strength (1 lives left) - judging purchases on it, not on round 98
+23:48:47 I reinforce: reinforce: the 6 s look budget ran out while rating growth paths - the next look goes on from there
+23:48:48 W match: holding Play: the damage model rates the coming round at 0.65 - spending the $20868 first
+23:48:48 I reinforce: reinforce: round 96 would end the game at full strength (1 lives left) - judging purchases on it, not on round 98
+23:48:52 I reinforce: reinforce: the 6 s look budget ran out while rating growth paths - the next look goes on from there
+23:48:53 I reinforce: reinforce: the look at $20868 has been cut short 3 times - this pass chooses from what is rated
+23:48:53 I reinforce: reinforce: round 96 would end the game at full strength (1 lives left) - judging purchases on it, not on round 98
+23:48:57 I reinforce: reinforce: the 6 s look budget ran out while rating purchases for round 96 (1 of 23 rated) - choosing from what is rated (the look's last pass)
+23:48:57 I reinforce: reinforce: nothing rated so far helps round 96 (0.65) - the next pass rates the rest of the 23 purchases
+23:48:57 I reinforce: reinforce: the look at $20868 has been cut short 4 times - this pass chooses from what is rated
+23:48:57 I reinforce: reinforce: round 96 would end the game at full strength (1 lives left) - judging purchases on it, not on round 98
+23:49:01 I reinforce: reinforce: the 6 s look budget ran out while rating growth paths - choosing from what is rated (the look's last pass)
+23:49:01 I reinforce: reinforce: nothing rated so far helps round 96 (0.65) - the next pass rates the rest of the 23 purchases
+23:49:02 I reinforce: reinforce: the look at $20868 has been cut short 5 times - this pass chooses from what is rated
+23:49:02 I reinforce: reinforce: round 96 would end the game at full strength (1 lives left) - judging purchases on it, not on round 98
+23:49:06 I reinforce: reinforce: the 6 s look budget ran out while rating growth paths - choosing from what is rated (the look's last pass)
+23:49:06 I reinforce: reinforce: nothing rated so far helps round 96 (0.65) - the next pass rates the rest of the 23 purchases
+23:49:07 I match: idle with $37479: plan step 119 {'do': 'upgrade', 'id': 'ff1', 'to': '2-0-5'} -> wait (None)
+23:49:07 I reinforce: reinforce: the look at $20868 has been cut short 6 times - this pass chooses from what is rated
+23:49:07 I reinforce: reinforce: round 96 would end the game at full strength (1 lives left) - judging purchases on it, not on round 98
+23:49:11 I reinforce: reinforce: the 6 s look budget ran out while rating growth paths - choosing from what is rated (the look's last pass)
+23:49:11 I reinforce: reinforce: nothing rated so far helps round 96 (0.65) - the next pass rates the rest of the 23 purchases
+23:49:12 I reinforce: reinforce: the look at $20868 has been cut short 7 times - this pass chooses from what is rated
+23:49:12 I reinforce: reinforce: round 96 would end the game at full strength (1 lives left) - judging purchases on it, not on round 98
+23:49:15 I reinforce: reinforce: the 6 s look budget ran out while rating growth paths - choosing from what is rated (the look's last pass)
+23:49:15 I reinforce: reinforce: nothing rated so far helps round 96 (0.65) - the next pass rates the rest of the 23 purchases
+23:49:16 I reinforce: reinforce: the look at $20868 has been cut short 8 times - this pass chooses from what is rated
+23:49:16 I reinforce: reinforce: round 96 would end the game at full strength (1 lives left) - judging purchases on it, not on round 98
+23:49:20 I reinforce: reinforce: the 6 s look budget ran out while rating purchases for round 96 (2 of 23 rated) - choosing from what is rated (the look's last pass)
+23:49:20 I reinforce: reinforce: nothing rated so far helps round 96 (0.65) - the next pass rates the rest of the 23 purchases
+23:49:22 I reinforce: reinforce: the look at $20868 has been cut short 9 times - this pass chooses from what is rated
+23:49:22 I reinforce: reinforce: round 96 would end the game at full strength (1 lives left) - judging purchases on it, not on round 98
+23:49:25 I reinforce: reinforce: the 6 s look budget ran out while rating purchases for round 96 (4 of 23 rated) - choosing from what is rated (the look's last pass)
+23:49:25 I reinforce: reinforce: nothing rated so far helps round 96 (0.65) - the next pass rates the rest of the 23 purchases
+23:49:26 I reinforce: reinforce: the look at $20868 has been cut short 10 times - this pass chooses from what is rated
+23:49:26 I reinforce: reinforce: round 96 would end the game at full strength (1 lives left) - judging purchases on it, not on round 98
+23:49:30 I reinforce: reinforce: the 6 s look budget ran out while rating purchases for round 96 (5 of 23 rated) - choosing from what is rated (the look's last pass)
+23:49:30 I reinforce: reinforce: nothing rated so far helps round 96 (0.65) - the next pass rates the rest of the 23 purchases
+23:49:31 I match: idle with $37479: plan step 119 {'do': 'upgrade', 'id': 'ff1', 'to': '2-0-5'} -> wait (None)
+23:49:31 I reinforce: reinforce: the look at $20868 has been cut short 11 times - this pass chooses from what is rated
+23:49:31 I reinforce: reinforce: round 96 would end the game at full strength (1 lives left) - judging purchases on it, not on round 98
+23:49:35 I reinforce: reinforce: the 6 s look budget ran out while rating purchases for round 96 (6 of 23 rated) - choosing from what is rated (the look's last pass)
+23:49:35 I reinforce: reinforce: nothing rated so far helps round 96 (0.65) - the next pass rates the rest of the 23 purchases
+23:49:35 I match: holding Play over after 47 s ($37479 left)
+23:49:36 I match: round 96: bloons got 57% along the route at most, past 80% in 0% of 2 looks
+23:49:37 I match: round 97  cash 37479  lives 1
+23:49:37 W match: round 97: the damage model rates the defence 0.99 and expected to cost 294 of the 1 lives left - crisis round: abilities as soon as bloons are out, no saving up
+23:49:37 W match: rounds 97-100: the damage model rates round 98 at 0.37 - reinforcing where it helps most
+23:49:38 I game: ninja1: a pop count of 0 from a panel that is not provably its own (prices [('cash', 420), ('cash', 300), ('cash', 360)]) - not counted
+23:49:38 I strategy: blimp check round 97: 53600 blimp HP, 404 units of track; the defence deals about 0.7x that in reach - short of the 2.5x wanted
+23:49:38 W strategy: blimp ramp round 97: plan step {'do': 'upgrade', 'id': 'ff1', 'to': '2-0-5'} ($108000) cannot be paid before it ($37479) - the plan gives its turn to blimp damage
+23:49:40 I reinforce: reinforce: the look at $20868 has been cut short 12 times - this pass chooses from what is rated
+23:49:40 I reinforce: reinforce: round 97 would end the game at full strength (1 lives left) - judging purchases on it, not on round 98
+23:49:45 I reinforce: reinforce: the 6 s look budget ran out while rating purchases for round 97 (13 of 23 rated) - choosing from what is rated (the look's last pass)
+23:49:45 I reinforce: reinforce: plan step {'do': 'upgrade', 'id': 'ff1', 'to': '2-0-5'} ($108000) cannot be paid before round 97, the round in danger, from $20868 and the income until then - upgrade bl_ace -> 4-0-0 lifts that round 0.99 -> 1.02 and comes first
+23:49:48 I game: upgraded bl_ace -> 4-0-0 for $3960
+23:49:48 W reinforce: reinforce: upgrade bl_ace -> 4-0-0 ($3960) - round 97, the weakest ahead, goes 0.99 -> 1.02 in the model
+23:49:50 W match: holding Play: the damage model rates the coming round at 0.40 - spending the $37479 first
+23:49:52 I match: idle with $40313: plan step 119 {'do': 'upgrade', 'id': 'ff1', 'to': '2-0-5'} -> wait (None)
+23:49:53 W strategy: plan_first: plan step {'do': 'upgrade', 'id': 'ff1', 'to': '2-0-5'} ($108000) cannot be paid before round 99 from $40313 and the income until then, and the damage model rates round 99 at 0.37 - reinforce may spend for that round
+23:50:00 I reinforce: reinforce: the 6 s look budget ran out while rating growth paths - the next look goes on from there
+23:50:08 I reinforce: reinforce: the 6 s look budget ran out while rating growth paths - the next look goes on from there
+23:50:16 I reinforce: reinforce: the 6 s look budget ran out while rating purchases for round 98 (1 of 35 rated) - the next look goes on from there
+23:50:19 I match: idle with $36353: plan step 119 {'do': 'upgrade', 'id': 'ff1', 'to': '2-0-5'} -> wait (None)
+23:50:19 I reinforce: reinforce: the look at $36353 has been cut short 3 times - this pass chooses from what is rated
+23:50:25 I reinforce: reinforce: the 6 s look budget ran out while rating purchases for round 98 (5 of 35 rated) - choosing from what is rated (the look's last pass)
+23:50:25 I reinforce: reinforce: nothing rated so far helps round 98 (0.40) - the next pass rates the rest of the 35 purchases
+23:50:28 I reinforce: reinforce: the look at $36353 has been cut short 4 times - this pass chooses from what is rated
+23:50:32 I reinforce: reinforce: the 6 s look budget ran out while rating purchases for round 98 (7 of 35 rated) - choosing from what is rated (the look's last pass)
+23:50:32 I reinforce: reinforce: nothing rated so far helps round 98 (0.40) - the next pass rates the rest of the 35 purchases
+23:50:35 I reinforce: reinforce: the look at $36353 has been cut short 5 times - this pass chooses from what is rated
+23:50:40 I reinforce: reinforce: the 6 s look budget ran out while rating purchases for round 98 (10 of 35 rated) - choosing from what is rated (the look's last pass)
+23:50:40 I reinforce: reinforce: nothing rated so far helps round 98 (0.40) - the next pass rates the rest of the 35 purchases
+23:50:41 I match: holding Play over after 52 s ($36353 left)
+23:50:44 I match: round 97: bloons got 78% along the route at most, past 80% in 0% of 1 looks
+23:50:44 I match: round 98  cash 36353  lives 1
+23:50:44 W match: round 98: the damage model rates the defence 0.40 - crisis round: abilities as soon as bloons are out, no saving up
+23:50:44 W match: rounds 98-100: the damage model rates round 99 at 0.37 - reinforcing where it helps most
+23:50:45 I game: ninja4: a pop count of 0 from a panel that is not provably its own (prices [('cash', 420), ('cash', 300), ('cash', 540)]) - not counted
+23:50:45 I strategy: blimp check round 98: 231200 blimp HP, 404 units of track; the defence deals about 0.2x that in reach - short of the 2.5x wanted
+23:50:45 W strategy: blimp ramp round 98: plan step {'do': 'upgrade', 'id': 'ff1', 'to': '2-0-5'} ($108000) cannot be paid before it ($36353) - the plan gives its turn to blimp damage
+23:50:47 W strategy: blimp ramp round 98 (0.2x): 521932 blimp HP are missing and the best purchase per dollar (new ace 3-0-0, $3360) adds 2400 - all the cash before that round would not add a tenth at that rate, so nothing is bought for it here
+23:50:47 I match: idle with $36353: plan step 119 {'do': 'upgrade', 'id': 'ff1', 'to': '2-0-5'} -> wait (None)
+23:50:47 I reinforce: reinforce: the look at $36353 has been cut short 6 times - this pass chooses from what is rated
+23:50:50 I reinforce: reinforce: the 6 s look budget ran out while rating purchases for round 98 (11 of 35 rated) - choosing from what is rated (the look's last pass)
+23:50:50 I reinforce: reinforce: nothing rated so far helps round 98 (0.40) - the next pass rates the rest of the 35 purchases
+23:50:53 I reinforce: reinforce: the look at $36353 has been cut short 7 times - this pass chooses from what is rated
+23:50:58 I reinforce: reinforce: the 6 s look budget ran out while rating purchases for round 98 (16 of 35 rated) - choosing from what is rated (the look's last pass)
+23:50:58 I reinforce: reinforce: plan step {'do': 'upgrade', 'id': 'ff1', 'to': '2-0-5'} ($108000) cannot be paid before round 98, the round in danger, from $36353 and the income until then - upgrade sniper1 -> 2-0-5 lifts that round 0.40 -> 0.43 and comes first
+23:51:03 I game: upgrade sniper1 path 3 not bought (panel [(None, None), (None, None), ('cash', 17880)], cash 52672)
+23:51:04 I reinforce: reinforce: upgrade sniper1 -> 2-0-5 ($17880) did not go through (wait)
+23:51:04 I match: ability 1 (hero:Brambles): crisis round
+23:51:04 I match: ability 3 (MOAB Assassin): crisis round
+23:51:07 I match: off game screen: defeat
+23:51:07 I match: round 98: bloons got 68% along the route at most, past 80% in 0% of 1 looks
+23:51:07 I match: game over: {'start': 1796616625.9398515, 'rounds': 92, 'lives_lost': 1, 'panic': 0, 'achievement_powers_in_round': {'powers': ['0.958,0.711'], 'instas': [], 'placed_at': [], 'result': 'done', 'phase': 'round'}, 'tower_xp': {'ninja': 52826, 'sniper': 72385, 'dart': 15638, 'alchemist': 14367, 'village': 40273, 'super': 20689, 'ace': 57392, 'bomb': 2555}, 'steps_given_up': 1, 'answers_given_up': 1, 'steps_refused': 1, 'bloon_depth': 0.99, 'outcome': 'defeat', 'round': 98, 'minutes': 40.69195493857066} (cause: placement - 1 plan steps given up, 0 placements refused in the last 5 rounds)
+23:51:12 I menus: click 'Home'
+23:51:18 I runner: tower XP this game (counted): sniper 72,385, ace 57,392, ninja 52,826, village 40,273, super 20,689, dart 15,638, alchemist 14,367, bomb 2,555
+23:51:18 W runner: benched Castle Revenge impoppable for 12h (defeat)
+23:51:18 W runner: Castle Revenge: the defence could not be built (defeat) - placement trouble 5, every mode there is trusted less until a win
