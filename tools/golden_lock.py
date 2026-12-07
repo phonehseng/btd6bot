@@ -75,11 +75,13 @@ PARTS = ("structure", "replay", "sim", "planner")
 # split.
 LOGICAL = {
     "btd6bot.strategy": ["btd6bot.strategy_tables", "btd6bot.executor_*"],
+    "btd6bot.match": ["btd6bot.match_*"],
 }
 
 # Classes that are parts of one class: a name pattern -> the class. A mixin
 # the executor was split into counts as the Executor it came from.
 CLASS_PARTS = {
+    re.compile(r"^Match\w*Mixin$"): "Match",
     re.compile(r".*Mixin$"): "Executor",
 }
 

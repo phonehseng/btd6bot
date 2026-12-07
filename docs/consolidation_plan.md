@@ -210,8 +210,42 @@ reason recorded in section 5.
 
 ## 5. Stage log
 
-(filled in as the stages land; a reverted stage and its reason go here)
+Every stage below was run by `tools/split_strategy.py all --commit` (one commit per
+stage); after each, `golden_lock.py compare structure` said "identical" (the one
+accepted difference is `retry.PLAY_CODE_MODULES`, see stage 21).
 
-## 6. Found, not fixed
+| Stage | Commit subject | strategy.py after |
+|-------|----------------|-------------------|
+| 0 | plan; lock, tools and goldens | 8,754 |
+| 1 | `strategy_tables.py` (60 names, 721 lines) | 8,119 |
+| 2-19 | one `executor_<group>.py` per mixin, in the order of the table in section 2 (obstacles, aim, surplus, plan_first, plan_queue, holds, blimp, economy, answers, decision, upkeep, steps, clock, spot_rules, spots, cover, refusals, permissions) | 963 |
+| 20 | the `Executor(...)` bases one per line | 963 |
+| 21 | `retry.PLAY_CODE_MODULES` also lists the split-off files (found by name); `tests/test_play_code_modules_offline.py` | 963 |
 
-(filled in during the work)
+### What the lock caught while building the tool (not committed code)
+
+* **Order-dependent module-level code.** The first version of the tables stage moved
+  only the definitions the executor reads. The lock showed `THREATS`, `MODE_RULES`
+  and `CAMO_BACKUPS` with other values: strategy.py builds its tables step by step
+  - a `try:` block that patches `_STD`/`_ABR` from `data/rounds.json`, `ANSWERS["zomg"] += ...`,
+  calls made only for their effect (`_answers_from_game_model()`), `PANIC_KINDS += ...` -
+  and the pieces left behind ran after `THREATS = sorted(...)` had been computed.
+  The stage now moves the whole block between the imports and `validate`, in order,
+  as one unit (statements with no name are moved by line: `@129`).
+* **A comment-blank-line bug in the first cutter** (blank lines inserted inside
+  multi-line statements): shown as changed source hashes of four untouched definitions.
+* **Wall-clock dependence of the simulations.** Two captures of the *unchanged* code gave
+  different purchases for `chimps_ninja_sun` and `chimps_sub_druid_water` Impoppable and
+  `highfinance_medium` Reverse: the executor holds, pauses and look-ahead budgets are
+  read from `time.time()` / `time.monotonic()` and a busy machine crosses them at other
+  moments. The lock now plays the simulations on a fake clock (one millisecond a reading).
+
+### Not split, and why
+
+* `dps_model.py` (5,062): the module is configured by module-level switches
+  (`STATUS_RATING`, `ABILITY_RATING`, `SPRAY_RATING`, `HERO_RATING`, ...) that 30+ tests
+  and the runtime set and restore as `D.NAME = value`. A function moved to another file
+  would keep reading its own copy of the switch, so the move is not pure. First turn the
+  switches into one settings object (a behaviour-neutral but non-mechanical change, with
+  every test that sets one), then split. `runner.WEAK_VERDICT_MODULES` lists the model's
+  files by name and must follow the split.

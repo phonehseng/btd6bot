@@ -18,7 +18,8 @@ PACKAGE = ROOT / "btd6bot"
 
 
 def test_every_executor_part_is_play_code():
-    parts = {p.name for p in PACKAGE.glob("executor_*.py")} | {"strategy_tables.py"}
+    parts = ({p.name for p in PACKAGE.glob("executor_*.py")} | {"strategy_tables.py"}
+             | {p.name for p in PACKAGE.glob("match_*.py")})
     assert len(parts) > 10, parts
     assert parts <= set(retry.PLAY_CODE_MODULES), parts - set(retry.PLAY_CODE_MODULES)
 
