@@ -1946,3 +1946,8 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Bot Running (pid 45460, recorder up, BTD6 up, no STOP/PAUSE); state.txt fresh, Pat's Pond impoppable r31. Safe mode on (4 trips, streak 0).
 - Since 09:20: 8 defeats (DarkDungeons impoppable r30 + apopalypse r16, SunkenColumns impoppable r40, Peninsula impoppable r93, Ravine half_cash x2, Ouch half_cash x2); half_cash builds die at r26-40 with the MOAB answer unaffordable.
 - Diagnosed the Ravine half_cash pair (wM spot 0.302,0.777 refused -> use 0.270,0.777); the edit was tried, but check.py hit the 10 min foreground limit (shards 7/8 of the threat sim failed, probably the kill), so it was reverted, nothing committed. Next run: apply the wM spot and run check.py with a longer window; ~15 losses still "new".
+
+## 2026-12-07 11:20
+- Bot Running (recorder and BTD6 up, no STOP/PAUSE, dev_active.txt absent); state.txt fresh (Bloody Puddles impoppable r45, 1 life). Safe mode on (4 trips, streak 0). Auto Start not flagged.
+- Since 10:40: defeats Pat's Pond impoppable r93 and Workshop impoppable r63 (1 life each, case folders status new); no wins. Late-round impoppable leak group keeps growing (Peninsula, Pat's Pond both r93 with chimps_sub_druid_water).
+- No code edit: check.py still cannot finish inside the 10 min foreground limit and background waiting is forbidden. Developer session needed: Ravine half_cash wM spot 0.270,0.777, Dark Dungeons heli-select fix in Executor._aim, impoppable late-round spending order.
