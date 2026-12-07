@@ -1982,3 +1982,8 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - A developer session is active (sandbox_lab.py probe_ui_meadow and gen_builds.py running, commit 17:05, though logs\dev_active.txt is missing), so I left PAUSE in place and made no code edits; whoever owns it must remove PAUSE when the sandbox run is done.
 - Results since 13:21: 8 defeats (Ravine/Ouch half_cash, Flooded Valley r98, Muddy Puddles r25, Mesa r63, Dark Dungeons r22 impoppable) - many case folders still 'status: new' / in-progress; left for the next run. Safe mode on (4 trips, streak 0). Auto Start not checked.
 
+
+## 2026-12-07 18:20 (caretaker)
+- Bot healthy: task Running, recorder and BTD6 up, no STOP/PAUSE, state.txt fresh (Sunset Gulch impoppable, round 29). The PAUSE and HUD stop from earlier are gone; the bot plays again. Safe mode on (4 trips, streak 0). Auto Start not flagged.
+- Since 17:25: Spillway impoppable lost r40 (chimps_ninja_sun), then Peninsula impoppable WON (+990 MM).
+- No code edits: the repo has uncommitted data edits and recent commits from a developer session (last 17:5x), and check.py still cannot finish inside the 10 min foreground limit. 13 case folders from today remain 'status: new' (Ouch half_cash: model_warned_unfunded at r37, plan step 7 'idle with cash' loops waiting on d2 2-0-2; Ravine half_cash; Muddy Puddles/Dark Dungeons impoppable early leaks) - for a developer session.
