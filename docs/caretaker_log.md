@@ -1971,3 +1971,8 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Bot task Running (pid 31408, recorder and BTD6 up, no STOP/PAUSE, dev_active.txt absent), but the bot has been PAUSED since 14:58:52: "stopped from the HUD - press GO to continue" (logs\hud.json 14:58:29). That is the owner's HUD stop, so I left it alone; it needs GO on the HUD. Not a loop or crash. Safe mode on (4 trips, streak 0). Auto Start not flagged.
 - Since 14:20: defeats Flooded Valley impoppable r98 (1 life), Muddy Puddles impoppable r25, Mesa impoppable r63, Dark Dungeons impoppable r22; no wins. Case folders stay status new (12 from today).
 - No code edit: check.py (11-12 min) still cannot finish inside the 10 min foreground limit and background waiting is forbidden. Open for a developer session, unchanged: half_cash opening/MOAB answers (Ravine, Ouch), Dark Dungeons early leaks (apopalypse r39, impoppable r22), Muddy Puddles impoppable r25 (chimps_ninja_sun), impoppable r63-r98 late-round spending.
+
+## 2026-12-07 16:20
+- Bot task Running (pid 31408, recorder up, BTD6 up, no STOP/PAUSE). Still PAUSED since 14:58:52 by the owner's HUD stop ("press GO to continue"); not a loop or crash, left alone (state.txt updates every 2 min). Safe mode on (4 trips, streak 0).
+- No new results since 14:58 (last defeat Dark Dungeons impoppable r22). 12 case folders from today remain status new; no code edits again (check.py cannot finish in a foreground run, same blockers as the 15:20 entry).
+- Needs the owner: press GO on the HUD so open medals are played again.
