@@ -197,6 +197,60 @@ def expected_width(text):
     return WIDTH_ONE * ones + WIDTH_DIGIT * others + WIDTH_SEP * seps + WIDTH_EDGE
 
 
+# OCR reads the game's lone "0" as a dot about half the time (13 of the 14
+# live zeros at 1920x1200 on 2026-12-06, 5 of the 450 recorded reads at
+# 1280x800). A lone dot - nothing else in the count slot - is taken for 0
+# when the count is one zero wide and its glyph matches the zero's shape:
+# the normalised correlation with ZERO_TEMPLATE, the mean glyph of the
+# labelled zero fixtures (build_zero_template), is at least ZERO_MATCH. On
+# the fixtures and the live crops every zero scores 0.93-0.99 and every
+# other single digit 0.37-0.72 (a 6, as wide as a 0, 0.72).
+LONE_DOTS = {".", "·", "。", "．"}
+ZERO_MATCH = 0.85
+ZERO_TEMPLATE = Path(__file__).resolve().parents[1] / "data" / "popcount_zero.npy"
+GLYPH_SIZE = (16, 24)        # (width, height) a single glyph is compared at
+_zero_template = None
+
+
+def glyph(img, span):
+    """The count's columns `span` of a pop-line crop as a grey glyph of
+    GLYPH_SIZE, mean removed and of unit norm (for correlation)."""
+    g = cv2.cvtColor(img[:, span[0]:span[1] + 1], cv2.COLOR_BGR2GRAY).astype(np.float32)
+    g = cv2.resize(g, GLYPH_SIZE, interpolation=cv2.INTER_AREA)
+    g -= g.mean()
+    norm = float(np.linalg.norm(g))
+    return g / norm if norm else g
+
+
+def build_zero_template(crops):
+    """The zero template from pop-line crops that each show a lone 0: their
+    mean glyph, of unit norm (saved as ZERO_TEMPLATE)."""
+    glyphs = [glyph(c, number_span(c)) for c in crops if number_span(c) is not None]
+    t = np.mean(glyphs, axis=0)
+    return t / np.linalg.norm(t)
+
+
+def zero_likeness(img, span):
+    """Correlation of the count's glyph with the zero template (1: the same
+    shape); 0.0 when the template is missing."""
+    global _zero_template
+    if _zero_template is None:
+        if not ZERO_TEMPLATE.exists():
+            return 0.0
+        _zero_template = np.load(ZERO_TEMPLATE)
+    return float((glyph(img, span) * _zero_template).sum())
+
+
+def _lone_zero(img, span, text):
+    """Is OCR text `text` a lone dot that stands for the game's 0 (see
+    LONE_DOTS): one zero wide and shaped like one?"""
+    if (text or "").strip() not in LONE_DOTS:
+        return False
+    width = (span[1] - span[0] + 1) / img.shape[0]
+    return (abs(width - expected_width("0")) <= WIDTH_TOLERANCE
+            and zero_likeness(img, span) >= ZERO_MATCH)
+
+
 def read_pop_count(img, ocr):
     """(count or None, raw OCR text) for a BGR crop of the panel's pop line.
 
@@ -207,6 +261,8 @@ def read_pop_count(img, ocr):
       - the text is not written the way the game writes a count, or
       - the text does not fit the number's width on screen (OCR adding or
         dropping digits: "323" read as "1", "2,751" as "51").
+    A lone dot is a 0 when it is one zero wide and shaped like one
+    (_lone_zero).
     Abbreviated counts ("1.2M") skip the width check: their digits do not
     say how long the text is."""
     span = number_span(img)
@@ -215,7 +271,7 @@ def read_pop_count(img, ocr):
     text = ocr(number_crop(img))[0]
     value = parse_pop_count(text)
     if value is None:
-        return None, text
+        return (0, text) if _lone_zero(img, span, text) else (None, text)
     t = text.strip().replace(" ", "")
     if t[-1:].isdigit() or t[-1:] in "oO":
         width = (span[1] - span[0] + 1) / img.shape[0]
