@@ -64,6 +64,14 @@ def parse_cash(text):
     four or more digits without separators, or groups that are not three
     digits long, are rejected instead of trusted."""
     t = _clean_cash_text(text)
+    # A last digit 0 read as a C ('$20,000,64C' for $20,000,640, Sandbox
+    # 2026-12-07: every placement was refused as "cash" for lack of a read).
+    # Only when the C makes the number well formed and the number without it
+    # is not - a C after a complete number is scenery and stays dropped.
+    if re.search(r"\d[Cc]$", t):
+        fixed, bare = t[:-1] + "0", t[:-1].strip(",.")
+        if _CASH_FORMAT.match(fixed) and not _CASH_FORMAT.match(bare):
+            t = fixed
     # a comma read as a dash ('$2-873', '$3-127' on Tricky Tracks) or as a
     # colon ('$28:810' on Quad, where an upgrade panel on the left puts the
     # counter over the white garden arch): the game writes neither in the
