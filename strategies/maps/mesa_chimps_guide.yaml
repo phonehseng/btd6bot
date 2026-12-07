@@ -1,0 +1,194 @@
+# Mesa, CHIMPS: OneEyedDeacon's no-ability Etienne + Axis of Havoc sniper
+# guide, step by step with plan_first.
+#
+# UNTESTED. Why: the owner's goal is CHIMPS black borders in tier order; Mesa
+# (Advanced) has no CHIMPS build and no Impoppable win (strategies/maps/
+# mesa_impoppable.yaml lost at rounds 28-40 in its games). Every Beginner CHIMPS
+# map and Cracked were won by following a written guide step by step with
+# plan_first (docs/chimps_map_guides.md, "Mesa", Strategy 1). The model-searched
+# openings rate about 0.7 and lose in rounds 6-14.
+#
+# Guide: OneEyedDeacon, "Mesa Chimps w/ NO ABILITIES & NO MICRO ft. Axis of
+# Havoc | BTD6 Black Border Guide" (v54.1, uploaded 2026-04-16;
+# https://www.youtube.com/watch?v=CVxEdZq3I2c), the order written round by round
+# in the description, read again on 2026-12-07 (confidence: verified-written-
+# steps). It replaces his v50.0 Obyn guide (cz7PaKRVwyM), which he marked as
+# broken by the 0-2-5 sniper nerf.
+# Hero: Etienne (R14, "in front of dart 2").
+# Core towers: Sniper 0-5-2 (Elite Sniper), Sniper 2-0-5 (Elite Defender),
+# Sniper 5-2-0 (Cripple MOAB), Boomerang 5-0-2 (Glaive Lord), Village 4-0-2,
+# Alchemist 4-2-0, Glue 0-2-4, three Darts 0-0-0.
+# Placements, in the guide's words: R6 dart 1 "on Strong, left", dart 2
+# "splitting the tracks, its range border touches the wheel", dart 3 "on Strong,
+# hugging the cliff at the bottom"; R8 sniper 1 "as high as possible on the
+# platform, left on First"; R10 sniper 2 on Strong "left of sniper 1"; the
+# boomerang "behind dart 2"; the glue on Strong "in front of Etienne"; the
+# sniper 3 on Strong. Read on the live map (the screenshots of logs/bloonwatch
+# laid over data/map_geometry): the platform is the big top-left plateau (the
+# two helipads), where a sniper sees about 600 route units (best cells y 0.1-0.3);
+# the wheel is the wagon wheel in the strip right of the centre
+# (about 0.67, 0.28), the one place where both lanes run close, so dart 2, the
+# hero, the boomerang and the glue stand in that strip; dart 1 is left of the
+# left lane's bottom end and dart 3 on the strip's lower-left corner by the
+# plateau cliff. The guide gives no spot for the village, alchemist or third
+# sniper: they stand on the plateau beside the first two snipers (the village's
+# Monkey Commerce and the alchemist's brew help the tiers the snipers buy).
+#
+# Adapted, and why:
+#   * the guide's R51 sniper 0-4-2 (Supply Drop, an income tier) is not a plan
+#     step, as CHIMPS skips income steps (tests/test_advanced_guides_offline):
+#     the 0-5-2 step (R71) buys through it. The cash the guide put into 0-4-2 at
+#     R51 reaches Sniper2's 2-0-5 about five rounds sooner (R55, not R60);
+#   * the guide's targeting words are `do: target` steps: sniper 1 on First,
+#     sniper 2 on Strong and on First at 2-0-4, sniper 3 and the glue on Strong;
+#   * the alchemist and village are placed where the guide first upgrades them
+#     (R44-R47: the guide lists the upgrades only), the alchemist at 1-0-0 to
+#     3-0-0 in one go as its "300" line reads;
+#   * the guide uses no ability: Etienne's own are pressed by the bot on their
+#     cooldown, which does not change the plan;
+#   * answers for every threat name the guide's own towers.
+#
+# Patch: v54.1 (the guide; 2026-04). The game is v58.1 (2026-12-04 update).
+# Changes since: (checked against docs/update_2026-12-04.md and the version
+# history pages): 54.2 the shrapnel of the 0-2-4 and 0-2-5 sniper deals +1
+# damage to ceramics (not a tower of this build); 57.0 the Elite Sniper's Supply
+# Drop gains a toggle to an Ammo Crate and its bullet turns Sharp (57.1); the
+# Elite Defender cooldown multiplier was nerfed in 57.0 and put back in 57.1
+# (net none); 58.0 the Supply Drop / Elite Sniper shrapnel pierce falls 5 to 3
+# (a nerf to Sniper1's 0-5-2; its Ammo Crate shot count rises 6 to 24, which
+# the bot does not use); 58.0 glue slows last 9 s, not 11 s, and Glue Strike
+# costs $6,000 (not bought: the glue stops at 0-2-4); 58.0 Etienne's level-8
+# drones travel to the tower (not used); the boomerang, village, alchemist and
+# dart had no change that touches the plan. Elite Defender (2-0-5) is the
+# post-nerf version the guide itself uses.
+#
+# Sources looked at and not used: OneEyedDeacon v50.0 Obyn guide (cz7PaKRVwyM,
+# broken by the sniper nerf); H2K Zeus Perma-Spike v34 (ZFfMDy49m90),
+# Dabloon Ultra-Juggernaut (f4BhItKNqz4), sYnce Psi + Spectre (vYoEyINu9gI),
+# Lazynomicro (7bHbY8hpriU): videos without written steps; bloon.games
+# "How to Beat CHIMPS on Mesa" (2024-11-01): an empty page, no strategy.
+#
+# Ratings (2026-12-07): the damage model (optimize_builds.replay_plan, live
+# sight, status effects on) puts 82 rounds of 6-100 under 1.0 (worst: 24 and 80
+# at 0.06, 94-96 at 0.11-0.13) against 58 (worst 0.06: rounds 28, 30, 93, 95,
+# 99) for mesa_impoppable replayed on CHIMPS cash, a build whose opening is not
+# the guide's (tools/opening_rule: no source; ninja opening, corrected margin
+# 0.33). The model under-counts this build: it ignores the hero, rates the
+# map-wide snipers only from the cells it can see the route from, and (the
+# damage model's own gap, docs/map_strategies/advanced_a.md) sees the left lane
+# and the loop lane from different cells; rounds 6 and 7 rate over 1.0, 8-10 0.4-0.8
+# (opening rule: the guide's own, GUIDE["Mesa"]). The offline blimp check
+# (tools/simulate_threats) buys the whole plan with no gaps, and the plan
+# is bought on the CHIMPS cash curve about when the guide buys it (sniper 1 R8,
+# hero R13, boomerang R14, village R42, alchemist R45, 0-5-2 R70, Glaive Lord
+# R82, last sniper tier R97).
+#
+# Status: never played. Untested guide build: base_success 0.5 (Mesa has no
+# CHIMPS build; under the 0.80 CHIMPS bar it plays when the NEXT file or
+# CHIMPS_WATCH names it). Pins to confirm live: see guide.needs_live_check.
+id: mesa_chimps_guide
+map: Mesa
+hero: etienne
+starter: none         # the guide's own opening is the opener: no extra dart
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
+modes: [chimps]
+planner:
+  towers: {dart: [0, 0, 0], boomerang: [5, 0, 2], sniper: [5, 5, 5], village: [4, 0, 2], alchemist: [4, 2, 0], glue: [0, 2, 4]}
+  maps: [Mesa]
+  base_success: {chimps: 0.5}
+plan:
+  - {do: place, id: d1, kind: dart, role: dps, at: [0.142, 0.76]}
+  - {do: place, id: d2, kind: dart, role: dps, at: [0.612, 0.385]}
+  - {do: place, id: d3, kind: dart, role: dps, at: [0.505, 0.453]}
+  - {do: place, id: s1, kind: sniper, role: dps, target: first, at: [0.259, 0.095]}
+  - {do: place, id: s2, kind: sniper, role: dps, target: strong, at: [0.163, 0.266]}
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.58, 0.351]}
+  - {do: place, id: b1, kind: boomerang, role: dps, at: [0.655, 0.249]}
+  - {do: upgrade, id: b1, to: 1-0-0}
+  - {do: upgrade, id: b1, to: 2-0-0}
+  - {do: upgrade, id: b1, to: 3-0-0}
+  - {do: upgrade, id: b1, to: 3-0-1}
+  - {do: upgrade, id: b1, to: 3-0-2}
+  - {do: upgrade, id: s2, to: 1-0-0}
+  - {do: upgrade, id: s2, to: 1-0-1}
+  - {do: upgrade, id: s2, to: 1-0-2}
+  - {do: upgrade, id: s1, to: 0-1-0}
+  - {do: upgrade, id: s1, to: 0-2-0}
+  - {do: upgrade, id: s1, to: 0-2-1}
+  - {do: upgrade, id: s1, to: 0-2-2}
+  - {do: upgrade, id: b1, to: 4-0-2}
+  - {do: upgrade, id: s2, to: 2-0-2}
+  - {do: upgrade, id: s2, to: 2-0-3}
+  - {do: upgrade, id: s2, to: 2-0-4}
+  - {do: target, id: s2, mode: first}
+  - {do: place, id: v1, kind: village, role: support, near: [s1, s2], at: [0.216, 0.249]}
+  - {do: upgrade, id: v1, to: 0-0-1}
+  - {do: upgrade, id: v1, to: 0-0-2}
+  - {do: upgrade, id: s1, to: 0-3-2}
+  - {do: place, id: a1, kind: alchemist, role: support, near: [s1, s2], at: [0.27, 0.232]}
+  - {do: upgrade, id: a1, to: 1-0-0}
+  - {do: upgrade, id: a1, to: 2-0-0}
+  - {do: upgrade, id: a1, to: 3-0-0}
+  - {do: upgrade, id: v1, to: 1-0-2}
+  - {do: upgrade, id: v1, to: 2-0-2}
+  - {do: upgrade, id: v1, to: 3-0-2}
+  - {do: upgrade, id: s2, to: 2-0-5}
+  - {do: upgrade, id: a1, to: 4-0-0}
+  - {do: upgrade, id: a1, to: 4-1-0}
+  - {do: upgrade, id: a1, to: 4-2-0}
+  - {do: upgrade, id: s1, to: 0-5-2}
+  - {do: target, id: s1, mode: first}
+  - {do: upgrade, id: b1, to: 5-0-2}
+  - {do: place, id: s3, kind: sniper, role: dps, target: strong, near: [s1], at: [0.216, 0.129]}
+  - {do: upgrade, id: s3, to: 1-0-0}
+  - {do: upgrade, id: s3, to: 2-0-0}
+  - {do: upgrade, id: s3, to: 3-0-0}
+  - {do: upgrade, id: s3, to: 3-1-0}
+  - {do: upgrade, id: s3, to: 3-2-0}
+  - {do: upgrade, id: s3, to: 4-2-0}
+  - {do: upgrade, id: v1, to: 4-0-2}
+  - {do: place, id: g1, kind: glue, role: dps, target: strong, at: [0.633, 0.317]}
+  - {do: upgrade, id: g1, to: 0-1-0}
+  - {do: upgrade, id: g1, to: 0-2-0}
+  - {do: upgrade, id: g1, to: 0-2-1}
+  - {do: upgrade, id: g1, to: 0-2-2}
+  - {do: upgrade, id: g1, to: 0-2-3}
+  - {do: upgrade, id: g1, to: 0-2-4}
+  - {do: upgrade, id: s3, to: 5-2-0}
+answers:
+  camo:
+    - {do: upgrade, id: s1, to: 0-1-0}
+  lead:
+    - {do: upgrade, id: s2, to: 1-0-0}
+  ceramic:
+    - {do: upgrade, id: s1, to: 0-2-2}
+  moab:
+    - {do: upgrade, id: b1, to: 4-0-2}
+  rush:
+    - {do: upgrade, id: s2, to: 2-0-4}
+  bfb:
+    - {do: upgrade, id: s3, to: 4-2-0}
+  zomg:
+    - {do: upgrade, id: s3, to: 5-2-0}
+  ddt:
+    - {do: upgrade, id: s3, to: 4-2-0}
+  bad:
+    - {do: upgrade, id: s3, to: 5-2-0}
+
+
+guide:
+  tier: advanced
+  patch: "v54.1 (2026-04-16)"
+  sources:
+    - {url: "https://www.youtube.com/watch?v=CVxEdZq3I2c", author: OneEyedDeacon, date: "2026-04-16", patch: "v54.1", confidence: verified-written-steps}
+  changes_since:
+    - "58.0 Supply Drop / Elite Sniper shrapnel pierce 5 -> 3 (nerf to Sniper1 0-5-2); its Ammo Crate shot count 6 -> 24 (unused)"
+    - "57.0 Elite Defender cooldown nerf, put back in 57.1 (net none); 2-0-5 is the post-nerf Elite Defender the guide itself uses"
+    - "58.0 glue slows last 9 s (was 11 s); Glue Strike $6,000 (not bought)"
+    - "no boomerang, village, alchemist, dart or Etienne change that touches the plan (docs/update_2026-12-04.md)"
+  opening: guide
+  weak_rounds: 82
+  needs_live_check:
+    - "d2 (0.612, 0.385), hero (0.58, 0.351), b1 (0.655, 0.249), g1 (0.633, 0.317): the strip right of the centre, read as the guide's 'splitting the tracks, touching the wheel' (wheel about 0.67, 0.28)"
+    - "d1 (0.142, 0.76) left of the left lane's end and d3 (0.505, 0.453) 'hugging the cliff at the bottom': the words are loose"
+    - "s1 (0.259, 0.095) and s2 (0.163, 0.266) on the top-left plateau ('as high as possible', 'left of sniper 1'); v1, a1 and s3 stand beside them: the guide names no spot"

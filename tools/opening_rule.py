@@ -251,6 +251,9 @@ GUIDE = {
     # OneEyedDeacon's Cargo guide (v49.3, 9OiV2P_YvCA, still reported working on v53-v57):
     # R6 Sauda alone, R8 a boomerang, R10 the first sniper (docs/guide_transcription.md)
     "Cargo": ("hero", "boomerang", "sniper"),
+    # OneEyedDeacon's Mesa guide (v54.1, CVxEdZq3I2c): R6 three darts, R8 the first
+    # sniper, R10 the second, R14 Etienne (docs/guide_transcription.md)
+    "Mesa": ("dart", "dart", "dart", "sniper", "sniper"),
 }
 # maps whose guide opening has lost live in its own rounds: the guide is no
 # warrant there (journals)
