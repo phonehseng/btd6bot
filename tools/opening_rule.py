@@ -239,6 +239,18 @@ GUIDE = {
     # OneEyedDeacon's X Factor guide (v54.1, IRdVGDWzArY): R6 two darts, R7 and R9
     # the snipers, R12 Sauda (docs/chimps_map_guides.md, "X Factor")
     "X Factor": ("dart", "dart", "sniper", "sniper", "hero"),
+    # OneEyedDeacon's Quad guide (v54.2, Q2IEAOx5pVo): R6 two desperados, R9 the
+    # first sniper, R10 a dart, R14 Psi (docs/guide_transcription_expert.md)
+    "Quad": ("desperado", "desperado", "sniper", "dart", "hero"),
+    # G-Horizon's Muddy Puddles guide (v55, gJLFvkHiOBk): R6 boat, R7 sniper, R9 sub,
+    # R10 boomerang, R12 desperado
+    "Muddy Puddles": ("buccaneer", "sniper", "sub", "boomerang", "desperado"),
+    # ApexZ's Tricky Tracks guide (v56.2, fWry_CuR6GI): R6 three darts, then a
+    # Mermonkey at R8 and R10 (R11 and R12 follow, after the opening)
+    "Tricky Tracks": ("dart", "dart", "dart", "mermonkey", "mermonkey"),
+    # ApexZ's and G-Horizon's Flooded Valley guide (IzjGW0sUoic, 68Jbc9m1zts): R6
+    # two Mermonkeys, R11 Silas
+    "Flooded Valley": ("mermonkey", "mermonkey", "hero"),
 }
 # maps whose guide opening has lost live in its own rounds: the guide is no
 # warrant there (journals)
