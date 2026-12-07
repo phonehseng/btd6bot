@@ -60,7 +60,7 @@ class Game:
         ex = self.match.ex
         ex.waiting, ex.wait_cost = text, need
         for _ in range(n):
-            self.tr.tick(self.match, cash, rnd, 100, False, False)
+            self.tr.after_tick(self.match, cash, rnd, 100, False, False)
 
 
 # -- the pure parts ---------------------------------------------------------
@@ -269,7 +269,7 @@ def test_every_round_gets_a_model_versus_game_line_and_the_game_a_summary():
 
 def test_a_failing_trace_goes_off_and_the_journal_goes_on():
     with Game() as g:
-        g.tr.tick(object(), 100, 6, 100, False, False)    # a match without the attributes the trace reads
+        g.tr.after_tick(object(), 100, 6, 100, False, False)    # a match without the attributes the trace reads
         assert g.tr.off
         n = len(g.jr.events)
         g.jr.event("place", tid="x", kind="dart", cost=200, why={})
@@ -284,7 +284,7 @@ def test_no_journal_no_trace():
     J.close()
     assert DT.begin(FakeMatch()) is DT.NULL
     assert DT.current() is DT.NULL
-    DT.NULL.tick(None, 1, 2, 3, False, False)      # does nothing, raises nothing
+    DT.NULL.after_tick(None, 1, 2, 3, False, False)      # does nothing, raises nothing
     with Game() as g:
         assert DT.current() is g.tr
     assert DT.current() is DT.NULL                 # the journal closed: the trace is over
@@ -334,9 +334,9 @@ def test_the_trace_reads_the_real_executors_state():
         tr.install()
         g.round(6, cash=10)
         got = ex.tick(10, 6)                         # too little cash for the boomerang
-        tr.tick(match, 10, 6, 100, False, got)
+        tr.after_tick(match, 10, 6, 100, False, got)
         got = ex.tick(10, 6)
-        tr.tick(match, 10, 6, 100, False, got)
+        tr.after_tick(match, 10, 6, 100, False, got)
         tr._flush()
         assert not tr.off
         wait = [e for e in g.events("dec") if e["k"] == "wait"]
@@ -350,7 +350,7 @@ def test_the_hooks_the_trace_depends_on_are_still_in_the_match():
     from btd6bot import match as M
     from btd6bot import strategy as S
     source = inspect.getsource(M.Match)
-    assert "DT.begin(self)" in source and "DT.current().tick(self," in source
+    assert "DT.begin(self)" in source and "DT.current().after_tick(self," in source
     for cls, name, params in ((S.Executor, "try_step", ["step", "cash", "rnd"]),
                               (S.Executor, "_threat_tick", ["cash", "rnd"]),
                               (S.Executor, "surplus", ["cash", "rnd", "deadline"]),

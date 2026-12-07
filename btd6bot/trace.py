@@ -40,7 +40,7 @@ analysis (lossreport.py) offline.
              the lives that really went (judge)
     mvg_summary  at the game's end, the biggest disagreements (summarize_mvg)
 
-Cost: the hooks add one call per loop pass (Trace.tick: reading a dozen
+Cost: the hooks add one call per loop pass (Trace.after_tick: reading a dozen
 attributes and comparing a tuple), wrappers around four methods (a try/
 except and a few reads per call), and the journal's observers for events
 that were being written anyway. Nothing reads the screen or asks the model
@@ -272,7 +272,7 @@ class NullTrace:
     """The trace when no game journal runs: every call does nothing."""
     active = False
 
-    def tick(self, *args, **kwargs):
+    def after_tick(self, *args, **kwargs):
         pass
 
     def finish(self):
@@ -388,7 +388,7 @@ class Trace:
         self._cons["rf"] = bool(result)
 
     # -- the hook in the match loop ------------------------------------------
-    def tick(self, match, cash, rnd, lives, dropped, bought):
+    def after_tick(self, match, cash, rnd, lives, dropped, bought):
         """Called after every Executor.tick: remember what the plan did and
         what held it (written when the next pass begins, once reinforce and
         surplus have had their say)."""

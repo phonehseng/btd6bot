@@ -2,7 +2,7 @@
 
 Three numbers:
 
-  tick     Trace.tick per loop pass (the one hook in the match loop), with a
+  tick     Trace.after_tick per loop pass (the one hook in the match loop), with a
            waiting plan, against a bare loop of the same fake executor
   wrapped  a wrapped Executor.try_step call against the bare method
   replay   real journals (logs/journal of the main checkout) replayed event by
@@ -34,7 +34,7 @@ PASSES = 200_000
 
 
 def bench_tick():
-    """Microseconds per Trace.tick on a waiting plan, and per wrapped try_step."""
+    """Microseconds per Trace.after_tick on a waiting plan, and per wrapped try_step."""
     with tempfile.TemporaryDirectory() as tmp:
         J.JOURNAL_DIR = Path(tmp)
         J.start_game("Bench", "chimps", "s", "obyn", {})
@@ -44,7 +44,7 @@ def bench_tick():
         tr = DT.begin(m)
         t0 = time.perf_counter()
         for _ in range(PASSES):
-            tr.tick(m, 300, 6, 100, False, False)
+            tr.after_tick(m, 300, 6, 100, False, False)
         tick_us = (time.perf_counter() - t0) / PASSES * 1e6
         t0 = time.perf_counter()
         for _ in range(PASSES):
@@ -79,7 +79,7 @@ def replay(path, traced):
                 if traced:     # the passes of the match loop before the round change
                     m.ex.waiting = e.get("waiting")
                     for _ in range(5):
-                        tr.tick(m, e.get("cash"), e.get("rnd"), e.get("lives"), False, False)
+                        tr.after_tick(m, e.get("cash"), e.get("rnd"), e.get("lives"), False, False)
             jr.event(e["ev"], **fields)
         secs = time.perf_counter() - t0
         size = jr.path.stat().st_size
@@ -97,7 +97,7 @@ def main(argv=None):
     old = J.JOURNAL_DIR
     try:
         tick_us, wrapped_us, bare_us, lines = bench_tick()
-        print(f"Trace.tick: {tick_us:.1f} us per loop pass ({lines} wait line written in {PASSES} passes)")
+        print(f"Trace.after_tick: {tick_us:.1f} us per loop pass ({lines} wait line written in {PASSES} passes)")
         print(f"try_step: {wrapped_us:.2f} us wrapped, {bare_us:.2f} us bare (+{wrapped_us - bare_us:.2f} us per call)")
         files = sorted(Path(args.dir).glob("*.jsonl"), key=lambda p: -p.stat().st_size)[:args.journals]
         tot = {False: [0.0, 0, 0, 0], True: [0.0, 0, 0, 0]}

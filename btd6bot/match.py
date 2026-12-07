@@ -412,7 +412,7 @@ class Match(MatchSetupMixin, MatchRoundsMixin, MatchHoldsMixin, MatchFollowMixin
                 self._follow_round_end(last_round)
                 self._follow_platforms(last_round)
                 bought = self.ex.tick(cash, last_round, lives_dropped=dropped)
-                DT.current().tick(self, cash, last_round, lives, dropped, bought)
+                DT.current().after_tick(self, cash, last_round, lives, dropped, bought)
                 fp = self._freeplay()
                 if fp is not None and fp.should_leave(self.ex, self._lives.confirmed):
                     return self._finish(fp.leave(self.g, self.menus), last_round)
