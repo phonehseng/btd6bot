@@ -273,6 +273,12 @@ GUIDE = {
     # ApexZ's and G-Horizon's Flooded Valley guide (IzjGW0sUoic, 68Jbc9m1zts): R6
     # two Mermonkeys, R11 Silas
     "Flooded Valley": ("mermonkey", "mermonkey", "hero"),
+    # OneEyedDeacon's #Ouch Brickell guide (v51.2, ZAEURMORvUc): R6 dart + sub, R8 the
+    # second sub, R10 the sniper (docs/guide_transcription_expert.md)
+    "#Ouch": ("dart", "sub", "sub", "sniper"),
+    # ApexZ / OneEyedDeacon Bloody Puddles, Striker Jones guide (PoilgyLevgQ, kRpOZgXz1Eo):
+    # R6 two desperados, R8 dart, R9 dart, R10 sniper
+    "Bloody Puddles": ("desperado", "desperado", "dart", "dart", "sniper"),
 }
 # maps whose guide opening has lost live in its own rounds: the guide is no
 # warrant there (journals)
