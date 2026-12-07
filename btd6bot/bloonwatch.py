@@ -26,6 +26,18 @@ Not bloons, and masked out:
   * the HUD numbers (lives, cash, round) and the strip under the bot's
     status overlay at the top of the screen.
 
+Known misreading (2026-12-07, tools/bloonwatch_replay.py): the lane-marker
+chevrons the game draws at a lane's entrance (green) and exit (red/orange)
+between rounds move like a small stream of bloons and are not in the empty
+map learned at setup (the lane of the NEXT round shows them, or they pulse), so
+they read as bloons at the route's ends: on Water Park the watch read
+0.85-0.97 for twenty seconds on an empty track after round 6, and the loss
+cases of Water Park, Encrypted and Another Brick (and Encrypted's Impoppable
+win) quote "97-100% along the route" for rounds whose bloons were popped well
+inside the map. A tower's animated sprite beside the route reads as a bloon too
+(0.62 on the Water Park centre float). Until the watch tells them apart, a
+reading above DEEP on a map with lane markers is not evidence of a deep round.
+
 OBSERVE ONLY for now: Match logs each round's deepest point and saves
 pictures of deep rounds in logs/bloonwatch/, and nothing is decided on it
 until real games show it agrees with the lives counter. (Calibrating it on

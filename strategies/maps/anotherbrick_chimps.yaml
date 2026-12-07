@@ -53,6 +53,24 @@
 # (the lost board's skywarden numbers are not comparable). Rounds 6-100 under
 # 1.0: 29 (22 before, on skywardens counted twice all game). Its first game is
 # a learning game; tests/test_advanced_chimps_builds_offline.py.
+#
+# Opening, third change, 2026-12-07 (case 20261207_011415, lost round 6 at
+# 01:14 on the druid + dart of the second change, its first game): both
+# openings (two skywardens, then druid + dart) covered only the first third of
+# the route; the model's zones (dps_model.Track.zones) leave 67% / 60% of the
+# route bare after them, none of its last stretch in reach, so anything not
+# popped in the first third left. Execution was clean (both towers at their
+# pins, $645 spent, nothing refused). The model rated the druid + dart 1.34
+# on round 6 (1.45 on round 7); with the one-weapon skywarden and the early
+# credits fitted on 463 games (branch fix/early-round-model, rounds 6-9
+# x0.30/0.29/0.36/0.39) it rates 0.40 0.43 0.47 0.45, and the first board 0.20
+# on round 6 (2.18 raw before the skywarden fix, 1.11 after). Best board on
+# $650 under those credits, with the route's last stretch in reach (54% of its
+# last 15%): a 0-0-0 sub in the lower pool (0.345, 0.675) and a wizard at the
+# top left, 0.64 0.59 0.77 0.67 credited (raw 1.43 1.27 1.27 1.04). Still
+# under 1.0: UNPROVEN, a learning game (tests/test_early_exits_offline.py).
+# The druid comes third (R8, 0.302, 0.215) with its Hard Thorns and 1-0-1;
+# the engineer is gone.
 id: anotherbrick_chimps
 map: Another Brick
 hero: sauda
@@ -60,16 +78,16 @@ starter: none         # the plan's own opening is the opener: no extra dart
 plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys (Executor.plan_first)
 modes: [chimps]
 planner:
-  towers: {ninja: [4, 0, 2], alchemist: [4, 2, 0], village: [3, 0, 2], heli: [4, 0, 2], wizard: [2, 0, 5], glue: [0, 1, 3], boomerang: [2, 0, 4], spike: [0, 2, 5], skywarden: [0, 0, 0], sniper: [4, 2, 0]}
+  towers: {sub: [0, 0, 0], ninja: [4, 0, 2], alchemist: [4, 2, 0], village: [3, 0, 2], heli: [4, 0, 2], wizard: [2, 0, 5], glue: [0, 1, 3], boomerang: [2, 0, 4], spike: [0, 2, 5], skywarden: [0, 0, 0], sniper: [4, 2, 0]}
   revised: "2026-12-06T18:00"
   maps: [Another Brick]
   # an untested guide build: the map builds' lowest rate (tools/pin_spots.UNTESTED_SUCCESS)
   base_success: {chimps: 0.5}
 plan:
-  - {do: place, id: d1, kind: druid, role: dps, at: [0.313, 0.283]}   # R6 the top left, inside the U (2026-12-07, case 20261206_190033: no skywarden stack, see "Opening again")
-  - {do: place, id: x0, kind: dart, role: dps, at: [0.537, 0.249]}   # R6 the top row: two towers on round 6 (2026-12-07; 0.441, 0.3 is the guide ninja's ground)
-  - {do: upgrade, id: d1, to: 1-0-0}   # R7 Hard Thorns
-  - {do: place, id: e1, kind: engineer, role: dps, at: [0.302, 0.215]}   # R8 above the druid
+  - {do: place, id: sb1, kind: sub, role: dps, at: [0.345, 0.675]}   # R6 the lower pool: reaches the route's last stretch (2026-12-07, case 20261207_011415)
+  - {do: place, id: w0, kind: wizard, role: dps, at: [0.323, 0.283]}   # R6 the top left, inside the U: the first stretch (was the druid's cell)
+  - {do: place, id: d1, kind: druid, role: dps, at: [0.302, 0.215]}   # R8 above the wizard: the druid of the old opening, a few rounds later
+  - {do: upgrade, id: d1, to: 1-0-0}   # Hard Thorns
   - {do: upgrade, id: d1, to: 1-0-1}   # R10
   - {do: place, id: hero, kind: hero, role: dps, at: [0.302, 0.146]}   # Sauda, the guide's hero (its R6)
   - {do: place, id: n1, kind: ninja, role: dps, at: [0.419, 0.3]}   # the guide's R9 ninja

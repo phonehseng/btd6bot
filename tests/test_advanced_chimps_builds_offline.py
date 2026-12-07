@@ -61,7 +61,11 @@ BUILDS = {
 # raw, 0.72 corrected, once skywarden stacks are refused - backlog 116): the
 # best searched board, held to its corrected worst over rounds 6-10. Both open
 # with two towers on round 6 (a druid and a dart), never a lone one.
-UNDER_RULE = {"underground_chimps": 0.74, "anotherbrick_chimps": 0.64}
+# Another Brick 0.64 -> 0.55 (2026-12-07, case 20261207_011415): the opening is a sub and a
+# wizard now, chosen for reaching the route's last stretch (tests/test_early_exits_offline.py);
+# this model (skywarden counted twice, no early credits) rates it lower than the druid + dart
+# that lost, the credited model of branch fix/early-round-model higher (0.64 against 0.40).
+UNDER_RULE = {"underground_chimps": 0.74, "anotherbrick_chimps": 0.55}
 THREATS = ("camo", "lead", "ceramic", "moab", "bfb", "zomg", "ddt", "bad")
 
 

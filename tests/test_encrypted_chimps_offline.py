@@ -43,7 +43,13 @@ logging.getLogger().setLevel(logging.ERROR)
 BUILD = ROOT / "strategies" / "maps" / "encrypted_chimps.yaml"
 CENTRE = (0.43, 0.419)       # the crypt's centre octagon (map area 4868)
 SPOT_TOL = 0.02
-OPENING_FLOOR = 0.95         # corrected (x0.6) margin of rounds 6-10; see the build header
+# corrected (x0.6) margin of rounds 6-10 in the main model, which counts the skywarden's
+# two weapons: 0.95 while a skywarden opened (2026-12-06); the opening of 2026-12-07 puts
+# a dart on the right exit in the skywarden's place (cases 20261206_155006/_184244: round 7's
+# blue left by the unguarded right exit), rates 0.87 at round 9 here and higher under the
+# one-weapon model's credits (build header); tests/test_early_exits_offline.py holds the
+# exits. 0.85 keeps the opening from sliding further.
+OPENING_FLOOR = 0.85
 MAX_WEAK = 12                # rounds of 6-100 under 1.0 in the replay (see the header)
 HELD_ROUNDS = (40, 60)       # the first MOAB and BFB rounds
 
