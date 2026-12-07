@@ -885,17 +885,23 @@ class Bot:
         account owns it. Clicks the box at most twice and re-reads it; a
         toggle that will not change is logged and the game goes on as it is
         (the match reads its real start round either way)."""
-        from . import boosts
+        from . import boosts, toggleguard
         if not (self.account.boosts or {}).get("fast_track"):
             return
         want = boosts.fast_track_wanted(mode, strategy)
         for _ in range(2):
             if seen.get("fast_track") == want:
                 return
-            fx, fy = boosts.toggle_point(self.s.grab(), "fast_track")
+            seen_was = bool(seen.get("fast_track"))
+            before = self.s.grab()
+            fx, fy = boosts.toggle_point(before, "fast_track")
+            if not toggleguard.click_allowed(before, "fast_track", (fx, fy)):
+                return False           # TOGGLE_GUARD_ENFORCE: the point is not Fast Track's row
             self.inp.click(fx, fy)
             time.sleep(0.6)
-            seen = boosts.read(self.s.grab())
+            after = self.s.grab()
+            seen = boosts.read(after)
+            toggleguard.note_after(before, after, "fast_track", not seen_was)
             log.info("Fast Track switched %s for %s", "on" if seen.get("fast_track") else "off", mode)
         if seen.get("fast_track") != want:
             log.warning("Fast Track toggle stayed %s for %s - playing as it is",
