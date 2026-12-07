@@ -1860,7 +1860,12 @@ class Match:
     def _journal_round(self, rnd, cash, lives=None, reset=False, setup=False):
         """Snapshot of the round that just started: cash, lives, the lives
         lost in the round just played, the model's margin, what the plan
-        waits on and every tower with its crosspath and cash spent."""
+        waits on and every tower with its crosspath, cash spent and pop
+        count - the last one read from its panel (Game._read_pops), or None
+        when none has been read. A count is only as fresh as the last time
+        its panel was opened (a purchase): with the round it is journaled
+        in, it lets the damage model's per-tower credit be checked against
+        the game (tools/late_calibration.py)."""
         try:
             last_depth = self.depths[-1] if getattr(self, "depths", None) else None
             # `lives` is the tracker's confirmed count; a raw HUD read that
@@ -1873,7 +1878,8 @@ class Match:
                           crisis=self._in_crisis(rnd),
                           depth=last_depth.get("deepest") if last_depth else None,
                           waiting=getattr(self.ex, "waiting", None),
-                          towers=[[p.tid, p.kind, p.crosspath, p.spent] for p in self.g.towers.values()])
+                          towers=[[p.tid, p.kind, p.crosspath, p.spent, getattr(p, "pops", None)]
+                                  for p in self.g.towers.values()])
             if lives is not None and confirmed is not None and lives != confirmed:
                 fields["lives_read"] = lives
             if reset:
