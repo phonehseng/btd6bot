@@ -55,7 +55,7 @@ plan:
   - {do: upgrade, id: a1, to: 2-0-0}
   - {do: upgrade, id: h1, to: 3-2-0}
   - {do: upgrade, id: n1, to: 3-0-2}
-  - {do: place, id: h2, kind: heli, role: dps, at: [0.254, 0.726]}
+  - {do: place, id: h2, kind: heli, role: dps, at: [0.227, 0.828]}   # moved 2026-12-06: the live map now refuses 0.254, 0.726 for a heli; nearest legal never-refused pad (a Pursuit heli follows the bloons)
   - {do: upgrade, id: h2, to: 3-0-0}
   - {do: upgrade, id: h2, to: 3-0-2}
   - {do: upgrade, id: n2, to: 2-0-3}
