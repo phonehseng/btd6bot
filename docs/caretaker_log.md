@@ -1992,3 +1992,8 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Bot healthy: task Running, BTD6 up, no STOP/PAUSE, state.txt fresh (Chutes impoppable r9). Safe mode on (4 trips, streak 0). Auto Start not flagged.
 - Since 18:20: Sunset Gulch and Bloonarius Prime impoppable won, Bloody Puddles impoppable lost r30 (chimps_sub_druid_water). Case 20261207_185234: plan step 4 (hero, dps, segment [0,0.6], cost 780) stayed unplaced 18:44-18:52 with the bot 'idle with' 500-1150 cash (even 'wait (cash)' at 780) while the reinforcer kept lifting other towers; defeat journal cause is idle_cash. Likely hero spot/segment never resolving on this map - needs a developer session to check the hero placement fallback (not edited here).
 - No code edits: check.py cannot finish inside the 10 min foreground limit with the bot playing, and the repo has uncommitted live data edits; 13+ case folders stay 'status: new'.
+
+## 2026-12-07 20:20 (caretaker)
+- Bot healthy: task Running, recorder and BTD6 up, no STOP/PAUSE, no dev_active, state.txt fresh (Workshop impoppable r87, 1 life, damage model 0.15 for r94). Safe mode on (4 trips, streak 0). Auto Start not flagged.
+- Since 19:20: Chutes impoppable lost at r95 (chimps-style late leak, case 20261207_195036, still 'status: new'). No other finished games.
+- Workshop log shows ice/tack 'no legal spot reaches the track (763 legal cells)' and a blimp ramp needing a $167040 spike purchase - late-game blimp answer is the gap; for a developer session. No code edits: check.py cannot finish within the foreground limit with the bot playing, and the tree has uncommitted live data edits. 13+ case folders remain 'status: new'.
