@@ -2071,3 +2071,7 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Bot running (task Running, state.txt fresh: Flooded Valley impoppable r84). Safe mode ON (4 trips), no STOP/PAUSE/dev_active. Since 09:19: Dark Dungeons impoppable lost r40, Dark Dungeons apopalypse lost r17 (150 lives), Bloody Puddles impoppable lost r63 twice; no wins.
 - Dark Dungeons apopalypse: the earlier yaml reorder was undone by Executor._quicker_step (heli 3-2-0 jumped the ninjas); added a strict_order yaml flag that switches it off, set on that build (offline build test passes). Case handled.
 - Many older loss folders still 'status: new'; check.py not run (cannot finish in the foreground limit while the bot plays). Auto Start not flagged.
+
+## 2026-12-08 11:19
+- Bot running (task Running, state.txt fresh: Pat's Pond impoppable r34, 1 life). Safe mode ON (4 trips), no STOP/PAUSE/dev_active. Since 10:25: Ravine half_cash lost 5 times (r26-36) and #Ouch half_cash 4 times (r40), no wins; both maps are benched 12h after a loss, builds ravine_half_cash/ouch_half_cash already exist.
+- Diagnosed the six Ravine/#Ouch cases (diagnosis.md written, marked in-progress): Fast Track round-22 start with half income; Ravine leaks ~70 lives on round 34 with a plan step idle on $316, #Ouch dies at the round-40 MOAB (answer $24.5k unaffordable). No code change this run; check.py cannot finish with the bot playing. Auto Start not flagged.
