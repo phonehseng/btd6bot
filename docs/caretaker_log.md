@@ -2018,3 +2018,9 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Bot healthy: task Running, recorder and BTD6 up, no STOP/PAUSE, no dev_active, state.txt fresh (Castle Revenge impoppable r88, 1 life, damage model 0.59 -> 0.81 after reinforcer upgrade). Safe mode on (4 trips, streak 0). Auto Start not flagged.
 - Since 23:20: Midnight Mansion impoppable lost r92 (chimps_ninja_sun, case 20261207_233538); 18+ case folders still 'status: new'. Pattern unchanged: games end at 1 life in late rounds; late blimp answer and hero-vs-reinforcer ordering remain the open causes.
 - No code edits: check.py cannot finish inside the foreground limit with the bot playing, and the tree has uncommitted live data edits. Needs a developer session.
+
+## 2026-12-08 01:20 (caretaker)
+- Bot healthy: task Running, recorder and BTD6 up, no STOP/PAUSE, no dev_active, state.txt fresh (Covered Garden impoppable r33, 1 life). Safe mode on (4 trips, streak 0). Auto Start not flagged.
+- Since 00:20: Castle Revenge, Glacial Trail, Bloody Puddles impoppable lost; Dark Dungeons apopalypse r48; Ravine half_cash x3 (r34, r43, r26) and #Ouch half_cash x3 (r40, r35, r40), each with all three candidate builds (map build, solo_ace, obyn_druid_poplust) losing all 100 lives. 8+ half_cash defeats today on the same two maps: the three candidates share the same gap.
+- Ravine half_cash r26 case (20261208_004915): journal cause model_warned_unfunded, round 24 rated 0.06 with $437 in hand, plan step 'd2 upgrade to 2-0-2' idling with $365-389 while 100 lives leaked in seconds (camo/lead/purple wave). Needs a developer fix: spend toward the cheapest answer when the model rates a round under ~0.2 instead of waiting for the next plan step; half_cash builds need a cheaper camo/lead answer by r22-24.
+- No code edits: check.py cannot finish inside the foreground limit with the bot playing, and the tree has uncommitted live data edits. ~40 case folders still 'status: new'.
