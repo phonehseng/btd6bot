@@ -2075,3 +2075,7 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 ## 2026-12-08 11:19
 - Bot running (task Running, state.txt fresh: Pat's Pond impoppable r34, 1 life). Safe mode ON (4 trips), no STOP/PAUSE/dev_active. Since 10:25: Ravine half_cash lost 5 times (r26-36) and #Ouch half_cash 4 times (r40), no wins; both maps are benched 12h after a loss, builds ravine_half_cash/ouch_half_cash already exist.
 - Diagnosed the six Ravine/#Ouch cases (diagnosis.md written, marked in-progress): Fast Track round-22 start with half income; Ravine leaks ~70 lives on round 34 with a plan step idle on $316, #Ouch dies at the round-40 MOAB (answer $24.5k unaffordable). No code change this run; check.py cannot finish with the bot playing. Auto Start not flagged.
+
+## 2026-12-08 12:30
+- Bot running (task Running, state.txt fresh: Bloody Puddles impoppable r7, 1 life). Safe mode ON (4 trips), no STOP/PAUSE/dev_active. Since 11:19: Pat's Pond impoppable lost r94 ($86.8k idle), Dark Dungeons apopalypse lost r50, Flooded Valley impoppable lost r99 twice; no wins.
+- Pat's Pond: diagnosis.md written (bank outgrows cheap ramp buys, $150k answer unreachable; same shape as the 2026-11-13 cases), marked in-progress; no code change this run (check.py cannot finish with the bot playing). Flooded Valley r99 and older 'new' cases still open. Auto Start not flagged.
