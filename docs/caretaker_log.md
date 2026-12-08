@@ -2061,3 +2061,8 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 ## 2026-12-08 08:30
 - Bot running (task Running, state.txt fresh: Bloody Puddles impoppable r35, 1 life). Safe mode ON (4 trips). Since 07:25: Pat's Pond impoppable lost r98 ($50k idle), Dark Dungeons apopalypse lost r46, Geared impoppable lost r95 (sniper placements refused), no wins.
 - Pat's Pond: moved the $150k spi_carry1 5-0-2 step to the end of the plan (yaml parses); both Pat's Pond cases handled. Dark Dungeons/Geared/Bloody Puddles cases still 'new'; check.py not run (cannot finish with the bot playing). Auto Start not flagged.
+
+## 2026-12-08 09:19
+- Bot running (task Running, state.txt fresh: Pat's Pond impoppable r89). Safe mode ON (4 trips), no STOP/PAUSE/dev_active. Since 08:30: Workshop impoppable lost r63, Dark Dungeons apopalypse lost at the round-15 start (150 lives in ~20 s), no wins.
+- Dark Dungeons: heli 3-2-0 click failed and the plan stalled before the ninjas; moved the cheap nl ninja ahead of that upgrade (yaml parses), case handled.
+- Workshop, Bloody Puddles, Geared and older chimps cases still 'new'; check.py not run (cannot finish in the foreground limit while the bot plays). Auto Start not flagged.

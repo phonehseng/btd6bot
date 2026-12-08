@@ -1,4 +1,4 @@
-# Dark Dungeons, Apopalypse: two Heli Pilots at 3-2-0 before anything else,
+﻿# Dark Dungeons, Apopalypse: two Heli Pilots at 3-2-0 before anything else,
 # a Druid and a Flash Bomb ninja for the middle room, a third and a fourth
 # heli, then the helis grown to Apache Dartship one by one and the first to
 # Apache Prime.
@@ -160,9 +160,9 @@ planner:
   maps: [Dark Dungeons]
 plan:
   - {do: place, id: h1, kind: heli, role: dps, at: [0.067, 0.402]}      # setup R15: the heli pops the lead groups (from R20)
-  - {do: upgrade, id: h1, to: 3-2-0}                                     # Pursuit, IFR, Razor Rotors
   - {do: place, id: nl, kind: ninja, role: dps, at: [0.163, 0.726]}     # left room (rounds 17-19 leaked there with only Obyn)
   - {do: upgrade, id: nl, to: 2-0-2}
+  - {do: upgrade, id: h1, to: 3-2-0}                                     # Pursuit, IFR, Razor Rotors
   - {do: place, id: nb, kind: ninja, role: dps, at: [0.478, 0.93]}      # foot of the middle lane
   - {do: upgrade, id: nb, to: 2-0-2}
   - {do: place, id: nr, kind: ninja, role: dps, at: [0.729, 0.283]}     # right room
