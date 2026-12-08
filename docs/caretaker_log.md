@@ -2013,3 +2013,8 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Since 22:20: Ship Capture r98, Last Resort r8 (1.2 min) and Erosion r54 impoppable lost, all chimps_ninja_sun fallback games; 17+ case folders still 'status: new'.
 - Last Resort r8 re-read: journal cause model_warned_unfunded. The free opener dart probed a spot the map file marks blocked (learned: land spot not placeable), then the reinforcer bought darts/snipers for rounds 6-7 (rated 0.35-0.78) while the $780 hero step waited, so the early defence stayed too thin to hold R7-8 at one life. Same hero-vs-reinforcer and early-round-rating gap as the Bloody Puddles case: needs a developer fix (hero placed first when affordable within ~1 round; opener spot taken from valid_spots, not the blocked-spot probe).
 - No code edits: check.py cannot finish inside the foreground limit with the bot playing and the tree has many uncommitted live data edits. Needs a developer session.
+
+## 2026-12-08 00:20 (caretaker)
+- Bot healthy: task Running, recorder and BTD6 up, no STOP/PAUSE, no dev_active, state.txt fresh (Castle Revenge impoppable r88, 1 life, damage model 0.59 -> 0.81 after reinforcer upgrade). Safe mode on (4 trips, streak 0). Auto Start not flagged.
+- Since 23:20: Midnight Mansion impoppable lost r92 (chimps_ninja_sun, case 20261207_233538); 18+ case folders still 'status: new'. Pattern unchanged: games end at 1 life in late rounds; late blimp answer and hero-vs-reinforcer ordering remain the open causes.
+- No code edits: check.py cannot finish inside the foreground limit with the bot playing, and the tree has uncommitted live data edits. Needs a developer session.
