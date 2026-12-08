@@ -334,3 +334,7 @@ If a layout constant is off (a click missed), fix `SandboxLayout` in
   stills; `grid_ok` and the stills confirm them.
 * Hero level cannot be set in Sandbox as far as the lab knows; a hero runs at
   the level the game gives and the level is recorded with each run.
+
+## Tower shop view
+
+Placing a tower swaps the right panel for the tower shop (green UPGRADES button on top). The lab accepts both views (`panel_visible` / `tower_panel_visible`); every bloon-panel action calls `SandboxLab.bloon_view()`, which clicks the view button at the panel foot to switch back.

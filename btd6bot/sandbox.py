@@ -121,6 +121,12 @@ class SandboxLayout:
                      ("destroy_bloons", 0.7225), ("destroy_monkeys", 0.8042),
                      ("powers", 0.9025))
     panel_box: tuple = (0.855, 0.04, 1.0, 0.84)
+    # Once a tower is placed the game swaps the right panel for the tower shop
+    # (still logs/sandbox_capture/20261207_172455_002_unrecognised.jpg: a green
+    # UPGRADES button on top, the shop under it). The orange/blue button at the
+    # panel's foot (1715, 1085 on 1920x1200) switches between the two views.
+    upgrades_button: tuple = (0.927, 0.077)
+    view_switch: tuple = (0.893, 0.904)
     cell_half: tuple = (0.017, 0.022)        # half width / height of a bloon button
     button_half: tuple = (0.020, 0.028)      # half size of the other buttons
     field_half: tuple = (0.030, 0.020)       # half size of a number field
@@ -206,6 +212,7 @@ class ClickGuard:
         regions = {"playfield": tuple(lay["playfield"])}
         for side in ("upg_left", "upg_right"):
             regions[side] = tuple(lay[side]["box"])
+        regions["view_switch"] = box(sb.view_switch, sb.button_half)
         regions["cancel_place"] = box(lay["cancel_place"], (0.02, 0.03))
         regions["play_button"] = box(lay["play_button"], (0.03, 0.045))
         regions["round_field"] = box(sb.round_field, sb.field_half)
@@ -419,6 +426,15 @@ def panel_visible(frame, layout=LAYOUT):
     send = green_share(_crop(frame, box(layout.send, (0.020, 0.026))))
     blue = panel_blue_share(_crop(frame, (0.86, 0.13, 0.995, 0.25)))
     return send > 0.30 and blue > 0.30
+
+
+def tower_panel_visible(frame, layout=LAYOUT):
+    """True when the right panel shows the tower shop instead of the Sandbox
+    panel: a green UPGRADES button on top and no blue Sandbox panel under it
+    (the SET ROUND / SPACING / COUNT block)."""
+    up = green_share(_crop(frame, box(layout.upgrades_button, (0.040, 0.022))))
+    blue = panel_blue_share(_crop(frame, (0.86, 0.13, 0.995, 0.25)))
+    return up > 0.30 and blue < 0.15
 
 
 def icon_hue(frame, centre, half=(0.008, 0.011)):
@@ -736,9 +752,27 @@ class SandboxLab:
             self.g = None
 
     def screen_ok(self):
-        """The Sandbox screen is up (HUD lit, panel there)."""
+        """The Sandbox screen is up (HUD lit, the Sandbox panel or, with a
+        tower placed, the tower shop on the right)."""
         f = self.g.fresh()
-        return self.g.in_game(f) and panel_visible(f, self.sb)
+        return self.g.in_game(f) and (panel_visible(f, self.sb) or tower_panel_visible(f, self.sb))
+
+    def bloon_view(self):
+        """Make the right panel the Sandbox's bloon panel (round field, send
+        button, grid). Placing a tower swaps it for the tower shop; the view
+        button at the panel's foot swaps it back. LabAbort if it stays away."""
+        self.require_screen()
+        f = self.g.fresh()
+        if panel_visible(f, self.sb):
+            return
+        self.g.close_panels()
+        for _ in range(3):
+            self._click(self.sb.view_switch)
+            time.sleep(0.6)
+            if panel_visible(self.g.fresh(), self.sb):
+                return
+        self.cap.still(self.g.fresh(), "no_bloon_panel")
+        raise LabAbort("could not bring back the Sandbox bloon panel")
 
     def require_screen(self):
         """Raise LabAbort when the screen is not the Sandbox's. A popup the
@@ -763,7 +797,7 @@ class SandboxLab:
 
     def type_into(self, field_centre, value):
         """Click a number field, clear it and type a whole number."""
-        self.require_screen()
+        self.bloon_view()
         self._click(field_centre)
         time.sleep(0.25)
         for _ in range(5):
@@ -776,6 +810,7 @@ class SandboxLab:
         round `rnd` (its own bloons, its own timing)."""
         self.check("before sending a round")
         self.type_into(self.sb.round_field, rnd)
+        self.bloon_view()
         self._click(self.sb.send)
         time.sleep(0.4)
         self.cap.note(event="send_round", round=rnd)
@@ -784,6 +819,7 @@ class SandboxLab:
         """camo / regrow / fortified on or off (tracked from the clicks; the
         panel starts with all three off)."""
         if self.toggles[name] != want:
+            self.bloon_view()
             self._click(self.sb.toggle(name))
             self.toggles[name] = want
             time.sleep(0.2)
@@ -797,6 +833,7 @@ class SandboxLab:
             self.set_toggle(name, want)
         self.type_into(self.sb.spacing_field, spacing)
         self.type_into(self.sb.count_field, count)
+        self.bloon_view()
         self._click(self.sb.bloon_cell(bloon))
         time.sleep(0.3)
         self.cap.note(event="send_bloons", bloon=bloon, count=count, spacing=spacing,
@@ -809,7 +846,7 @@ class SandboxLab:
     def side_button(self, name):
         """Click one of the left-hand buttons (reset_damage, destroy_bloons,
         ...); only the whitelisted ones can be."""
-        self.require_screen()
+        self.bloon_view()
         self._click(self.sb.side(name))
         time.sleep(0.5)
         self.cap.note(event="side_button", name=name)

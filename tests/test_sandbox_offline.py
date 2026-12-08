@@ -203,6 +203,82 @@ def test_ui_state_round_trip_and_version_check():
         assert not S.UiState().current(stamp)
 
 
+def test_tower_panel_is_recognised_and_is_not_the_bloon_panel():
+    """Once a tower is placed the right panel becomes the tower shop (UPGRADES
+    button on top); the lab must accept it and know it is the other view."""
+    shop = _img("tower_panel.jpg")
+    assert S.tower_panel_visible(shop)
+    assert not S.panel_visible(shop)
+    bloons = _img("empty_field.jpg")
+    assert S.panel_visible(bloons) and not S.tower_panel_visible(bloons)
+    assert not S.tower_panel_visible(np.zeros((800, 1280, 3), np.uint8))
+
+
+def test_view_switch_button_is_whitelisted_and_clear_of_other_buttons():
+    g = _guard()
+    g.phase_name = "sandbox"
+    assert g.where(*S.LAYOUT.view_switch) == "view_switch"
+    assert g.where(*S.LAYOUT.side("powers")) is None
+
+
+class _FakeGame:
+    """Stands in for Game: serves a chosen frame, switches it on a view click."""
+
+    def __init__(self, frames):
+        self.frames = frames
+        self.view = "tower"
+        self.closed = 0
+
+    def fresh(self):
+        return self.frames[self.view]
+
+    def in_game(self, f=None):
+        return True
+
+    def close_panels(self):
+        self.closed += 1
+
+
+def _lab_with(view, switch_works=True):
+    lab = S.SandboxLab.__new__(S.SandboxLab)
+    lab.sb = S.LAYOUT
+    lab.cap = type("C", (), {"still": lambda *a, **k: None})()
+    lab.g = _FakeGame({"tower": _img("tower_panel.jpg"), "bloons": _img("empty_field.jpg")})
+    lab.g.view = view
+
+    def click(centre):
+        if switch_works and centre == S.LAYOUT.view_switch:
+            lab.g.view = "bloons" if lab.g.view == "tower" else "tower"
+        lab.clicked.append(centre)
+    lab.clicked = []
+    lab._click = click
+    return lab
+
+
+def test_screen_ok_accepts_both_views():
+    for view in ("tower", "bloons"):
+        assert _lab_with(view).screen_ok()
+
+
+def test_bloon_view_switches_back_from_the_tower_shop():
+    S.time.sleep = lambda s: None
+    lab = _lab_with("tower")
+    lab.bloon_view()
+    assert lab.clicked == [S.LAYOUT.view_switch] and lab.g.view == "bloons"
+    lab.bloon_view()                                   # already there: no click
+    assert lab.clicked == [S.LAYOUT.view_switch]
+
+
+def test_bloon_view_aborts_when_the_button_does_nothing():
+    S.time.sleep = lambda s: None
+    lab = _lab_with("tower", switch_works=False)
+    try:
+        lab.bloon_view()
+    except S.LabAbort:
+        return
+    raise AssertionError("expected LabAbort")
+
+
 if __name__ == "__main__":
     fails = 0
     for name, fn in sorted(globals().items()):
