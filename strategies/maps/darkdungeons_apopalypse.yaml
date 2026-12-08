@@ -176,8 +176,8 @@ plan:
   - {do: upgrade, id: h2, to: 3-2-0}
   - {do: upgrade, id: nl, to: 4-0-2}                                     # Bloonjitsu: the side rooms hold themselves
   - {do: upgrade, id: nr, to: 4-0-2}                                     # (instead of h3, h4: see the 2026-12-06 note)
+  - {do: upgrade, id: nb, to: 4-0-2}                                     # cheap, before the 20k Apache: 2026-12-08 loss idled with 19k
   - {do: upgrade, id: h1, to: 4-2-0}                                     # Apache Dartship: the MOAB rounds
-  - {do: upgrade, id: nb, to: 4-0-2}
   - {do: upgrade, id: h2, to: 4-2-0}
   - {do: upgrade, id: h1, to: 5-2-0}                                     # Apache Prime: a rich game only
 answers:

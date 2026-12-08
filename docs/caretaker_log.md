@@ -2052,3 +2052,8 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Bot running (task Running, state.txt fresh: Muddy Puddles impoppable r84, 1 life; no STOP/PAUSE, no dev_active). Safe mode ON (4 trips). Since 05:19: Logs medium won (achievement); Pat's Pond impoppable lost on r98 with $50k idle.
 - Pat's Pond: diagnosed (diagnosis.md in its case folder): the blimp ramp flip-flopped between a $55k ace upgrade and the plan's $150k spike step, so $60-85k sat idle in crisis rounds 94-98. Fix not coded yet (marked in-progress); ~20 other loss folders remain 'status: new'.
 - No code commits this run (tree holds many uncommitted data files from other sessions; check.py cannot finish within the foreground limit while the bot plays). Auto Start not checked.
+
+## 2026-12-08 07:25
+- Bot running (task Running, state.txt fresh: Pat's Pond impoppable r67). Safe mode ON (4 trips). Since 06:30: Bloody Puddles impoppable lost r63, Dark Dungeons apopalypse lost r44 (150 lives), Muddy Puddles impoppable won.
+- Dark Dungeons apopalypse: $19k idle for the $20k Apache while cheap nb 4-0-2 waited behind it; moved nb 4-0-2 before the Apache (yaml, build test passes), case handled. The plan_first yield rule not letting reinforce spend there is still open.
+- ~20 older loss folders remain 'status: new'; check.py not run (cannot finish in the foreground limit while the bot plays), only the yaml and this log committed.
