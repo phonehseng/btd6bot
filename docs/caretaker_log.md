@@ -1987,3 +1987,8 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Bot healthy: task Running, recorder and BTD6 up, no STOP/PAUSE, state.txt fresh (Sunset Gulch impoppable, round 29). The PAUSE and HUD stop from earlier are gone; the bot plays again. Safe mode on (4 trips, streak 0). Auto Start not flagged.
 - Since 17:25: Spillway impoppable lost r40 (chimps_ninja_sun), then Peninsula impoppable WON (+990 MM).
 - No code edits: the repo has uncommitted data edits and recent commits from a developer session (last 17:5x), and check.py still cannot finish inside the 10 min foreground limit. 13 case folders from today remain 'status: new' (Ouch half_cash: model_warned_unfunded at r37, plan step 7 'idle with cash' loops waiting on d2 2-0-2; Ravine half_cash; Muddy Puddles/Dark Dungeons impoppable early leaks) - for a developer session.
+
+## 2026-12-07 19:20 (caretaker)
+- Bot healthy: task Running, BTD6 up, no STOP/PAUSE, state.txt fresh (Chutes impoppable r9). Safe mode on (4 trips, streak 0). Auto Start not flagged.
+- Since 18:20: Sunset Gulch and Bloonarius Prime impoppable won, Bloody Puddles impoppable lost r30 (chimps_sub_druid_water). Case 20261207_185234: plan step 4 (hero, dps, segment [0,0.6], cost 780) stayed unplaced 18:44-18:52 with the bot 'idle with' 500-1150 cash (even 'wait (cash)' at 780) while the reinforcer kept lifting other towers; defeat journal cause is idle_cash. Likely hero spot/segment never resolving on this map - needs a developer session to check the hero placement fallback (not edited here).
+- No code edits: check.py cannot finish inside the 10 min foreground limit with the bot playing, and the repo has uncommitted live data edits; 13+ case folders stay 'status: new'.
