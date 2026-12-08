@@ -2057,3 +2057,7 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Bot running (task Running, state.txt fresh: Pat's Pond impoppable r67). Safe mode ON (4 trips). Since 06:30: Bloody Puddles impoppable lost r63, Dark Dungeons apopalypse lost r44 (150 lives), Muddy Puddles impoppable won.
 - Dark Dungeons apopalypse: $19k idle for the $20k Apache while cheap nb 4-0-2 waited behind it; moved nb 4-0-2 before the Apache (yaml, build test passes), case handled. The plan_first yield rule not letting reinforce spend there is still open.
 - ~20 older loss folders remain 'status: new'; check.py not run (cannot finish in the foreground limit while the bot plays), only the yaml and this log committed.
+
+## 2026-12-08 08:30
+- Bot running (task Running, state.txt fresh: Bloody Puddles impoppable r35, 1 life). Safe mode ON (4 trips). Since 07:25: Pat's Pond impoppable lost r98 ($50k idle), Dark Dungeons apopalypse lost r46, Geared impoppable lost r95 (sniper placements refused), no wins.
+- Pat's Pond: moved the $150k spi_carry1 5-0-2 step to the end of the plan (yaml parses); both Pat's Pond cases handled. Dark Dungeons/Geared/Bloody Puddles cases still 'new'; check.py not run (cannot finish with the bot playing). Auto Start not flagged.

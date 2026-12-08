@@ -170,7 +170,6 @@ plan:
   # the DDT answer, before the Super Mines: sub527 to Pre-emptive Strike (2-5-0), which
   # sees camo (backlog 110, see the header)
   - {do: upgrade, id: sub527, to: 2-5-0}
-  - {do: upgrade, id: spi_carry1, to: 5-0-2}
   - {do: place, id: hel529, kind: heli, role: support, at: [0.088, 0.828]}
   - {do: upgrade, id: eng514, to: 3-2-0}
   - {do: place, id: hel530, kind: heli, role: support, at: [0.74, 0.198]}
@@ -237,6 +236,9 @@ plan:
   - {do: place, id: mer543, kind: mermonkey, role: support, at: [0.58, 0.215]}
   - {do: upgrade, id: mer543, to: 0-1-0}
   - {do: upgrade, id: mer543, to: 1-1-0}
+  # 2026-12-08: moved to the end - the $150k step sat first in the queue with $60-85k idle on
+  # rounds 94-98 (lost r98); every cheaper buy above now comes before it
+  - {do: upgrade, id: spi_carry1, to: 5-0-2}
 fill: []
 panic:
   - {do: place, kind: ninja, role: dps}
