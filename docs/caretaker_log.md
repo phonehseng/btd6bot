@@ -2030,3 +2030,9 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Since 01:20: Bloody Puddles impoppable lost r15 (1 life, chimps_ninja_sun, case 20261208_010900) and Covered Garden impoppable lost r94 after 45.8 min (case 20261208_015544), both at 1 life. No tracebacks or loops in bot.log.
 - Watch: the Chutes run holds $11-19k for a $24000 step with the model at ~2.9 and blimp check "short of the 2.5x wanted" - a developer session should check whether saving that long is right. Case folders are still 'status: new' (about 45).
 - No code edits: check.py cannot finish inside the foreground limit with the bot playing, and the tree has uncommitted live data edits. Needs a developer session.
+
+## 2026-12-08 03:45
+- Bot running (BTD6Bot task Running, recorder + bot.py alive); safe mode ON (4 trips). Since 00:25: 17 games, 0 wins - Ravine/#Ouch half cash lost r26-43, Impoppable lost r90-99 on Covered Garden, Chutes, Flooded Valley (Bloody Puddles r15).
+- Found: at 03:02 the bot napped 30 min with open medals - every Impoppable build was lost on its current version and the RetryJudge refused them all (rating-low), breaking the never-idle rule.
+- Fix (working tree, bot already reloaded it, NOT yet committed because tools/check.py had not finished after 24 min with the bot playing): pick_policy.choose_fallback now ends with an "xp-retry" tier - best open medal by medals/h whatever the judge says - before "idle-work"; runner maps it to FALLBACK; test updated (tests/test_pick_policy_offline.py passes). Next run: let check.py finish, commit and push these three files.
+- 8 loss folders (Ravine, 3x Ouch, Bloody Puddles, Covered Garden, Chutes, Flooded Valley) are still "status: new": not reviewed this run, next run goes through them. Auto Start state not checked.
