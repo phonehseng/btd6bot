@@ -103,6 +103,10 @@ class RoundForecast:
         self._hero_xp = None                # XP factor, abilities.hero_xp_multiplier (on first use)
         self._memo = OrderedDict()          # (what, board_key, round) -> answer
         self._stations_memo = OrderedDict()  # board_key -> stations
+        # (board key, round) -> (lives lost, {bloon: count}) of the
+        # full-strength simulation; filled by leaks() at no extra cost, read
+        # by expected_leaked (trace.py's model-versus-game check)
+        self._leaked_memo = OrderedDict()
         # ratings the model actually ran (not answered from _memo): a look
         # cut short by its budget is cut only once it has rated something
         # new (reinforce.LookBudget), so the looks always get further
@@ -347,9 +351,15 @@ class RoundForecast:
             if not self._ready():
                 return None
             from . import dps_model as D
-            lost = self._rate(towers, rounds, lambda st, r: D.simulate_round(
-                st, self.mode, r, self.track, strength=strength).lives_lost, what=("leaks", strength),
-                stop=stop)
+            board = self._key(towers)
+
+            def play(st, r):
+                res = D.simulate_round(st, self.mode, r, self.track, strength=strength)
+                if strength == 1.0:
+                    self._remember(self._leaked_memo, (board, r), (res.lives_lost, dict(res.leaked)), MEMO_SIZE)
+                return res.lives_lost
+
+            lost = self._rate(towers, rounds, play, what=("leaks", strength), stop=stop)
             if lost is None:
                 return None
             return lost if per_round else sum(lost.values())
@@ -357,6 +367,16 @@ class RoundForecast:
             log.exception("round forecast failed - off for the rest of this game")
             self.off = True
             return None
+
+    def expected_leaked(self, towers, rnd):
+        """(lives lost, {bloon: count}) the model's full-strength simulation of
+        round `rnd` lets through on `towers`, as an earlier leaks() question
+        computed it (lethal_leak asks one for every round rated under 1);
+        None when none was asked for this board. Asks the model nothing
+        itself."""
+        if rnd is None or self.off or self.track is None:
+            return None
+        return self._leaked_memo.get((self._key(towers), rnd))
 
     def margin(self, towers, rnd):
         """The model's margin of round `rnd` for `towers`, or None."""

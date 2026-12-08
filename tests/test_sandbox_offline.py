@@ -128,7 +128,11 @@ def test_guarded_input_forwards_only_what_the_guard_allows():
     assert inner.sent == [("click", *S.LAYOUT.send), ("type", "25")]
     with g.phase("menu"):
         gi.scroll(2)
-    assert inner.sent[-1] == ("scroll", 2)
+        gi.type_text("Monkey Meadow")                 # the map search box
+        gi.type_text("Pat's Pond")
+        assert _refused(gi.type_text, "hunter2")      # nothing with digits or symbols
+        assert _refused(gi.type_text, "a" * 41)
+    assert inner.sent[-3:] == [("scroll", 2), ("type", "Monkey Meadow"), ("type", "Pat's Pond")]
     assert gi.delay is not None                       # unknown names go to the inner input
 
 

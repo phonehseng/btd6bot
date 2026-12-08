@@ -1,0 +1,30 @@
+01:14:23 I meta: click 'HEROES' at 0.251,0.893
+01:14:32 I heroes: hero obyn equipped
+01:14:34 I meta: click back arrow at 0.044,0.055
+01:14:37 I runner: screen: main_menu
+01:14:44 I runner: search card for Ascent suggests ['easy', 'medium', 'hard', 'impoppable'] (not adopted)
+01:14:47 I menus: click 'HARD'
+01:14:58 I menus: click 'CHIMPS'
+01:15:07 I menus: click 'OK'
+01:15:13 I runner: mode intro box: clicking 'OK'
+01:15:19 I game: placed d1 (druid) at 0.633,0.181 for $430
+01:15:21 I game: placed x0 (dart) at 0.174,0.777 for $215
+01:15:39 I match: pop read: d1 (druid 0-0-0) 33 pops
+01:15:40 I match: pop read: x0 (dart 0-0-0) 24 pops
+01:15:43 I match: round 6: bloons got 94% along the route at most, past 80% in 44% of 27 looks
+01:15:43 I match: round 7  cash 168  lives 1
+01:15:43 I match: round 7: the damage model rates the defence 1.96
+01:15:44 W match: rounds 7-16: the damage model rates round 16 at 0.49 - reinforcing where it helps most
+01:15:58 I match: pop read: d1 (druid 0-0-0) 76 pops
+01:15:59 I match: pop read: x0 (dart 0-0-0) 56 pops
+01:16:02 I match: round 7: bloons got 94% along the route at most, past 80% in 21% of 28 looks
+01:16:02 I match: round 8  cash 350  lives 1
+01:16:02 I match: round 8: the damage model rates the defence 1.65
+01:16:02 W match: rounds 8-17: the damage model rates round 16 at 0.49 - reinforcing where it helps most
+01:16:15 I match: off game screen: in_game
+01:16:17 I match: off game screen: defeat
+01:16:17 I match: round 8: bloons got 98% along the route at most, past 80% in 35% of 20 looks
+01:16:17 I match: game over: {'start': 1796624115.9007607, 'rounds': 2, 'lives_lost': 1, 'panic': 0, 'tower_xp': {'druid': 240, 'dart': 120}, 'steps_given_up': 0, 'answers_given_up': 0, 'steps_refused': 0, 'bloon_depth': 0.98, 'outcome': 'defeat', 'round': 8, 'minutes': 1.0272307078043619} (cause: idle_cash - round 8 started with $350 (cheapest recent purchase $215))
+01:16:21 I menus: click 'Home'
+01:16:26 I runner: tower XP this game (counted): druid 240, dart 120
+01:16:26 W runner: benched Ascent chimps for 12h (defeat)

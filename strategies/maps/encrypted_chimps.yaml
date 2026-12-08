@@ -70,10 +70,33 @@
 # proven opening - e.g. the guide's crypt-interior towers (docs/
 # chimps_map_guides.md, Encrypted) once the map model knows which crypt cells
 # see the route through the walls - or a corrected skywarden rating.
+#
+# Opening again, 2026-12-07 (second pass, same two cases): the replay of the
+# lost board against the game says it was execution-clean (both towers at
+# their pins, $650 spent at once) and lost to a hole: the model's own zones
+# (dps_model.Track.zones, no sight) leave route PathLH's last 18% bare and
+# only the druid reaches the other route's exit; the third and fourth
+# skywardens were due at R9-10, so rounds 6-8 had one tower per exit side at
+# most and the centre skywarden alone on the right. Round 7's blue left by
+# the right exit (frames end_031-033; defeat screen "blue -2"). The model
+# rated that board 2.54 because it credits the skywarden both weapons and
+# every round at full strength; with the one-weapon skywarden and the early
+# credits fitted on 463 games (branch fix/early-round-model: round 6-9
+# x0.30/0.29/0.36/0.39, skywarden x0.6) it rates 0.61 0.55 0.47 on rounds
+# 6-8. The board that rates best under those credits on $650 with both exits
+# covered (a bare exit is where the leak happened, not a predictor: 84% of held
+# and of early-lost CHIMPS games had one, tests/test_early_exits_offline.py) is the druid at the left exit and a dart at the right (0.729,
+# 0.709): 0.81 0.72 0.64 (raw 2.68 2.51 1.78), the last stretch of both
+# routes reached (0.49 / 0.36 of it, lost board 0.49 / 0.00). The centre
+# skywarden follows as the third purchase. Still UNPROVEN, still under 1.0
+# on those credits: the next game is a learning game.
+# (The "97-100% along the route" quoted above is the bloon watch reading
+# the exit markers, not bloons: see bloonwatch.py note of 2026-12-07; the
+# Impoppable win read the same.)
 id: encrypted_chimps
 map: Encrypted
 hero: sauda
-starter: none         # the plan's own five towers open on both sides; no extra dart
+starter: none         # the plan's own opening towers stand on both sides; no extra dart
 plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys (Executor.plan_first)
 modes: [chimps]
 planner:
@@ -84,8 +107,9 @@ planner:
   base_success: {chimps: 0.5}
 plan:
   # R6-10: both sides of the crypt (searched; see "the opening" above)
-  - {do: place, id: sk1, kind: skywarden, role: dps, at: [0.43, 0.419]}         # R6 the crypt's centre: both lanes
   - {do: place, id: d1, kind: druid, role: dps, at: [0.12, 0.76]}               # R6 the left lane's last stretch
+  - {do: place, id: x1, kind: dart, role: dps, at: [0.729, 0.709]}              # R6 the right lane's last stretch (2026-12-07, cases 20261206_155006/_184244: nothing stood there until R9 and round 7's blue left by that exit)
+  - {do: place, id: sk1, kind: skywarden, role: dps, at: [0.43, 0.419]}         # R7-8 the crypt's centre: both lanes (was the R6 opener)
   - {do: place, id: sk2, kind: skywarden, role: dps, at: [0.163, 0.658]}        # R8 left
   - {do: place, id: sk3, kind: skywarden, role: dps, at: [0.708, 0.93]}         # R9 right exit
   - {do: place, id: sk4, kind: skywarden, role: dps, at: [0.687, 0.658]}        # R10 right

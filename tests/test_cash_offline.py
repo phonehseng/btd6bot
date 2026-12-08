@@ -14,6 +14,8 @@ def test_valid_cash():
     assert parse_cash("$8.475") == 8475            # comma read as a dot
     assert parse_cash("$20,002,398") == 20002398
     assert parse_cash("$650T") == 650              # stray glyph after the number
+    assert parse_cash("$20,000,64C") == 20000640   # last 0 read as a C (Sandbox 2026-12-07)
+    assert parse_cash("$3,700C") == 3700           # a C after a complete number is scenery
 
 
 def test_misreads_are_rejected():

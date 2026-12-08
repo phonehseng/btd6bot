@@ -58,6 +58,21 @@ def test_a_moving_bloon_is_seen_at_its_depth():
     assert s["round"] == 5 and abs(s["deepest"] - depths[-1]) < 0.01
 
 
+def test_the_trail_keeps_where_the_deepest_bloon_was_seen():
+    """trace.py places a leak from it: the screen position (fractions of the
+    window) of the deepest confirmed blob, newest last, a bounded number."""
+    w = watch()
+    for i, fx in enumerate(np.linspace(0.1, 0.8, 30)):
+        w.look(with_bloon(background(i), fx), now=100 + i * 0.2)
+    assert 20 <= len(w.trail) <= 29       # every confirmed look after the first
+    t, depth, fx, fy = w.trail[-1]
+    assert abs(t - (100 + 29 * 0.2)) < 1e-6 and abs(fx - 0.8) < 0.02 and abs(fy - ROUTE_Y) < 0.02
+    assert depth > w.trail[0][1]
+    w2 = watch()
+    w2.look(with_bloon(background(0), 0.5), now=0.0)       # a first sighting is not confirmed: no trail
+    assert not w2.trail
+
+
 def test_animated_scenery_and_empty_rounds_read_zero():
     w = watch()
     assert all(w.look(background(i), now=i * 0.2) == 0.0 for i in range(10))
@@ -103,6 +118,55 @@ def test_hud_numbers_changing_are_not_bloons_or_a_panel():
         cv2.putText(f, f"{11 + i}/40", (int(ROUND[0] * W), int(ROUND[3] * H)), cv2.FONT_HERSHEY_SIMPLEX, 2.0,
                     (255, 255, 255), 6)
         assert w.look(f, now=i * 0.2) == 0.0
+
+
+def marker_frame(t, base=None):
+    """The game's lane-marker chevrons: a stream of arrows flowing along the
+    route's last stretch (x 0.80-0.96), a new one every 0.6 s, repeating."""
+    f = (background(0) if base is None else base).copy()
+    for k in range(4):
+        fx = 0.80 + 0.04 * ((t / 0.6 + k) % 4)
+        cv2.circle(f, (int(fx * W), int(ROUTE_Y * H)), 16, (40, 200, 60), -1)
+    return f
+
+
+def idle_looks(w, frames, t0=0.0, step=0.2):
+    return [w.look(f, now=t0 + i * step, idle=True) for i, f in enumerate(frames)]
+
+
+def test_lane_markers_are_learned_while_play_waits():
+    """Play lit: the chevrons read deep at first, are learned within
+    MARKER_MIN_S, and stay ignored in the next wait at once."""
+    w = B.BloonWatch("synthetic", PF, [PANEL], [ROUND], progress=PROGRESS.copy(), static_mask=True)
+    for i in range(B.EMPTY_FRAMES):
+        w.learn_empty(background(i))
+    first = idle_looks(w, [marker_frame(i * 0.2) for i in range(60)])
+    assert max(first[:10]) > 0.8                       # taken for bloons at the route's end
+    assert max(first[int((B.MARKER_MIN_S + 3) / 0.2):]) == 0.0
+    again = idle_looks(w, [marker_frame(i * 0.2) for i in range(15)], t0=100.0)
+    assert max(again) == 0.0
+    # a round that runs is judged as before: the learned mask is not used
+    assert max(w.look(marker_frame(i * 0.2), now=200 + i * 0.2) for i in range(10)) > 0.8
+
+
+def test_markers_off_by_default_keep_the_old_reading():
+    w = B.BloonWatch("synthetic", PF, [PANEL], [ROUND], progress=PROGRESS.copy(), static_mask=False)
+    for i in range(B.EMPTY_FRAMES):
+        w.learn_empty(background(i))
+    looks = idle_looks(w, [marker_frame(i * 0.2) for i in range(60)])
+    assert min(looks[-10:]) > 0.8
+
+
+def test_a_real_bloon_is_still_seen_while_play_waits():
+    """A stream of bloons passing for ten seconds is not a marker: a spot is
+    lit by each bloon once, not again and again."""
+    w = B.BloonWatch("synthetic", PF, [PANEL], [ROUND], progress=PROGRESS.copy(), static_mask=True)
+    for i in range(B.EMPTY_FRAMES):
+        w.learn_empty(background(i))
+    xs = np.linspace(0.05, 0.8, 60)                   # 10 s at 0.2 s a look
+    depths = idle_looks(w, [with_bloon(background(i), fx) for i, fx in enumerate(xs)])
+    assert all(d > 0.0 for d in depths[1:])
+    assert depths[-1] > 0.85
 
 
 def test_off_without_a_map():

@@ -197,7 +197,7 @@ def simulate(rows: list[dict], window: list[dict], watches: list, account) -> li
             strats = {sid: strat_now}
             version_of = lambda s, b=blob_now: f"{b}.sim"           # noqa: E731
             death = retry.DeathRoundCheck(strats, version_of, account, rows=before,
-                                          path=tmp / f"death{n}.json")
+                                          path=tmp / "death.json")   # keyed by version: shared
             judge = PP.RetryJudge(strats, before, version_of, death, store, account, now=start)
             watch = is_watch(row, watches)
             v = judge.judge(row["map"], row["mode"], sid, line_changed=watch, allow_unchanged_once=not watch)
@@ -236,6 +236,13 @@ def report(results: list[dict], window: list[dict], naps: list, alternatives: li
     for (m, mode), xs in sorted(by_map.items(), key=lambda kv: -len(kv[1])):
         rounds = ",".join(str(x["row"].get("round")) for x in xs)
         print(f"  {m} {mode}: {len(xs)} (rounds {rounds}; {Counter(x['code'] for x in xs).most_common(2)})")
+    blind = [x for x in one if x["code"] == "opening-low"]
+    print(f"\nFirst attempts refused for an opening the model rates under the bar: {len(blind)} games, "
+          f"{mins(blind):.0f} min, {wins(blind)} won")
+    for x in blind:
+        r = x["row"]
+        print(f"  {time.strftime('%m-%d %H:%M', time.localtime(r['t']))} {r['map']} {r['mode']} "
+              f"r{r.get('round')} {mins_of(r):.0f} min {r['outcome']}: {x['reason']}")
     allowed_losses = [x for x in one if x["allow"] and x["row"]["outcome"] != "victory"]
     print(f"\nAllowed one-life games that still lost: {len(allowed_losses)} ({mins(allowed_losses):.0f} min)")
     print("\nThe 12 longest refused games:")

@@ -23,6 +23,18 @@ tracking when it was written). The events:
     game_end    outcome, round, stats, cause (cause_of_death)
     result      the Monkey Money the game paid, an outside cause if any
 
+and, written by trace.py (the decision trace; older journals have none of
+them and every reader skips events it does not know):
+
+    dec         one decision: what was due, what was chosen and why, with the
+                cash, lives and the model's margin at the time (k = buy, up,
+                sell, wait, skip, hold, ...; compact keys, see trace.py)
+    leak_at     where a leak happened: lane, screen position, the round's
+                bloon types, the towers near the lane with their pop counts
+    mvg         model versus game, one per round: the margin and the lives
+                the model expected to lose, against the lives lost
+    mvg_summary the game's biggest disagreements between model and game
+
 tools/journal_report.py sums the journals up (causes of death, leaks by
 bloon type, the model's calibration, when each crosspath arrived).
 
@@ -64,6 +76,9 @@ class Journal:
         self.events = []
         self.rnd = None        # the round events are filed under (set by round())
         self.off = False       # switched off after the first failed write
+        # functions called with every event written (trace.py derives its
+        # decision lines from them); one that raises is dropped, never the journal
+        self.observers = []
 
     @property
     def active(self):
@@ -81,12 +96,24 @@ class Journal:
             with open(self.path, "a", encoding="utf-8") as f:
                 f.write(line + "\n")
                 f.flush()
-            self.events.append(json.loads(line))   # the same plain values as on disk
-            return rec
+            plain = json.loads(line)               # the same plain values as on disk
+            self.events.append(plain)
         except Exception:   # an observer must never cost a game
             log.exception("game journal failed - off for the rest of this game")
             self.off = True
             return None
+        self._notify(plain)
+        return rec
+
+    def _notify(self, plain):
+        """Tell the observers about the event just written (a failing one is
+        removed; the event itself is already safely on disk)."""
+        for obs in list(self.observers):
+            try:
+                obs(plain)
+            except Exception:
+                log.exception("journal observer %r failed - dropped", obs)
+                self.observers.remove(obs)
 
     def start(self, header):
         """The game_start line (header: what start_game collected)."""

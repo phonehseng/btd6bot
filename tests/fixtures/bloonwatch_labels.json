@@ -1,0 +1,18 @@
+{
+  "_about": "Hand labels for tools/bloonwatch_eval.py: stretches of last_minutes.mp4 of loss cases in ~/.btd6bot_cache/losses, labelled by looking at the frames (2026-12-07). truth 'empty': no bloon on the track (the lane-marker chevrons may show); 'bloons': real bloons on the track. state: the Play button's state the interval is about (play_idle = lit, play_run/play_fast = a round runs). The recordings hold few Play-lit looks with real bloons (the bot sends the next round only once the track is clear), so 'bloons' intervals are mostly running rounds, which the lane-marker learning never touches.",
+  "cases": [
+    {"case": "20261206_184015_WaterPark_chimps", "empty": [80.6, 82.5], "span": [83, 134],
+     "intervals": [
+       {"from": 105.0, "to": 126.0, "state": "play_idle", "truth": "empty", "note": "round 6 popped; green chevrons at the slide entrance, red/orange at the pool exit; the old watch read 0.85-0.97"},
+       {"from": 95.0, "to": 104.0, "state": "play_fast", "truth": "bloons", "note": "round 6 stream on the slide and the pool lane"},
+       {"from": 128.0, "to": 132.0, "state": "play_fast", "truth": "bloons", "note": "round 7"}]},
+    {"case": "20261206_184244_Encrypted_chimps", "empty": [107.0, 108.8], "span": [107, 134],
+     "intervals": [
+       {"from": 110.0, "to": 127.0, "state": "play_idle", "truth": "empty", "note": "round 6 popped; green/orange chevrons at the lane ends"},
+       {"from": 130.0, "to": 134.0, "state": "play_fast", "truth": "bloons", "note": "round 7"}]},
+    {"case": "20261207_011415_AnotherBrick_chimps", "empty": [47.0, 48.6], "span": [47, 66],
+     "intervals": [
+       {"from": 48.8, "to": 52.8, "state": "play_idle", "truth": "empty", "note": "green chevrons at the left lane's entrance, red hearts at its exit"},
+       {"from": 56.0, "to": 64.0, "state": "play_fast", "truth": "bloons", "note": "round 6 streams"}]}
+  ]
+}

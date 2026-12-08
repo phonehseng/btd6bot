@@ -8,6 +8,7 @@ from . import hudstate
 from . import journal
 from . import status
 from . import threats as TH
+from . import trace as DT      # the decision trace (trace.py)
 from .vision import norm
 from . import towers as T
 from .abilities import AbilityPlanner
@@ -171,6 +172,7 @@ class Match(MatchSetupMixin, MatchRoundsMixin, MatchHoldsMixin, MatchFollowMixin
                                account, executor)
         except Exception:          # an observer must never cost a game
             log.exception("could not start the game journal - playing without it")
+        DT.begin(self)             # the decision trace hooks the journal and the executor (never raises)
         # the big HUD's view of the match (hudstate.py; observe only)
         hudstate.start_game(map=getattr(model, "name", None), mode=getattr(executor, "mode", None),
                             strategy=(getattr(executor, "strat", None) or {}).get("id"),
@@ -410,6 +412,7 @@ class Match(MatchSetupMixin, MatchRoundsMixin, MatchHoldsMixin, MatchFollowMixin
                 self._follow_round_end(last_round)
                 self._follow_platforms(last_round)
                 bought = self.ex.tick(cash, last_round, lives_dropped=dropped)
+                DT.current().after_tick(self, cash, last_round, lives, dropped, bought)
                 fp = self._freeplay()
                 if fp is not None and fp.should_leave(self.ex, self._lives.confirmed):
                     return self._finish(fp.leave(self.g, self.menus), last_round)
