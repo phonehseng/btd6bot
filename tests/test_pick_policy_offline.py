@@ -343,7 +343,8 @@ def test_the_fallback_respects_benches_losses_and_the_judge():
     assert _fallback(pool, fresh_since_loss=lambda c: False).kind in ("one-life", "idle-work")
     stop = lambda c: PP.Verdict(False, "unchanged", "still the lost build")        # noqa: E731
     got = _fallback(pool, fresh_since_loss=lambda c: False, one_life_ok=stop)
-    assert got.kind == "idle-work"
+    assert got.kind == "xp-retry" and got.cand.map == "A", "never idle while a medal is open"
+    assert _fallback(pool, unstartable=lambda c: True).kind == "idle-work"
 
 
 if __name__ == "__main__":

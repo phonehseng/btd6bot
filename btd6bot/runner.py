@@ -2882,12 +2882,13 @@ class Bot:
             return loss_streak(rows, check.version(c.s.id), version_birth(c.s.id, self.strats)) == 0
 
         choice = choose_fallback(pool, unstartable=unstartable, fresh_since_loss=fresh_since_loss,
-                                 one_life_ok=lambda c: judge.judge(c.map, c.mode, c.s.id))
+                                 one_life_ok=lambda c: judge.judge(c.map, c.mode, c.s.id),
+                                 rested=self._playable_now)
         log.warning("nothing in the normal order is playable - fallback: %s (%s)", choice.kind, choice.reason)
-        if choice.kind in ("easy", "achievement", "one-life"):
+        if choice.kind in ("easy", "achievement", "one-life", "xp-retry"):
             c = choice.cand
             c.notes.append(f"fallback ({choice.kind}): {choice.reason}")
-            phase = {"easy": "FALLBACK", "achievement": "ACH", "one-life": "FALLBACK"}[choice.kind]
+            phase = {"easy": "FALLBACK", "achievement": "ACH", "one-life": "FALLBACK", "xp-retry": "FALLBACK"}[choice.kind]
             _show_choice(c, phase, (o for o in pool if o is not c))
             return self._plan_for(c, phase, reasons, check)
         # Nothing to play. The idle work (XP, Monkey Knowledge) is done by

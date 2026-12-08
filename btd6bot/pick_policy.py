@@ -653,14 +653,15 @@ def top_lines(cands: Sequence[Any], n: int = 5) -> list[str]:
 @dataclass
 class FallbackChoice:
     """What to play (or do) when the normal order has nothing."""
-    kind: str                  # "easy", "achievement", "one-life", "idle-work"
+    kind: str                  # "easy", "achievement", "one-life", "xp-retry", "idle-work"
     cand: Any = None           # the planner candidate (easy / achievement / one-life)
     reason: str = ""
 
 
 def choose_fallback(pool: Sequence[Any], *, unstartable: Callable[[Any], bool],
                     fresh_since_loss: Callable[[Any], bool],
-                    one_life_ok: Callable[[Any], Verdict]) -> FallbackChoice:
+                    one_life_ok: Callable[[Any], Verdict],
+                    rested: Callable[[Any], bool] = lambda c: True) -> FallbackChoice:
     """The best allowed alternative when every normal choice is benched,
     stale or stopped (module docstring, rule 3).
 
@@ -669,7 +670,9 @@ def choose_fallback(pool: Sequence[Any], *, unstartable: Callable[[Any], bool],
     unstartable(c): benched for something other than a loss, or failed to
     start (never played); fresh_since_loss(c): no loss in a row on the
     build's current version (a recent-loss bench does not apply to it);
-    one_life_ok(c): the RetryJudge verdict for a one-life candidate.
+    one_life_ok(c): the RetryJudge verdict for a one-life candidate;
+    rested(c): its loss bench is over the retry wait (runner._playable_now),
+    which only the last-of-all "xp-retry" step asks for.
 
     Order: easier medals not yet won (multi-life, best medals/h first), then
     achievement replays, then one-life games the judge allows; with none of
@@ -698,4 +701,13 @@ def choose_fallback(pool: Sequence[Any], *, unstartable: Callable[[Any], bool],
         v = one_life_ok(c)
         if v.allow:
             return FallbackChoice("one-life", c, reason=f"one-life game whose build changed: {v.reason}")
+    # Last of all, before napping: the best open medal whatever the judge and
+    # the loss streaks say. Owner rule (2026-11-03, again 2026-12-06): the bot
+    # never idles while a medal is open. At 03:02 on 2026-12-08 every open
+    # Impoppable build had lost on its current version, the judge refused
+    # them all and the bot napped; a replayed loss still earns tower XP and
+    # the round's knowledge, an idle half hour earns nothing.
+    for c in by_rate(c for c in live if c.first and rested(c)):
+        return FallbackChoice("xp-retry", c, reason=f"every build was lost on its current version: playing the best "
+                              f"open medal, {c.map}/{c.mode} with {c.s.id}, for XP rather than napping")
     return FallbackChoice("idle-work", reason="nothing allowed to play: tower XP and Monkey Knowledge while waiting")

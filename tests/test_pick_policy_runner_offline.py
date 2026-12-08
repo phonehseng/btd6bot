@@ -173,13 +173,15 @@ def test_with_nothing_allowed_the_bot_keeps_its_candidates_for_the_idle_work():
     judge = FakeJudge("unchanged", False)
     with mock.patch.object(P, "rank_games", lambda *a, **k: ("LAST", ["r"], list(wider))), \
             mock.patch.object(R, "_show_choice", lambda *a: None):
-        assert bot._idle_fallback([], [], None, [], judge, check, ["r"]) is None
-    assert bot._idle_pool, 'the idle work knows what to unlock'
-    # a benched-for-an-error game is never a fallback
+        plan = bot._idle_fallback([], [], None, [], judge, check, ["r"])
+    # the judge refuses it, but the bot never naps with an open medal: xp-retry
+    assert plan is not None and plan.map == "Cargo" and plan.phase == "FALLBACK", plan
+    # a benched-for-an-error game is never a fallback; the idle work then keeps the pool
     bot, check = _fallback_bot(wider)
     bot.bad = {("Cargo", "impoppable")}
     with mock.patch.object(P, "rank_games", lambda *a, **k: ("LAST", ["r"], list(wider))):
         assert bot._idle_fallback([], [], None, [], FakeJudge("fix", True), check, ["r"]) is None
+        assert bot._idle_pool, 'the idle work knows what to unlock'
 
 
 def test_idle_work_is_left_to_run_so_the_sandbox_lab_is_not_disturbed():
@@ -188,6 +190,7 @@ def test_idle_work_is_left_to_run_so_the_sandbox_lab_is_not_disturbed():
     wider = [_spec_cand("Cargo", "impoppable", "cargo_imp", 2.0)]
     bot, check = _fallback_bot(wider)
     bot._idle_work = mock.Mock()
+    bot.bad = {("Cargo", "impoppable")}       # not startable: the only reason left to idle
     with mock.patch.object(P, "rank_games", lambda *a, **k: ("LAST", ["r"], list(wider))):
         assert bot._idle_fallback([], [], None, [], FakeJudge("unchanged", False), check, ["r"]) is None
     bot._idle_work.assert_not_called()
