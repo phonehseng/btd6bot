@@ -2007,3 +2007,9 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Bot healthy: task Running, no STOP/PAUSE, no dev_active, state.txt fresh (Ship Capture impoppable r54, 1 life, damage model 0.74 then reinforcer lifted dart4 to 0-2-4). Safe mode on (4 trips, streak 0). Auto Start not flagged.
 - Since 21:20: Sunken Columns impoppable lost r98 (chimps_sub_druid_water, case 20261207_215933). Wins/losses today keep ending at 1 life in late rounds (Chutes r95, Workshop r94, Mushroom Grotto r94, Sunken Columns r98): late blimp answer is the common gap. 15+ case folders still 'status: new'.
 - No code edits: check.py cannot finish inside the foreground limit with the bot playing, and the tree has uncommitted live data edits. Needs a developer session.
+
+## 2026-12-07 23:20 (caretaker)
+- Bot healthy: task Running, recorder and BTD6 up, no STOP/PAUSE, no dev_active, state.txt fresh (Midnight Mansion impoppable r40, 1 life). Safe mode on (4 trips, streak 0). Auto Start not flagged.
+- Since 22:20: Ship Capture r98, Last Resort r8 (1.2 min) and Erosion r54 impoppable lost, all chimps_ninja_sun fallback games; 17+ case folders still 'status: new'.
+- Last Resort r8 re-read: journal cause model_warned_unfunded. The free opener dart probed a spot the map file marks blocked (learned: land spot not placeable), then the reinforcer bought darts/snipers for rounds 6-7 (rated 0.35-0.78) while the $780 hero step waited, so the early defence stayed too thin to hold R7-8 at one life. Same hero-vs-reinforcer and early-round-rating gap as the Bloody Puddles case: needs a developer fix (hero placed first when affordable within ~1 round; opener spot taken from valid_spots, not the blocked-spot probe).
+- No code edits: check.py cannot finish inside the foreground limit with the bot playing and the tree has many uncommitted live data edits. Needs a developer session.
