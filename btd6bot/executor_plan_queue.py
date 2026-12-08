@@ -96,6 +96,12 @@ class PlanQueueMixin:
         a bundle exists."""
         if self.idx >= len(self.plan) or cash is None or rnd is None:
             return None
+        strat = getattr(self, "strat", None)
+        if isinstance(strat, dict) and strat.get("strict_order"):
+            # a build that says its step order is deliberate keeps it: Dark
+            # Dungeons Apopalypse (2026-12-08 09:32) had its heli 3-2-0 pulled
+            # ahead of the three room ninjas here and lost 150 lives by round 17
+            return None
         bundles = self._plan_bundles(rnd)
         current = self.plan[self.idx].get("id")
         if len(bundles) < 2 or current not in bundles:

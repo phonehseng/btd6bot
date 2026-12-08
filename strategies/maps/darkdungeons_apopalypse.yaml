@@ -152,6 +152,7 @@
 id: darkdungeons_apopalypse
 map: Dark Dungeons
 hero: obyn
+strict_order: true    # the room ninjas come before the heli's upgrades: Executor._quicker_step must not reorder
 plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys (Executor.plan_first)
 modes: [apopalypse]
 planner:
