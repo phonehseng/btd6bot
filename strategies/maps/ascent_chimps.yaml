@@ -63,13 +63,13 @@ planner:
 plan:
   - {do: place, id: d1, kind: druid, role: dps, at: [0.633, 0.181]}                   # R6 the searched opening (see header): druid on the top ground, both lanes
   - {do: place, id: x0, kind: dart, role: dps, at: [0.174, 0.777]}                   # R6 beside the druid: two towers on round 6, not a lone one (2026-12-07)
+  - {do: upgrade, id: d1, to: 1-0-0}                                                  # R7-8 first (2026-12-08, case 20261208_051024: plan_first waited for the ninja while $350 sat idle and a lone druid + dart leaked on round 8)
   - {do: place, id: n0, kind: ninja, role: dps, at: [0.27, 0.232]}                    # R6-7 top left (2026-12-07, case 20261206_190920: no skywarden stack, see "Opening again")
   - {do: place, id: d2, kind: druid, role: dps, at: [0.74, 0.521]}                    # R8 the right-hand ground
   - {do: place, id: hero, kind: hero, role: dps, at: [0.548, 0.658]}                  # Obyn on the central island (the guide's hero)
   - {do: place, id: w1, kind: wizard, role: dps, at: [0.537, 0.572]}                  # the guide's first wizard, central island
   - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.516, 0.521]}  # added: Night Vision for round 24's camo (0.06 without it)
   - {do: upgrade, id: s1, to: 0-1-0}                                                
-  - {do: upgrade, id: d1, to: 1-0-0}                                                
   - {do: upgrade, id: d1, to: 1-3-0}                                                  # the guide's Druid 1-3-0: lead
   - {do: upgrade, id: w1, to: 3-0-2}                                                  # the guide's
   - {do: place, id: h1, kind: heli, role: dps, at: [0.345, 0.555]}                    # the guide's heli (Pursuit from 2-x-x)

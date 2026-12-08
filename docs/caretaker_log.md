@@ -2042,3 +2042,8 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Bot running (task Running, recorder + bot.py + BTD6 alive, no STOP/PAUSE, state.txt fresh: Haunted chimps r79, 1 life, model 3.33). Safe mode ON (4 trips). Since 03:45: wins on Candy Falls easy and Logs medium x2 (achievements); no new defeats.
 - The xp-retry fix in pick_policy.py/runner.py (never idle with open medals) is still uncommitted: tools/check.py again did not finish within the 10 min foreground limit (stopped it, no ALL OK, so no commit). A developer session or a quiet-bot window must run check.py to the end and commit pick_policy.py, runner.py and tests/test_pick_policy_offline.py.
 - 12 loss folders newest-first (Flooded Valley, Chutes, Covered Garden, Bloody Puddles impoppable; #Ouch/Ravine half cash; Dark Dungeons apopalypse; Glacial Trail impoppable) remain 'status: new'; not reviewed this run. Auto Start not flagged.
+
+## 2026-12-08 05:19
+- Bot running (task Running, recorder + bot.py + BTD6 alive, state.txt fresh: Logs medium r49, 150 lives). Safe mode ON (4 trips). Since 04:40: 8 forced CHIMPS defeats (Haunted r88, Rake r95, Balance r15, Underground r37, Encrypted r15, Bloonarius Prime r6, Another Brick r7, Ascent r8), no wins.
+- Ascent chimps: plan_first waited for the ninja with idle cash on r7-8 and leaked; moved druid 1-0-0 ahead of the ninja (strategies/maps/ascent_chimps.yaml), case handled. Other ~20 loss folders still 'status: new' (CHIMPS cluster, Impoppable, half cash): not reviewed this run.
+- check.py was not run (it exceeds the foreground limit with the bot playing, 26 failures earlier on an uncommitted tree); only a one-line yaml reorder, parse-checked.
