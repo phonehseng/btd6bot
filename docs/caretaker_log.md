@@ -2066,3 +2066,8 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Bot running (task Running, state.txt fresh: Pat's Pond impoppable r89). Safe mode ON (4 trips), no STOP/PAUSE/dev_active. Since 08:30: Workshop impoppable lost r63, Dark Dungeons apopalypse lost at the round-15 start (150 lives in ~20 s), no wins.
 - Dark Dungeons: heli 3-2-0 click failed and the plan stalled before the ninjas; moved the cheap nl ninja ahead of that upgrade (yaml parses), case handled.
 - Workshop, Bloody Puddles, Geared and older chimps cases still 'new'; check.py not run (cannot finish in the foreground limit while the bot plays). Auto Start not flagged.
+
+## 2026-12-08 10:25
+- Bot running (task Running, state.txt fresh: Flooded Valley impoppable r84). Safe mode ON (4 trips), no STOP/PAUSE/dev_active. Since 09:19: Dark Dungeons impoppable lost r40, Dark Dungeons apopalypse lost r17 (150 lives), Bloody Puddles impoppable lost r63 twice; no wins.
+- Dark Dungeons apopalypse: the earlier yaml reorder was undone by Executor._quicker_step (heli 3-2-0 jumped the ninjas); added a strict_order yaml flag that switches it off, set on that build (offline build test passes). Case handled.
+- Many older loss folders still 'status: new'; check.py not run (cannot finish in the foreground limit while the bot plays). Auto Start not flagged.
