@@ -66,7 +66,9 @@ def test_the_heli_opening_is_kept_off_ravine_half_cash():
     assert not P._strategy_fits(build, "Ravine", category, "half_cash")
     assert P._strategy_fits(build, "Ravine", category, "hard")
     others = [sid for sid, s in specs.items() if P._strategy_fits(s, "Ravine", category, "half_cash")]
-    assert others == ["obyn_druid_poplust", "ravine_half_cash"], others
+    # 2026-12-07: the generated solo_ace now keeps Half Cash (regenerated under LOTS_PER_GROUP 12: blimp damage
+    # 0.99 -> kept, min blimp ratio 2.42), so it is a candidate too; it was ["obyn_druid_poplust", "ravine_half_cash"]
+    assert others == ["obyn_druid_poplust", "solo_ace", "ravine_half_cash"], others
 
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
