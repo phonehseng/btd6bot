@@ -1997,3 +1997,13 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Bot healthy: task Running, recorder and BTD6 up, no STOP/PAUSE, no dev_active, state.txt fresh (Workshop impoppable r87, 1 life, damage model 0.15 for r94). Safe mode on (4 trips, streak 0). Auto Start not flagged.
 - Since 19:20: Chutes impoppable lost at r95 (chimps-style late leak, case 20261207_195036, still 'status: new'). No other finished games.
 - Workshop log shows ice/tack 'no legal spot reaches the track (763 legal cells)' and a blimp ramp needing a $167040 spike purchase - late-game blimp answer is the gap; for a developer session. No code edits: check.py cannot finish within the foreground limit with the bot playing, and the tree has uncommitted live data edits. 13+ case folders remain 'status: new'.
+
+## 2026-12-07 21:20 (caretaker)
+- Bot healthy: task Running, recorder and BTD6 up, no STOP/PAUSE, no dev_active, state.txt fresh (Sunken Columns impoppable r11). Safe mode on (4 trips, streak 0). Auto Start not flagged.
+- Since 20:20: Mushroom Grotto impoppable lost r94 and Dark Dungeons impoppable lost r40 (both chimps_ninja_sun). Cases still 'status: new' (15+ today).
+- Bloody Puddles case re-read: hero step (, 'dps' segment [0,0.6]) waited ~3 min (18:44-18:47) because the reinforcer kept spending on other upgrades ('cannot be paid before round N'); hero landed only at 18:47 for $658, so the real cause is the reinforcer outranking a pending hero placement, not an unresolvable spot. Fix belongs in the reinforcer/plan-step priority (hero first when affordable within ~1 round); not edited here - check.py cannot finish within the foreground limit with the bot playing and the tree has uncommitted live data edits.
+
+## 2026-12-07 22:20 (caretaker)
+- Bot healthy: task Running, no STOP/PAUSE, no dev_active, state.txt fresh (Ship Capture impoppable r54, 1 life, damage model 0.74 then reinforcer lifted dart4 to 0-2-4). Safe mode on (4 trips, streak 0). Auto Start not flagged.
+- Since 21:20: Sunken Columns impoppable lost r98 (chimps_sub_druid_water, case 20261207_215933). Wins/losses today keep ending at 1 life in late rounds (Chutes r95, Workshop r94, Mushroom Grotto r94, Sunken Columns r98): late blimp answer is the common gap. 15+ case folders still 'status: new'.
+- No code edits: check.py cannot finish inside the foreground limit with the bot playing, and the tree has uncommitted live data edits. Needs a developer session.
