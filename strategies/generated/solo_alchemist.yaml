@@ -34,11 +34,11 @@
 #   apopalypse: dropped - blimp damage 0.56 < 1.00
 #   hard: dropped - blimp damage 0.67 < 1.00
 #   magic_only: dropped - blimp damage 0.50 < 1.00
-#   double_hp: dropped - blimp damage 0.26 < 1.00
+#   double_hp: dropped - blimp damage 0.33 < 1.00
 #   half_cash: dropped - blimp damage 0.25 < 1.00
 #   abr: dropped - blimp damage 0.62 < 1.00
 #   impoppable: dropped - blimp damage 0.20 < 1.00
-#   chimps: dropped - blimp damage 0.22 < 1.00
+#   chimps: dropped - blimp damage 0.25 < 1.00
 # base_success: an untested generated build, so each mode starts below every
 # hand-tested strategy of its difficulty, minus a little for every other tower
 # the simulation had to buy, for the deliberately small defence and for blimp

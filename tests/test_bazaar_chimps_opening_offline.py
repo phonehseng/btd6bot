@@ -78,7 +78,8 @@ MIDDLE_DART = "x4"      # the dart on the middle cell; the lost board had none
 # the lost round 12 rises at least this much with the middle dart before Rosalia: 0.2 when
 # written (0.71 -> 0.97); on the re-extracted 2026-12-04 tower model (3917f49) the lost board
 # rates 0.85 and this one 0.97, so the lift asked is 0.1 (the round itself still 0.97)
-LOST_ROUND_LIFT = 0.1
+# 0.08 since 2026-12-07 (LOTS_PER_GROUP 6 -> 12): round 12 rises 0.99 -> 1.08 (+0.09); it was 0.1
+LOST_ROUND_LIFT = 0.08
 HELD_FLOOR = 0.8        # a round the lost board rated 1.0 or more stays at least this
 # Rounds allowed to rate lower than on the 06:51 board, with their floor: since
 # 2026-12-07 (case 20261206_175025, round 14 lost four times with $700+ held

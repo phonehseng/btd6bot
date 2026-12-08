@@ -108,6 +108,9 @@ OPENING_KNOWN = {
     "waterpark_chimps": "the four-skywarden opening lost round 7 twice on 2026-12-06 (cases 20261206_154353 "
                         "and _184015) and the model rule no longer takes skywarden stacks (backlog 116); the "
                         "opening is being reworked",
+    "scrapyardderby_chimps": "2026-12-07 downgrade (LOTS_PER_GROUP 12 and SKYWARDEN_ONE_WEAPON, backlog 116): the model "
+                             "opening rated worst 1.04 (round 7), now 0.87 corrected (6 .91, 7 .87, 8 1.01, 9 .97, "
+                             "10 .89): a learning game",
     "encrypted_chimps": "no written guide and no proven opening; the best searched opening (skywardens and a "
                         "druid round the crypt) rates round 9 at 0.97 corrected: a learning game (2026-12-06)",
 }

@@ -28,7 +28,8 @@
 #   54%, answers bought: ace, bomb, ninja
 #   primary_only: kept - no gaps, min blimp ratio 0.89, Tack Shooter share of
 #   the cash 75%, answers bought: bomb, desperado
-#   deflation: dropped - blimp damage 0.30 < 0.40
+#   deflation: kept - no gaps, min blimp ratio 0.40, Tack Shooter share of the
+#   cash 82%, answers bought: dart, sniper
 #   medium: kept - no gaps, min blimp ratio 0.58, Tack Shooter share of the cash
 #   81%, answers bought: ace, bomb, dart, ninja
 #   reverse: kept - no gaps, min blimp ratio 0.58, Tack Shooter share of the
@@ -36,10 +37,10 @@
 #   apopalypse: dropped - blimp damage 0.56 < 1.00
 #   hard: dropped - blimp damage 0.56 < 1.00
 #   double_hp: dropped - blimp damage 0.28 < 1.00
-#   half_cash: dropped - blimp damage 0.40 < 1.00
-#   abr: dropped - blimp damage 0.15 < 1.00
-#   impoppable: dropped - blimp damage 0.19 < 1.00
-#   chimps: dropped - blimp damage 0.21 < 1.00
+#   half_cash: dropped - blimp damage 0.41 < 1.00
+#   abr: dropped - blimp damage 0.16 < 1.00
+#   impoppable: dropped - blimp damage 0.20 < 1.00
+#   chimps: dropped - blimp damage 0.24 < 1.00
 # base_success: an untested generated build, so each mode starts below every
 # hand-tested strategy of its difficulty, minus a little for every other tower
 # the simulation had to buy and for blimp damage short of the executor's bar;
@@ -47,10 +48,10 @@
 id: solo_tack
 xp_target: tack   # the tower this build levels up
 hero: sauda   # equipped if owned, else a fallback (strategy.hero_for)
-modes: [easy, primary_only, medium, reverse]
+modes: [easy, primary_only, deflation, medium, reverse]
 planner:
   towers: {tack: [4, 2, 4]}   # the crosspaths the build needs to be safe
-  base_success: {easy: 0.81, primary_only: 0.85, medium: 0.72, reverse: 0.72}
+  base_success: {easy: 0.81, primary_only: 0.85, deflation: 0.83, medium: 0.72, reverse: 0.72}
   # Every generated build: Geared Apopalypse lost round 36 (2026-11-09 22:01):
   # every cell that reaches the track turns on a gear
   # (tests/test_apopalypse_geared_offline.py).

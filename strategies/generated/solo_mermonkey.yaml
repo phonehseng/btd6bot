@@ -37,10 +37,10 @@
 #   hard: dropped - blimp damage 0.58 < 1.00
 #   magic_only: dropped - blimp damage 0.56 < 1.00
 #   double_hp: dropped - blimp damage 0.53 < 1.00
-#   half_cash: dropped - blimp damage 0.33 < 1.00
+#   half_cash: dropped - blimp damage 0.34 < 1.00
 #   abr: dropped - blimp damage 0.74 < 1.00
 #   impoppable: dropped - blimp damage 0.17 < 1.00
-#   chimps: dropped - blimp damage 0.19 < 1.00
+#   chimps: dropped - blimp damage 0.22 < 1.00
 # base_success: an untested generated build, so each mode starts below every
 # hand-tested strategy of its difficulty, minus a little for every other tower
 # the simulation had to buy, for the deliberately small defence and for blimp

@@ -19,42 +19,42 @@
 # 0-2-0, else o1 (Sniper Monkey) 2-0-0; moab: a1 0-0-0; bfb: a Dart Monkey
 # 0-0-4, else o1 (Sniper Monkey) 4-0-0; rush: a Boomerang Monkey 3-0-0; zomg:
 # o1 4-0-0, else h_bomb (Bomb Shooter) 0-4-0, else a Heli Pilot 4-0-0
-# Hero gwendolin: of every land hero the damage model rates, the build rates
+# Hero churchill: of every land hero the damage model rates, the build rates
 # best with it on Monkey Meadow (medium); see gen_builds.pick_hero.
 #
 # Modes - offline simulation at real prices and base income (tools/simulate_threats.py):
-#   easy: kept - no gaps, min blimp ratio 12.85, Monkey Ace share of the cash
-#   75%
-#   deflation: kept - no gaps, min blimp ratio 5.59, Monkey Ace share of the
+#   easy: kept - no gaps, min blimp ratio 14.75, Monkey Ace share of the cash
+#   94%
+#   deflation: kept - no gaps, min blimp ratio 4.37, Monkey Ace share of the
 #   cash 98%
-#   medium: kept - no gaps, min blimp ratio 11.48, Monkey Ace share of the cash
+#   medium: kept - no gaps, min blimp ratio 12.30, Monkey Ace share of the cash
 #   92%
-#   military_only: kept - no gaps, min blimp ratio 11.48, Monkey Ace share of
+#   military_only: kept - no gaps, min blimp ratio 12.30, Monkey Ace share of
 #   the cash 92%
-#   reverse: kept - no gaps, min blimp ratio 11.48, Monkey Ace share of the cash
+#   reverse: kept - no gaps, min blimp ratio 12.30, Monkey Ace share of the cash
 #   92%
-#   apopalypse: kept - no gaps, min blimp ratio 11.48, Monkey Ace share of the
+#   apopalypse: kept - no gaps, min blimp ratio 12.30, Monkey Ace share of the
 #   cash 92%
-#   hard: kept - no gaps, min blimp ratio 4.71, Monkey Ace share of the cash 85%
-#   double_hp: kept - no gaps, min blimp ratio 2.35, Monkey Ace share of the
-#   cash 85%
-#   half_cash: dropped - blimp damage 0.99 < 1.00
-#   abr: kept - no gaps, min blimp ratio 3.02, Monkey Ace share of the cash 79%,
+#   hard: kept - no gaps, min blimp ratio 4.83, Monkey Ace share of the cash 84%
+#   double_hp: kept - no gaps, min blimp ratio 2.42, Monkey Ace share of the
+#   cash 84%
+#   half_cash: kept - no gaps, min blimp ratio 2.42, Monkey Ace share of the
+#   cash 86%, answers bought: boomerang
+#   abr: kept - no gaps, min blimp ratio 2.73, Monkey Ace share of the cash 69%,
 #   answers bought: ninja
-#   impoppable: dropped - blimp damage 0.31 < 1.00
-#   chimps: dropped - blimp damage 0.34 < 1.00
+#   impoppable: dropped - blimp damage 0.28 < 1.00
+#   chimps: dropped - blimp damage 0.32 < 1.00
 # base_success: an untested generated build, so each mode starts below every
 # hand-tested strategy of its difficulty, minus a little for every other tower
 # the simulation had to buy and for blimp damage short of the executor's bar;
 # the planner calibrates it from real games.
 id: solo_ace
 xp_target: ace   # the tower this build levels up
-hero: gwendolin   # equipped if owned, else a fallback (strategy.hero_for)
-modes: [easy, deflation, medium, military_only, reverse, apopalypse, hard, double_hp, abr]
+hero: churchill   # equipped if owned, else a fallback (strategy.hero_for)
+modes: [easy, deflation, medium, military_only, reverse, apopalypse, hard, double_hp, half_cash, abr]
 planner:
   towers: {ace: [4, 2, 3]}   # the crosspaths the build needs to be safe
-  base_success: {easy: 0.92, deflation: 0.92, medium: 0.86, military_only: 0.86, reverse: 0.86, apopalypse: 0.7, hard: 0.85, double_hp: 0.8, abr: 0.8}
-  # Tracks' ABR, Double HP, Half Cash, Apopalypse and Impoppable
+  base_success: {easy: 0.92, deflation: 0.92, medium: 0.86, military_only: 0.86, reverse: 0.86, apopalypse: 0.7, hard: 0.85, double_hp: 0.8, half_cash: 0.62, abr: 0.8}
   # Every generated build: Geared Apopalypse lost round 36 (2026-11-09 22:01):
   # every cell that reaches the track turns on a gear
   # (tests/test_apopalypse_geared_offline.py).
@@ -63,7 +63,7 @@ planner:
   # (tests/test_trickytracks_excluded_offline.py).
   # Every generated build: also kept off the maps every hand-written general
   # build of a mode excludes there (gen_builds.hand_exclusions).
-  excluded_by_mode: {apopalypse: [Dark Dungeons, Erosion, Geared, "#Ouch", Sanctuary, "Tricky Tracks"], abr: ["Tricky Tracks"], double_hp: ["Tricky Tracks"], military_only: [Sanctuary, "Tricky Tracks"], reverse: [Sanctuary, "Tricky Tracks"]}
+  excluded_by_mode: {apopalypse: ["#Ouch", "Dark Dungeons", Erosion, Geared, Sanctuary, "Tricky Tracks"], abr: ["Tricky Tracks"], double_hp: ["Tricky Tracks"], half_cash: ["Tricky Tracks"], military_only: [Sanctuary, "Tricky Tracks"], reverse: [Sanctuary, "Tricky Tracks"]}
 plan:
   - {do: place, id: o1, kind: sniper, role: dps, segment: [0.0, 0.6]}   # Monkey Ace costs $800 - more than the $650 start: a Sniper Monkey holds the first rounds
   - {do: place, id: a1, kind: ace, role: dps, segment: [0.0, 0.5]}   # main line: 4-2-0

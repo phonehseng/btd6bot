@@ -20,34 +20,34 @@
 # moab: a1 0-0-4, else another Dart Monkey (up to 8), else a Monkey Ace 0-0-0,
 # else h_bomb (Bomb Shooter) 0-3-0; bfb: a1 0-0-4, else another Dart Monkey
 # (up to 8), else a Boomerang Monkey 4-0-0
-# Hero gwendolin: of every land hero the damage model rates, the build rates
+# Hero rosalia: of every land hero the damage model rates, the build rates
 # best with it on Monkey Meadow (medium); see gen_builds.pick_hero.
 #
 # Modes - offline simulation at real prices and base income (tools/simulate_threats.py):
-#   easy: kept - no gaps, min blimp ratio 1.32, Dart Monkey share of the cash
+#   easy: kept - no gaps, min blimp ratio 1.30, Dart Monkey share of the cash
 #   70%, answers bought: ace, bomb
 #   primary_only: kept - no gaps, min blimp ratio 1.10, Dart Monkey share of the
-#   cash 73%, answers bought: bomb
+#   cash 74%, answers bought: bomb
 #   deflation: kept - no gaps, min blimp ratio 0.67, Dart Monkey share of the
 #   cash 100%
 #   medium: kept - no gaps, min blimp ratio 1.08, Dart Monkey share of the cash
-#   84%, answers bought: ace, bomb
+#   83%, answers bought: ace, bomb
 #   reverse: kept - no gaps, min blimp ratio 1.08, Dart Monkey share of the cash
-#   84%, answers bought: ace, bomb
+#   83%, answers bought: ace, bomb
 #   apopalypse: dropped - blimp damage 0.72 < 1.00
-#   hard: dropped - blimp damage 0.59 < 1.00
-#   double_hp: dropped - blimp damage 0.36 < 1.00
-#   half_cash: dropped - blimp damage 0.36 < 1.00
+#   hard: dropped - blimp damage 0.48 < 1.00
+#   double_hp: dropped - blimp damage 0.35 < 1.00
+#   half_cash: dropped - blimp damage 0.34 < 1.00
 #   abr: dropped - gap R5: camo (dart could pop it but cannot see camo)
-#   impoppable: dropped - blimp damage 0.21 < 1.00
-#   chimps: dropped - blimp damage 0.20 < 1.00
+#   impoppable: dropped - blimp damage 0.22 < 1.00
+#   chimps: dropped - blimp damage 0.21 < 1.00
 # base_success: an untested generated build, so each mode starts below every
 # hand-tested strategy of its difficulty, minus a little for every other tower
 # the simulation had to buy and for blimp damage short of the executor's bar;
 # the planner calibrates it from real games.
 id: solo_dart
 xp_target: dart   # the tower this build levels up
-hero: gwendolin   # equipped if owned, else a fallback (strategy.hero_for)
+hero: rosalia   # equipped if owned, else a fallback (strategy.hero_for)
 modes: [easy, primary_only, deflation, medium, reverse]
 planner:
   towers: {dart: [4, 2, 4]}   # the crosspaths the build needs to be safe

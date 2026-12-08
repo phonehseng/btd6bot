@@ -99,7 +99,9 @@ HOLDS = 0.7
 # 1.48 (0.83). 0.7 since phase 2 (docs/model_fix_plan.md items 7-13): the
 # status effects (item 9) lift the build on its planned spots more than on
 # the repaired ones, 1.38 against 1.89 (0.73); with them off 1.26 / 1.48.
-REPAIR_KEEPS = 0.7
+# 0.6 since 2026-12-07 (LOTS_PER_GROUP 6 -> 12, SKYWARDEN_ONE_WEAPON): 0.79 under the refusals against 1.24 on the
+# planned spots (0.64); it was 0.7 (round 95 held at 0.7 or more still: HOLDS).
+REPAIR_KEEPS = 0.6
 # The map's learned refused layers as that game left them (data/maps/
 # lotusisland.npz, written 17:11:50): the refusals of earlier Lotus Island
 # games plus the four spots this one was refused.

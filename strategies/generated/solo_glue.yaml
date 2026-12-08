@@ -11,7 +11,7 @@
 # Defence x2: 4-2-0 Twin Sixes (sees camo; pops lead/purple/black/white;
 # answers ceramic, moab, bfb, rush; ~60 blimp dmg/s)
 # Defence complement x1: 0-2-4 Avenger (sees camo; pops purple/black/white;
-# answers ceramic, moab, rush; ~48.3 blimp dmg/s)
+# answers ceramic, moab, rush; ~39.1 blimp dmg/s)
 # Glue Gunner line: 4-0-2 Bloon Liquefier (pops lead/purple/black/white;
 # answers ceramic, moab, bfb, rush; ~10 blimp dmg/s)
 # Glue Gunner second line (its other tier 5): 2-0-4 Relentless Glue (pops
@@ -25,27 +25,25 @@
 # (up to 4), else a Monkey Ace 0-0-0, else h_bomb (Bomb Shooter) 0-3-0; bfb:
 # x1 4-0-0, else another Glue Gunner (up to 4), else h_dart (Dart Monkey)
 # 0-0-4
-# Hero churchill: of every land hero the damage model rates, the build rates
-# best with it on Monkey Meadow (medium); see gen_builds.pick_hero.
 #
 # Modes - offline simulation at real prices and base income (tools/simulate_threats.py):
-#   easy: kept - no gaps, min blimp ratio 0.44, Glue Gunner share of the cash
-#   81%
-#   primary_only: kept - no gaps, min blimp ratio 0.44, Glue Gunner share of the
-#   cash 81%
-#   deflation: kept - no gaps, min blimp ratio 1.08, Glue Gunner share of the
-#   cash 44%
-#   medium: kept - no gaps, min blimp ratio 0.59, Glue Gunner share of the cash
-#   67%, answers bought: ace, sniper
-#   reverse: kept - no gaps, min blimp ratio 0.59, Glue Gunner share of the cash
-#   67%, answers bought: ace, sniper
-#   apopalypse: dropped - blimp damage 0.59 < 1.00
-#   hard: dropped - blimp damage 0.57 < 1.00
-#   double_hp: dropped - blimp damage 0.45 < 1.00
-#   half_cash: dropped - blimp damage 0.32 < 1.00
-#   abr: dropped - blimp damage 0.32 < 1.00
-#   impoppable: dropped - blimp damage 0.16 < 1.00
-#   chimps: dropped - blimp damage 0.18 < 1.00
+#   easy: kept - no gaps, min blimp ratio 0.64, Glue Gunner share of the cash
+#   72%
+#   primary_only: kept - no gaps, min blimp ratio 0.64, Glue Gunner share of the
+#   cash 72%
+#   deflation: kept - no gaps, min blimp ratio 1.31, Glue Gunner share of the
+#   cash 38%
+#   medium: kept - no gaps, min blimp ratio 0.63, Glue Gunner share of the cash
+#   75%, answers bought: ace, bomb
+#   reverse: kept - no gaps, min blimp ratio 0.63, Glue Gunner share of the cash
+#   75%, answers bought: ace, bomb
+#   apopalypse: dropped - blimp damage 0.63 < 1.00
+#   hard: dropped - blimp damage 0.38 < 1.00
+#   double_hp: dropped - blimp damage 0.19 < 1.00
+#   half_cash: dropped - blimp damage 0.42 < 1.00
+#   abr: dropped - blimp damage 0.31 < 1.00
+#   impoppable: dropped - blimp damage 0.30 < 1.00
+#   chimps: dropped - blimp damage 0.20 < 1.00
 # base_success: an untested generated build, so each mode starts below every
 # hand-tested strategy of its difficulty, minus a little for every other tower
 # the simulation had to buy, for the deliberately small defence and for blimp
@@ -53,12 +51,12 @@
 # games.
 id: solo_glue
 xp_target: glue   # the tower this build levels up
-hero: churchill   # equipped if owned, else a fallback (strategy.hero_for)
+hero: quincy   # equipped if owned, else a fallback (strategy.hero_for)
 modes: [easy, primary_only, deflation, medium, reverse]
 generator: {carry: false}   # Hard reinforcement (gen_builds.generate)
 planner:
   towers: {desperado: [4, 2, 4], glue: [4, 0, 2]}   # the crosspaths the build needs to be safe
-  base_success: {easy: 0.86, primary_only: 0.86, deflation: 0.89, medium: 0.75, reverse: 0.75}
+  base_success: {easy: 0.87, primary_only: 0.87, deflation: 0.89, medium: 0.75, reverse: 0.75}
   # Every generated build: Geared Apopalypse lost round 36 (2026-11-09 22:01):
   # every cell that reaches the track turns on a gear
   # (tests/test_apopalypse_geared_offline.py).

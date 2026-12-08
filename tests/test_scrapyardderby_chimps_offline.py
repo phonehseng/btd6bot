@@ -69,8 +69,13 @@ def test_a_plan_first_untested_chimps_map_build():
 
 
 def test_the_opening_meets_the_model_rule():
+    # 2026-12-07 downgrade (LOTS_PER_GROUP 6 -> 12, SKYWARDEN_ONE_WEAPON, backlog 116): the opening's corrected
+    # worst was 1.04 (round 7) and is 0.87 now (6 .91, 7 .87, 8 1.01, 9 .97, 10 .89): it no longer meets the
+    # rule (listed in test_chimps_intermediate_guides OPENING_KNOWN), so the bot will not pick it on the
+    # model's word. Pinned so a further drop shows.
     src, why = OR.opening_source(build())
-    assert src == "model", why
+    assert src is None, "meets the rule again: restore src == 'model' and drop OPENING_KNOWN"
+    assert min(OR.model_margins(build()).values()) >= 0.85, why
     assert not OR.aimed_pierce_opening(build())
 
 

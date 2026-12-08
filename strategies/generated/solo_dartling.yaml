@@ -30,20 +30,20 @@
 #   cash 59%
 #   deflation: kept - no gaps, min blimp ratio 2.16, Dartling Gunner share of
 #   the cash 28%
-#   medium: kept - no gaps, min blimp ratio 2.66, Dartling Gunner share of the
-#   cash 73%
+#   medium: kept - no gaps, min blimp ratio 2.88, Dartling Gunner share of the
+#   cash 81%
 #   military_only: kept - no gaps, min blimp ratio 2.88, Dartling Gunner share
 #   of the cash 81%
-#   reverse: kept - no gaps, min blimp ratio 2.92, Dartling Gunner share of the
+#   reverse: kept - no gaps, min blimp ratio 2.88, Dartling Gunner share of the
 #   cash 81%
-#   apopalypse: kept - no gaps, min blimp ratio 2.63, Dartling Gunner share of
-#   the cash 46%, answers bought: ace
-#   hard: dropped - blimp damage 0.81 < 1.00
-#   double_hp: dropped - blimp damage 0.51 < 1.00
+#   apopalypse: kept - no gaps, min blimp ratio 2.90, Dartling Gunner share of
+#   the cash 63%, answers bought: ace
+#   hard: dropped - blimp damage 0.80 < 1.00
+#   double_hp: dropped - blimp damage 0.45 < 1.00
 #   half_cash: dropped - blimp damage 0.37 < 1.00
-#   abr: dropped - blimp damage 0.68 < 1.00
-#   impoppable: dropped - blimp damage 0.18 < 1.00
-#   chimps: dropped - blimp damage 0.20 < 1.00
+#   abr: dropped - blimp damage 0.70 < 1.00
+#   impoppable: dropped - blimp damage 0.19 < 1.00
+#   chimps: dropped - blimp damage 0.18 < 1.00
 # base_success: an untested generated build, so each mode starts below every
 # hand-tested strategy of its difficulty, minus a little for every other tower
 # the simulation had to buy, for the deliberately small defence and for blimp
@@ -56,7 +56,6 @@ modes: [easy, deflation, medium, military_only, reverse, apopalypse]
 planner:
   towers: {sniper: [4, 2, 4], dartling: [0, 2, 3]}   # the crosspaths the build needs to be safe
   base_success: {easy: 0.89, deflation: 0.89, medium: 0.83, military_only: 0.83, reverse: 0.83, apopalypse: 0.7}
-  # Tracks' ABR, Double HP, Half Cash, Apopalypse and Impoppable
   # Every generated build: Geared Apopalypse lost round 36 (2026-11-09 22:01):
   # every cell that reaches the track turns on a gear
   # (tests/test_apopalypse_geared_offline.py).
@@ -65,7 +64,7 @@ planner:
   # (tests/test_trickytracks_excluded_offline.py).
   # Every generated build: also kept off the maps every hand-written general
   # build of a mode excludes there (gen_builds.hand_exclusions).
-  excluded_by_mode: {apopalypse: [Dark Dungeons, Erosion, Geared, "#Ouch", Sanctuary, "Tricky Tracks"], military_only: [Sanctuary, "Tricky Tracks"], reverse: [Sanctuary, "Tricky Tracks"]}
+  excluded_by_mode: {apopalypse: ["#Ouch", "Dark Dungeons", Erosion, Geared, Sanctuary, "Tricky Tracks"], military_only: [Sanctuary, "Tricky Tracks"], reverse: [Sanctuary, "Tricky Tracks"]}
 plan:
   - {do: place, id: d1, kind: sniper, role: dps, segment: [0.0, 0.5]}   # defence: 4-2-0
   - {do: place, id: hero, kind: hero, role: dps, segment: [0.0, 0.6]}   # heroes take no share of tower XP
@@ -93,7 +92,7 @@ plan:
   - {do: upgrade, id: x2, to: 0-2-4}   # Bloon Area Denial System: late-game power
 fill:
   - {do: upgrade, id: x1, to: 0-2-5}   # Bloon Exclusion Zone costs $58,000, more than half a Hard game: only in fill
-  - {do: upgrade, id: y1, to: 0-5-2}   # M.A.D costs $65,000, more than half a Hard game: only in fill
+  - {do: upgrade, id: y1, to: 0-5-2}   # M.A.D costs $55,000, more than half a Hard game: only in fill
   - {do: place, kind: dartling, role: dps, max: 8}   # surplus cash goes into Dartling Gunners (XP follows the cash)
   - {do: upgrade, kind: dartling, to: 0-2-3}
   - {do: upgrade, kind: dartling, to: 0-2-4}
