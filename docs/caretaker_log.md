@@ -2079,3 +2079,7 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 ## 2026-12-08 12:30
 - Bot running (task Running, state.txt fresh: Bloody Puddles impoppable r7, 1 life). Safe mode ON (4 trips), no STOP/PAUSE/dev_active. Since 11:19: Pat's Pond impoppable lost r94 ($86.8k idle), Dark Dungeons apopalypse lost r50, Flooded Valley impoppable lost r99 twice; no wins.
 - Pat's Pond: diagnosis.md written (bank outgrows cheap ramp buys, $150k answer unreachable; same shape as the 2026-11-13 cases), marked in-progress; no code change this run (check.py cannot finish with the bot playing). Flooded Valley r99 and older 'new' cases still open. Auto Start not flagged.
+
+## 2026-12-08 13:30
+- Bot running (task Running, state.txt fresh: Pat's Pond impoppable r8, 1 life). Safe mode ON (4 trips), no STOP/PAUSE/dev_active. Since 12:30: Dark Dungeons apopalypse lost r50, Ravine half_cash lost r36, Bloody Puddles impoppable lost r63, Geared impoppable lost r99; no wins.
+- Geared: diagnosis.md written (r99 rated 0.26 with up to $27k idle, step 40 waiting, last reinforce buy refused); same shape as Pat's Pond. No code change this run (check.py cannot finish with the bot playing); next run: make reinforce spend idle cash on any placeable raising buy when a late round is rated < 0.5. Auto Start not flagged.
