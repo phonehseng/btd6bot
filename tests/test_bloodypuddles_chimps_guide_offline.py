@@ -107,14 +107,17 @@ def test_the_plan_is_the_guides_order():
     assert order == GUIDE_ORDER, [(i, a, b) for i, (a, b) in enumerate(zip(order, GUIDE_ORDER)) if a != b][:3]
 
 
-def test_the_copies_share_the_plan():
-    base = [{k: v for k, v in st.items()} for st in build()["plan"]]
-    for sid in BUILDS:
-        assert _load(sid)["plan"] == base, sid
+def test_the_impoppable_copy_keeps_only_the_guides_opening():
+    """The Impoppable copy was rebuilt 2026-12-09 (see tests/test_bloodypuddles_impoppable_round63_offline.py):
+    it shares the guide's first steps, up to the ninja, and nothing after."""
+    base = build()["plan"]
+    imp = _load("bloodypuddles_impoppable_guide")["plan"]
+    n = next(i for i, st in enumerate(base) if st["do"] == "place" and st["kind"] == "ninja") + 1
+    assert imp[:n] == base[:n]
 
 
 def test_the_guides_round_anchors_are_met():
-    d = build()
+    d = build()          # the CHIMPS copy: the Impoppable copy is no longer the guide's plan
     bought = pin_spots.buy_rounds(d["plan"], "chimps", d.get("hero"))
     late = {}
     for tid, what, latest in ANCHORS:
@@ -158,7 +161,7 @@ def test_every_pin_is_legal_and_never_refused():
 
 
 def test_no_locked_or_income_tier():
-    for sid in BUILDS:
+    for sid, mode in BUILDS.items():
         d = _load(sid)
         kinds = {st["id"]: st["kind"] for st in d["plan"] + (d.get("fill") or []) if st["do"] == "place"}
         for st in d["plan"] + (d.get("fill") or []):
@@ -167,7 +170,10 @@ def test_no_locked_or_income_tier():
             kind = kinds[st["id"]]
             tiers = S.parse_cross(st["to"])
             assert all(t <= c for t, c in zip(tiers, TG.CAPS.get(kind, (5, 5, 5)))), (sid, st)
-            assert not any((kind, p, tiers[p - 1]) in S.INCOME_UPGRADES for p in (1, 2, 3)), (sid, st)
+            # CHIMPS has no income; Impoppable pays it (the rebuilt Impoppable copy's druid 0-4-x, Jungle's Bounty,
+            # is mainly vine damage and pierce in the game files)
+            if mode == "chimps":
+                assert not any((kind, p, tiers[p - 1]) in S.INCOME_UPGRADES for p in (1, 2, 3)), (sid, st)
 
 
 def test_threat_simulation_buys_the_plan():

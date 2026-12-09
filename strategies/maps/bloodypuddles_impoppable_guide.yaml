@@ -1,94 +1,44 @@
-# Bloody Puddles, Impoppable: the CHIMPS guide's (OneEyedDeacon / ApexZ) Striker Jones desperado + sniper + sub +
-# MOAB Assassin bomb guide in its own order, step by step with plan_first.
+# Bloody Puddles, Impoppable: the CHIMPS guide's (OneEyedDeacon / ApexZ) Striker Jones opening, then a map-wide defence of
+# Full Metal Jacket snipers and middle-path-4 druids, ordered by the damage model.
 #
-# Why: Bloody Puddles (Expert) has neither its Impoppable nor its CHIMPS
-# medal, and the bot's own builds lose it early (bloodypuddles_impoppable:
-# rounds 15-63 in six games). Expert CHIMPS stays locked until the
-# Impoppable medal is won, so the same guide is written for both modes.
+# Why (2026-12-09): the pure guide plan (2 desperado, 2 dart, 4 sniper, sub, 19 bombs 2-4-0, 3 alchemists, village)
+# lost round 63 in every one of its games (8+ losses in a row 2026-12-07..09, one life, loss case
+# 20261209_015317: the damage model rated rounds 50-62 at 0.15-0.37 and round 63 at 0.07 while the bot spent all
+# its cash). Round 63 sends 40 + 40 + 42 ceramics, each lot spawned within 0.2 s (a solid blob), and 75 leads
+# down two of five short lanes. The bombs stand at one spot and reach one or two lanes; the alchemists and
+# the village buff nothing the model counts. The searched build (bloodypuddles_impoppable) lost the same round
+# at 1.10-1.13: its sniper 4-2-0 purchases were slow, and druids reach two or three lanes each.
 #
-# Guide: OneEyedDeacon, game v53.2, uploaded 2026-03-04,
+# What this build keeps of the guide: the first 20 steps (desperado, desperado, dart, dart, 4 snipers, sub
+# 2-0-3, Striker Jones, ninja), unchanged and in the guide's order, with the guide's spots (the guide's opening,
+# tools/opening_rule.GUIDE["Bloody Puddles"]). Guide: OneEyedDeacon, game v53.2,
 # https://www.youtube.com/watch?v=kRpOZgXz1Eo, and ApexZ "Full Auto Start",
-# uploaded 2026-07-07 ("recent patch", about v56),
-# https://www.youtube.com/watch?v=PoilgyLevgQ: identical round lists, read in
-# full in the descriptions (confidence: verified-written-steps; the
-# placement words are OneEyedDeacon's). Transcribed in
-# docs/guide_transcription_expert.md.
-# Hero: Striker Jones (R29, "right of the rocks, as far right as possible").
-# Core towers: 2 Desperado 0-0-0, 2 Dart 0-0-0, 4 Sniper (1-0-0 / 1-0-0 /
-# 1-1-0 / 0-0-0), Sub 2-0-3, Ninja 0-0-0, Bomb 0-2-4 x2, Bomb 2-4-0 x15,
-# Bomb 4-2-0 x2, Alchemist 3-0-1 and 3-2-0 x2, Village 4-2-0, Glue 0-2-4 x2.
-# Placements, in the guide's words (a box in screen fractions each, pinned by
-# tools/pin_spots.py inside it): desperado1 under the second puddle, top
-# left; desperado2 next to the fourth lane, as far right as possible; dart1
-# top left; dart2 beside the fourth lane; snipers along the top edge (the
-# guide: "top", "top left", "left of the second lane", "above sniper 1");
-# sub1 in the top-right pond; Striker on the right; ninja bottom right;
-# bomb1 by the second lane; later bombs beside earlier ones ("below
-# bomb1", "on the right", "on the left").
+# https://www.youtube.com/watch?v=PoilgyLevgQ (docs/guide_transcription_expert.md). Hero: Striker Jones.
+#
+# What replaces the rest of the guide (bombs, alchemists, village, glue: dropped, none of it is rated by the model
+# on this map): the snipers go to 1-2-0 (Full Metal Jacket pops lead) at once, seven druids (the pins of
+# bloodypuddles_impoppable) go 0-3-x then 0-4-x, the sub 2-0-4, and snipers 4-2-0 / 0-2-4 / 5-2-0 follow; the
+# order was searched by hill climbing on the damage model (replay of the plan as the executor buys it, Double
+# Cash, status effects on, live sight): tools/impoppable_builds.py rate. Extra snipers are placed along the top
+# edge at bloodypuddles_impoppable's pins.
 #
 # Adapted, and why:
-#   * Village 5-2-0 (R79, Primary Expertise) is locked on the account
-#     (village 4-5-5): the village stays at 4-2-0 and the bombs still go
-#     to 2-4-0 on the guide's round (they lose the R79 discount);
-#   * the guide's ~100 ability presses (Concussive Shell, MOAB Assassin,
-#     Striker L10/L20) are not plan steps: the AbilityPlanner presses the
-#     abilities of the hero and the towers on its own rules, not on the
-#     guide's blimps;
-#   * the guide's mid-round purchases and targeting swaps (desperado2
-#     Strong -> First at R7, snipers Close -> First at R21-23 and back, the
-#     sub Strong -> First) are collapsed to their end state: desperado2 on
-#     First, the sub on First, the snipers on Strong (the bot swaps
-#     targeting only between purchases);
-#   * R93's "remove the barriers" is three `do: clear` steps
-#     (RemoveableFakeHaha $1,000, then RemoveableHelicopter $500 and
-#     RemoveableJeep $500): the map file lists three removables where the
-#     guide speaks of two steps, so all three are bought together (never
-#     the first alone: the crashed chinook then blocks more sight);
-#   * the plan's last step lands in round 80 on Impoppable cash (Double Cash), the guide's own on CHIMPS cash was 99.
-#   * two answers the guide does not make, for the bot's own coverage check
-#     (strategy.coverage, tests/test_map_hints_offline.py): a DDT needs a
-#     popper that sees camo and hits black (bombs cannot), so dart x2 goes
-#     0-0-4 ($3,360 Hard); BAD needs a tier-5 answer from its tables, so
-#     desperado d2 goes 5-0-0 ($26,135 Hard). The guide buys neither (it
-#     kills them with bombs and the hero): both are `fill` steps, bought
-#     only with cash left after every plan step (as answers the simulator
-#     bought them first and left the last bombs unbought).
-#   * the opening is the guide's own (tools/opening_rule.GUIDE["Bloody
-#     Puddles"]): desperado, desperado, dart, dart, sniper.
+#   * the guide's ~100 ability presses are not plan steps (the AbilityPlanner presses abilities on its own rules);
+#   * desperado d2 on First, the sub on First, the snipers on Strong: the end state of the guide's targeting swaps;
+#   * two answers the guide does not make, for the bot's own coverage check (strategy.coverage): dart x2 0-0-4
+#     (DDT: camo + black) and desperado d2 5-0-0 (BAD), both `fill` steps bought only with leftover cash.
 #
-# Patch drift (guide v53.2/v56 -> game v58.1; docs/update_2026-12-04.md,
-# bloonswiki 2026-12-07):
-#   * Glue: effects 11 s -> 9 s (the late glues 0-2-4 stall less);
-#   * Bomb x-3-x: cluster MOAB bonus +4 -> +3 (the 1-3-0 / 1-4-0 steps,
-#     rounds 54-62; the 2-4-0 steps are not listed as changed);
-#   * Sniper x-4-x and up: shrapnel pierce 5 -> 3 (not used: the snipers
-#     stay at 1-1-0); 57.1 made x-4-x bullets Sharp (not used);
-#   * Desperado / Dart / Sub 2-0-3 / Striker / Alchemist / Village 4-2-0:
-#     unchanged. A comment on the guide reports a leak at round 9 on the
-#     left every time; a commenter says the 57.1 sniper changes cost the
-#     0-3-2 lead popper (not in this guide).
+# Ratings (2026-12-09, tools/impoppable_builds.py rate, Double Cash, status effects on, live sight):
+#   rounds 50-63 before: 0.25 0.51 0.20 0.28 0.18 0.13 0.31 0.26 0.32 0.28 0.15 0.16 0.23 0.07 (all under 1.0)
+#   rounds 50-63 after:  1.96 2.13 1.22 0.85 1.34 1.96 1.81 2.16 1.48 2.77 3.96 2.80 2.59 2.48 (53: 0.85 only)
+#   round 63 (the one every game died on): 0.07 -> 2.48. Rounds 38-100 under 1.0 after: 38, 53, 78, 95, 96, 98, 99, 100
+#   (the early rounds 6-18 are the guide opening's, unchanged); the late Impoppable boards are read low by the model for every build (see
+#   bloodypuddles_impoppable).
 #
-# Bot gaps (what the guide does that this build cannot): the mid-round
-# purchases at R10 (sniper), R22 (sniper 1-0-0), R35-36, R39 (the plan buys
-# them between rounds, a few seconds later), the timed ability presses, the
-# Close/First micro swaps. The first twenty rounds are the guide's weakest
-# part for humans too ("round 9 leak at the left every time").
+# Patch drift: none that matters here (no bombs, glue, alchemists or village left; sniper and druid steps are as
+# bloodypuddles_impoppable has them).
 #
-# Ratings (2026-12-07, optimize_builds.replay_plan, live sight, status
-# effects on, every lane pair): NOT RATED: the replay run on the Double Cash economy had not finished
-# when this was committed (one run takes over an hour on the loaded machine). The plan
-# is the CHIMPS copy's (rating above: 92 of 95 rounds under 1.0 on CHIMPS cash); with
-# Double Cash the same plan is bought by round 80 instead of 99, so the Impoppable
-# ratings should be better; the existing bloodypuddles_impoppable was not rated
-# against it
-# tools/simulate_threats (Double Cash, income x2): plan 93/93, no threat gaps. Plan timeline on the
-# Impoppable curve with Double Cash: the last step (bomb 19) lands in round 80.
-# needs-live-check: hero (the guide's spot is "right of the rocks"; the
-# pin is the best legal cell inside a box right of the fifth lane), n1,
-# the three `clear` obstacle names and prices, every pin the guide gives
-# only in words.
-#
-# Status: UNTESTED, never played. INFERRED: the guides are CHIMPS runs; Impoppable has the same start (round 6, $650), the same bloons and prices, and more cash (income, Double Cash) with no restrictions, so a CHIMPS plan is a superset there. No Impoppable-specific written guide exists for this map (docs/guide_transcription_expert.md). Untested: base_success 0.5; it is the map's Impoppable build to try after bloodypuddles_impoppable (six losses, rounds 15-63).
+# Status: UNTESTED live, rebuilt 2026-12-09 after the round-63 losses. base_success 0.5.
 id: bloodypuddles_impoppable_guide
 map: Bloody Puddles
 hero: striker_jones
@@ -96,8 +46,8 @@ starter: none         # the guide's own towers open (no extra dart)
 plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
 modes: [impoppable]
 planner:
-  towers: {desperado: [0, 0, 0], dart: [0, 0, 0], sniper: [1, 1, 0], sub: [2, 0, 3], ninja: [0, 0, 0], bomb: [4, 2, 0], alchemist: [3, 2, 0], village: [4, 2, 0], glue: [0, 2, 4]}
-  revised: "2026-12-07T10:00"
+  towers: {dart: [0, 0, 4], desperado: [5, 0, 0], druid: [2, 4, 1], ninja: [0, 0, 0], sniper: [5, 3, 5], sub: [2, 0, 4]}
+  revised: "2026-12-09T05:00"
   maps: [Bloody Puddles]
   base_success: {impoppable: 0.5}
 optimizer:
@@ -123,98 +73,57 @@ plan:
   - {do: place, id: hero, kind: hero, role: dps, at: [0.761, 0.266]}
   - {do: upgrade, id: sb1, to: 2-0-3}
   - {do: place, id: n1, kind: ninja, role: dps, at: [0.761, 0.709]}
-  - {do: place, id: bo1, kind: bomb, role: dps, at: [0.323, 0.3]}
-  - {do: upgrade, id: bo1, to: 0-0-1}
-  - {do: upgrade, id: bo1, to: 0-0-2}
-  - {do: upgrade, id: bo1, to: 0-0-3}
-  - {do: upgrade, id: bo1, to: 0-2-3}
-  - {do: upgrade, id: s4, to: 1-1-0}
-  - {do: upgrade, id: s2, to: 1-0-0}
-  - {do: place, id: al1, kind: alchemist, role: support, near: [sb1], at: [0.558, 0.317]}
-  - {do: upgrade, id: al1, to: 3-0-1}
-  - {do: place, id: v1, kind: village, role: support, near: [bo1], at: [0.302, 0.215]}
-  - {do: upgrade, id: v1, to: 0-2-0}
-  - {do: upgrade, id: v1, to: 1-2-0}
-  - {do: upgrade, id: bo1, to: 0-2-4}
-  - {do: upgrade, id: v1, to: 2-2-0}
-  - {do: place, id: bo2, kind: bomb, role: dps, at: [0.601, 0.606]}
-  - {do: upgrade, id: bo2, to: 0-2-3}
-  - {do: upgrade, id: v1, to: 3-2-0}
-  - {do: upgrade, id: bo2, to: 0-2-4}
-  - {do: upgrade, id: v1, to: 4-2-0}
-  - {do: place, id: al2, kind: alchemist, role: support, near: [bo1], at: [0.259, 0.351]}
-  - {do: upgrade, id: al2, to: 3-2-0}
-  - {do: place, id: al3, kind: alchemist, role: support, near: [bo2], at: [0.58, 0.419]}
-  - {do: upgrade, id: al3, to: 3-2-0}
-  - {do: place, id: bo3, kind: bomb, role: dps, near: [bo1], at: [0.366, 0.283]}
-  - {do: upgrade, id: bo3, to: 1-3-0}
-  - {do: upgrade, id: bo3, to: 1-4-0}
-  - {do: place, id: bo4, kind: bomb, role: dps, near: [bo2], at: [0.633, 0.658]}
-  - {do: upgrade, id: bo4, to: 1-3-0}
-  - {do: upgrade, id: bo4, to: 1-4-0}
-  - {do: place, id: bo5, kind: bomb, role: dps, at: [0.184, 0.266]}
-  - {do: upgrade, id: bo5, to: 1-3-0}
-  - {do: upgrade, id: bo5, to: 1-4-0}
-  - {do: place, id: bo6, kind: bomb, role: dps, near: [bo5], at: [0.216, 0.402]}
-  - {do: upgrade, id: bo6, to: 3-2-0}
-  - {do: upgrade, id: bo6, to: 4-2-0}
-  - {do: upgrade, id: bo3, to: 2-4-0}
-  - {do: upgrade, id: bo4, to: 2-4-0}
-  - {do: upgrade, id: bo5, to: 2-4-0}
-  - {do: place, id: bo7, kind: bomb, role: dps, near: [bo2], at: [0.601, 0.709]}
-  - {do: upgrade, id: bo7, to: 4-2-0}
-  - {do: place, id: gl1, kind: glue, role: dps, target: strong, near: [bo2], at: [0.516, 0.555]}
-  - {do: upgrade, id: gl1, to: 0-2-3}
-  - {do: place, id: gl2, kind: glue, role: dps, target: strong, near: [bo1], at: [0.441, 0.181]}
-  - {do: upgrade, id: gl2, to: 0-2-3}
-  - {do: place, id: bo8, kind: bomb, role: dps, target: strong, near: [bo2], at: [0.526, 0.47]}
-  - {do: upgrade, id: bo8, to: 2-4-0}
-  - {do: upgrade, id: gl1, to: 0-2-4}
-  - {do: upgrade, id: gl2, to: 0-2-4}
-  - {do: place, id: bo9, kind: bomb, role: dps, near: [bo5], at: [0.227, 0.47]}
-  - {do: upgrade, id: bo9, to: 2-4-0}
-  - {do: place, id: bo10, kind: bomb, role: dps, near: [bo2], at: [0.676, 0.47]}
-  - {do: upgrade, id: bo10, to: 2-4-0}
-  - {do: place, id: bo11, kind: bomb, role: dps, near: [bo2], at: [0.665, 0.402]}
-  - {do: upgrade, id: bo11, to: 2-4-0}
-  - {do: place, id: bo12, kind: bomb, role: dps, near: [bo1], at: [0.473, 0.249]}
-  - {do: upgrade, id: bo12, to: 2-4-0}
-  - {do: clear, obstacle: RemoveableFakeHaha}
-  - {do: clear, obstacle: RemoveableHelicopter}
-  - {do: clear, obstacle: RemoveableJeep}
-  - {do: place, id: bo13, kind: bomb, role: dps, near: [bo2], at: [0.665, 0.828]}
-  - {do: upgrade, id: bo13, to: 2-4-0}
-  - {do: place, id: bo14, kind: bomb, role: dps, near: [bo1], at: [0.494, 0.317]}
-  - {do: upgrade, id: bo14, to: 2-4-0}
-  - {do: place, id: bo15, kind: bomb, role: dps, near: [hero], at: [0.676, 0.334]}
-  - {do: upgrade, id: bo15, to: 2-4-0}
-  - {do: place, id: bo16, kind: bomb, role: dps, near: [bo5], at: [0.174, 0.572]}
-  - {do: upgrade, id: bo16, to: 2-4-0}
-  - {do: place, id: bo17, kind: bomb, role: dps, near: [bo7], at: [0.516, 0.402]}
-  - {do: upgrade, id: bo17, to: 2-4-0}
-  - {do: place, id: bo18, kind: bomb, role: dps, near: [v1], at: [0.505, 0.181]}
-  - {do: upgrade, id: bo18, to: 2-4-0}
-  - {do: place, id: bo19, kind: bomb, role: dps, near: [v1], at: [0.516, 0.249]}
-  - {do: upgrade, id: bo19, to: 2-4-0}
+  - {do: place, id: s12, kind: sniper, role: dps, at: [0.729, 0.198]}
+  - {do: place, id: s11, kind: sniper, role: dps, at: [0.724, 0.138]}
+  - {do: place, id: s6, kind: sniper, role: dps, target: strong, at: [0.323, 0.19]}
+  - {do: place, id: s10, kind: sniper, role: dps, at: [0.644, 0.223]}
+  - {do: place, id: dr1, kind: druid, role: dps, at: [0.377, 0.845]}
+  - {do: upgrade, id: s4, to: 1-2-0}
+  - {do: place, id: dr5, kind: druid, role: dps, at: [0.708, 0.419]}
+  - {do: upgrade, id: s2, to: 1-2-0}
+  - {do: place, id: dr3, kind: druid, role: dps, at: [0.74, 0.641]}
+  - {do: place, id: dr2, kind: druid, role: dps, at: [0.174, 0.658]}
+  - {do: upgrade, id: s1, to: 1-2-0}
+  - {do: upgrade, id: s3, to: 1-0-0}
+  - {do: place, id: s8, kind: sniper, role: dps, at: [0.51, 0.138]}
+  - {do: upgrade, id: s3, to: 1-2-0}
+  - {do: upgrade, id: dr1, to: 0-3-0}
+  - {do: upgrade, id: dr2, to: 0-3-0}
+  - {do: upgrade, id: dr3, to: 0-3-1}
+  - {do: place, id: dr4, kind: druid, role: dps, at: [0.462, 0.181]}
+  - {do: place, id: s5, kind: sniper, role: dps, target: strong, at: [0.281, 0.129]}
+  - {do: upgrade, id: dr4, to: 1-3-0}
+  - {do: upgrade, id: dr4, to: 1-4-0}
+  - {do: upgrade, id: dr5, to: 0-3-0}
+  - {do: upgrade, id: s8, to: 4-2-0}
+  - {do: place, id: dr6, kind: druid, role: dps, at: [0.248, 0.419]}
+  - {do: upgrade, id: dr6, to: 2-3-0}
+  - {do: upgrade, id: s1, to: 5-2-0}
+  - {do: place, id: dr7, kind: druid, role: dps, at: [0.248, 0.351]}
+  - {do: upgrade, id: dr3, to: 0-4-1}
+  - {do: upgrade, id: dr7, to: 0-3-1}
+  - {do: upgrade, id: sb1, to: 2-0-4}
+  - {do: upgrade, id: s5, to: 0-2-1}
+  - {do: upgrade, id: s5, to: 0-2-2}
+  - {do: upgrade, id: s3, to: 4-2-0}
+  - {do: upgrade, id: dr7, to: 0-4-1}
+  - {do: upgrade, id: dr2, to: 0-4-1}
+  - {do: upgrade, id: dr6, to: 2-4-0}
+  - {do: upgrade, id: dr5, to: 1-4-0}
+  - {do: upgrade, id: dr1, to: 0-4-1}
+  - {do: upgrade, id: s2, to: 4-2-0}
+  - {do: upgrade, id: s6, to: 0-2-2}
+  - {do: place, id: s7, kind: sniper, role: dps, target: strong, at: [0.43, 0.129]}
+  - {do: upgrade, id: s7, to: 0-2-2}
+  - {do: upgrade, id: s7, to: 0-2-4}
+  - {do: upgrade, id: s5, to: 0-3-2}
+  - {do: upgrade, id: s6, to: 0-2-4}
+  - {do: place, id: s9, kind: sniper, role: dps, at: [0.516, 0.198]}
+  - {do: upgrade, id: s9, to: 4-2-0}
+  - {do: upgrade, id: s10, to: 4-2-0}
+  - {do: upgrade, id: s7, to: 0-2-5}
+  - {do: upgrade, id: s11, to: 4-2-0}
+  - {do: upgrade, id: s12, to: 4-2-0}
 fill:   # leftover cash only, after every plan step (the bot's coverage tables, see the header)
   - {do: upgrade, id: x2, to: 0-0-4}
   - {do: upgrade, id: d2, to: 5-0-0}
-answers:
-  camo:
-    - {do: upgrade, id: s4, to: 0-1-0}
-  lead:
-    - {do: upgrade, id: s4, to: 1-1-0}
-  ceramic:
-    - {do: upgrade, id: bo1, to: 0-2-3}
-  moab:
-    - {do: upgrade, id: bo1, to: 0-2-4}
-  bfb:
-    - {do: upgrade, id: bo3, to: 1-4-0}
-  zomg:
-    - {do: upgrade, id: bo6, to: 4-2-0}
-  ddt:
-    - {do: upgrade, id: bo2, to: 0-2-4}
-  bad:
-    - {do: upgrade, id: bo8, to: 2-4-0}
-  rush:
-    - {do: upgrade, id: bo1, to: 0-2-3}
