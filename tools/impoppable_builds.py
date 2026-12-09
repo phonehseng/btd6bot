@@ -264,7 +264,7 @@ def replay_to(opt, steps, until):
 
 
 def late_game(build, from_round, hero=None, kinds=None, lookahead=O.LOOKAHEAD, ahead=O.SURPLUS_WINDOW,
-              status=False):
+              status=False, margin=O.SAFETY_MARGIN, until=None):
     """The greedy's purchases from round `from_round` to the end, on the board
     the build's plan has bought by then (Double Cash). Returns (new plan
     steps, {round: margin} of the whole game as replayed, worst rounds).
@@ -273,11 +273,21 @@ def late_game(build, from_round, hero=None, kinds=None, lookahead=O.LOOKAHEAD, a
     status: search with status effects counted (dps_model.STATUS_RATING).
     Off by default: on a 40-tower late board a search with them on did not
     finish rounds 60-100 of Balance in two hours; rate() checks the result
-    with them on."""
+    with them on.
+
+    margin: the strength the greedy keeps every round safe at (1/margin of
+    the towers' modelled damage; optimize_builds.SAFETY_MARGIN, 2.0, buys
+    mid-tier towers for every round of the game until the late rounds find
+    no cash left for the tier 5s they need - see late_goals).
+    until: the last round the greedy buys for (default: the game's last);
+    the rounds after it are left to late_goals."""
     D.STATUS_RATING = status
     hero = hero or build.get("hero") or "quincy"
     account = O.load_account()
     opt = O.Optimizer(build["map"], MODE, account=account, hero=hero, boosts=BOOSTS, reserve=True)
+    if margin != O.SAFETY_MARGIN:
+        leak_at_two = opt.ev.leak
+        opt.ev.leak = lambda towers, rounds, m=margin: leak_at_two(towers, rounds, m)
     if kinds:
         opt.kinds = [k for k in opt.kinds if k in kinds]
     steps = list(build.get("plan") or [])
@@ -290,7 +300,7 @@ def late_game(build, from_round, hero=None, kinds=None, lookahead=O.LOOKAHEAD, a
     while any(f"{k[:3]}{n + j}" in used for k in T.TOWERS for j in range(1, 60)):
         n += 500
     plan = O.Plan(build["map"], MODE, None, hero, econ=opt.econ, boosts=BOOSTS)
-    last = opt.econ.end_round
+    last = min(until or opt.econ.end_round, opt.econ.end_round)
     for rnd in range(from_round, last + 1):
         if hero_round is not None:
             towers = opt._level_hero(towers, hero_round, rnd)
@@ -301,17 +311,115 @@ def late_game(build, from_round, hero=None, kinds=None, lookahead=O.LOOKAHEAD, a
         towers, cash, n = opt._make_safe(plan, towers, cash, n, rnd, far, must=False)
         cash += opt.round_cash(towers, rnd)
         print(f"# round {rnd}: {len(plan.steps)} purchases so far, ${cash:,.0f} in hand", file=sys.stderr, flush=True)
-    new = []
-    for st in plan.steps:
-        a = st.action
+    return [s for st in plan.steps for s in _step_dicts(st.action, st.tid, f"round {st.rnd}: {st.why}")]
+
+
+def _step_dicts(action, tid, note):
+    """The plan steps (dicts) of one optimizer action: a new tower is a
+    place step (at its spot) and the tiers it comes with; an upgrade is one
+    upgrade step."""
+    tiers = "-".join(map(str, action.tiers))
+    if action.tid is None:
+        out = [{"do": "place", "id": tid, "kind": action.kind, "role": "dps",
+                "at": [round(action.spot.fx, 3), round(action.spot.fy, 3)], "_note": note}]
+        if any(action.tiers):
+            out.append({"do": "upgrade", "id": tid, "to": tiers})
+        return out
+    return [{"do": "upgrade", "id": tid, "to": tiers, "_note": note}]
+
+
+# A margin above this is safe enough that more damage in the round is not worth money.
+GOAL_MARGIN_CAP = 1.6
+# The goals the late game may add are looked for among purchases of at least this price:
+# the cheap ones are the greedy's work (late_game).
+GOAL_MIN_COST = 2000.0
+# Candidates whose purchase round is replayed (the cost of one is a replay of the whole game).
+GOAL_SHORTLIST = 8
+
+
+def late_goals(build, deadline=96, cap=GOAL_MARGIN_CAP, max_goals=20, log=None):
+    """Steps that spend the rest of the game's cash on the damage the weakest
+    late rounds lack: tier 5s, and the tiers on the way, bought one after the
+    other, each the purchase that lifts the model's margins of the rounds
+    still under `cap` the most per dollar.
+
+    Why: late_game's greedy keeps every round at its safety margin
+    (optimize_builds.SAFETY_MARGIN) and buys the cheapest leak removal for
+    the next rounds, so by round 90 the cash went to mid-tier towers every
+    round had rated safe at 2.0x, while the many-blimp rounds 93-100 (the
+    model's 0.15-0.7 on Flooded Valley and Geared, the rounds both builds
+    lost at: 98, 95) need a tier 5 of $35,000-50,000 that no single round's
+    leak ever paid for. This looks at the whole board: it scores every
+    purchase (a new tower with up to MAX_PLACE_TIERS tiers, an upgrade of up
+    to MAX_UPGRADE_STEP tiers) by the log of the margin it adds, summed
+    over the rounds from the board's round on that rate under `cap`, per
+    dollar, and keeps the best one whose replay buys it by round `deadline`.
+
+    The board each purchase is scored on is the one the build's steps have
+    bought by the round the last of them is bought (replay_plan's `bought`).
+    Returns the new steps ("_note": the round the replay buys it and what
+    it adds); log: a callable for progress lines."""
+    import math
+    D.STATUS_RATING = True
+    opt = O.Optimizer(build["map"], MODE, account=O.load_account(), hero=build.get("hero") or "quincy",
+                      boosts=BOOSTS, reserve=True)
+    steps = list(build["plan"])
+    used = {str(s.get("id")) for s in steps}
+    new, n = [], 0
+    say = log or (lambda text: None)
+
+    def replay(plan_steps):
+        bought = {}
+        b = dict(build, plan=plan_steps)
+        b["optimizer"] = {**(b.get("optimizer") or {}), "scenario": {**SCENARIO}}
+        b["modes"] = [MODE]
+        O.replay_plan(b, rounds=set(), live_sight=True, bought=bought)
+        return bought
+
+    for _ in range(max_goals):
+        bought = replay(steps)
+        first = max(bought.values()) + 1 if len(bought) == len(steps) else opt.econ.end_round
+        if first > deadline:
+            break
+        towers, cash, hero_round, _left = replay_to(opt, steps, first)
+        if hero_round is not None:
+            towers = opt._level_hero(towers, hero_round, first)
+        rounds = range(first, opt.econ.end_round + 1)
+        base = opt.ev.margins(towers, rounds)
+        weak = [r for r in rounds if base[r] < cap]
+        if not weak:
+            break
+        ranked = []
+        for a in opt.actions(towers, math.inf):
+            if a.cost < GOAL_MIN_COST:
+                continue
+            after = opt.ev.margins(opt.apply(towers, a, "trial"), weak)
+            gain = sum(math.log(min(max(after[r], 0.01), cap) / min(max(base[r], 0.01), cap)) for r in weak)
+            if gain > 0.01:
+                ranked.append((gain / a.cost, gain, a))
+        ranked.sort(key=lambda row: -row[0])
+        chosen = None
+        for per_dollar, gain, a in ranked[:GOAL_SHORTLIST]:
+            n += 1
+            while f"g{n}" in used:
+                n += 1
+            tid = a.tid or f"g{n}"
+            extra = [{k: v for k, v in st.items() if k != "_note"} for st in _step_dicts(a, tid, "")]
+            when = replay(steps + extra)
+            got = when.get(len(steps) + len(extra) - 1)
+            if got is not None and got <= deadline:
+                chosen = (extra, got, gain, a, tid)
+                break
+        if chosen is None:
+            break
+        extra, got, gain, a, tid = chosen
         if a.tid is None:
-            new.append({"do": "place", "id": st.tid, "kind": a.kind, "role": "dps",
-                        "at": [round(a.spot.fx, 3), round(a.spot.fy, 3)], "_note": f"round {st.rnd}: {st.why}"})
-            if any(a.tiers):
-                new.append({"do": "upgrade", "id": st.tid, "to": "-".join(map(str, a.tiers))})
-        else:
-            new.append({"do": "upgrade", "id": st.tid, "to": "-".join(map(str, a.tiers)),
-                        "_note": f"round {st.rnd}: {st.why}"})
+            used.add(tid)
+        note = f"round {got}: +{gain:.2f} log-margin over rounds {weak[0]}-{weak[-1]}, ${a.cost:,.0f}"
+        for st in extra:
+            steps.append(st)
+            new.append(dict(st, _note=note))
+        say(f"{a.kind} {tid} -> {'-'.join(map(str, a.tiers))} (${a.cost:,.0f}, bought round {got}, +{gain:.2f})")
     return new
 
 
@@ -388,6 +496,13 @@ def main():
                    help="rounds ahead the greedy also buys for once the next ones are safe "
                         f"(optimize_builds uses {O.SURPLUS_WINDOW}; fewer is faster)")
     a.add_argument("--status", choices=("on", "off"), default="off", help="status effects in the search")
+    a.add_argument("--margin", type=float, default=O.SAFETY_MARGIN,
+                   help="strength 1/margin the greedy keeps each round safe at (late_game)")
+    a.add_argument("--until", type=int, help="last round the greedy buys for; late_goals does the rest")
+    a = sub.add_parser("goals")
+    a.add_argument("build")
+    a.add_argument("--deadline", type=int, default=96, help="the last round a goal may be bought in")
+    a.add_argument("--cap", type=float, default=GOAL_MARGIN_CAP)
     a = sub.add_parser("waits")
     a.add_argument("build")
     a.add_argument("--blimp-rounds", type=int, default=3)
@@ -407,8 +522,13 @@ def main():
         build = yaml.safe_load(Path(args.build).read_text(encoding="utf-8"))
         new = late_game(build, args.from_round, hero=args.hero,
                         kinds=args.kinds.split(",") if args.kinds else None,
-                        ahead=args.ahead, status=args.status == "on")
+                        ahead=args.ahead, status=args.status == "on", margin=args.margin, until=args.until)
         for st in new:
+            print(_flow(st))
+    elif args.cmd == "goals":
+        build = yaml.safe_load(Path(args.build).read_text(encoding="utf-8"))
+        for st in late_goals(build, args.deadline, args.cap,
+                             log=lambda text: print("# " + text, file=sys.stderr, flush=True)):
             print(_flow(st))
     elif args.cmd == "waits":
         build = yaml.safe_load(Path(args.build).read_text(encoding="utf-8"))
