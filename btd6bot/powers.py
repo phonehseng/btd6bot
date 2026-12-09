@@ -912,6 +912,28 @@ class InGameExtras:
         if not again or again[0][1] != tier:
             raise _Bail(f"the tier label {word.text!r} changed right before its click", [w for w, _ in again])
 
+    HOVER_POINT = (0.42, 0.5)   # open map ground, the point cancel_hold also uses
+
+    def _capture_hover_after_tier(self):
+        """Second look at the never-seen screen after an Insta tier click:
+        move the mouse over open map ground and keep one more frame.
+
+        The first capture (Ravine Half Cash, 2026-12-09 00:46) showed the tier
+        grid still open, the clicked tile outlined and a placement footprint
+        at the top of the map, but no red cancel X, so Game.is_holding said
+        "nothing held". Whether the Insta is on the cursor cannot be told
+        from that frame alone: if it is, the footprint follows the mouse and
+        this frame shows it at HOVER_POINT. Only a mouse move, no click; it is
+        skipped when the day's unseen-capture budget is spent."""
+        try:
+            self.inp.move(*self.HOVER_POINT)
+            self.sleep(0.4)
+            frame = self.g.fresh()
+            words = list(self.menus.v.read((0.0, 0.0, 1.0, 1.0)))
+            self._capture_unseen("insta_tier_after_hover", frame, words)
+        except Exception:
+            log.exception("achievement: the hover capture after an Insta tier failed")
+
     def _place_insta(self, model, words):
         """Place one Insta (module notes, "Placing an Insta Monkey"). True
         when one was placed; False when this game places no more (nothing
@@ -964,6 +986,7 @@ class InGameExtras:
                 raise _Bail("a purchase question after an Insta tier", words)
             # never seen: left alone (the panel is closed by its own button)
             self._capture_unseen("insta_tier_after", frame, words)
+            self._capture_hover_after_tier()
             log.warning("achievement: Insta %s did not come onto the cursor - nothing placed", label)
             return False
         if not self.layout_confirmed("insta_hold"):

@@ -303,6 +303,18 @@ def test_nothing_held_after_the_tier_click_is_captured_not_recorded():
         assert list((Path(tmp) / "cap").glob("unseen_insta_tier_after_*.png"))
 
 
+def test_unseen_screen_after_the_tier_click_gets_a_second_hover_capture():
+    """The mouse is moved over open ground (no click) and one more frame kept,
+    so the next live run shows whether the Insta follows the cursor."""
+    with tempfile.TemporaryDirectory() as tmp:
+        ex, b = _extras(tmp)
+        g = _tiers_game(holding=[False])
+        before = len(g.inp.clicks)
+        ex.run(g, FakeMenus(full=[Word("SOMETHING", 0.5, 0.5, 0.1, 0.03, 0.9)]), SpotModel(), [])
+        assert list((Path(tmp) / "cap").glob("unseen_insta_tier_after_hover_*.png"))
+        assert ex.HOVER_POINT not in g.inp.clicks[before:]      # moved, never clicked
+
+
 def test_purchase_question_after_the_tier_click_is_declined():
     with tempfile.TemporaryDirectory() as tmp:
         ex, b = _extras(tmp)
