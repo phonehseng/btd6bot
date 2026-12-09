@@ -20,6 +20,10 @@
 # r40 1.96, r92 2.35, r98 1.63, r100 1.31); rounds 6-11 0.45-0.92: a sniper
 # opening, the way solo_heli held ABR's early rounds. Late margins are relative
 # evidence only (AUC ~0.64 on 85 Impoppable journals).
+# 2026-12-09: lost at round 95 three times (and 99 once); b1's Apache Prime (2-0-4, 2-0-5,
+# $60,360 in all) added 0.00 to rounds 90, 95 and 99 in the model, so it stops at 2-0-3 and
+# the money goes to an Elite Sniper (o3 0-0-5) and o2's 3-1-0 (tools/impoppable_builds.py
+# goals). Replay now r90 1.89 (was 0.95), r92 2.30, r95 0.58 (0.49), r98 1.68, r99 0.68, r100 1.54.
 # Prices: uses no upgrade whose price changed on 2026-12-04.
 # UNTESTED in a live Impoppable game; base_success is the map builds' lowest (0.5).
 id: geared_impoppable
@@ -64,9 +68,7 @@ plan:
   - {do: upgrade, id: ex, to: 2-0-0}
   - {do: upgrade, id: a1, to: 4-2-0}
   - {do: upgrade, id: a2, to: 4-2-0}
-  - {do: upgrade, id: b1, to: 2-0-4}
   - {do: upgrade, id: a1, to: 5-2-0}
-  - {do: upgrade, id: b1, to: 2-0-5}
   - {do: upgrade, id: o1, to: 4-2-0}
   - {do: upgrade, id: s2, to: 4-2-0}
   - {do: upgrade, id: a2, to: 4-2-0}
@@ -74,6 +76,8 @@ plan:
   - {do: place, id: s3, kind: sniper, role: dps, at: [0.505, 0.215]}
   - {do: upgrade, id: s3, to: 2-5-0}
   - {do: upgrade, id: a3, to: 4-2-0}
+  - {do: upgrade, id: o3, to: 0-0-5}
+  - {do: upgrade, id: o2, to: 3-1-0}
 panic:
   - {do: place, kind: heli, role: dps}
   - {do: place, kind: spike, role: exit}

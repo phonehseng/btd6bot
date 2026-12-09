@@ -15,15 +15,21 @@
 # needs-live-check: i1, i2, v1, p1 because the ice platform and village land are
 # illegal in the model (as the CHIMPS build).
 #
-# Ratings (2026-12-07): replay_plan(live_sight=True), margin under 1.0 in 47 of the rounds 6-100 on CHIMPS
-# (worst R99 0.13; R8-R18 0.29-0.75, R78-R100 0.13-0.96), 48 on Impoppable (worst R95
-# 0.11). The existing floodedvalley_impoppable.yaml (searched build) gives only 2 rounds under
-# 1.0 (R8 0.92, R100 0.54): the model prefers its boats and ice on the open water to this
-# guide's Mermonkey start; the guide's strength (Silas, the ice platform) is outside
-# the model. Opening: guide (tools/opening_rule GUIDE "Flooded Valley"). Plan bought by R99
-# on CHIMPS cash (all 48 steps).
+# Late game (2026-12-09): the first 42 plan steps are the guide's (to round 50); the rest
+# is the damage model's. Played 2026-12-08/09 the guide's own tail lost at round 98 five times
+# (93 and 92 before): it waited from round 50 to 71 for p1's Spike Storm ($54,000, 2-5-0),
+# then spent the rest on 0-2-5 ice and blimp-ramp buys, and the round-98 blimp check read
+# 231,200 blimp HP against 0.1x of the damage wanted. The model rates that spike factory
+# ($71,160 in all) and i2's 0-2-4/0-2-5 at 0.00 in rounds 93-99. The tail now is
+# tools/impoppable_builds.py extend --from 50 --margin 1.3 --until 86 (Buccaneers, Subs, Snipers,
+# Alchemists on the greedy's spots), then the tier 5s `goals` rates best per dollar: Sub
+# 0-5-2 ($50,400, round 88), Sub 2-0-5, Buccaneer 5-0-2, and a Cripple MOAB sniper as the
+# BAD/ZOMG answer. Replay (Double Cash, status on): rounds 90-100 old 0.61 1.04 0.70 0.35 0.54
+# 0.17 0.44 0.63 0.37 0.15 0.17 (91 .. 100), now 90: 1.76, 92: 1.37, 93: 2.95, 95: 2.57, 98: 1.28,
+# 99: 1.51, 100: 0.72; every round 6-99 over 1.0 from round 40 on. needs-live-check: the greedy's
+# spots (nearest legal cell for mer511).
 #
-# Status: UNTESTED, never played. base_success 0.5 under impoppable.
+# Status: UNTESTED in a live Impoppable game on this tail. base_success 0.5 under impoppable.
 id: floodedvalley_impoppable_guide
 map: Flooded Valley
 hero: silas
@@ -57,7 +63,7 @@ plan:
   - {do: upgrade, id: i1, to: 3-1-0}
   - {do: upgrade, id: i1, to: 4-1-0}
   - {do: upgrade, id: m1, to: 4-0-1}
-  - {do: place, id: v1, kind: village, role: support, near: [m1, m2], at: [0.355, 0.436]}
+  - {do: place, id: v1, kind: village, role: support, near: ["m1", "m2"], at: [0.355, 0.436]}
   - {do: upgrade, id: v1, to: 0-0-1}
   - {do: upgrade, id: v1, to: 0-0-2}
   - {do: upgrade, id: v1, to: 1-0-2}
@@ -77,12 +83,84 @@ plan:
   - {do: upgrade, id: p1, to: 1-1-0}
   - {do: upgrade, id: p1, to: 1-2-0}
   - {do: upgrade, id: p1, to: 1-3-0}
-  - {do: upgrade, id: p1, to: 1-4-0}
-  - {do: upgrade, id: p1, to: 2-4-0}
-  - {do: upgrade, id: p1, to: 2-5-0}
-  - {do: upgrade, id: i1, to: 5-2-0}
-  - {do: upgrade, id: i2, to: 0-2-4}
-  - {do: upgrade, id: i2, to: 0-2-5}
+  - {do: place, id: sni501, kind: sniper, role: dps, at: [0.11, 0.112]}
+  - {do: upgrade, id: sni501, to: 0-2-0}
+  - {do: upgrade, id: sni501, to: 0-2-3}
+  - {do: upgrade, id: m2, to: 2-0-1}
+  - {do: upgrade, id: sni501, to: 0-2-4}
+  - {do: place, id: alc502, kind: alchemist, role: dps, at: [0.313, 0.232]}
+  - {do: place, id: des503, kind: desperado, role: dps, at: [0.302, 0.743]}
+  - {do: upgrade, id: des503, to: 0-3-0}
+  - {do: place, id: buc504, kind: buccaneer, role: dps, at: [0.537, 0.215]}
+  - {do: upgrade, id: buc504, to: 2-0-1}
+  - {do: place, id: buc505, kind: buccaneer, role: dps, at: [0.58, 0.453]}
+  - {do: upgrade, id: buc505, to: 2-0-1}
+  - {do: place, id: buc506, kind: buccaneer, role: dps, at: [0.59, 0.675]}
+  - {do: upgrade, id: buc506, to: 2-0-1}
+  - {do: place, id: buc507, kind: buccaneer, role: dps, at: [0.612, 0.777]}
+  - {do: upgrade, id: buc507, to: 2-0-1}
+  - {do: place, id: buc508, kind: buccaneer, role: dps, at: [0.58, 0.368]}
+  - {do: upgrade, id: buc508, to: 0-0-1}
+  - {do: place, id: buc509, kind: buccaneer, role: dps, at: [0.569, 0.266]}
+  - {do: upgrade, id: buc509, to: 2-0-1}
+  - {do: upgrade, id: buc508, to: 0-1-1}
+  - {do: upgrade, id: buc508, to: 0-3-1}
+  - {do: upgrade, id: buc508, to: 0-3-2}
+  - {do: place, id: buc510, kind: buccaneer, role: dps, at: [0.58, 0.828]}
+  - {do: upgrade, id: buc510, to: 2-0-1}
+  - {do: place, id: mer511, kind: mermonkey, role: dps, at: [0.542, 0.871]}
+  - {do: upgrade, id: mer511, to: 2-1-0}
+  - {do: upgrade, id: buc506, to: 3-0-1}
+  - {do: place, id: sub512, kind: sub, role: dps, at: [0.484, 0.095]}
+  - {do: upgrade, id: sub512, to: 0-1-2}
+  - {do: upgrade, id: sub512, to: 0-1-3}
+  - {do: place, id: sub513, kind: sub, role: dps, at: [0.526, 0.112]}
+  - {do: upgrade, id: sub513, to: 0-1-2}
+  - {do: upgrade, id: sub513, to: 0-3-2}
+  - {do: upgrade, id: buc505, to: 3-0-1}
+  - {do: upgrade, id: buc509, to: 3-0-1}
+  - {do: place, id: alc514, kind: alchemist, role: dps, at: [0.323, 0.317]}
+  - {do: upgrade, id: alc514, to: 1-0-0}
+  - {do: upgrade, id: alc502, to: 1-0-0}
+  - {do: upgrade, id: buc504, to: 3-0-1}
+  - {do: place, id: sub515, kind: sub, role: dps, at: [0.601, 0.521]}
+  - {do: upgrade, id: sub515, to: 0-1-2}
+  - {do: upgrade, id: alc502, to: 1-1-0}
+  - {do: upgrade, id: sub515, to: 0-3-2}
+  - {do: upgrade, id: buc507, to: 3-0-1}
+  - {do: upgrade, id: sub512, to: 0-1-4}
+  - {do: upgrade, id: buc510, to: 3-0-1}
+  - {do: place, id: sub516, kind: sub, role: dps, at: [0.623, 0.453]}
+  - {do: upgrade, id: sub516, to: 1-0-2}
+  - {do: upgrade, id: buc507, to: 3-0-2}
+  - {do: upgrade, id: m2, to: 3-0-1}
+  - {do: upgrade, id: buc504, to: 3-0-2}
+  - {do: upgrade, id: buc506, to: 3-0-2}
+  - {do: upgrade, id: buc509, to: 3-0-2}
+  - {do: upgrade, id: buc510, to: 3-0-2}
+  - {do: upgrade, id: buc505, to: 3-0-2}
+  - {do: upgrade, id: buc508, to: 0-4-2}
+  - {do: upgrade, id: alc502, to: 1-2-0}
+  - {do: upgrade, id: alc514, to: 1-2-0}
+  - {do: upgrade, id: buc506, to: 4-0-2}
+  - {do: upgrade, id: buc510, to: 4-0-2}
+  - {do: upgrade, id: sub516, to: 2-0-2}
+  - {do: upgrade, id: sub516, to: 2-0-3}
+  - {do: upgrade, id: sub516, to: 2-0-4}
+  - {do: place, id: sub517, kind: sub, role: dps, at: [0.569, 0.164]}
+  - {do: upgrade, id: sub517, to: 2-1-0}
+  - {do: upgrade, id: sub517, to: 2-3-0}
+  - {do: place, id: sub518, kind: sub, role: dps, at: [0.623, 0.589]}
+  - {do: upgrade, id: sub518, to: 2-0-0}
+  - {do: upgrade, id: buc507, to: 4-0-2}
+  - {do: upgrade, id: sub518, to: 2-0-4}
+  - {do: upgrade, id: mer511, to: 3-1-0}
+  - {do: place, id: sni519, kind: sniper, role: dps, at: [0.238, 0.112]}
+  - {do: upgrade, id: sni519, to: 4-0-0}
+  - {do: upgrade, id: sub515, to: 0-5-2}
+  - {do: upgrade, id: sub516, to: 2-0-5}
+  - {do: upgrade, id: buc510, to: 5-0-2}
+  - {do: upgrade, id: i1, to: 5-1-0}
 answers:
   camo:
     - {do: upgrade, id: m1, to: 2-0-1}
@@ -101,7 +179,7 @@ answers:
   bfb:
     - {do: upgrade, id: p1, to: 1-4-0}
   zomg:
-    - {do: upgrade, id: p1, to: 2-5-0}
+    - {do: upgrade, id: sni519, to: 5-2-0}
   ddt:
     - {do: place, id: h1, kind: sniper, role: dps}
     - {do: upgrade, id: h1, to: 0-1-0}
@@ -110,5 +188,5 @@ answers:
     - {do: upgrade, id: h1, to: 3-1-0}
     - {do: upgrade, id: h1, to: 4-1-0}
   bad:
-    - {do: upgrade, id: p1, to: 2-5-0}
+    - {do: upgrade, id: sni519, to: 5-2-0}
 

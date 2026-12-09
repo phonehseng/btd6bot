@@ -51,8 +51,18 @@ def test_both_builds_are_untested_plan_first_guide_builds():
     G.check_untested_plan_first_guide_builds(MAP_ID, MAP_NAME)
 
 
-def test_the_impoppable_copy_is_the_chimps_plan():
-    G.check_impoppable_copy_is_the_chimps_plan(MAP_ID)
+# The Impoppable copy plays the guide's first 42 steps (to the spike factory's first tiers, round
+# 50) and then the damage model's late game (tests/test_impoppable_late_blimp_offline.py): the
+# guide's Spike Storm, $54,000 waited for from round 50 to 71, added nothing in the model's
+# rounds 93-99 and the copy died at round 98 five times (2026-12-09).
+GUIDE_STEPS_KEPT = 42
+
+
+def test_the_impoppable_copy_starts_with_the_chimps_plan():
+    chimps, imp = G.ids(MAP_ID)
+    a, b = G.load(chimps)[1], G.load(imp)[1]
+    assert a["plan"][:GUIDE_STEPS_KEPT] == b["plan"][:GUIDE_STEPS_KEPT], "the copy's opening differs"
+    assert a["hero"] == b["hero"]
 
 
 def test_the_opening_is_the_guides_own():
