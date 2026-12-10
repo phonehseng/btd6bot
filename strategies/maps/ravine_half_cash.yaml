@@ -48,7 +48,19 @@
 # rounds 22-63 of Double HP without a life), but rounds 34, 40, 78 and 80
 # are the ones to watch. Test: tests/test_half_cash_ravine_ouch_offline.py.
 #
-# Status: written 2026-12-06, not played yet.
+# Status: played 17 times 2026-12-06..12-09, lost every game on round 34-36
+# (about 3 minutes; the model rated round 34 at 0.49-0.54, the even Path1
+# rounds 34 and 36 at 0.47). The start cash is NOT the problem: the HUD reads
+# $4,850 at the round-22 start (logs/bot.log 2026-12-09 22:32: 270 + 430 + 270 + 405
+# spent on the first four towers leaves the logged $3,475), as assumed above.
+# 2026-12-10 reorder (replay, same economy and sight): wizard A and the trunk
+# bomb's upgrades (Path1) now come before the Path2 spike/druid at C and the
+# alchemists, and nL 3-0-2 / 4-0-2 wait for them; the score over rounds
+# 22-52 (rounds under 1.0 counted double) went from -17.6 to -4.9, rounds
+# 35-38 from 0.47-1.06 to 0.68-1.01, round 36 0.47 -> 0.72. Round 34 stays at
+# 0.49 and round 40 at 0.1 whatever order was tried (extra trunk ninja or
+# wizard: no change), so this is still not a safe build; the planner plays it
+# only as the last-resort fallback (p=0.08).
 id: ravine_half_cash
 map: Ravine
 hero: obyn
@@ -72,53 +84,53 @@ plan:
   - {do: place, id: dA, kind: druid, role: dps, at: [0.441, 0.232]}                         # A: Path1-split2
   - {do: upgrade, id: dA, to: 0-1-0}
   - {do: upgrade, id: nM, to: 0-1-0}
-  - {do: place, id: spC, kind: spike, role: dps, at: [0.708, 0.436]}                        # C: Path2-split1
   - {do: upgrade, id: nL, to: 3-0-1}
   - {do: upgrade, id: bT, to: 0-0-1}
   - {do: upgrade, id: dA, to: 1-1-0}
-  - {do: place, id: aM, kind: alchemist, role: support, at: [0.259, 0.760]}                 # middle: brews for wM
-  - {do: upgrade, id: nL, to: 3-0-2}
+  - {do: place, id: wA, kind: wizard, role: dps, at: [0.532, 0.164]}                        # A: Path1-split2 and Path2-split2
+  - {do: upgrade, id: wA, to: 0-1-0}
+  - {do: upgrade, id: wA, to: 0-2-0}
+  - {do: upgrade, id: wA, to: 1-2-0}
+  - {do: upgrade, id: bT, to: 0-0-2}
+  - {do: upgrade, id: bT, to: 0-0-3}
+  - {do: upgrade, id: bT, to: 0-1-3}
   - {do: upgrade, id: wM, to: 0-1-0}
   - {do: upgrade, id: wM, to: 0-2-0}
   - {do: upgrade, id: wM, to: 1-2-0}
   - {do: upgrade, id: nM, to: 0-2-0}
   - {do: upgrade, id: wM, to: 2-2-0}
   - {do: upgrade, id: wM, to: 3-2-0}
-  - {do: place, id: aL, kind: alchemist, role: support, at: [0.142, 0.709]}                 # L: brews for wL and nL
-  - {do: upgrade, id: nL, to: 4-0-2}
   - {do: upgrade, id: wL, to: 0-1-0}
   - {do: upgrade, id: wL, to: 0-2-0}
   - {do: upgrade, id: wL, to: 1-2-0}
-  - {do: place, id: dC, kind: druid, role: dps, at: [0.687, 0.283]}                         # C: Path2-split1
-  - {do: upgrade, id: dC, to: 0-0-1}
   - {do: upgrade, id: wL, to: 2-2-0}
   - {do: upgrade, id: wL, to: 3-2-0}
-  - {do: upgrade, id: spC, to: 1-0-0}
-  - {do: place, id: wA, kind: wizard, role: dps, at: [0.532, 0.164]}                        # A: Path1-split2 and Path2-split2
-  - {do: upgrade, id: bT, to: 0-0-2}
-  - {do: upgrade, id: dC, to: 0-1-1}
-  - {do: upgrade, id: spC, to: 1-0-1}
-  - {do: upgrade, id: wA, to: 0-1-0}
-  - {do: upgrade, id: wA, to: 0-2-0}
-  - {do: upgrade, id: bT, to: 0-0-3}
-  - {do: upgrade, id: bT, to: 0-1-3}
   - {do: upgrade, id: nM, to: 0-2-1}
-  - {do: upgrade, id: wA, to: 1-2-0}
   - {do: upgrade, id: bT, to: 0-2-3}
   - {do: upgrade, id: bT, to: 0-2-4}
   - {do: upgrade, id: nM, to: 0-2-2}
   - {do: upgrade, id: nM, to: 0-2-3}
   - {do: upgrade, id: wM, to: 4-2-0}
   - {do: upgrade, id: wL, to: 4-2-0}
-  - {do: upgrade, id: aM, to: 1-0-0}
-  - {do: upgrade, id: aM, to: 2-0-0}
   - {do: upgrade, id: wA, to: 2-2-0}
   - {do: upgrade, id: wA, to: 3-2-0}
+  - {do: upgrade, id: nL, to: 3-0-2}
+  - {do: upgrade, id: nL, to: 4-0-2}
+  - {do: place, id: aM, kind: alchemist, role: support, at: [0.259, 0.760]}                 # middle: brews for wM
+  - {do: place, id: aL, kind: alchemist, role: support, at: [0.142, 0.709]}                 # L: brews for wL and nL
+  - {do: upgrade, id: aM, to: 1-0-0}
+  - {do: upgrade, id: aM, to: 2-0-0}
   - {do: upgrade, id: s1, to: 2-2-0}
   - {do: upgrade, id: s1, to: 3-2-0}
   - {do: place, id: bA, kind: bomb, role: dps, at: [0.403, 0.164]}                          # A: Path1-split2
   - {do: upgrade, id: bA, to: 1-0-0}
   - {do: upgrade, id: s1, to: 4-2-0}                                     # Maim MOAB: round 80's ZOMG
+  - {do: place, id: spC, kind: spike, role: dps, at: [0.708, 0.436]}                        # C: Path2-split1
+  - {do: place, id: dC, kind: druid, role: dps, at: [0.687, 0.283]}                         # C: Path2-split1
+  - {do: upgrade, id: dC, to: 0-0-1}
+  - {do: upgrade, id: spC, to: 1-0-0}
+  - {do: upgrade, id: dC, to: 0-1-1}
+  - {do: upgrade, id: spC, to: 1-0-1}
 answers:
   camo: [{do: place, id: nM, kind: ninja, role: dps, at: [0.377, 0.743]}]
   lead: [{do: place, id: bT, kind: bomb, role: dps, at: [0.355, 0.112]}]

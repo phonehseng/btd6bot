@@ -43,11 +43,25 @@ from btd6bot.forecast import RoundForecast  # noqa: E402
 
 MODE = "half_cash"
 BOOSTS = {"double_cash": True, "fast_track": True}     # the main account's (account.boosts)
-START_CASH = 4850                                       # the HUD at a Fast Track Half Cash start (logged 2026-12-06)
+# The HUD at a Fast Track Half Cash start: $4,850, logged 2026-12-06 and again
+# on 2026-12-09 (logs/bot.log 22:32: wM 270 + nM 430 + wL 270 + bT 405 spent,
+# then "placement of sniper confirmed by selecting it (cash 3475 -> ...)":
+# 3,475 is the cash left after the first four towers, not the start cash).
+# The planner's own figure (optimize_builds.fast_track_start, 10% under the
+# sum of the skipped rounds' income) must stay within START_CASH_TOLERANCE of
+# it, so a change to that estimate cannot silently make these replays rosy.
+START_CASH = 4850
+START_CASH_TOLERANCE = 0.15
 RAVINE_R22 = 0.7          # 0.81 when written
 RAVINE_PATH1 = 0.55       # rounds 22-32: 0.63-1.27 when written
+RAVINE_R35_38 = 0.6       # rounds 35-38 (the losses came on 34-36): 0.68-1.0 after the 2026-12-10 reorder, 0.47 before
 OUCH_MIN = 0.65           # 0.75 when written (round 78)
 OUCH_R40 = 1.0            # 1.19 when written
+
+
+def _model_start_cash():
+    """The start cash the planner assumes for a Fast Track Half Cash game."""
+    return O.economy(MODE, BOOSTS).start_cash
 
 
 def _replay(build, map_name):
@@ -89,6 +103,26 @@ def test_ravine_half_cash_holds_path1_from_round_22():
     assert m[22] >= RAVINE_R22, round(m[22], 2)
     path1 = {rnd: round(m[rnd], 2) for rnd in range(22, 33, 2)}
     assert min(path1.values()) >= RAVINE_PATH1, path1
+    late = {rnd: round(m[rnd], 2) for rnd in range(35, 39)}
+    assert min(late.values()) >= RAVINE_R35_38, late
+
+
+def test_planner_start_cash_matches_the_hud():
+    model = _model_start_cash()
+    assert model <= START_CASH, model                      # never richer than the game
+    assert model >= START_CASH * (1 - START_CASH_TOLERANCE), model
+
+
+def test_ravine_half_cash_buys_path1_before_path2_extras():
+    """The Path1 side (wizard A, the trunk bomb) comes before the Path2 spike
+    and druid at C and before the alchemists: every loss on record fell on
+    an even (Path1) round, 34 or 36, with the extras already bought."""
+    plan = S.load_all()["ravine_half_cash"]["plan"]
+    order = [(st["id"], st.get("to", "place")) for st in plan]
+    first = order.index
+    assert first(("wA", "1-2-0")) < first(("spC", "place")) < len(order)
+    assert first(("bT", "0-2-3")) < first(("dC", "place"))
+    assert first(("bT", "0-1-3")) < first(("aM", "place"))
 
 
 def test_ouch_half_cash_holds_every_round():

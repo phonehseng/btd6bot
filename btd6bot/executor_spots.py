@@ -39,10 +39,70 @@ class SpotsMixin:
         finally:
             self._peeking = False
 
+    # Score of a spot a build researched (`at`): it ranks above any by role.
+    RESEARCHED_SCORE = 1e9
+    # Geared: spots on turning gears the game may refuse in one pose, tried at
+    # most this many per pick-up (each refused click costs ~1.6 s).
+    GEAR_SPOTS_PER_HOLD = 3
+
     def pick_spots(self, kind, step, n=1):
         """Up to n spots (cx, cy, score), best first, at least 3 cells apart:
         the alternatives Game.place tries while still holding the tower.
-        (Neighbouring cells of a refused spot are usually refused too.)"""
+        (Neighbouring cells of a refused spot are usually refused too.)
+
+        On a map with turning gears (Geared) the spots on a gear come after
+        those on fixed ground, and at most GEAR_SPOTS_PER_HOLD of them are
+        offered (_gear_spots_last)."""
+        if self._rotor_ground() is None:
+            return self._pick_spots_ranked(kind, step, n)
+        ranked = self._pick_spots_ranked(kind, step, n)
+        # the same ranking over fixed ground alone: when the best cells all
+        # lie on gears, the n offered would otherwise be gears only
+        peeking, self._peeking, self._gears_blocked = getattr(self, "_peeking", False), True, True
+        try:
+            fixed = self._pick_spots_ranked(kind, step, n)
+        finally:
+            self._peeking, self._gears_blocked = peeking, False
+        merged = ranked[:1] if ranked and ranked[0][2] >= self.RESEARCHED_SCORE else []
+        for cx, cy, score in merged + fixed + ranked:
+            if all((cx, cy) != (x, y) for x, y, _ in merged):
+                merged.append((cx, cy, score))
+        return self._gear_spots_last(merged, n)
+
+    def _rotor_ground(self):
+        """Bool grid of the cells a gear turns over (mapgeom.rotor_ground), or
+        None on a map without gears or when the map has no geometry."""
+        try:
+            from . import mapgeom
+            return mapgeom.rotor_ground(self.m)
+        except Exception:
+            return None
+
+    def _gear_spots_last(self, spots, n):
+        """`spots` cut to n with the gear spots behind the fixed ones: a click
+        on a gear is refused when the gear has turned away from the spot, and
+        a pick-up that tried ten of them stalled the plan for 16 s
+        (Geared Impoppable, 2026-12-09 23:55: s3's sniper, ten refused clicks
+        in a row). The researched spot itself (the first of a list that starts
+        with RESEARCHED_SCORE) keeps its place even on a gear: the build pinned
+        it there; the cells round it are ordinary gear spots. Only
+        GEAR_SPOTS_PER_HOLD of the gear spots are kept, behind the fixed ones."""
+        rotor = self._rotor_ground()
+        if rotor is None:
+            return spots[:n]
+        exact = spots[0] if spots and spots[0][2] >= self.RESEARCHED_SCORE else None
+
+        def on_gear(spot):
+            cx, cy, _ = spot
+            return (spot is not exact and 0 <= cy < rotor.shape[0]
+                    and 0 <= cx < rotor.shape[1] and bool(rotor[cy, cx]))
+
+        fixed = [s for s in spots if not on_gear(s)]
+        gears = [s for s in spots if on_gear(s)][:self.GEAR_SPOTS_PER_HOLD]
+        return (fixed + gears)[:n]
+
+    def _pick_spots_ranked(self, kind, step, n=1):
+        """pick_spots without the gear ordering: up to n spots, best first."""
         role = step.get("role", "dps")
         if kind == "hero":
             placement = T.HEROES.get(self.g.hero, {}).get("placement") or "land"
@@ -84,6 +144,8 @@ class SpotsMixin:
         hero = self.g.hero if kind == "hero" else None
         valid = self._legal_cells(kind)
         block = self._keep_in_aim_reach(kind, valid, self._keep_off_scarce(kind, valid, self._blocked_for(kind)))
+        if getattr(self, "_gears_blocked", False):
+            block = block | self._rotor_ground()      # pick_spots' second pass: fixed ground only
         far = self._far_from_at(step, block.shape)
         if far is not None:
             # a step with a researched spot falls back to cells round that
@@ -110,7 +172,7 @@ class SpotsMixin:
             # still better than setting the answer aside
             log.info("%s: no legal spot reaches the %s - scoring the whole track", kind,
                      "blimp route" if step.get("lane") == "blimp" else f"track of round {step.get('for_round')}")
-            return self.pick_spots(kind, {k: v for k, v in step.items() if k not in ("lane", "for_round")}, n)
+            return self._pick_spots_ranked(kind, {k: v for k, v in step.items() if k not in ("lane", "for_round")}, n)
         if valid is not None and role not in ("support", "far") and PL.needs_sight(kind, hero):
             # count only the track this spot can actually see past walls/blockers
             weight = (self.m.spot_weight(seg, covered) if only is None
@@ -499,7 +561,7 @@ class SpotsMixin:
         for _, x, y in sorted(near):
             if any((x - ox) ** 2 + (y - oy) ** 2 < gap for ox, oy, _ in out):
                 continue
-            out.append((x, y, 1e9))
+            out.append((x, y, self.RESEARCHED_SCORE))
             if len(out) >= n:
                 break
         return out
