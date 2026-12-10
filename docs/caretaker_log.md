@@ -2240,3 +2240,8 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Bot running (task Running, Bloody Puddles impoppable r60, 1 life, state.txt fresh at 00:17). Safe mode ON (4 trips), no STOP/PAUSE/dev_active. Since 23:20: Flooded Valley impoppable lost r90 (23:30), Geared impoppable lost r95 (23:57, 1 life, 3rd time at r95). No wins. Auto Start not flagged.
 - Same open causes as the 22:20 entry (unspent 17-20k cash while one failed upgrade retries; Ravine half_cash start cash 3475 vs 4850 assumption; Dark Dungeons r6 opening too thin). Not changed.
 - No code change: check.py needs 11-12 min with the bot playing, so it cannot finish in one foreground command and no code commit is safe. 22+ loss cases remain status new. Owner: check.py needs a quick mode or a bot-paused window.
+
+## 2026-12-10 01:20
+- Bot running (task Running, #Ouch half_cash r37, 93 lives, state.txt fresh at 01:17). Safe mode ON (4 trips), no STOP/PAUSE/dev_active. Since 00:20: 8 half_cash defeats - #Ouch x5 (ouch_half_cash, obyn_druid_poplust, solo_ace, all dying at r40) and Ravine x3 (r26-38). No wins. Auto Start not flagged.
+- #Ouch r40 (case 20261210_010654): journal says idle_cash; the moab answer ($5180 at round 40) is never affordable on half cash ("nothing is held for it"), round 40 is rated 0.42-0.72 and 100 lives go in one round. Every strategy variant hits the same wall, so the cause is the build economy, not one strategy. Not changed.
+- No code change: check.py needs 11-12 min with the bot playing, so it cannot finish in one foreground command and no code commit is safe (the working tree also has uncommitted data/*.json edits from the live bot). 30+ loss cases remain status new. Owner: check.py needs a quick mode or a bot-paused window.
