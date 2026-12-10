@@ -73,6 +73,8 @@ SAVE_REACH = 3.0       # ... and it may cost at most this many times the cash in
 CONTINUOUS_SAVE_ROUNDS = 2   # under continuous sends: payable from the income of this many rounds
 BLIND_SPEND_CASH = 10_000   # cash idle in a crisis the model sees no use for: spent anyway
 ENDING_LOOKAHEAD = 3   # rounds after the one being played searched for a game-ending round
+MAX_PURCHASE_FAILS = 3   # a purchase that fails this often in a row is set aside (skip_failed)
+MAX_ROUND_SKIPS = 2      # ... for the rest of its round; the second time it is set aside for the game
 MIN_LIFT = 0.01        # a purchase lifting the weakest round less than this does not
                        # outbid a plan step that is waiting for cash (waiting_plan_step)
 # Seconds one look (best) may spend rating purchases before it goes with the
@@ -559,7 +561,58 @@ def options(ex, cash, kinds=None, weak=None):
                 new = new_tower(ex, f"_new_{kind}", kind, fx, fy)
                 out.append(Option(what, cost, st, now + [new]))
     out.sort(key=lambda o: o.cost)
-    return trim(out)
+    return trim(skipping_failed(ex, out))
+
+
+def purchase_key(step):
+    """What identifies a purchase across looks: the step's action, tower,
+    target tiers, kind and the round it is placed for."""
+    return tuple(step.get(k) for k in ("do", "id", "to", "kind", "for_round"))
+
+
+def skipping_failed(ex, opts):
+    """`opts` without the purchases set aside by note_purchase (ex.purchase_skips).
+
+    Flooded Valley and Geared Impoppable (2026-12-09) ended round 95 with
+    $17-20k unspent: the dearest upgrade, "heli3 4-1-0", came back 'wait'
+    every two seconds and, rated dearest, was picked again and again."""
+    skips = getattr(ex, "purchase_skips", None)
+    if not skips:
+        return opts
+    return [o for o in opts if purchase_key(o.step) not in skips]
+
+
+def expire_skips(ex, rnd):
+    """Forget the round-long skips of earlier rounds (until == the round
+    they were set aside in); game-long ones (until None) stay."""
+    skips = getattr(ex, "purchase_skips", None)
+    for key in [k for k, v in (skips or {}).items()
+                if v["until"] is not None and rnd is not None and rnd > v["until"]]:
+        skips.pop(key)
+
+
+def note_purchase(ex, o, rnd, went_through):
+    """Book-keeping after a purchase try: MAX_PURCHASE_FAILS failures in a
+    row (upgrade click not taking, price unreadable, spot refused, 'wait')
+    set the purchase aside for the rest of the round, so the next-best one
+    or a new tower gets the cash; the MAX_ROUND_SKIPS-th time, for the game.
+    A purchase that goes through clears its count. Logs when it sets aside."""
+    if not hasattr(ex, "purchase_fails"):
+        ex.purchase_fails, ex.purchase_skips, ex.purchase_round_skips = {}, {}, {}
+    key = purchase_key(o.step)
+    if went_through:
+        ex.purchase_fails.pop(key, None)
+        return
+    ex.purchase_fails[key] = ex.purchase_fails.get(key, 0) + 1
+    if ex.purchase_fails[key] < MAX_PURCHASE_FAILS:
+        return
+    ex.purchase_fails.pop(key)
+    times = ex.purchase_round_skips[key] = ex.purchase_round_skips.get(key, 0) + 1
+    until = rnd if times < MAX_ROUND_SKIPS else None
+    ex.purchase_skips[key] = {"until": until}
+    log.warning("reinforce: %s failed %d times in a row - set aside for %s, the next-best purchase "
+                "gets the cash", o.what, MAX_PURCHASE_FAILS,
+                f"the rest of round {rnd}" if until is not None else "the rest of the game")
 
 
 def camo_round(ex, rnd):
@@ -1349,7 +1402,7 @@ def growth_options(ex, budget):
                               {"do": "upgrade", "id": p.tid, "to": code}, after,
                               goal={"do": "upgrade", "id": p.tid, "to": whole}))
     out.sort(key=lambda o: o.cost)
-    return out
+    return skipping_failed(ex, out)
 
 
 def new_kind_options(ex, forecast, cash, rnd, deadline=None):
@@ -1877,6 +1930,7 @@ def buy_best(ex, forecast, cash, rnd, end_round, lives=None, deadline=None):
     held = getattr(ex, "held_cash", 0) or 0
     if held and cash is not None:
         cash = max(0, cash - held)
+    expire_skips(ex, rnd)
     status, found = best(ex, forecast, cash, rnd, end_round, lives, deadline=deadline)
     if status == "busy":
         return status           # no answer yet: what the last look saved for still stands
@@ -1891,6 +1945,7 @@ def buy_best(ex, forecast, cash, rnd, end_round, lives=None, deadline=None):
     standing = set(ex.g.towers)          # to find a tower this purchase places
     with _why(ex, "reinforce", f"{o.what}: round {worst} {before or 0.0:.2f}->{after or 0.0:.2f}"):
         r = ex.try_step(dict(o.step), cash, rnd)
+    note_purchase(ex, o, rnd, r in ("bought", "progress"))
     if r in ("bought", "progress"):
         log.warning("reinforce: %s ($%d) - round %d, the weakest ahead, goes %.2f -> %.2f in the model",
                     o.what, o.cost, worst, before or 0.0, after or 0.0)
