@@ -2320,3 +2320,8 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Bot running (task Running, Ravine half_cash r31, 100 lives, state.txt fresh at 16:17). Safe mode ON (4 trips), no STOP/PAUSE/dev_active. Since 15:20: Workshop impoppable lost r63 (1 life), Chutes impoppable lost r95 (1 life), Bloody Puddles impoppable lost r63 (1 life). Auto Start not flagged.
 - Open causes unchanged (Bloody Puddles r63, Workshop r61-63, Chutes/Geared r95 one-life endgame leaks, Ravine half_cash economy wall); 17 case folders still status new, none handled this run.
 - No code change: check.py takes 11-12 min with the bot playing, over the 10-minute foreground limit, so no safe commit (background runs are banned). Owner: check.py needs a quick mode or a bot-paused window.
+
+## 2026-12-10 17:20
+- Bot running (task Running, Midnight Mansion impoppable r10, 1 life, state.txt fresh at 17:17). Safe mode ON (4 trips), no STOP/PAUSE/dev_active. Since 16:20: Ravine half_cash lost r40 (100 lives), Ouch half_cash lost r37 (100 lives), Erosion impoppable lost r63 (1 life); Ship Capture impoppable WON (+990 MM). Auto Start not flagged.
+- Half_cash pattern (Ravine, Ouch): damage model rates round 40 blimps at 0.1-0.3 and the moab answer (~$5-24k) is unaffordable by r40, so 60-72 lives leak at once; both benched 12h. Impoppable r63 leaks (Bloody Puddles, Workshop, Erosion) unchanged.
+- No code change: check.py still takes 11-12 min with the bot playing, over the foreground limit, so no safe commit. Case folders still status new. Owner: check.py needs a quick mode or a bot-paused window.
