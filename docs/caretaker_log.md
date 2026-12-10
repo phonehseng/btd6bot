@@ -2285,3 +2285,8 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Bot running (task Running, Bloody Puddles impoppable r54, 1 life, state.txt fresh at 09:17). Safe mode ON (4 trips), no STOP/PAUSE/dev_active. Since 08:20: Geared impoppable lost r95 (1 life, 7th time), Dark Dungeons impoppable lost r23 (1 life); one win: Sunken Columns impoppable (+990 MM). Auto Start not flagged.
 - Open causes unchanged (half_cash r38-40 economy wall on Ravine, Geared/Spillway/Party Parade endgame leaks, Bloody Puddles r63, Dark Dungeons early refusals); case folders remain status new (about 360 backlog), none handled this run.
 - No code change: check.py still needs 11-12 min with the bot playing, over the foreground limit, so no safe commit. Owner: check.py needs a quick mode or a bot-paused window.
+
+## 2026-12-10 10:20
+- Bot running (task Running, Mushroom Grotto impoppable r62, 1 life, state.txt fresh at 10:17). Safe mode ON (4 trips), no STOP/PAUSE/dev_active. Since 09:20: Ravine half_cash lost r40 (4.3 min, 100 lives, same as every run), Geared impoppable lost r95 (1 life, 8th time). Auto Start not flagged.
+- Open causes unchanged (Ravine half_cash r40 economy wall, Geared r95 endgame leak, Bloody Puddles r63, Dark Dungeons early refusals); case folders remain status new, none handled this run.
+- No code change: check.py still needs 11-12 min with the bot playing, over the foreground limit, so no safe commit. Owner: check.py needs a quick mode or a bot-paused window.
