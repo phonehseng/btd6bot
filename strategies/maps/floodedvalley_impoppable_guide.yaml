@@ -155,7 +155,7 @@ plan:
   - {do: upgrade, id: buc507, to: 4-0-2}
   - {do: upgrade, id: sub518, to: 2-0-4}
   - {do: upgrade, id: mer511, to: 3-1-0}
-  - {do: place, id: sni519, kind: sniper, role: dps, at: [0.238, 0.112]}
+  - {do: place, id: sni519, kind: sniper, role: dps, at: [0.291, 0.112]}
   - {do: upgrade, id: sni519, to: 4-0-0}
   - {do: upgrade, id: sub515, to: 0-5-2}
   - {do: upgrade, id: sub516, to: 2-0-5}
