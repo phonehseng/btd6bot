@@ -2260,3 +2260,8 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Bot running (task Running, Party Parade impoppable r18, 1 life, state.txt fresh at 04:17). Safe mode ON (4 trips), no STOP/PAUSE/dev_active. Since 03:20: Ravine half_cash lost r38 (100 lives, same economy wall as r40), Geared impoppable lost r95 (1 life, 5th time), Dark Dungeons impoppable lost r30. No wins. Auto Start not flagged.
 - Open causes unchanged: half_cash economy wall at r38-40, Geared r95 endgame leak, Dark Dungeons early refused placements. New case folders (Bloody Puddles, Ravine, Geared, Dark Dungeons x2) remain status new.
 - No code change: check.py still needs 11-12 min with the bot playing, so no code commit is safe. Owner: check.py needs a quick mode or a bot-paused window.
+
+## 2026-12-10 05:20
+- Bot running (task Running, Spillway impoppable r53, 1 life, state.txt fresh at 05:17). Safe mode ON (4 trips), no STOP/PAUSE/dev_active. Since 04:20: Party Parade impoppable lost r90, Bloody Puddles impoppable lost r63 (guide strategy, same wall), Ravine half_cash lost r40 (round-40 MOAB answer $24520 unaffordable from $1219, Ravine benched 12h). No wins. Auto Start not flagged.
+- Open causes unchanged; 12 case folders remain status new, none changed this run.
+- Tried tools/check.py --jobs 28 (32 logical CPUs): still over the 10-minute foreground limit with the bot playing, so I stopped it and made no code commit. Owner: check.py needs a quick mode or a bot-paused window.
