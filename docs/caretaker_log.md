@@ -2235,3 +2235,8 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Bot running (task Running, Flooded Valley impoppable r57, 1 life, state.txt fresh at 23:17). Safe mode ON (4 trips), no STOP/PAUSE/dev_active. Since 22:20: Ravine half_cash lost r36 (22:32), Dark Dungeons impoppable (chimps_ninja_sun) lost r6 after 30 s (22:37), Party Parade impoppable lost r78 (23:02). No wins. Auto Start not flagged.
 - Dark Dungeons r6 (case 20261209_223710): a one-life impoppable opening of one ninja (0.735,0.274) + a sniper + a free dart let round 6 bloons reach 93% of the route with 22 looks; the opening is too thin for r1-6 on this map (earlier try of the same strategy got to r38). Not changed.
 - No code change: check.py still needs 11-12 min with the bot playing, so it cannot finish in a foreground command and no code commit is safe. 20+ loss cases remain status new. Owner: check.py needs a quick mode or a bot-paused window.
+
+## 2026-12-10 00:20
+- Bot running (task Running, Bloody Puddles impoppable r60, 1 life, state.txt fresh at 00:17). Safe mode ON (4 trips), no STOP/PAUSE/dev_active. Since 23:20: Flooded Valley impoppable lost r90 (23:30), Geared impoppable lost r95 (23:57, 1 life, 3rd time at r95). No wins. Auto Start not flagged.
+- Same open causes as the 22:20 entry (unspent 17-20k cash while one failed upgrade retries; Ravine half_cash start cash 3475 vs 4850 assumption; Dark Dungeons r6 opening too thin). Not changed.
+- No code change: check.py needs 11-12 min with the bot playing, so it cannot finish in one foreground command and no code commit is safe. 22+ loss cases remain status new. Owner: check.py needs a quick mode or a bot-paused window.
