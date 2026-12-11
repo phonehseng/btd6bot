@@ -2415,3 +2415,8 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Bot running (task Running, Ravine/Ouch-style half_cash game at r32 with 72 lives, state.txt fresh at 11:17). Safe mode ON (4 trips), no STOP/PAUSE/dev_active. Since 10:20: lost Covered Garden impoppable r40, Dark Dungeons impoppable r6 (0.5 min), Party Parade impoppable r90 (36 min), Ravine half_cash r40 (100 lives); no wins. Auto Start not flagged.
 - Open causes unchanged (half_cash economy wall at the r38-40 blimps; impoppable one-life leaks); about 85 case folders still status new, none handled this run. Dark Dungeons r6 loss in 0.5 min looks like an early-game failure worth a hand review next run.
 - No code change: check.py (11-12 min with the bot playing) exceeds the foreground limit, so no safe commit. Owner: check.py needs a quick mode or a bot-paused window.
+
+## 2026-12-11 12:20
+- Bot running (task Running, Ravine half_cash r27 with 100 lives, state.txt fresh at 12:17). Safe mode ON (4 trips), no STOP/PAUSE/dev_active. Since 11:20: lost Workshop impoppable r61 (14 min), Covered Garden impoppable r40, Dark Dungeons impoppable r6 (0.5 min), Spillway impoppable r40; no wins. Auto Start not flagged.
+- Dark Dungeons impoppable lost again at the very start (chimps_ninja_sun: 1-0-1 ninja at 0.735,0.274 plus sniper and a dart, bloons 95% along the route by r6; the 09:05 game of the same build lasted to r40): the opening on that map needs a hand review - possibly the ninja spot or the early leak, not the late game.
+- Open causes unchanged (half_cash r38-40 blimp wall; impoppable one-life leaks); about 90 case folders still status new. No code change: check.py (11-12 min with the bot playing) exceeds the foreground limit, so no safe commit.
