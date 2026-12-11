@@ -41,7 +41,12 @@
 # the model yet (branch data/game-model-1204). Test:
 # tests/test_half_cash_ravine_ouch_offline.py.
 #
-# Status: written 2026-12-06, not played yet.
+# Status: written 2026-12-06. Played 2026-12-11, lost at round 40 every time
+# (cases 20261211_122558, _134030, _150726): round 40's MOAB passed with the
+# blimp check at 0.77 of its HP and $1,368 in hand, the moab answer (b7
+# Monkey Pirates, $4,210-5,180) out of reach. b1's Cannon Ship ($970, a
+# fourth cannon on MOABs) now comes right after b3's, before Monkey Pirates,
+# and is the moab answer.
 id: ouch_half_cash
 map: "#Ouch"
 hero: quincy
@@ -67,13 +72,13 @@ plan:
   - {do: upgrade, id: g1, to: 0-1-0}
   - {do: upgrade, id: b6, to: 2-3-0}
   - {do: upgrade, id: b3, to: 0-3-2}
+  - {do: upgrade, id: b1, to: 2-3-0}                                     # fourth Cannon Ship before round 40's MOAB
   - {do: upgrade, id: b7, to: 0-4-2}
   - {do: upgrade, id: b6, to: 2-4-0}
   - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.024, 0.129]}        # map-wide (ouch_medium's sniper spot)
   - {do: place, id: s2, kind: sniper, role: dps, target: strong, at: [0.067, 0.129]}        # map-wide
   - {do: upgrade, id: s1, to: 1-0-0}
   - {do: upgrade, id: b3, to: 0-4-2}
-  - {do: upgrade, id: b1, to: 2-3-0}
   - {do: upgrade, id: b7, to: 0-5-2}
   - {do: place, id: v1, kind: village, role: support, at: [0.601, 0.487]}                   # east of the pond: Jungle Drums for the boats
   - {do: upgrade, id: v1, to: 1-0-0}
@@ -90,5 +95,5 @@ plan:
 answers:
   lead: [{do: upgrade, id: b3, to: 0-2-2}]
   camo: [{do: upgrade, id: b4, to: 2-0-2}]
-  moab: [{do: upgrade, id: b7, to: 0-4-2}]
+  moab: [{do: upgrade, id: b1, to: 2-3-0}]
   zomg: [{do: upgrade, id: s1, to: 4-0-0}]

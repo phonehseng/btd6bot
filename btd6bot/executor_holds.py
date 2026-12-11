@@ -209,9 +209,10 @@ class HoldsMixin:
             return 0.0
         return keep
 
-    def _firm_blimp_hold(self, due_round, rnd):
+    def _firm_blimp_hold(self, due_round, rnd, cost=None):
         """Should a hold for due_round stay whole although the round being
-        played is rated weak? True when all of these are so:
+        played is rated weak? True when all of these are so (cost, the
+        answer's price when known, adds the last one):
 
         - due_round is still ahead and is the blimp round the blimp check
           looks at (_ramp_due), rated under RAMP_PANIC: its blimps would
@@ -220,7 +221,10 @@ class HoldsMixin:
           weak rating of the nearer rounds is the damage model's alone;
         - the mode has lives to spare and pays income (not one-life
           CHIMPS/Impoppable, where a weak round is lost with its one life,
-          and not Deflation, where holding cannot grow the bank).
+          and not Deflation, where holding cannot grow the bank);
+        - the cash and the income until due_round can pay `cost`
+          (_firm_hold_out_of_reach): holding for an answer that cannot
+          come in time only starves the rounds before it.
 
         Bloonarius Prime Half Cash (2026-11-06, case 20261106_144410) saw
         round 40's MOAB at 0.1x from round 34, yet every round 34-37 said
@@ -243,7 +247,27 @@ class HoldsMixin:
             ramp = self._ramp_due(rnd)
         except Exception:     # the blimp check is optional here
             return False
-        return bool(ramp and ramp[0] == due_round and ramp[2] < self.RAMP_PANIC)
+        if not (ramp and ramp[0] == due_round and ramp[2] < self.RAMP_PANIC):
+            return False
+        return not self._firm_hold_out_of_reach(due_round, cost, rnd)
+
+    def _firm_hold_out_of_reach(self, due_round, cost, rnd):
+        """Can the answer a firm hold is for not be paid by due_round even
+        if every dollar is held? True when the cash in hand (cash_seen) plus
+        the income until due_round (income_until) is short of its cost.
+        Unknown cash or cost: False (the firm hold stands as before).
+
+        A firm hold only makes sense while it buys the answer in time.
+        Ravine Half Cash (2026-12-11, cases 20261211_122100, _133533,
+        _150233) held all the cash "for the moab answer" - $24,520, from
+        $1,239-2,986 two to four rounds before round 40 - so round 38's
+        ceramics walked past an idle bank of $2,986 and took all 100 lives.
+        Out of reach, the cash goes to the weak rounds at hand, and the
+        blimp check's own cheaper blimp damage (_answer_ramp) still runs."""
+        cash = getattr(self, "cash_seen", None)
+        if cash is None or cost is None:
+            return False
+        return cash + self.income_until(due_round, rnd) < cost
 
     def _strength_threat(self, threat):
         """True for a strength threat (a tier must stand: ceramics, MOAB
@@ -318,7 +342,7 @@ class HoldsMixin:
                 log.warning("round %d is weak and the cost of %s is not known: nothing is held "
                             "for it, the cash goes to this round", rnd, what)
             return None
-        if weak and self._firm_blimp_hold(due_round, rnd):
+        if weak and self._firm_blimp_hold(due_round, rnd, cost):
             note = ("firm-hold", what, rnd)
             if note not in self._notes():
                 self.noted.add(note)
