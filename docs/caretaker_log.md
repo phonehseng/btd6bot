@@ -2350,3 +2350,8 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Bot running (task Running, Ouch half_cash r31, 83 lives, state.txt fresh at 22:17). Safe mode ON (4 trips), no STOP/PAUSE/dev_active. Since 21:20: Covered Garden, Bloody Puddles and Workshop impoppable lost (r40, r63, r63, 1 life each), Dark Dungeons impoppable lost r38 (chimps_ninja_sun), Ravine half_cash lost r40 (100 lives, idle_cash: held $2568 for a $24520 moab answer it could not afford); no wins. Auto Start not flagged.
 - Open causes unchanged: impoppable one-life leaks, half_cash economy wall at the r38-40 blimps (Ravine/Ouch retried every ~hour and lose in 4 minutes), chimps_ninja_sun early losses. About 50 case folders still status new, none handled this run.
 - No code change: check.py takes 11-12 min with the bot playing, over the 10-minute foreground limit, so no safe commit. Owner: check.py needs a quick mode or a bot-paused window.
+
+## 2026-12-10 23:20
+- Bot running (task Running, Ravine half_cash r~25, state.txt fresh at 23:17). Safe mode ON (4 trips), no STOP/PAUSE/dev_active. Since 22:20: Ouch half_cash lost r40 (100 lives), Chutes impoppable lost r94 (1 life, chimps_ninja_sun), Bloody Puddles impoppable lost r63 (1 life); no wins. Auto Start not flagged.
+- Open causes unchanged (impoppable r63 one-life leaks, half_cash economy wall at the r38-40 blimps with Ravine/Ouch retried hourly, chimps_ninja_sun losses); about 52 case folders still status new, none handled this run.
+- No code change: check.py takes 11-12 min with the bot playing, over the foreground limit, so no safe commit. Owner: check.py needs a quick mode or a bot-paused window.
