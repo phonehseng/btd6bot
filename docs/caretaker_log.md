@@ -2340,3 +2340,8 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Bot running (task Running, Workshop impoppable r18, 1 life, state.txt fresh at 20:17). Safe mode ON (4 trips), no STOP/PAUSE/dev_active. Since 19:20: Party Parade impoppable lost r78 (chimps_ninja_sun, 1 life), Ravine half_cash lost r40 (100 lives, idle_cash, moab answer $20955 unaffordable), Ouch half_cash lost r36 (100 lives), Bloody Puddles impoppable lost r63 (1 life); no wins. Auto Start not flagged.
 - Open causes unchanged (impoppable r63 one-life leaks, half_cash economy wall at the r38-40 blimps, chimps_ninja_sun early losses); about 40 case folders still status new, none handled this run.
 - No code change: check.py takes 11-12 min with the bot playing, over the foreground limit and background runs are banned, so no safe commit. Owner: check.py needs a quick mode or a bot-paused window.
+
+## 2026-12-10 21:20
+- Bot running (task Running, Covered Garden impoppable r21, 1 life, state.txt fresh at 21:17). Safe mode ON (4 trips), no STOP/PAUSE/dev_active. Since 20:20: Chutes impoppable lost r95 (1 life), Ravine half_cash lost r38 and Ouch half_cash lost r40 (100 lives each, same economy wall at the r38-40 blimps); no wins. Auto Start not flagged.
+- About 45 case folders still status new, none handled this run; open causes unchanged (impoppable one-life leaks, half_cash economy wall; Ravine and Ouch half_cash keep being retried and lose within 4 minutes).
+- No code change: check.py still takes 11-12 min with the bot playing, over the foreground limit, so no safe commit. Owner: check.py needs a quick mode or a bot-paused window.
