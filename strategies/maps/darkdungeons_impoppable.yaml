@@ -35,6 +35,11 @@
 # right after the camo dart d2 (0-3-2), before the bare ninjas. Replay (status on):
 # r28 1.94, r30 1.98 (unchanged: the model already credited the tacks), r33 1.27
 # (was 2.11: the bare ninjas come later), r34 0.46 (0.52).
+# 2026-12-11: the live map file now refuses two pins (the hero's 0.088,0.249 and bm2's
+# 0.323,0.462 - tests/test_impoppable_dd_sc_1206c_offline.py failed on them), so both
+# moved to the nearest legal, never-refused cell in plan order (0.077,0.249 and
+# 0.307,0.479). chimps_ninja_sun no longer plays this map in Impoppable (16 defeats),
+# so this build is the map's main candidate.
 id: darkdungeons_impoppable
 map: Dark Dungeons
 hero: sauda
@@ -62,7 +67,7 @@ plan:
   - {do: upgrade, id: t2, to: 1-0-2}
   - {do: place, id: dr1, kind: druid, role: dps, at: [0.377, 0.845]}
   - {do: upgrade, id: dr1, to: 0-3-0}
-  - {do: place, id: hero, kind: hero, role: dps, at: [0.088, 0.249]}
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.077, 0.249]}
   - {do: upgrade, id: d1, to: 0-0-2}
   - {do: place, id: n1, kind: ninja, role: dps, at: [0.377, 0.624]}
   - {do: place, id: n2, kind: ninja, role: dps, at: [0.158, 0.726]}
@@ -103,7 +108,7 @@ plan:
   - {do: upgrade, id: d3, to: 0-0-1}
   - {do: upgrade, id: bm1, to: 0-2-2}
   - {do: upgrade, id: dr2, to: 2-3-0}
-  - {do: place, id: bm2, kind: bomb, role: dps, at: [0.323, 0.462]}
+  - {do: place, id: bm2, kind: bomb, role: dps, at: [0.307, 0.479]}
   - {do: upgrade, id: bm2, to: 0-2-2}
   - {do: upgrade, id: d5, to: 1-0-4}
   - {do: upgrade, id: n3, to: 3-0-2}

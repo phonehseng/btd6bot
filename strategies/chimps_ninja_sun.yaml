@@ -108,7 +108,14 @@ planner:
   # ninja stood behind the bottom trees and popped nothing in 12 rounds, a dart nothing in
   # 26, the Sticky Bomb came at round 38. strategies/maps/patspond_impoppable.yaml plays it
   # from the right junction.
-  excluded_by_mode: {impoppable: ["Pat's Pond"]}
+  # not Dark Dungeons Impoppable (16 defeats by 2026-12-11, none won: round 6 seven times,
+  # rounds 22-40 the rest; cases 20261211_103325 and _120358 r6, _160359 r22): the walls
+  # split the track into three lanes that run at once from round 6, and n1 by segment
+  # stands beside one of them (0.735,0.283) while the starter sniper and free dart cover
+  # little else - the damage model rated round 24 at 0.06 from round 15 on. The map's own
+  # builds (strategies/maps/darkdungeons_impoppable.yaml, one tower per walled lane from
+  # round 6) reached rounds 23-30 and are the candidates once they change.
+  excluded_by_mode: {impoppable: ["Pat's Pond", "Dark Dungeons"]}
 plan:
   - {do: place, id: n1, kind: ninja, role: dps, segment: [0.0, 0.5]}
   - {do: upgrade, id: n1, to: 1-0-1}

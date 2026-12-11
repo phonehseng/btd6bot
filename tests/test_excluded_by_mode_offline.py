@@ -70,6 +70,21 @@ def test_the_heli_opening_is_kept_off_ravine_half_cash():
     # 0.99 -> kept, min blimp ratio 2.42), so it is a candidate too; it was ["obyn_druid_poplust", "ravine_half_cash"]
     assert others == ["obyn_druid_poplust", "solo_ace", "ravine_half_cash"], others
 
+
+def test_the_generic_ninja_build_is_kept_off_dark_dungeons_impoppable():
+    """Dark Dungeons Impoppable (16 defeats of chimps_ninja_sun by 2026-12-11,
+    seven of them on round 6): the walled map runs three lanes at once and the
+    build's ninja placed by segment covers one. The map's own builds stay
+    candidates, and the generic build keeps Dark Dungeons in its other modes."""
+    specs = _live_specs()
+    build = specs["chimps_ninja_sun"]
+    from btd6bot.account import AccountState
+    category = AccountState().map_category("Dark Dungeons")
+    assert not P._strategy_fits(build, "Dark Dungeons", category, "impoppable")
+    assert P._strategy_fits(build, "Dark Dungeons", category, "chimps")
+    others = [sid for sid, s in specs.items() if P._strategy_fits(s, "Dark Dungeons", category, "impoppable")]
+    assert "darkdungeons_impoppable" in others, others
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
