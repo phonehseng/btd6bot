@@ -408,12 +408,22 @@ class HoldsMixin:
         100 ($31,200) - the cash plus round 98's income could have paid it,
         so _near_hold_too_late let the hold stand. Reinforcing saw $530,
         the plan's ac2 2-4-0 ($19,200) waited, and round 98 was lost with
-        the money in the bank."""
+        the money in the bank.
+
+        Only rounds BEFORE due_round count. margin_now rates the round being
+        played and the next one, and when the next one is due_round itself,
+        its weakness is the very thing the held answer is for. Covered
+        Garden Impoppable (2026-12-11 17:48, case 20261211_174859): round
+        39 rated 1.65 and round 40 (the first MOAB) 0.35, so the hold for
+        round 40's plan steps was dropped "because round 39 is likely lost",
+        $3,300 went to a ninja upgrade, and round 40 started with $380 and
+        took the one life."""
         if due_round is None or rnd is None or due_round <= rnd:
             return False
         if not (getattr(self, "rules", None) or {}).get("one_life"):
             return False
-        m = self.margin_now(rnd)
+        # due_round == rnd + 1: rate the round being played on its own
+        m = self.margin_now(rnd) if due_round > rnd + 1 else self.margin_this_round(rnd)
         return m is not None and m < self.LIKELY_LOST
 
     def _near_hold_too_late(self, due_round, cost, rnd):

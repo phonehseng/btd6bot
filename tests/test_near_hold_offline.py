@@ -102,6 +102,25 @@ def test_likely_lost_needs_one_life_and_a_rating():
     assert ex._hold_for(80, 20_000.0, 78, "blimp damage") is False     # ... but only when likely lost
 
 
+def test_the_round_held_for_does_not_count_as_the_nearer_lost_one():
+    """Covered Garden Impoppable (2026-12-11, case 20261211_174859): at
+    round 39 (rated 1.65) the hold for round 40's plan steps was dropped
+    because margin_now, which also rates round 40 (0.35), read "likely
+    lost" - the weakness the hold was for. Round 40 started with $380.
+    With the answer due next round only the round being played counts."""
+    ex = bare(cash=1_122.0, margin=0.35, income=600.0)
+    ex.margin_this_round = lambda rnd: 1.65
+    assert not ex._likely_lost_first(40, 39)
+    assert ex._hold_for(40, 1_260.0, 39, "plan step 49") is False      # held
+    assert ex.saving_for_threat
+    assert ("lost-first", "plan step 49", 39) not in ex.noted
+    # a round being played that is itself likely lost still lets go
+    ex = bare(cash=1_122.0, margin=0.35, income=600.0)
+    ex.margin_this_round = lambda rnd: 0.3
+    assert ex._likely_lost_first(40, 39)
+    assert ex._hold_for(40, 1_260.0, 39, "plan step 49") is None
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

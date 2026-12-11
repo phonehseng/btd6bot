@@ -118,6 +118,12 @@ class EconomyMixin:
         worst = self._rated("now", rnd, lambda fc, towers: fc.worst(towers, rounds))
         return None if worst is None else worst[0]
 
+    def margin_this_round(self, rnd):
+        """The damage model's margin for round rnd alone (margin_now also
+        rates the next round), or None when it cannot rate it."""
+        worst = self._rated("this", rnd, lambda fc, towers: fc.worst(towers, [rnd]))
+        return None if worst is None else worst[0]
+
     def lookahead_worst(self, rnd):
         """(margin, round) for the weakest round of reinforce.py's look-ahead
         (rnd and the rounds after it), or None."""
