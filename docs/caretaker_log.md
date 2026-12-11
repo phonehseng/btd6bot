@@ -2365,3 +2365,8 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Bot running (task Running, Party Parade impoppable r37 with 1 life, state.txt fresh at 01:17). Safe mode ON (4 trips), no STOP/PAUSE/dev_active. Since 00:20: Ravine and Ouch half_cash lost r38/r40 (100 lives, 4 min each), Bloody Puddles impoppable lost r30 (1 life), Dark Dungeons impoppable lost r6 (1 life, chimps_ninja_sun; one ninja plus a sniper opener leaked by 0.5 min, benched 12h); no wins. Auto Start not flagged.
 - Open causes unchanged (half_cash economy wall at the r38-40 blimps, impoppable one-life leaks, chimps_ninja_sun opening too thin on Dark Dungeons); about 56 case folders still status new, none handled this run.
 - No code change: check.py takes 11-12 min with the bot playing, over the foreground limit, so no safe commit. Owner: check.py needs a quick mode or a bot-paused window.
+
+## 2026-12-11 02:20
+- Bot running (task Running, Chutes impoppable r86 with 1 life, state.txt fresh at 02:17). Safe mode ON (4 trips), no STOP/PAUSE/dev_active. Since 01:20: Party Parade impoppable (chimps_ninja_sun) lost r95 (1 life, 40 min); no wins. Auto Start not flagged.
+- Open causes unchanged (half_cash economy wall at the r38-40 blimps, impoppable one-life leaks late in the game, e.g. the damage model rating r95 at 0.08); about 57 case folders still status new, none handled this run.
+- No code change: check.py takes 11-12 min with the bot playing, over the foreground limit, so no safe commit. Owner: check.py needs a quick mode or a bot-paused window.
