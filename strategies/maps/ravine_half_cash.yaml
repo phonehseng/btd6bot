@@ -61,6 +61,12 @@
 # 0.49 and round 40 at 0.1 whatever order was tried (extra trunk ninja or
 # wizard: no change), so this is still not a safe build; the planner plays it
 # only as the last-resort fallback (p=0.08).
+# 2026-12-11: lost 12 times that day (cases 20261211_005040 ... _150233),
+# rounds 38-40, the blimp check at 0.20-0.24 of round 40's MOAB. With no moab
+# answer in the build the executor priced its own at $24,520 and held all
+# the cash for it while rounds 36-38 leaked (fixed in executor_holds: no firm
+# hold for an answer out of reach). The moab answer is now s1's map-wide
+# Large Calibre (2-2-0), which every Path's MOAB passes.
 id: ravine_half_cash
 map: Ravine
 hero: obyn
@@ -134,4 +140,5 @@ plan:
 answers:
   camo: [{do: place, id: nM, kind: ninja, role: dps, at: [0.377, 0.743]}]
   lead: [{do: place, id: bT, kind: bomb, role: dps, at: [0.355, 0.112]}]
+  moab: [{do: upgrade, id: s1, to: 2-2-0}]                              # map-wide Large Calibre: the build had no moab answer
   zomg: [{do: upgrade, id: s1, to: 4-2-0}]
