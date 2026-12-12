@@ -386,7 +386,6 @@
   "test_map_hints_offline.py",
   "test_muddypuddles_chimps_guide_offline.py",
   "test_optimizer_tier5_offline.py",
-  "test_ravine_chimps_guide_offline.py",
   "test_scrapyardderby_chimps_offline.py"
  ],
  "unmeasured": [
