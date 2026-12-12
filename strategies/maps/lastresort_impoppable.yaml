@@ -31,13 +31,15 @@
 #     comes before round 40 and bom502's MOAB Mauler after it (it popped nothing on
 #     round 40 and held back the cash): round 40 0.76 -> 0.94. Deadly Precision, a second
 #     Mauler or an earlier Mauler left it at 0.60-0.76; the cash in hand
-#     ($7.4k) buys nothing that reaches 1.0. sni505's Cripple MOAB comes
-#     before dru509's 0-4-1 for round 64 (0.61 -> over 1.0).
+#     ($7.4k) buys nothing that reaches 1.0. Rounds 41-86 were then rebuilt
+#     again on top of it (late_game, late_goals): the first late game took
+#     n1 up its top path, which the Sticky Bomb now rules out.
 # Replayed as the executor buys (Double Cash, status effects on, after the
-# druid bramble cap; tools/impoppable_builds.py rate): rounds 20-94 all over
-# 1.0 but round 40 (0.94); rounds 95, 99, 100 at 0.31, 0.19, 0.39 (the build
-# before the rebuild: 16 rounds of 78-100 under 1.0, down to 0.10). Rounds
-# 6-19: 0.35-2.04 (the proven opening, see above).
+# druid bramble cap and the pin reach floor; tools/impoppable_builds.py rate):
+# rounds 20-100 all over 1.0 but 40 (0.94), 78 (0.60), 80 (0.92), 95 (0.33),
+# 99 (0.45) and 100 (0.98); the build before the rebuild had 16 of rounds
+# 78-100 under 1.0, down to 0.10, and round 40 at 0.77. Rounds 6-19:
+# 0.35-2.04 (the proven opening, see above).
 # UNTESTED in a live game. tests/test_impoppable_lr_bp_offline.py and
 # tests/test_impoppable_lr_tt_rebuild_offline.py hold it.
 id: lastresort_impoppable
@@ -78,95 +80,116 @@ plan:
   - {do: upgrade, id: s4, to: 1-2-0}
   - {do: place, id: s5, kind: sniper, role: dps, target: strong, at: [0.836, 0.462]}
   - {do: upgrade, id: s5, to: 0-2-0}
-  - {do: place, id: dar501, kind: dart, role: dps, at: [0.687, 0.078]}   # round 30: answers purple (strategy.coverage)
-  - {do: upgrade, id: s5, to: 1-2-0}   # round 30: answers lead (strategy.coverage)
-  - {do: upgrade, id: dar501, to: 1-0-0}   # round 30: ahead of round 35
-  - {do: upgrade, id: dar501, to: 1-1-0}   # round 30: ahead of round 35
-  - {do: place, id: bom502, kind: bomb, role: dps, at: [0.227, 0.675]}   # round 31: answers lead (strategy.coverage)
-  - {do: upgrade, id: dar501, to: 1-3-0}   # round 32: ahead of round 35
-  - {do: upgrade, id: dar501, to: 2-3-0}   # round 32: ahead of round 36
-  - {do: place, id: sni503, kind: sniper, role: dps, at: [0.024, 0.487]}   # round 33: ahead of round 36
-  - {do: upgrade, id: sni503, to: 0-2-0}   # round 33: ahead of round 36
-  - {do: upgrade, id: sni503, to: 0-2-1}   # round 34: ahead of round 36
-  - {do: upgrade, id: sni503, to: 0-2-2}   # round 35: ahead of round 36
-  - {do: place, id: sni504, kind: sniper, role: dps, at: [0.067, 0.504]}   # round 35: ahead of round 36
-  - {do: upgrade, id: sni504, to: 0-2-0}   # round 35: ahead of round 36
-  - {do: upgrade, id: sni504, to: 0-2-1}   # round 36: secures round 36
-  - {do: upgrade, id: sni504, to: 0-2-2}   # round 36: secures round 36
-  - {do: place, id: sni505, kind: sniper, role: dps, at: [0.035, 0.538]}   # round 36: secures round 36
-  - {do: upgrade, id: sni505, to: 0-2-0}   # round 36: secures round 36
-  - {do: upgrade, id: starter, to: 2-0-2}   # round 36: secures round 36
-  - {do: upgrade, id: sni505, to: 1-2-0}   # round 37: ahead of round 40
+  - {do: place, id: dar501, kind: dart, role: dps, at: [0.687, 0.078]}
+  - {do: upgrade, id: s5, to: 1-2-0}
+  - {do: upgrade, id: dar501, to: 1-0-0}
+  - {do: upgrade, id: dar501, to: 1-1-0}
+  - {do: place, id: bom502, kind: bomb, role: dps, at: [0.227, 0.675]}
+  - {do: upgrade, id: dar501, to: 1-3-0}
+  - {do: upgrade, id: dar501, to: 2-3-0}
+  - {do: place, id: sni503, kind: sniper, role: dps, at: [0.024, 0.487]}
+  - {do: upgrade, id: sni503, to: 0-2-0}
+  - {do: upgrade, id: sni503, to: 0-2-1}
+  - {do: upgrade, id: sni503, to: 0-2-2}
+  - {do: place, id: sni504, kind: sniper, role: dps, at: [0.067, 0.504]}
+  - {do: upgrade, id: sni504, to: 0-2-0}
+  - {do: upgrade, id: sni504, to: 0-2-1}
+  - {do: upgrade, id: sni504, to: 0-2-2}
+  - {do: place, id: sni505, kind: sniper, role: dps, at: [0.035, 0.538]}
+  - {do: upgrade, id: sni505, to: 0-2-0}
+  - {do: upgrade, id: starter, to: 2-0-2}
+  - {do: upgrade, id: sni505, to: 1-2-0}
   - {do: upgrade, id: n1, to: 2-0-3}   # round 39: on the way to Sticky Bomb for round 40
   - {do: upgrade, id: n1, to: 2-0-4}   # round 39: Sticky Bomb, map-wide MOAB damage for round 40
-  - {do: upgrade, id: s1, to: 3-2-0}   # round 39: ahead of round 40
-  - {do: upgrade, id: sni503, to: 0-2-3}   # round 40: secures round 40
-  - {do: upgrade, id: starter, to: 2-0-3}   # round 40: secures round 40
-  - {do: upgrade, id: bom502, to: 0-3-0}   # round 38: answers moab (strategy.coverage)
-  - {do: place, id: dru506, kind: druid, role: dps, at: [0.077, 0.624]}   # round 42: ahead of round 43
-  - {do: upgrade, id: dru506, to: 0-3-0}
-  - {do: upgrade, id: dru506, to: 0-3-1}   # round 42: ahead of round 50
-  - {do: upgrade, id: dart2, to: 1-0-3}   # round 42: ahead of round 50
-  - {do: place, id: dru507, kind: druid, role: dps, at: [0.345, 0.675]}   # round 44: ahead of round 50
-  - {do: upgrade, id: dru507, to: 0-3-0}
-  - {do: upgrade, id: dru507, to: 0-3-1}   # round 44: ahead of round 50
-  - {do: upgrade, id: sni503, to: 0-2-4}   # round 45: ahead of round 50
+  - {do: place, id: dru1001, kind: druid, role: dps, at: [0.077, 0.624]}   # round 41: ahead of round 43
+  - {do: upgrade, id: dru1001, to: 0-3-0}
+  - {do: upgrade, id: dru1001, to: 0-3-1}   # round 42: ahead of round 43
+  - {do: place, id: dru1002, kind: druid, role: dps, at: [0.345, 0.675]}   # round 42: ahead of round 43
+  - {do: upgrade, id: dru1002, to: 0-3-0}
+  - {do: upgrade, id: dru1002, to: 0-3-1}   # round 42: ahead of round 43
+  - {do: place, id: bom1003, kind: bomb, role: dps, at: [0.537, 0.624]}   # round 42: answers lead (strategy.coverage)
+  - {do: place, id: dru1004, kind: druid, role: dps, at: [0.387, 0.675]}   # round 43: secures round 43
+  - {do: upgrade, id: dru1004, to: 0-3-0}
+  - {do: upgrade, id: dru1004, to: 0-3-1}   # round 44: ahead of round 47
+  - {do: place, id: dru1005, kind: druid, role: dps, at: [0.27, 0.675]}   # round 44: ahead of round 47
+  - {do: upgrade, id: dru1005, to: 0-3-0}
+  - {do: upgrade, id: bom502, to: 0-3-0}   # round 45: answers moab (strategy.coverage)
+  - {do: upgrade, id: dru1005, to: 0-3-1}   # round 45: ahead of round 50
+  - {do: upgrade, id: bom1003, to: 0-3-0}   # round 46: answers moab (strategy.coverage)
+  - {do: upgrade, id: starter, to: 2-0-3}   # round 46: ahead of round 50
   - {do: upgrade, id: starter, to: 2-0-4}   # round 46: ahead of round 50
-  - {do: place, id: dru508, kind: druid, role: dps, at: [0.387, 0.675]}   # round 46: ahead of round 52
-  - {do: upgrade, id: dru508, to: 0-3-0}
-  - {do: upgrade, id: dru508, to: 0-3-1}   # round 46: ahead of round 52
-  - {do: place, id: dru509, kind: druid, role: dps, at: [0.537, 0.675]}   # round 48: ahead of round 52
-  - {do: upgrade, id: dru509, to: 0-3-0}
-  - {do: upgrade, id: dru509, to: 0-3-1}   # round 48: ahead of round 52
-  - {do: place, id: dru510, kind: druid, role: dps, at: [0.27, 0.675]}   # round 48: ahead of round 52
-  - {do: upgrade, id: dru510, to: 0-3-0}
-  - {do: upgrade, id: s3, to: 3-2-0}   # round 49: ahead of round 52
-  - {do: upgrade, id: sni505, to: 3-2-0}   # round 50: ahead of round 52
-  - {do: upgrade, id: sni504, to: 0-2-3}   # round 50: ahead of round 52
-  - {do: upgrade, id: sni504, to: 0-2-4}   # round 51: ahead of round 52
-  - {do: upgrade, id: s4, to: 2-2-0}   # round 51: ahead of round 59
-  - {do: upgrade, id: s4, to: 3-2-0}   # round 54: ahead of round 62
-  - {do: upgrade, id: s2, to: 2-2-0}   # round 54: ahead of round 59
-  - {do: upgrade, id: s5, to: 3-2-0}   # round 54: ahead of round 62
-  - {do: upgrade, id: dru510, to: 0-3-1}   # round 55: ahead of round 62
-  - {do: place, id: dru511, kind: druid, role: dps, at: [0.43, 0.675]}   # round 55: ahead of round 62
-  - {do: upgrade, id: dru511, to: 0-3-0}
-  - {do: upgrade, id: dru511, to: 0-3-1}   # round 55: ahead of round 62
-  - {do: upgrade, id: s2, to: 3-2-0}   # round 55: ahead of round 62
+  - {do: upgrade, id: s4, to: 3-2-0}   # round 48: ahead of round 50
+  - {do: place, id: dru1006, kind: druid, role: dps, at: [0.43, 0.675]}   # round 49: ahead of round 52
+  - {do: upgrade, id: dru1006, to: 0-3-0}
+  - {do: place, id: dru1007, kind: druid, role: dps, at: [0.473, 0.675]}   # round 49: ahead of round 52
+  - {do: upgrade, id: dru1007, to: 0-3-0}
+  - {do: upgrade, id: dru1006, to: 0-3-1}   # round 49: ahead of round 52
+  - {do: upgrade, id: dru1007, to: 0-3-1}   # round 49: ahead of round 52
+  - {do: place, id: dru1008, kind: druid, role: dps, at: [0.077, 0.692]}   # round 50: ahead of round 52
+  - {do: upgrade, id: dru1008, to: 0-3-0}
+  - {do: upgrade, id: sni503, to: 0-2-3}   # round 50: ahead of round 52
+  - {do: place, id: dru1009, kind: druid, role: dps, at: [0.526, 0.896]}   # round 50: ahead of round 52
+  - {do: upgrade, id: dru1009, to: 0-3-0}
+  - {do: upgrade, id: sni503, to: 0-2-4}   # round 51: ahead of round 52
+  - {do: upgrade, id: sni504, to: 0-2-3}   # round 51: ahead of round 52
+  - {do: upgrade, id: dru1009, to: 0-3-1}   # round 51: ahead of round 52
+  - {do: upgrade, id: sni505, to: 2-2-0}   # round 52: secures round 52
+  - {do: upgrade, id: dru1008, to: 0-3-1}   # round 52: secures round 52
+  - {do: upgrade, id: bom1003, to: 0-3-2}   # round 52: secures round 52
+  - {do: upgrade, id: sni504, to: 0-2-4}   # round 54: ahead of round 56
+  - {do: upgrade, id: sni505, to: 2-3-0}   # round 55: ahead of round 59
+  - {do: upgrade, id: s3, to: 1-3-0}   # round 56: ahead of round 62
+  - {do: upgrade, id: dart2, to: 1-0-3}   # round 56: ahead of round 62
   - {do: upgrade, id: dart2, to: 1-0-4}   # round 56: ahead of round 62
-  - {do: upgrade, id: dart1, to: 0-0-4}   # round 56: ahead of round 62
-  - {do: upgrade, id: dart1, to: 0-1-4}   # round 56: ahead of round 62
-  - {do: upgrade, id: dart1, to: 0-2-4}   # round 63: ahead of round 64
-  - {do: upgrade, id: n1, to: 3-0-2}   # round 65: ahead of round 71
-  - {do: place, id: dru512, kind: druid, role: dps, at: [0.473, 0.675]}   # round 65: ahead of round 71
-  - {do: upgrade, id: dru512, to: 0-3-0}
-  - {do: upgrade, id: dru512, to: 0-3-1}   # round 65: ahead of round 71
-  - {do: place, id: dru513, kind: druid, role: dps, at: [0.077, 0.692]}   # round 65: ahead of round 71
-  - {do: upgrade, id: dru513, to: 0-3-0}
-  - {do: upgrade, id: dru506, to: 0-3-2}   # round 65: ahead of round 71
-  - {do: upgrade, id: n1, to: 4-0-2}   # round 68: ahead of round 71
-  - {do: upgrade, id: dru513, to: 1-3-0}   # round 68: ahead of round 72
-  - {do: upgrade, id: dart2, to: 2-0-4}   # round 70: ahead of round 72
-  - {do: place, id: sky514, kind: skywarden, role: dps, at: [0.569, 0.641]}   # round 70: ahead of round 72
-  - {do: upgrade, id: sky514, to: 1-0-0}
-  - {do: place, id: sky515, kind: skywarden, role: dps, at: [0.505, 0.641]}   # round 70: ahead of round 72
-  - {do: upgrade, id: sni505, to: 4-2-0}   # round 71: ahead of round 72
-  - {do: upgrade, id: dru509, to: 0-4-1}   # round 70: ahead of round 72
-  - {do: upgrade, id: s1, to: 4-2-0}   # round 71: ahead of round 72
-  - {do: upgrade, id: s3, to: 4-2-0}   # round 71: ahead of round 75
-  - {do: upgrade, id: s4, to: 4-2-0}   # round 71: ahead of round 75
+  - {do: upgrade, id: dart1, to: 0-0-4}   # round 57: answers bfb (strategy.coverage)
+  - {do: upgrade, id: dart1, to: 0-1-4}   # round 57: ahead of round 62
+  - {do: upgrade, id: dart1, to: 0-2-4}   # round 57: ahead of round 62
+  - {do: place, id: dar1010, kind: dart, role: dps, at: [0.58, 0.675]}   # round 58: answers bfb (strategy.coverage)
+  - {do: upgrade, id: dar1010, to: 0-0-4}
+  - {do: upgrade, id: dar1010, to: 0-1-4}   # round 58: ahead of round 62
+  - {do: upgrade, id: dar1010, to: 0-2-4}   # round 59: ahead of round 62
+  - {do: upgrade, id: s5, to: 2-2-0}   # round 59: ahead of round 62
+  - {do: upgrade, id: s5, to: 3-2-0}   # round 59: ahead of round 62
+  - {do: upgrade, id: s1, to: 2-2-0}   # round 64: secures round 64
+  - {do: upgrade, id: s1, to: 3-2-0}   # round 64: secures round 64
+  - {do: upgrade, id: s2, to: 3-2-0}   # round 64: secures round 64
+  - {do: upgrade, id: s3, to: 2-3-0}   # round 64: secures round 64
+  - {do: upgrade, id: dru1001, to: 0-4-1}   # round 65: ahead of round 71
+  - {do: upgrade, id: dru1009, to: 0-3-2}   # round 69: ahead of round 71
+  - {do: upgrade, id: dart2, to: 2-0-4}   # round 70: ahead of round 71
+  - {do: upgrade, id: s1, to: 4-2-0}   # round 72: ahead of round 75
+  - {do: upgrade, id: s4, to: 4-2-0}   # round 72: ahead of round 75
+  - {do: upgrade, id: s5, to: 4-2-0}   # round 72: ahead of round 75
   - {do: upgrade, id: bom502, to: 0-3-2}   # round 73: ahead of round 75
-  - {do: place, id: wiz516, kind: wizard, role: dps, at: [0.623, 0.896]}   # round 73: ahead of round 75
-  - {do: upgrade, id: wiz516, to: 0-2-1}
-  - {do: upgrade, id: wiz516, to: 0-4-1}   # round 75: secures round 75
-  - {do: upgrade, id: s5, to: 4-2-0}   # round 77: ahead of round 79
-  - {do: upgrade, id: sni505, to: 5-2-0}   # round 82: +14.73 log-margin over rounds 78-100, $38,400
-  - {do: upgrade, id: sni503, to: 0-2-5}   # round 84: +1.15 log-margin over rounds 83-100, $17,880
-  - {do: upgrade, id: dart1, to: 0-2-5}   # round 86: +1.05 log-margin over rounds 90-100, $25,800
-  - {do: upgrade, id: s2, to: 4-2-0}   # round 88: +0.15 log-margin over rounds 90-100, $7,560
-  - {do: upgrade, id: n1, to: 5-0-2}   # round 95: +0.48 log-margin over rounds 90-100, $42,000
-  - {do: upgrade, id: dru506, to: 0-4-2}   # round 95: +0.03 log-margin over rounds 96-100, $5,880
-  - {do: upgrade, id: bom502, to: 0-4-2}   # round 96: +0.01 log-margin over rounds 96-100, $4,140
+  - {do: place, id: wiz1011, kind: wizard, role: dps, at: [0.623, 0.896]}   # round 73: ahead of round 75
+  - {do: upgrade, id: wiz1011, to: 1-2-0}
+  - {do: upgrade, id: wiz1011, to: 1-3-0}   # round 74: ahead of round 75
+  - {do: upgrade, id: wiz1011, to: 1-4-0}   # round 75: secures round 75
+  - {do: upgrade, id: dru1002, to: 0-4-1}   # round 76: secures round 76
+  - {do: place, id: des1012, kind: desperado, role: dps, at: [0.441, 0.589]}   # round 76: secures round 76
+  - {do: upgrade, id: s2, to: 4-2-0}   # round 78: secures round 78
+  - {do: upgrade, id: des1012, to: 0-1-0}   # round 78: secures round 78
+  - {do: place, id: wiz1013, kind: wizard, role: dps, at: [0.569, 0.896]}   # round 79: secures round 79
+  - {do: upgrade, id: wiz1013, to: 0-3-0}
+  - {do: upgrade, id: wiz1013, to: 1-3-0}   # round 79: secures round 79
+  - {do: place, id: wiz1014, kind: wizard, role: dps, at: [0.077, 0.76]}   # round 79: secures round 79
+  - {do: upgrade, id: wiz1014, to: 0-2-1}
+  - {do: upgrade, id: wiz1014, to: 0-2-2}   # round 79: secures round 79
+  - {do: upgrade, id: wiz1011, to: 2-4-0}   # round 79: secures round 79
+  - {do: place, id: sky1015, kind: skywarden, role: dps, at: [0.377, 0.93]}   # round 79: secures round 79
+  - {do: upgrade, id: sky1015, to: 1-0-0}
+  - {do: place, id: sky1016, kind: skywarden, role: dps, at: [0.43, 0.93]}   # round 79: secures round 79
+  - {do: upgrade, id: sky1016, to: 1-0-0}
+  - {do: upgrade, id: sky1015, to: 1-0-1}   # round 79: secures round 79
+  - {do: upgrade, id: sky1016, to: 1-0-1}   # round 79: secures round 79
+  - {do: upgrade, id: wiz1013, to: 1-4-0}   # round 80: secures round 80
+  - {do: place, id: bom1017, kind: bomb, role: dps, at: [0.665, 0.913]}   # round 80: secures round 80
+  - {do: upgrade, id: bom1017, to: 0-0-3}
+  - {do: place, id: wiz1018, kind: wizard, role: dps, at: [0.035, 0.624]}   # round 80: secures round 80
+  - {do: upgrade, id: wiz1018, to: 1-2-0}
+  - {do: upgrade, id: s1, to: 5-2-0}   # round 85: +12.34 log-margin over rounds 83-100, $38,400
+  - {do: upgrade, id: sni505, to: 2-5-0}   # round 89: +2.12 log-margin over rounds 90-100, $23,520
+  - {do: upgrade, id: n1, to: 2-0-5}   # round 96: +1.79 log-margin over rounds 90-100, $48,000
 fill: []
 panic:
   - {do: place, kind: sniper, role: dps}

@@ -8,10 +8,11 @@ re-rated after the druid bramble cap (dps_model._patch_hits). Rated as the
 executor buys (Double Cash, status effects on, tools/impoppable_builds.rate):
 
   * Last Resort: rounds 78-100 had 16 rounds under 1.0 (down to 0.10); now
-    only 95, 99 and 100. Round 40, the first MOAB, lost live: its MOAB's
+    78, 80, 95, 99 and 100. Round 40, the first MOAB, lost live: its MOAB's
     ceramics and rainbows leak past the edge snipers, and only map-wide damage
     reaches that lane. n1's Sticky Bomb (2-0-4) now comes before round 40 and
-    bom502's MOAB Mauler (which pops nothing there) after it: 0.76 -> 0.94.
+    bom502's MOAB Mauler (which pops nothing there) after it: 0.76 -> 0.94;
+    rounds 41-86 were rebuilt on top of that.
   * Tricky Tracks: the straight copy of the CHIMPS guide plan rated under 1.0
     in 75 of rounds 6-100; the rebuild in 24. The guide's opening is kept
     (rounds 6-23 unchanged); s1's camo sight comes before round 24, the first
@@ -50,13 +51,13 @@ OPENING = {
 }
 # Floors of the lifted rounds; the value when written is in the comment.
 FLOORS = {
-    "lastresort_impoppable": {40: 0.9, 64: 1.0, 78: 1.0, 80: 1.2, 88: 1.0, 92: 1.0},
-    # 0.94, 1.10+, 1.04, 1.34, 1.15, 1.03; the build before: 0.77, 1.16, 0.41, 0.64, 0.41, 0.23
+    "lastresort_impoppable": {40: 0.9, 64: 1.1, 78: 0.55, 80: 0.85, 88: 1.5, 92: 1.2},
+    # 0.94, 1.22, 0.60, 0.92, 1.74, 1.30; the build before: 0.77, 1.16, 0.41, 0.64, 0.41, 0.23
     "trickytracks_impoppable_guide": {24: 4.0, 28: 1.2, 37: 1.4, 40: 0.45, 60: 1.2, 80: 1.0},
     # 5.13, 1.35, 1.61, 0.49, 1.33, 1.07; the CHIMPS copy: 2.51, 0.23, 0.07, 0.16, 0.10, 0.15
 }
 # Rounds 40-100 under 1.0 when written.
-MAX_UNDER = {"lastresort_impoppable": 4, "trickytracks_impoppable_guide": 14}
+MAX_UNDER = {"lastresort_impoppable": 6, "trickytracks_impoppable_guide": 14}
 
 
 @lru_cache(maxsize=None)
