@@ -372,6 +372,20 @@ USE_LEARNED = False
 # one round in four (see MapSetup.pane_spots). Off by default.
 USE_PANES = False
 
+# Erosion in the live game: the ice of a phase ending at mapgeom's trigger
+# round E (18, 36, 54, 72, 90) is gone as HUD round E - 1 starts, and the
+# game refunds the towers that stood on it. Impoppable journals
+# 20261211_051904 and 20261207_225028: every tower on the first and second
+# phase's ice was gone from the round-17 and round-35 snapshots, and the
+# cash jumped within seconds, 251 -> 4,892 ($5,653 of towers) and
+# 1,276 -> 13,699 ($15,842): 0.82 and 0.78 of their price, a few seconds of
+# pops included. The executor rebuilds on the next phase's ice that early
+# (match_follow.MatchFollowMixin.MELT_LEAD); the planner counts a tower on
+# ice to round E - MELT_LEAD and gives back MELT_REFUND of its price.
+from btd6bot.match_follow import MatchFollowMixin as _Follow  # noqa: E402
+MELT_LEAD = _Follow.MELT_LEAD
+MELT_REFUND = 0.75
+
 
 class MapSetup:
     reserve = True   # free_spot may look past the best SPOTS_PER_KIND spots (see there)
@@ -398,7 +412,10 @@ class MapSetup:
         self.end_round = int((S.MODE_RULES.get(mode) or {}).get("end_round")
                              or D.mode_rules(mode).get("end_round") or 100)
         self.phased = G.phase_end(self.track.geom, 1) is not None
-        self.now = self.horizon = None
+        # rounds the ice goes before mapgeom's trigger round (MELT_LEAD);
+        # `now` and `horizon` count in trigger rounds, Spot.until in HUD rounds
+        self.lead = MELT_LEAD if self.phased else 0
+        self.now = self.horizon = self.first = None
 
     def set_round(self, rnd):
         """Plan the spots for round `rnd` (maps with path phases only): the
@@ -407,9 +424,10 @@ class MapSetup:
         if not self.phased:
             return
         from btd6bot import mapgeom as G
-        horizon = G.phase_end(self.track.geom, rnd) or self.end_round
+        ground = rnd + self.lead      # the map's trigger round (MELT_LEAD)
+        horizon = G.phase_end(self.track.geom, ground) or self.end_round
         if horizon != self.horizon:
-            self.now, self.horizon = rnd, min(horizon, self.end_round)
+            self.now, self.horizon, self.first = ground, min(horizon, self.end_round), rnd
             self._spots.clear()
             self._melts = {}
 
@@ -419,7 +437,7 @@ class MapSetup:
         if not self.phased or self.now is None:
             return None
         live = set()
-        for rnd in range(self.now, self.horizon + 1):
+        for rnd in range(self.first, self.horizon - self.lead + 1):
             for k in self.track.scenarios_in(rnd):
                 live.update(self.track.scenarios[k])
         return live
@@ -440,7 +458,9 @@ class MapSetup:
     def melt_grid(self, kind, rnd):
         """Grid [cy, cx] of the last round a tower of `kind` bought in round
         `rnd` keeps its ground: the latest phase end it still stands at,
-        0 where it lasts the whole game (-1: no ground there now)."""
+        0 where it lasts the whole game (-1: no ground there now). Rounds
+        here are the map's trigger rounds (spot_until moves them by
+        MELT_LEAD)."""
         key = (kind, rnd)
         if key in getattr(self, "_melts", {}):
             return self._melts[key]
@@ -459,21 +479,30 @@ class MapSetup:
     def spot_until(self, cell, kind, rnd):
         """The last round a tower of `kind` placed at `cell` in round `rnd`
         keeps its ground: None when the ground lasts the whole game, else
-        the end of the last phase its ice survives (mapgeom.phase_end)."""
+        the end of the last phase its ice survives (mapgeom.phase_end), less
+        MELT_LEAD: the live game takes the ice that much earlier."""
         if not self.phased:
             return None
-        v = int(self.melt_grid(kind, rnd)[cell[1], cell[0]])
+        ground = rnd + self.lead
+        v = int(self.melt_grid(kind, ground)[cell[1], cell[0]])
         if v == 0:
             return None
         if v < 0:   # not legal now: say it goes at this phase's end
             from btd6bot import mapgeom as G
-            return min(G.phase_end(self.track.geom, rnd) or self.end_round, self.end_round)
-        return v
+            v = min(G.phase_end(self.track.geom, ground) or self.end_round, self.end_round)
+        return v - self.lead
 
     @staticmethod
     def alive(towers, rnd):
         """The towers still standing in round `rnd` (Spot.until)."""
-        return [t for t in towers if t.spot.until is None or rnd <= t.spot.until]
+        return [t for t in towers if t.spot is None or t.spot.until is None or rnd <= t.spot.until]
+
+    @staticmethod
+    def melt_refund(towers, rnd):
+        """The cash the game gives back in round `rnd` for the towers whose
+        ice is gone by then (MELT_REFUND of their price; see alive)."""
+        return MELT_REFUND * sum(t.spent for t in towers
+                                 if t.spot is not None and t.spot.until is not None and rnd > t.spot.until)
 
     # -- line of sight ---------------------------------------------------------
     def sight(self, x, z, pts):
@@ -576,7 +605,7 @@ class MapSetup:
                 if lasting is not None and not lasting[r, c]:
                     # on ice: it stands until the last phase end its ice survives
                     melt = int(self.melt_grid(kind, self.now)[r, c])
-                    sp.until = melt if melt > 0 else self.horizon
+                    sp.until = (melt if melt > 0 else self.horizon) - self.lead
                 if radius is None:
                     sp.score = 0.0
                 else:
@@ -1056,6 +1085,7 @@ class Optimizer:
             # Erosion: this phase's ground, and the towers whose ice melted
             # at the last phase's end are gone (the game destroys them)
             self.setup.set_round(rnd)
+            cash += self.setup.melt_refund(towers, rnd)
             towers = self.setup.alive(towers, rnd)
             if hero_round is not None:
                 # the hero's level in this round: the window is rated with it
@@ -1781,6 +1811,9 @@ def replay_plan(plan, rounds=None, account=None, lane=None, live_sight=False, fr
     moved = pin_reach.under_floor_cached(plan, mode, learned=USE_LEARNED)
     margins = {}
     for rnd in range(econ.start_round, econ.end_round + 1):
+        # the towers on ice that is gone by this round (Erosion): refunded, off the board
+        cash += setup.melt_refund(list(towers.values()), rnd)
+        towers = {tid: t for tid, t in towers.items() if t.spot.until is None or rnd <= t.spot.until}
         if "hero" in towers:
             # the hero's level in this round (hero_level_at, as the live forecast estimates it)
             h = towers["hero"]
@@ -1843,8 +1876,6 @@ def replay_plan(plan, rounds=None, account=None, lane=None, live_sight=False, fr
             if bought is not None:
                 bought[i] = rnd
             i += 1
-        # the towers on ice that melted at a phase's end are gone (Erosion)
-        towers = {tid: t for tid, t in towers.items() if t.spot.until is None or rnd <= t.spot.until}
         if rounds is None or rnd in rounds:
             margins[rnd] = round(_awake_margin(ev, setup, plan["map"], mode, rnd, list(towers.values()), placed), 2)
         level = (hero_level_at(hero, plan["map"], mode, account, hero_bought, rnd)

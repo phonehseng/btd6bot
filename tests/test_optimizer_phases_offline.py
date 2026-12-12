@@ -48,14 +48,16 @@ def test_a_map_without_phases_is_planned_as_before():
 
 def test_spots_on_the_first_phase_ice_melt_at_its_end():
     """In round 6 the best ninja spots stand on the first phase's ice, which
-    goes at round 18; in round 20 the best ones are on the second phase's."""
+    mapgeom melts after round 18 and the live game takes as round 17 starts
+    (MELT_LEAD): they count to round 16. In round 20 the best ones are on
+    the second phase's (to round 34)."""
     s = _erosion()
     s.set_round(6)
     first = s.ranked_spots("ninja")[:5]
-    assert first and all(sp.until == 18 for sp in first), [(sp.cell, sp.until) for sp in first]
+    assert first and all(sp.until == 18 - O.MELT_LEAD for sp in first), [(sp.cell, sp.until) for sp in first]
     s.set_round(20)
     second = s.ranked_spots("ninja")[:5]
-    assert second and all(sp.until == 36 for sp in second), [(sp.cell, sp.until) for sp in second]
+    assert second and all(sp.until == 36 - O.MELT_LEAD for sp in second), [(sp.cell, sp.until) for sp in second]
     assert {sp.cell for sp in first}.isdisjoint({sp.cell for sp in second})
 
 
@@ -64,10 +66,10 @@ def test_a_tower_counts_only_while_its_ice_lasts():
     s.set_round(6)
     sp = s.ranked_spots("ninja")[0]
     t = O.Tower("n1", "ninja", sp, (2, 0, 2))
-    assert s.alive([t], 18) == [t]
-    assert s.alive([t], 19) == []
+    assert s.alive([t], 16) == [t]
+    assert s.alive([t], 17) == []
     ev = O.Evaluator(s, "impoppable")
-    assert ev.stations(s.alive([t], 19)) == []
+    assert ev.stations(s.alive([t], 17)) == []
 
 
 def test_lasting_ground_has_no_end():

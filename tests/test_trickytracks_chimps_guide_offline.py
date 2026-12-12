@@ -6,8 +6,9 @@ Guide: ApexZ, "Tricky Tracks CHIMPS - Full Auto Start", 2026-08-08, about v56.2
 (https://www.youtube.com/watch?v=fWry_CuR6GI): Etienne, six Mermonkeys, boomerangs
 and tacks. Written round by round in the description.
 strategies/maps/trickytracks_chimps_guide.yaml follows it step by step with plan_first, and
-strategies/maps/trickytracks_impoppable_guide.yaml is the same plan for Impoppable (no
-written Impoppable guide exists; INFERRED). The damage model under-rates what
+strategies/maps/trickytracks_impoppable_guide.yaml opens with the same plan for Impoppable
+and is rebuilt from round 20 (no written Impoppable guide exists; INFERRED;
+tests/test_impoppable_lr_tt_rebuild_offline.py). The damage model under-rates what
 the guides rely on (map-wide snipers, abilities, Psi/hero help), so besides the
 shared checks (tests/expert_guide_support.py) this file holds the plan to the
 guide's own order and round anchors, as tests/test_xfactor_chimps_offline.py does.
@@ -15,7 +16,7 @@ guide's own order and round anchors, as tests/test_xfactor_chimps_offline.py doe
 What is tested
 --------------
   * the shared checks: both files are untested plan_first guide builds naming
-    their guide, the copy's plan is the CHIMPS plan, every pin is legal in plan
+    their guide, the copy opens with the CHIMPS plan, every pin is legal in plan
     order and never refused, no locked tier, the opening is the guide's own, the
     threat simulation buys the whole plan with no gap, the plan is affordable by
     round 100, strategy.validate() is empty;
@@ -64,8 +65,11 @@ def test_both_builds_are_untested_plan_first_guide_builds():
     G.check_untested_plan_first_guide_builds(MAP_ID, MAP_NAME)
 
 
-def test_the_impoppable_copy_is_the_chimps_plan():
-    G.check_impoppable_copy_is_the_chimps_plan(MAP_ID)
+def test_the_impoppable_build_opens_with_the_chimps_plan():
+    """The Impoppable build keeps the guide's first 18 steps (to round 19) and is
+    rebuilt after them (2026-12-12): the straight copy rated under 1.0 in 75 rounds."""
+    chimps, imp = (G.load(sid)[1] for sid in G.ids(MAP_ID))
+    assert imp["plan"][:18] == chimps["plan"][:18] and imp["hero"] == chimps["hero"]
 
 
 def test_the_opening_is_the_guides_own():
