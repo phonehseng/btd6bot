@@ -114,6 +114,8 @@ class MatchFollowMixin:
             # Both count in the map's trigger rounds: the HUD round plus the
             # lead learned in this game (_melt_check).
             ground_rnd = rnd + getattr(self, "_ground_lead", 0)
+            # the executor judges new ground by the same round (_ground_round)
+            self.ex.ground_lead = getattr(self, "_ground_lead", 0)
             horizon = mapgeom.phase_end(self._phase_geom, ground_rnd)
             if horizon != getattr(self.ex, "ground_horizon", None):
                 self.ex.ground_horizon = horizon

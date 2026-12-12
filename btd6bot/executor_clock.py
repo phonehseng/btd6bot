@@ -36,9 +36,21 @@ class ClockMixin:
         2026-11-12 only Covered Garden passed a round: One Two Tree's opened
         land plots were never used (dart cells 1,869 in round 1 and 3,187
         by round 80 with the round) and neither was Erosion's water from
-        melted ice (sub cells 302 against 2,865 by round 40)."""
+        melted ice (sub cells 302 against 2,865 by round 40).
+
+        On maps with path phases the round is the map's trigger round: the
+        HUD round plus ground_lead, as the match counts the ground a melt
+        destroys (match_follow._follow_track). Erosion Impoppable
+        (2026-12-12 11:15, loss case 20261212_111507): the ice melted as HUD
+        round 53 began and the water under it opened the same moment, yet
+        the phase-4 subs were set aside as "ground from round 55" with
+        $17,005 in hand in round 54, and were bought during round 55, whose
+        ceramics and MOAB leaked."""
         pane = self._pane_round()
-        return pane if pane is not None else getattr(self, "now_round", None)
+        if pane is not None:
+            return pane
+        rnd = getattr(self, "now_round", None)
+        return None if rnd is None else rnd + getattr(self, "ground_lead", 0)
 
     def _round_sight(self):
         """(blockers, heights) of line of sight in the round being played,

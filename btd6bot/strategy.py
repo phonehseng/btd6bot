@@ -907,6 +907,10 @@ class Executor(
         # game's end; set by the match on maps with path phases (Erosion:
         # the end of the current phase, mapgeom.phase_end). None: whole game.
         self.ground_horizon = None
+        # rounds the map's melts come before their trigger rounds in this
+        # game (set by the match, 2 on Erosion): new ground counts from the
+        # HUD round plus this (Executor._ground_round). 0 on other maps.
+        self.ground_lead = 0
         self.counter = {}
         self.capped = set()          # (tid, path) that turned out locked
         self.unread_until = {}       # (tid, path) -> time: its price was not read, try later

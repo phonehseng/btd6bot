@@ -671,7 +671,10 @@ class StepsMixin:
         did the subs bought before the melt of round 72. Placed there, they
         reached none of the path they were bought for."""
         at = step.get("at")
-        now = getattr(self, "now_round", None)
+        # in the map's trigger rounds, as the ground is judged (_ground_round:
+        # the HUD round plus the melt lead)
+        now = self._ground_round()
+        lead = getattr(self, "ground_lead", 0)
         if not at or kind == "hero" or now is None or step.get("id") not in self._plan_place_ids():
             return None
         try:
@@ -699,7 +702,7 @@ class StepsMixin:
         if coming is None:
             return None
         log.info("%s: its spot %s is ground from round %d (the map changes by phase) - set aside until then",
-                 step.get("id"), list(at), coming)
+                 step.get("id"), list(at), coming - lead)
         return self._defer(step, key, self.PANE_RETRY_S)
 
     def _wait_for_next_pane(self, step, key, kind):

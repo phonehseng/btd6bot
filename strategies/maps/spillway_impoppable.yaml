@@ -30,6 +30,13 @@
 # and village v1 (little at round 40) wait until after b1. Replay: r40 PathBottom 1.00,
 # PathTop 0.44, PathLeft 0.72, PathRight 0.45; rounds 41-56 as high or higher.
 # tests/test_moab_lane_answers_1212_offline.py.
+#
+# 2026-12-12 (loss 20261212_104539, round 40 again, $1,120 in hand): the live board rated
+# PathTop 0.21 and PathRight 0.45. The four valves block sight to the central loop, so
+# sniper2 sees only 106 units of PathTop. A Fighter Plane ace fp (3-0-2, $4,620) flies over
+# them and lifts every lane; n2's $6,000 Sticky (PathBottom and PathLeft only) moves after
+# the alchemist. Replay: r40 PathBottom 1.72, PathTop 1.07, PathLeft 1.61, PathRight 1.43;
+# r59 falls 1.14 -> 0.57, most other rounds 36-88 rise. tests/test_spillway_r40_fighter_plane_offline.py.
 id: spillway_impoppable
 map: Spillway
 hero: obyn
@@ -81,7 +88,11 @@ plan:
   - {do: upgrade, id: sniper3, to: 0-1-0}
   - {do: upgrade, id: sniper3, to: 0-2-0}
   - {do: upgrade, id: sniper3, to: 1-2-0}
-  - {do: upgrade, id: n2, to: 2-0-4}
+  # 2026-12-12 (loss 20261212_104539, round 40): a Fighter Plane ace hits the MOAB on every lane;
+  # n2's Sticky Bomb ($6000, PathBottom and PathLeft only) waits until after the alchemist
+  - {do: place, id: fp, kind: ace, role: dps, at: [0.751, 0.215]}
+  - {do: upgrade, id: fp, to: 2-0-0}
+  - {do: upgrade, id: fp, to: 3-0-2}
   - {do: upgrade, id: sniper2, to: 2-0-0}
   - {do: upgrade, id: sniper2, to: 3-0-0}
   - {do: upgrade, id: sniper2, to: 3-1-0}
@@ -93,6 +104,7 @@ plan:
   - {do: upgrade, id: a1, to: 2-1-0}
   - {do: upgrade, id: a1, to: 2-2-0}
   - {do: upgrade, id: a1, to: 3-2-0}
+  - {do: upgrade, id: n2, to: 2-0-4}
   - {do: place, id: v1, kind: village, role: dps, at: [0.115, 0.249]}
   - {do: upgrade, id: v1, to: 1-0-0}
   - {do: upgrade, id: v1, to: 1-0-1}
