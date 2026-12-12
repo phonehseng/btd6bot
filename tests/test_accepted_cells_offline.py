@@ -30,6 +30,9 @@ MAP = "Ravine"
 SPOT = (0.377, 0.743)       # where ninja1 stood in the lost game (its journal)
 SMALL = ("ninja", "dart")
 BIGGER = ("wizard", "druid", "super")
+# The spot is also in data/proven_spots.json (the journals show it taken);
+# these tests are about the map file and MapModel.accept alone.
+P.PROVEN_DISABLED = True
 
 
 def _model():
