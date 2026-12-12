@@ -1842,7 +1842,39 @@ def win_probability(account: AccountState, s: StrategySpec, map_name: str, mode:
     prior = freeze_cap(prior, s, map_name)
     w, l = build_record(account, s, map_name, mode)
     k = cfg.prior_strength
-    return (prior * k + w) / (k + w + l), w + l
+    p = (prior * k + w) / (k + w + l)
+    return min(p, lifetime_cap(account, s, map_name, mode)), w + l
+
+
+# A build's `revised` stamp is its version's birth, and the version includes
+# the play code (retry.version_stamps): every commit to a play module starts
+# every build's record again at n=0. That is right for one or two losses (a
+# repair deserves a fresh look) but not for a long losing record. On
+# 2026-12-12 ravine_half_cash had lost Ravine Half Cash 57 times without a
+# win and solo_ace 9 times, yet both were rated p=0.34 and p=0.10 "(n=0)"
+# because a commit had landed since their last game; the idle fallback
+# (pick_policy.choose_fallback, multi-life medals by medals/h) then played
+# them before everything else, 140 Ravine/#Ouch Half Cash losses in a week
+# and about 3.5 hours a day. With LIFETIME_MIN_LOSSES or more games lost
+# over the build's whole life on this map/mode, p is held to
+# LIFETIME_SLACK x the lifetime win rate (Laplace: (wins + 1) / (games + 2)),
+# so a repair can still lift it a little but cannot erase the record. The
+# bar is high on purpose: a build rebuilt after a handful of losses (the
+# Impoppable map builds of 2026-12-06, 2-4 losses each) still starts from
+# its prior (tests/test_version_record_offline.py).
+LIFETIME_MIN_LOSSES = 15
+LIFETIME_SLACK = 3.0
+
+
+def lifetime_cap(account: AccountState, s: StrategySpec, map_name: str, mode: str) -> float:
+    """The highest p a build's whole record on ``map_name`` / ``mode`` allows
+    (see LIFETIME_MIN_LOSSES); 1.0 while it has lost fewer games than that.
+
+    Examples: 0-15 -> 0.18, 0-31 -> 0.09, 0-57 -> 0.05, 3-20 -> 0.48."""
+    wins, losses = build_map_record(account, s.id, map_name, mode)
+    if losses < LIFETIME_MIN_LOSSES:
+        return 1.0
+    return min(1.0, LIFETIME_SLACK * (wins + 1) / (wins + losses + 2))
 
 
 # A general build on a map that freezes towers (dps_model.TOWER_FREEZE:
