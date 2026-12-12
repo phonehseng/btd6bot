@@ -166,8 +166,8 @@ answers:
   ceramic:
     - {do: upgrade, id: n1, to: 3-0-2}
   moab:
-    - {do: upgrade, id: mb1, to: 0-3-0}   # MOAB Mauler at the entrance
     - {do: upgrade, id: n2, to: 2-0-4}   # Sticky Bomb; 2-0-3 (Flash Bomb) does little to a MOAB
+    - {do: upgrade, id: mb1, to: 0-3-0}   # MOAB Mauler at the entrance
   bfb:
     - {do: upgrade, id: n2, to: 2-0-4}
   rush:
