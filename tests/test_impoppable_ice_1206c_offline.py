@@ -43,7 +43,8 @@ FLOORS = {
     "glacialtrail_impoppable": {24: 3.5, 26: 0.85, 28: 2.0, 30: 2.0, 40: 1.5, 50: 2.2, 60: 1.3, 75: 1.8, 93: 0.9},
     # 2026-12-07 (SKYWARDEN_ONE_WEAPON, backlog 116) rounds 6, 19 and 24 replay at 1.13, 1.18 and 2.11;
     # the floors were 1.9, 1.2 and 3.8. Erosion Impoppable is a downgrade; the other rounds are unchanged.
-    "erosion_impoppable": {6: 1.1, 19: 1.15, 24: 2.0, 40: 1.25, 50: 2.7, 60: 2.2},
+    # 2026-12-12: lowered for the bramble group cap (dps_model._patch_hits); erosion round 50 replays at 2.28 since (2.7 before).
+    "erosion_impoppable": {6: 1.1, 19: 1.15, 24: 2.0, 40: 1.25, 50: 2.2, 60: 2.2},
     #                      2.13    1.37     4.22     1.41      3.02     2.54
 }
 

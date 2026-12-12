@@ -43,6 +43,8 @@ BEFORE = {50: 0.25, 51: 0.51, 52: 0.20, 53: 0.28, 54: 0.18, 55: 0.13, 56: 0.31, 
 # Held a little under what the build replays at when written (1.96 2.13 1.22 0.85 1.34 1.96 1.81 2.16 1.48
 # 2.77 3.96 2.80 2.59 2.48): round 53 is the one round of 50-63 under 1.0.
 WEAK_ROUND = 53
+# 2026-12-12: lowered for the bramble group cap (dps_model._patch_hits); round 54 replays at 0.95 since.
+CAPPED_FLOORS = {54: 0.9}
 
 
 def _build():
@@ -70,9 +72,10 @@ def test_rounds_50_to_63_replay_over_the_floors():
     IB.use_live_maps()
     D.STATUS_RATING = True
     m = IB.rate(_build(), rounds=set(BEFORE))
-    low = {r: round(m[r], 2) for r in BEFORE if m[r] < (0.6 if r == WEAK_ROUND else 1.0)}
+    low = {r: round(m[r], 2) for r in BEFORE if m[r] < (0.6 if r == WEAK_ROUND else CAPPED_FLOORS.get(r, 1.0))}
     assert not low, low
-    assert m[63] >= 2.0, m[63]
+    # 2.0 before the bramble group cap (dps_model._patch_hits, 2026-12-12); 1.74 since
+    assert m[63] >= 1.6, m[63]
     assert all(m[r] > 2 * BEFORE[r] for r in BEFORE), {r: (BEFORE[r], round(m[r], 2)) for r in BEFORE}
 
 
@@ -97,7 +100,8 @@ def test_searched_build_also_clears_round_63():
     D.STATUS_RATING = True
     b = yaml.safe_load((ROOT / "strategies" / "maps" / "bloodypuddles_impoppable.yaml").read_text(encoding="utf-8"))
     m = IB.rate(b, rounds={63})
-    assert m[63] >= 2.5, m[63]
+    # 2.5 before the bramble group cap (dps_model._patch_hits, 2026-12-12); 1.81 since
+    assert m[63] >= 1.6, m[63]
 
 
 def test_no_pinned_spot_is_illegal_or_refused_in_the_live_map_file():

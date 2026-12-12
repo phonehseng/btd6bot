@@ -43,7 +43,8 @@ logging.getLogger().setLevel(logging.ERROR)
 BUILD = ROOT / "strategies" / "maps" / "chutes_chimps.yaml"
 MIN_UNITS = pin_spots.MIN_LANE_UNITS   # route units in sight and range on a lane
 MAX_WEAK = 24        # rounds 6-100 under 1.0 on 2026-12-06 (the guide's druid army: 87)
-FLOORS = {33: 1.2, 36: 1.0, 37: 1.0, 40: 0.75, 60: 1.5, 80: 1.0, 98: 1.0}
+# 2026-12-12: lowered for the bramble group cap (dps_model._patch_hits); round 40 replays at 0.58 since (0.75 before).
+FLOORS = {33: 1.2, 36: 1.0, 37: 1.0, 40: 0.55, 60: 1.5, 80: 1.0, 98: 1.0}
 
 
 @lru_cache(maxsize=None)

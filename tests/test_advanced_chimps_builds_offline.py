@@ -51,7 +51,8 @@ BUILDS = {
     # 0.87 but drops round 78 to 0.31, so the plan is kept
     # 2026-12-07 (case 20261206_185857, round 10): the guide's desperado opening
     # lost as written (opening_rule.GUIDE_LOST); two druids and a wizard open now
-    "underground_chimps": ("Underground", None, 18),   # 16 before LOTS_PER_GROUP 6 -> 12 (docs/early_round_model.md): rounds 38 and 58 now rate 0.99
+    # 2026-12-12: lowered for the bramble group cap (dps_model._patch_hits); 19 weak rounds since.
+    "underground_chimps": ("Underground", None, 19),   # 16 before LOTS_PER_GROUP 6 -> 12 (docs/early_round_model.md): rounds 38 and 58 now rate 0.99
     # 2026-12-07 (case 20261206_190033, round 6): the five-skywarden opening lost
     # in seconds (backlog 116); a druid and an engineer open now. The old 22
     # leaned on skywardens the model counts twice all game

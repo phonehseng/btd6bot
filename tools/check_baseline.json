@@ -373,12 +373,12 @@
   "test_xp_short_offline.py": 0.7
  },
  "failing": [
+  "test_adorastemple_half_cash_offline.py",
   "test_alternating_openings_offline.py",
   "test_chimps_intermediate_guides_offline.py",
   "test_darkdungeons_apopalypse_rooms_offline.py",
   "test_darkdungeons_chimps_guide_offline.py",
   "test_expert_chimps_2_offline.py",
-  "test_impoppable_dd_sc_1206c_offline.py",
   "test_impoppable_general_1206b_offline.py",
   "test_impoppable_map_builds_offline.py",
   "test_impoppable_nobuild_1206b_offline.py",

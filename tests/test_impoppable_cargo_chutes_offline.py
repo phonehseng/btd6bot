@@ -41,7 +41,8 @@ BUILDS = {"cargo_impoppable": "Cargo", "chutes_impoppable": "Chutes"}
 FLOORS = {
     "cargo_impoppable": {78: 1.0, 92: 1.5, 93: 2.1, 95: 1.1, 98: 1.15, 100: 1.2},   # 1.16 1.68 2.43 1.24 1.33 1.38
     # Chutes since case 20261206_094333 (the blimp check's own buys first, then the Phoenix)
-    "chutes_impoppable": {63: 1.3, 78: 1.35, 92: 1.0, 95: 0.65, 98: 1.5, 100: 2.0},   # 1.46 1.56 1.09 0.71 1.66 2.20
+    "chutes_impoppable": {63: 1.3, 78: 1.35, 92: 1.0, 95: 0.65, 98: 1.5, 100: 1.6},
+    # 2026-12-12: lowered for the bramble group cap (dps_model._patch_hits); chutes round 100 replays at 1.70 since (2.0 before).   # 1.46 1.56 1.09 0.71 1.66 2.20
 }
 # The tier 5s each late game is built on, in the order they are bought.
 CARRIES = {
