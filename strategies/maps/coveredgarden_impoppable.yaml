@@ -71,6 +71,13 @@ plan:
   - {do: upgrade, id: sky505, to: 2-0-0}
   - {do: place, id: des507, kind: desperado, role: support, at: [0.035, 0.879]}
   - {do: upgrade, id: sky505, to: 2-0-1}
+  # Round 40 still lost after Bloonjitsu/Sticky Bomb (8 more losses, 2026-12-11,
+  # e.g. 20261211_230419: the MOAB leaked past n2 at depth 0.98 with 4 of the 1-2-0
+  # snipers bought in round 39). A third ninja, Flash Bomb, bought before the
+  # druid and the desperado: replayed round 40 rates 0.92 (was 0.61) with Double
+  # Cash and 0.72 (was 0.39) at 1.5x income; rounds 34-100 rate no lower.
+  - {do: place, id: n3, kind: ninja, role: dps, at: [0.035, 0.453]}
+  - {do: upgrade, id: n3, to: 2-0-3}
   - {do: upgrade, id: dru506, to: 2-0-1}
   - {do: upgrade, id: sky504, to: 2-0-0}
   - {do: upgrade, id: sky504, to: 2-0-1}

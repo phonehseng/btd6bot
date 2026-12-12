@@ -25,6 +25,12 @@ map: Workshop
 hero: sauda
 starter: none      # the guide's own opening is the opener: no extra dart
 plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
+# Retired 2026-12-12: seven losses in a row at rounds 57-61 (2026-12-11), each waiting
+# for p1 2-0-5 ($54,000) with $22-33k idle; replayed, rounds 52-58 rate 0.39-0.79
+# with Double Cash (workshop_impoppable: 1.08 or more) and no cheaper step before
+# the Perma-Spike lifts them. workshop_impoppable plays Workshop Impoppable.
+bot_ready: false
+bot_ready_reason: "loses rounds 57-61 saving for p1 2-0-5; workshop_impoppable is rated far higher"
 modes: [impoppable]
 planner:
   towers: {dart: [0, 0, 0], druid: [1, 3, 0], spike: [2, 0, 5], village: [4, 0, 2], alchemist: [4, 2, 0], tack: [2, 0, 5], glue: [0, 2, 4], ice: [5, 2, 0]}
