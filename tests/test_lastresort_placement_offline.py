@@ -106,6 +106,42 @@ def test_first_ninja_reaches_every_route():
     assert min(_routes_reached(*old)) == 0.0, (old, _routes_reached(*old))
 
 
+def test_a_cell_under_the_hud_does_not_set_the_reach_floor():
+    """Impoppable 2026-12-12 (case 20261212_050426): this machine's learned
+    map made (128,4) legal - a cell inside the top HUD margin that
+    score_spots never offers - and it reached 267 track cells. The reach
+    floor became 120 while every offerable spot reached at most 103, so n1,
+    n2 and the bonus dart got no spot at all. Here that cell is made legal
+    by hand on the plain geometry, and the ninja must still get its spot."""
+    model = SIM.map_model(MAP)
+    plan = {"id": "t", "name": "t", "hero": None, "plan": []}
+    ex = S.Executor(F.FakeGame(), model, plan, "impoppable", F.full_account())
+    ex.__dict__["_probed"] = {("ninja", -1, -1)}
+    step = {"do": "place", "id": "n1", "kind": "ninja", "role": "dps", "segment": [0.0, 0.5]}
+    hud = (128, 4)
+    margin = model.screen_margin_mask(ex._legal_cells("ninja").shape)
+    assert margin[hud[1], hud[0]]
+    reach = ex._reach("ninja")
+    floor_from_hud = ex.MIN_REACH_SHARE * reach[hud[1], hud[0]]
+    # the learned refusals of that game left only ground reaching under that
+    # floor (the best offerable spot reached 103 of the floor's 120)
+    base = ex._legal_cells("ninja") & (reach < 0.85 * floor_from_hud)
+    with_hud = base.copy()
+    with_hud[hud[1], hud[0]] = True
+    assert (base & ~margin).any(), "no ground left: the test lost its point"
+    ex._legal_cells = lambda kind: with_hud
+    assert ex._best_legal_reach("ninja", with_hud) == ex._best_legal_reach("ninja", base)
+    spots = ex.pick_spots("ninja", step, n=1)
+    assert spots, "the ninja got no spot: a cell under the HUD set the reach floor"
+    assert not margin[spots[0][1], spots[0][0]]
+    # and the old rule, which counted the HUD cell, is what left it without one
+    ex2 = S.Executor(F.FakeGame(), model, plan, "impoppable", F.full_account())
+    ex2.__dict__["_probed"] = {("ninja", -1, -1)}
+    ex2._legal_cells = lambda kind: with_hud
+    ex2._offerable = lambda valid: valid
+    assert not ex2.pick_spots("ninja", step, n=1)
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
