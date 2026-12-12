@@ -507,10 +507,12 @@ class RetryJudge:
                  if known is not None else None)
         v = Verdict(False, "", "", death_round=rnd, rating_now=r_now, hours_since=round(hours, 1))
         tag = f"{map_name} {mode} {sid} lost " + (f"round {rnd}" if known is not None else "(no round recorded)")
-        bar = retry.DEATH_ROUND_BAR
+        bar, distrust = (self.death.bar_for(map_name, mode, sid, rnd) if known is not None
+                         else (retry.DEATH_ROUND_BAR, ""))
 
         if r_now is not None and r_now < bar:
-            return self._no(v, "rating-low", f"{tag}; the model still rates that round {r_now:.2f} (under {bar:.1f})")
+            return self._no(v, "rating-low", f"{tag}; the model still rates that round {r_now:.2f} (under {bar:.1f}"
+                            + (f": {distrust})" if distrust else ")"))
 
         if then_build is not None and then_build == now_build:
             # the build is the one that lost: nothing the diff or the rating could show

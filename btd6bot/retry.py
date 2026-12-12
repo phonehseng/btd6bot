@@ -434,12 +434,14 @@ def losing_record(rows: Iterable[Mapping], losses: int = RECORD_LOSSES,
 
 
 def record_blocks(record: Sequence[Mapping], build: str | None,
-                  rate: Callable[[int], float | None]) -> str | None:
+                  rate: Callable[[int], float | None],
+                  bar: Callable[[int], float] | None = None) -> str | None:
     """Why a build with the long same-round losing `record` (losing_record)
     may not be picked on build hash `build`, or None when it may.
 
     rate(rnd): the replay margin of the current build at round rnd, or None
-    when it cannot be rated."""
+    when it cannot be rated. bar(rnd): the margin the replay must reach
+    there (DeathRoundCheck.bar_for; DEATH_ROUND_BAR without one)."""
     rounds = sorted({int(r["round"]) for r in record})
     lost_on = {version_parts(r.get("version"))[0] for r in record}
     shown = "/".join(str(int(r["round"])) for r in record)
@@ -449,9 +451,10 @@ def record_blocks(record: Sequence[Mapping], build: str | None,
         margin = rate(rnd)
         if margin is None:
             return f"lost round {shown}; its new build cannot be replayed to show round {rnd} is fixed"
-        if margin < DEATH_ROUND_BAR:
+        need = bar(rnd) if bar is not None else DEATH_ROUND_BAR
+        if margin < need:
             return (f"lost round {shown}; its new build still replays round {rnd} at "
-                    f"{margin:.2f} (under {DEATH_ROUND_BAR:.1f})")
+                    f"{margin:.2f} (under {need:.1f})")
     return None
 
 
@@ -495,7 +498,9 @@ class StaleCheck:
         record = losing_record(mine)
         if record is None:
             return None
-        why = record_blocks(record, build, lambda rnd: self._replay_margin(key, rnd))
+        bar_for = getattr(self.death, "bar_for", None)
+        bar = (lambda rnd: bar_for(*key, rnd)[0]) if bar_for is not None else None
+        why = record_blocks(record, build, lambda rnd: self._replay_margin(key, rnd), bar)
         if why is None:
             return None
         self.record_why[key] = why
@@ -562,6 +567,56 @@ class StaleCheck:
 
 DEATH_ROUND_BAR = 1.0
 DEATH_RATINGS_FILE = ROOT_DIR / "logs" / "death_round_ratings.json"
+
+# When the replay has been wrong about a death round: a build whose versions
+# the replay rated at DEATH_ROUND_BAR or more at the round they died on, and
+# that lost there REPLAY_MISS_LIMIT times in a row anyway, needs
+# DISTRUSTED_DEATH_BAR at that round before it is picked again (the
+# optimizer's SAFETY_MARGIN, where the calibration's rounds leak 0.5% of the
+# time). bloodypuddles_impoppable lost round 63 twenty times in three days
+# (2026-12-10..12) on builds replayed at 1.07-4.51 there, each time let back
+# in by the 1.0 bar (loss case 20261212_120755).
+#
+# The owner can let such a build back in by hand: data/replay_overrides.json
+# maps "map|mode|strategy" to {"misses": n, "why": "..."}; the normal bar is
+# used again while the misses on record are n or fewer (a new miss after
+# that brings the higher bar back).
+REPLAY_MISS_LIMIT = 3
+DISTRUSTED_DEATH_BAR = 2.0
+REPLAY_OVERRIDES_FILE = ROOT_DIR / "data" / "replay_overrides.json"
+
+
+def replay_misses(rows: Iterable[Mapping], key: tuple[str, str, str], rnd: int,
+                  rated: Callable[[str, int], float | None], band: int = RECORD_BAND) -> int:
+    """Losses in a row of (map, mode, strategy) `key` within `band` rounds of
+    round `rnd` whose own version the replay rated at DEATH_ROUND_BAR or more
+    at the round it died on (rated(version, round): the cached rating, None
+    when there is none). Newest first; a win or a loss elsewhere ends the
+    run, a loss with no rating on record is passed over."""
+    misses = 0
+    mine = [r for r in rows if (r.get("map"), r.get("mode"), r.get("strategy")) == tuple(key) and counts(r)]
+    for row in reversed(mine):
+        if row.get("outcome") not in LOSS_OUTCOMES:
+            break
+        try:
+            died = int(row.get("round") or 0)
+        except (TypeError, ValueError):
+            died = 0
+        if not died or abs(died - rnd) > band:
+            break
+        margin = rated(str(row.get("version") or ""), died)
+        if margin is not None and margin >= DEATH_ROUND_BAR:
+            misses += 1
+    return misses
+
+
+def read_overrides(path: Path | str | None = None) -> dict:
+    """data/replay_overrides.json ({} when missing or unreadable)."""
+    try:
+        data = json.loads(Path(path or REPLAY_OVERRIDES_FILE).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
 
 
 def death_round(rows: Iterable[Mapping], key: tuple[str, str, str]) -> int | None:
@@ -640,7 +695,7 @@ class DeathRoundCheck:
 
     def __init__(self, strats: Mapping[str, Mapping], version_of: Callable[[str], str], account=None,
                  rows: Iterable[Mapping] | None = None, path: Path | str | None = None,
-                 rate: Callable | None = None):
+                 rate: Callable | None = None, overrides: Path | str | None = None):
         self.strats = strats
         self.version_of = version_of
         self.account = account
@@ -651,6 +706,7 @@ class DeathRoundCheck:
             self.cache = json.loads(self.path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             self.cache = {}
+        self.overrides = read_overrides(overrides)
 
     def rating_at(self, map_name: str, mode: str, sid: str, version: str, rnd: int,
                   strat: Mapping | None, fresh: bool = False) -> float | None:
@@ -679,6 +735,23 @@ class DeathRoundCheck:
                 pass
         return self.cache[key]
 
+    def bar_for(self, map_name: str, mode: str, sid: str, rnd: int) -> tuple[float, str]:
+        """(the margin round `rnd` must replay at before the build is picked
+        again, why): DEATH_ROUND_BAR, or DISTRUSTED_DEATH_BAR once the replay
+        has rated REPLAY_MISS_LIMIT of its losses in a row there as held
+        (replay_misses) and no override in data/replay_overrides.json
+        covers that many."""
+        def rated(version: str, died: int) -> float | None:
+            return self.cache.get(f"{map_name}|{mode}|{sid}|{version}|{died}")
+        misses = replay_misses(self.rows, (map_name, mode, sid), rnd, rated)
+        if misses < REPLAY_MISS_LIMIT:
+            return DEATH_ROUND_BAR, ""
+        allowed = (self.overrides.get(f"{map_name}|{mode}|{sid}") or {}).get("misses")
+        if isinstance(allowed, (int, float)) and misses <= allowed:
+            return DEATH_ROUND_BAR, f"{misses} replay misses at round {rnd}, overridden by hand"
+        return DISTRUSTED_DEATH_BAR, (f"lost round {rnd} {misses} times in a row while the replay rated it "
+                                      f"{DEATH_ROUND_BAR:.1f} or more")
+
     def rating(self, map_name: str, mode: str, sid: str) -> tuple[int, float] | None:
         """(death round, its margin now) for a one-life build whose last game
         was lost; None when it was not, or the build cannot be rated."""
@@ -691,8 +764,12 @@ class DeathRoundCheck:
     def blocks(self, map_name: str, mode: str, sid: str) -> bool:
         """Is this one-life retry still expected to die where it died?"""
         got = self.rating(map_name, mode, sid)
-        if got is None or got[1] >= DEATH_ROUND_BAR:
+        if got is None:
+            return False
+        bar, why = self.bar_for(map_name, mode, sid, got[0])
+        if got[1] >= bar:
             return False
         log.info("one-life retry skipped: %s %s with %s lost round %d and the model still rates "
-                 "that round %.2f (under %.1f)", map_name, mode, sid, got[0], got[1], DEATH_ROUND_BAR)
+                 "that round %.2f (under %.1f%s)", map_name, mode, sid, got[0], got[1], bar,
+                 f": {why}" if why else "")
         return True

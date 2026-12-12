@@ -61,13 +61,23 @@
 # 0.99 -> 1.00); Full Auto + Shrapnel on s6 ($8,160) adds 1.94 and round 64 1.31, s7 too 1.98 / 1.58,
 # and fires map-wide at whichever lane the round takes. So s6 0-2-4 now comes before dr8 and s7
 # 0-2-4 before the Cripple MOAB. UNTESTED live. tests/test_bp_r63_bramble_offline.py holds it.
+# Loss 2026-12-12 12:07 (round 63, the 20th; s6 0-2-4 bought in round 62, s7 still 0-2-2; rated 1.83
+# live): last_minutes.mp4 shows the first ceramic burst broken at the top of the middle lane and a snake
+# of Pinks running straight to its exit; a Yellow (-4) leaked 4 s in, no bramble piles on that lane.
+# The model gave each layer of a ceramic's tree a bramble's whole pierce (dps_model.PATCH_PASSAGE_RATING)
+# and worked a small bloon's tree to its slow top layer's deadline (_Rates.pace): with both fixed the
+# death board rates 0.71 on every lane (brambles alone had lifted it from 0.31), while the rounds that
+# held keep their margins. No local tower lifts it (the lanes all rate alike); the map-wide answer is an
+# Apache Dartship (heli 4-0-2, $29,820) at the Apopalypse build's live heli spot: replayed round 63
+# 0.63 -> 1.33, 64 0.98 -> 1.37, bought before dr7's Jungle upgrade, dr4 / dr5 1-4-0 moved last.
+# UNTESTED live. tests/test_bp_r63_pink_stream_offline.py holds it.
 id: bloodypuddles_impoppable
 map: Bloody Puddles
 hero: obyn
 plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
 modes: [impoppable]
 planner:
-  towers: {sub: [2, 0, 2], dart: [0, 0, 2], sniper: [5, 5, 5], druid: [2, 3, 1]}
+  towers: {sub: [2, 0, 2], dart: [0, 0, 2], sniper: [5, 5, 5], druid: [2, 3, 1], heli: [4, 0, 2]}
   base_success: {impoppable: 0.5}
   maps: [Bloody Puddles]
 optimizer:
@@ -122,13 +132,17 @@ plan:
   - {do: upgrade, id: dr5, to: 1-3-0}
   - {do: place, id: dr7, kind: druid, role: dps, at: [0.248, 0.351]}
   - {do: upgrade, id: dr7, to: 0-3-1}
+  # Round 63's pink streams (2026-12-12 12:07, see the note above): an Apache Dartship over the middle
+  # of the map, where the Bloody Puddles Apopalypse helis stood, before the druids' Jungle upgrades.
+  - {do: place, id: h1, kind: heli, role: dps, at: [0.516, 0.487]}
+  - {do: upgrade, id: h1, to: 3-0-0}
+  - {do: upgrade, id: h1, to: 3-0-2}
+  - {do: upgrade, id: h1, to: 4-0-2}
   - {do: upgrade, id: dr7, to: 0-4-1}
   - {do: upgrade, id: dr3, to: 0-4-1}
   - {do: upgrade, id: dr2, to: 0-4-1}
   - {do: upgrade, id: dr6, to: 2-4-0}
-  - {do: upgrade, id: dr5, to: 1-4-0}
   - {do: upgrade, id: dr1, to: 0-4-1}
-  - {do: upgrade, id: dr4, to: 1-4-0}
   - {do: upgrade, id: s2, to: 4-2-0}
   - {do: upgrade, id: s3, to: 4-2-0}
   # Round 63's middle-lane ceramics (see the 2026-12-11 note above): pierce at that lane's exit
@@ -154,6 +168,10 @@ plan:
   - {do: place, id: s12, kind: sniper, role: dps, at: [0.729, 0.198]}
   - {do: upgrade, id: s12, to: 4-2-0}
   - {do: upgrade, id: s4, to: 2-5-0}
+  # dr4 / dr5's Jungle upgrades, after the heli (2026-12-12 12:07): the model rated them for bramble
+  # pierce the game does not have.
+  - {do: upgrade, id: dr4, to: 1-4-0}
+  - {do: upgrade, id: dr5, to: 1-4-0}
 fill: []
 panic:
   - {do: place, kind: sniper, role: dps}
