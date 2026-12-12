@@ -147,7 +147,10 @@ class SpotRulesMixin:
         surface = "water" if T.TOWERS.get(kind, {}).get("placement") == "water" else "land"
         refused_mask = getattr(self.m, "refused_mask", None)
         refused = refused_mask(surface) if refused_mask else np.zeros(valid.shape, bool)
-        best_legal = float(reach[valid].max())
+        offered = self._offerable(valid)
+        if not offered.any():
+            return None
+        best_legal = float(reach[offered].max())    # a cell under the HUD is no spot to beat
         cand = ~valid & ~on_track & ~refused & ~self._blocked_for(kind) & (reach > self.PROBE_GAIN * best_legal)
         solid = self._solid_blockers(valid.shape)
         if solid is not None:
@@ -286,9 +289,22 @@ class SpotRulesMixin:
         if kind == "hero" or T.TOWERS.get(kind, {}).get("range") is None:
             return None
         reach = self._reach(kind)
-        if reach is None or valid is None or not valid.any():
+        if reach is None or valid is None:
             return None
-        return float(reach[valid].max())
+        offered = self._offerable(valid)
+        if not offered.any():
+            return None
+        return float(reach[offered].max())
+
+    def _offerable(self, valid):
+        """`valid` without the screen margin and button areas that
+        score_spots never offers (MapModel.screen_margin_mask): the cells a
+        spot can really be picked from. A model without that mask (test
+        fakes) keeps `valid` as it is."""
+        margin_of = getattr(self.m, "screen_margin_mask", None)
+        if margin_of is None:
+            return valid
+        return valid & ~margin_of(valid.shape)
 
     def _reach_floor(self, kind, valid, share=None):
         """The least track a `kind` tower must reach here (`share` of the best
