@@ -66,7 +66,11 @@ BUILDS = {
 # wizard now, chosen for reaching the route's last stretch (tests/test_early_exits_offline.py);
 # this model (skywarden counted twice, no early credits) rates it lower than the druid + dart
 # that lost, the credited model of branch fix/early-round-model higher (0.64 against 0.40).
-UNDER_RULE = {"underground_chimps": 0.74, "anotherbrick_chimps": 0.55}
+# Another Brick 0.55 -> 0.46 (2026-12-12): the sub + wizard lost round 7 four times on a
+# rating the model put at 0.76-0.87 corrected; the opening is a ninja and a dart with the
+# ninja's upgrades before the druid now (tests/test_anotherbrick_chimps_opening_offline.py),
+# which this model rates lower. The floor only guards against a worse edit of this board.
+UNDER_RULE = {"underground_chimps": 0.74, "anotherbrick_chimps": 0.46}
 THREATS = ("camo", "lead", "ceramic", "moab", "bfb", "zomg", "ddt", "bad")
 
 

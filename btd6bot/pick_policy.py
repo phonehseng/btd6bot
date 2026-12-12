@@ -109,6 +109,13 @@ REV_COOLDOWN_H = 3.0
 # model rates in 0.01 steps and a margin of 1.0 is "just holds", so 0.25 is
 # a quarter of a round's worth of defence.
 MATERIAL_RISE = 0.25
+# Death rounds up to this one are not held to "the edit must rate better":
+# over rounds 6-10 the model's margin barely tells held from leaked (AUC 0.66,
+# tools/opening_rule.py), and a lost opening is usually one it rated high
+# (Another Brick CHIMPS: a sub + wizard rated 1.27 at round 7 lost it four
+# times; the ninja + dart that replaced it on 2026-12-12 rates 1.13). Every
+# other gate (rating floor, a diff touching the round, the rest) still applies.
+MODEL_BLIND_ROUND = 10
 # Keys of a loaded strategy that say nothing about how it plays: edits to
 # them do not make a build "different" for the diff.
 DIFF_IGNORED_KEYS = frozenset({"id", "planner", "bot_ready", "bot_ready_reasons", "bot_ready_reason",
@@ -526,7 +533,7 @@ class RetryJudge:
                          if snap is not None and known is not None else None)
         rise = (r_now - v.rating_then) if (r_now is not None and v.rating_then is not None) else None
         material = rise is not None and rise >= MATERIAL_RISE
-        if rise is not None and rise <= 0:
+        if rise is not None and rise <= 0 and rnd > MODEL_BLIND_ROUND:
             return self._no(v, "rating-not-better", f"{tag}; the round rates {r_now:.2f} now, "
                             f"{v.rating_then:.2f} on the version that lost: the edit does not help it")
         if snap is not None:

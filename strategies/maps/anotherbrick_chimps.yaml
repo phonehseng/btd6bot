@@ -71,6 +71,20 @@
 # under 1.0: UNPROVEN, a learning game (tests/test_early_exits_offline.py).
 # The druid comes third (R8, 0.302, 0.215) with its Hard Thorns and 1-0-1;
 # the engineer is gone.
+# Opening, fourth change, 2026-12-12 (cases 20261212_040317 and _073906; journals
+# 20261207_124948, 20261208_050754, 20261212_040235, _073823): the sub + wizard lost
+# round 7 four times out of four. Every pin was taken, nothing refused or passed over,
+# round 6 held; then plan_first kept the cash for the $430 druid, round 7 began with
+# $193 on the two 0-0-0 towers, and its bloons ran past them down the entry road and
+# out by the exit road within ten seconds. The model rated round 7 at 1.27 raw. Now:
+# a ninja on the top-left corner (the entry road and the top lane; it is the guide's
+# n1, bought first) and a dart below the lower pool beside the exit road, $555 on
+# round 6, then the ninja's 0-0-1 (R8) and 1-0-1 (R10) before the druid (R12). The
+# ninja + dart kinds are chimps_ninja_sun's opening, which won Another Brick
+# Impoppable to round 100 with no life lost on higher prices. The glue moved from the
+# dart's cell to (0.548, 0.641). Replay: 24 rounds of 6-100 under 1.0 (23 before);
+# corrected rounds 6-10 0.68 0.68 0.59 0.54 0.46 (the model rated the lost board
+# higher, so it is no judge here). tests/test_anotherbrick_chimps_opening_offline.py.
 id: anotherbrick_chimps
 map: Another Brick
 hero: sauda
@@ -84,17 +98,16 @@ planner:
   # an untested guide build: the map builds' lowest rate (tools/pin_spots.UNTESTED_SUCCESS)
   base_success: {chimps: 0.5}
 plan:
-  - {do: place, id: sb1, kind: sub, role: dps, at: [0.345, 0.675]}   # R6 the lower pool: reaches the route's last stretch (2026-12-07, case 20261207_011415)
-  - {do: place, id: w0, kind: wizard, role: dps, at: [0.323, 0.283]}   # R6 the top left, inside the U: the first stretch (was the druid's cell)
-  - {do: place, id: d1, kind: druid, role: dps, at: [0.302, 0.215]}   # R8 above the wizard: the druid of the old opening, a few rounds later
+  - {do: place, id: n1, kind: ninja, role: dps, at: [0.323, 0.283]}   # R6 the top-left corner: the entry road and the top lane (2026-12-12, cases 040317/073906)
+  - {do: place, id: d0, kind: dart, role: dps, at: [0.302, 0.879]}   # R6 below the lower pool, beside the exit road (the corner cell above the pool is refused live)
+  - {do: upgrade, id: n1, to: 0-0-1}   # R7-8: the cash the old opening left idle for the druid
+  - {do: upgrade, id: n1, to: 1-0-1}
+  - {do: place, id: d1, kind: druid, role: dps, at: [0.302, 0.215]}   # R8 above the ninja: the druid of the old opening, a few rounds later
   - {do: upgrade, id: d1, to: 1-0-0}   # Hard Thorns
   - {do: upgrade, id: d1, to: 1-0-1}   # R10
   - {do: place, id: hero, kind: hero, role: dps, at: [0.302, 0.146]}   # Sauda, the guide's hero (its R6)
-  - {do: place, id: n1, kind: ninja, role: dps, at: [0.419, 0.3]}   # the guide's R9 ninja
   - {do: place, id: s3, kind: sniper, role: dps, target: strong, near: [v1], at: [0.43, 0.078]}   # added: a sniper for round 28's and 30's leads (0.06 without it)
   - {do: upgrade, id: s3, to: 2-2-0}   # Full Metal Jacket, Night Vision, Shrapnel
-  - {do: upgrade, id: n1, to: 0-0-1}
-  - {do: upgrade, id: n1, to: 1-0-1}
   - {do: place, id: v1, kind: village, role: support, near: [n1], at: [0.377, 0.095]}   # the guide's R37 village, earlier (reorder search)
   - {do: upgrade, id: n1, to: 2-0-1}
   - {do: upgrade, id: v1, to: 2-0-0}
@@ -118,7 +131,7 @@ plan:
   - {do: upgrade, id: h1, to: 5-0-2}   # added: Apache Prime (the guide stops at 4-0-2)
   - {do: upgrade, id: w1, to: 2-0-5}   # Prince of Darkness: its graveyard sees over the wall
   - {do: upgrade, id: v1, to: 3-0-2}
-  - {do: place, id: gl1, kind: glue, role: dps, target: strong, segment: [0.8, 1.0], at: [0.302, 0.879]}
+  - {do: place, id: gl1, kind: glue, role: dps, target: strong, segment: [0.8, 1.0], at: [0.548, 0.641]}   # moved off the opening dart's cell (2026-12-12)
   - {do: upgrade, id: gl1, to: 0-1-3}
   - {do: place, id: r1, kind: boomerang, role: dps, target: strong, segment: [0.7, 1.0], at: [0.409, 0.641]}
   - {do: upgrade, id: r1, to: 2-0-4}

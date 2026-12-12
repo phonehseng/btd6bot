@@ -2453,13 +2453,26 @@ class Bot:
                         expected_minutes=mi.minutes, expected_xp=0, expected_mm=0,
                         score=0.0, first_time=not beaten)
 
-    def _watch_fingerprint(self, line, sid):
+    def _watch_fingerprint(self, line, sid, legacy=False):
         """Version of a CHIMPS_WATCH line: a hash of the line and of its
         strategy's loaded content (extends resolved), so an edited build or
-        an edited line counts as new."""
+        an edited line counts as new.
+
+        Keys that say nothing about how the build plays
+        (pick_policy.DIFF_IGNORED_KEYS: bot_ready and its reasons, planner,
+        notes ...) are left out. bot_ready_reasons is derived at load time
+        from map data that other sessions rewrite, and on 2026-12-12 its
+        drift made unchanged builds look new; the retry judge reads a new
+        version of an unchanged build as an edited line, so Another Brick
+        CHIMPS replayed its lost build unchanged at 04:02 and 07:37.
+        legacy: the hash of the whole content, as written before that fix."""
         import hashlib
         import json
-        body = json.dumps(self.strats.get(sid), sort_keys=True, default=str)
+        from .pick_policy import DIFF_IGNORED_KEYS
+        strat = self.strats.get(sid)
+        if not legacy and isinstance(strat, dict):
+            strat = {k: v for k, v in strat.items() if k not in DIFF_IGNORED_KEYS}
+        body = json.dumps(strat, sort_keys=True, default=str)
         return hashlib.sha1((line + "\n" + body).encode("utf-8")).hexdigest()[:16]
 
     @staticmethod
@@ -2530,6 +2543,10 @@ class Bot:
             key = " / ".join(parts[:2]).lower()
             fp = self._watch_fingerprint(raw.strip(), parts[2])
             before = str(tried.get(key) or "").split(".", 1)[0]
+            if before and before == self._watch_fingerprint(raw.strip(), parts[2], legacy=True):
+                tried[key] = fp      # tried under the old hash: the same version
+                self._save_watch_state(tried)
+                continue
             if before == fp:
                 continue
             if self._parked(parts[2], parts[1].lower()):

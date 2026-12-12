@@ -317,6 +317,35 @@ def test_chimps_watch_entries_from_before_replay_nothing_and_code_edits_do_not_r
                 assert bot.watched_chimps_pick(specs, "code2") is None, "a code edit retries nothing"
 
 
+def test_watch_version_ignores_bot_ready_drift():
+    """bot_ready / bot_ready_reasons are derived at load time from map data
+    other sessions rewrite: their drift is not a new build version (Another
+    Brick CHIMPS replayed its lost build unchanged at 04:02 and 07:37 on
+    2026-12-12), and a state written with the old whole-content hash still
+    counts as tried."""
+    import test_achievement_strats_offline as F
+    from btd6bot.strategy import load_all
+    bot = R.Bot.__new__(R.Bot)
+    bot.account = F.full_account()
+    bot.account.medals = {"Alpine Run": {"impoppable": True}}
+    bot.strats = load_all()
+    line = "Alpine Run / chimps / alpinerun_chimps"
+    fp = bot._watch_fingerprint(line, "alpinerun_chimps")
+    legacy = bot._watch_fingerprint(line, "alpinerun_chimps", legacy=True)
+    drifted = dict(bot.strats["alpinerun_chimps"], bot_ready=False, bot_ready_reasons=["map data missing"])
+    bot.strats = dict(bot.strats, alpinerun_chimps=drifted)
+    assert bot._watch_fingerprint(line, "alpinerun_chimps") == fp
+    bot.strats = load_all()
+    with tempfile.TemporaryDirectory() as tmp:
+        watch, state = Path(tmp) / "CHIMPS_WATCH", Path(tmp) / "tried.json"
+        watch.write_text(line + "\n", encoding="utf-8")
+        with mock.patch.object(R, "CHIMPS_WATCH_FILE", watch), mock.patch.object(R, "CHIMPS_WATCH_STATE", state):
+            specs = R.planner_specs(bot.strats, bot.account)
+            state.write_text(json.dumps({"alpine run / chimps": legacy}))
+            assert bot.watched_chimps_pick(specs) is None
+            assert json.loads(state.read_text())["alpine run / chimps"] == fp
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
