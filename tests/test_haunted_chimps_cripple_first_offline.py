@@ -44,7 +44,8 @@ BUILD = ROOT / "strategies" / "maps" / "haunted_chimps.yaml"
 CRIPPLE_BY = 90           # the 96-round game had Cripple MOAB by round 92
 WIZARD_BY = 95            # ... and the wizard's Arcane Spike by 82, before Cripple; 93 until 2026-12-07, when the
                           # MOAB Assassin went before it (case 20261206_174140: Arcane Spike by 92 and round 94 lost)
-ASSASSIN_BY = 91          # the MOAB Assassin and its ability stand for rounds 91-94
+ASSASSIN_BY = 92          # the MOAB Assassin and its ability stand for rounds 92-94; 91 until 2026-12-12, when
+                          # M.O.A.R. Glaives ($2,160) went before the Flagship for round 63 (case 20261212_031141)
 WIZARD_CELL = (0.238, 0.607)   # the 96-round game's wizard (0.2378, 0.6065); the pin stands within NEAR of it
 NEAR = 0.06                    # screen fractions: that cell is under the executor's reach floor
 VILLAGE_RANGE = 40.0      # a village's base range in world units (Radar Scanner reaches this far)
@@ -78,6 +79,23 @@ def test_cripple_moab_and_arcane_spike_are_bought_in_time():
     assert bought[_index(d["plan"], "s1", "5-1-0")] <= CRIPPLE_BY, bought
     assert bought[_index(d["plan"], "w1", "4-2-0")] <= WIZARD_BY, bought
     assert bought[_index(d["plan"], "e1", "0-4-0")] <= ASSASSIN_BY, bought
+
+
+MOAR_BY = 58              # round 63's ceramic rush (case 20261212_031141): M.O.A.R. Glaives stand well before it
+
+
+def test_moar_glaives_come_before_the_flagship_and_round_63():
+    """Case 20261212_031141: round 63 (122 ceramics) lost with $16,577 kept
+    for the Carrier Flagship; the same board held it on 2026-12-06. The
+    boomerang's M.O.A.R. Glaives ($2,160) now come before the Flagship and
+    are bought by MOAR_BY on the CHIMPS cash curve."""
+    d = _build()
+    plan = d["plan"]
+    moar, flagship = _index(plan, "r1", "4-0-2"), _index(plan, "b1", "5-2-0")
+    assert moar < flagship, (moar, flagship)
+    assert d["planner"]["towers"]["boomerang"][0] >= 4, "the planner's tower cap allows the fourth tier"
+    bought = pin_spots.buy_rounds(plan, d["modes"][0], d.get("hero"))
+    assert bought[moar] <= MOAR_BY, bought
 
 
 def test_the_wizard_stands_by_the_96_round_games_cell_in_the_villages_range():

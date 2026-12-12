@@ -220,6 +220,22 @@
 # after Cripple MOAB can stand by round 94 (Sub Commander, $27,000: round 96 in
 # buy_rounds), so the order follows the game. Haunted's late rounds remain the
 # model's blind spot (backlog 112).
+#
+# M.O.A.R. Glaives before the Flagship (2026-12-12, case
+# 20261212_031141_Haunted_chimps: round 63 lost four seconds in, 122 ceramics
+# and 75 leads down the stairs from the door, $16,577 in hand). The board was
+# the same tower for tower as the game of 2026-12-06 17:14, which held round
+# 63 with the same $16,577 (bloons 70% along at most): round 63 is a coin
+# flip on it, and the plan kept all the cash from round 55 for the Carrier
+# Flagship ($28,080), which no game could buy before round 65. The live
+# forecast rated round 63 2.35 both times. The boomerang's fourth tier
+# ($2,160: its glaives bounce through a packed rush) now comes right after
+# the sniper's Night Vision, about round 54. Margins (replay_plan, live
+# sight), before -> after: 59 0.66 -> 2.95, 63 2.35 -> 2.62, 64 1.92 ->
+# 1.96, 76 3.26 -> 3.59, 94 1.10 -> 1.15, 96 0.92 -> 0.95, 100 0.61 -> 0.53;
+# the Flagship's estimated round 71 -> 72, the plan still done by round 99.
+# A Crossbow Master (0-0-4) or a village 3-2-0 moved round 63 by 0.03 or
+# less. (tests/test_haunted_chimps_cripple_first_offline.py)
 id: haunted_chimps
 map: Haunted
 hero: sauda
@@ -228,8 +244,8 @@ starter: none         # the guide's own opening is the opener: no extra dart (20
 plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys (Executor.plan_first)
 modes: [chimps]
 planner:
-  towers: {dart: [0, 0, 3], sub: [2, 0, 4], buccaneer: [5, 2, 0], village: [4, 2, 0], mermonkey: [4, 2, 0], alchemist: [4, 0, 1], bomb: [0, 5, 0], ninja: [2, 0, 4], sniper: [5, 1, 0], boomerang: [3, 0, 2], wizard: [4, 2, 0]}
-  revised: "2026-12-06T12:00"   # Cripple MOAB and the wizard before the Eliminator (see "Cripple MOAB first")
+  towers: {dart: [0, 0, 3], sub: [2, 0, 4], buccaneer: [5, 2, 0], village: [4, 2, 0], mermonkey: [4, 2, 0], alchemist: [4, 0, 1], bomb: [0, 5, 0], ninja: [2, 0, 4], sniper: [5, 1, 0], boomerang: [4, 0, 2], wizard: [4, 2, 0]}
+  revised: "2026-12-12T03:40"   # M.O.A.R. Glaives before the Flagship (see "M.O.A.R. Glaives before the Flagship")
   maps: [Haunted]
   # an untested guide build: the map builds' lowest rate, as the Beginner CHIMPS
   # guide builds had before their first games (tools/pin_spots.UNTESTED_SUCCESS)
@@ -260,7 +276,8 @@ plan:
   - {do: upgrade, id: r1, to: 3-0-2}
   - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.302, 0.504]}  # added: the bot's BFB-to-BAD answer; here by round 59 (camo leads: 0.53 without it)
   - {do: upgrade, id: s1, to: 1-1-0}                                              # Full Metal Jacket, Night Vision
-  - {do: upgrade, id: b1, to: 5-2-0}                                            # Carrier Flagship
+  - {do: upgrade, id: r1, to: 4-0-2}                                              # M.O.A.R. Glaives before round 63's ceramics (case 20261212_031141)
+  - {do: upgrade, id: b1, to: 5-2-0}                                          # Carrier Flagship
   - {do: upgrade, id: v1, to: 4-2-0}                                            # Primary Mentoring
   - {do: place, id: a1, kind: alchemist, role: support, near: [s1, v1], at: [0.27, 0.521]}  # by the sniper and the village (was 0.558, 0.589: in reach of no tower)
   - {do: upgrade, id: a1, to: 4-0-1}                                            # Stronger Stimulant
