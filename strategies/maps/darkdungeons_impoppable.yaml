@@ -38,7 +38,9 @@
 # 2026-12-11: the live map file now refuses two pins (the hero's 0.088,0.249 and bm2's
 # 0.323,0.462 - tests/test_impoppable_dd_sc_1206c_offline.py failed on them), so both
 # moved to the nearest legal, never-refused cell in plan order (0.077,0.249 and
-# 0.307,0.479). chimps_ninja_sun no longer plays this map in Impoppable (16 defeats),
+# 0.307,0.479).
+# 2026-12-12: the regenerated map file refuses bm2's 0.307,0.479 too; it moved to the
+# nearest legal, never-refused cell in plan order, 0.2057,0.4787. chimps_ninja_sun no longer plays this map in Impoppable (16 defeats),
 # so this build is the map's main candidate.
 id: darkdungeons_impoppable
 map: Dark Dungeons
@@ -108,7 +110,7 @@ plan:
   - {do: upgrade, id: d3, to: 0-0-1}
   - {do: upgrade, id: bm1, to: 0-2-2}
   - {do: upgrade, id: dr2, to: 2-3-0}
-  - {do: place, id: bm2, kind: bomb, role: dps, at: [0.307, 0.479]}
+  - {do: place, id: bm2, kind: bomb, role: dps, at: [0.2057, 0.4787]}
   - {do: upgrade, id: bm2, to: 0-2-2}
   - {do: upgrade, id: d5, to: 1-0-4}
   - {do: upgrade, id: n3, to: 3-0-2}

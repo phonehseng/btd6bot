@@ -162,6 +162,24 @@ def test_no_panic_towers_take_the_plan_cash():
         assert "no_default_panic" in S.ENFORCED_CONSTRAINTS
 
 
+def test_ouch_covers_the_exit_stretch_before_monkey_pirates():
+    """#Ouch's south-west bomb (bm1, beside the west lane's last stretch to
+    the exit) is bought right after the moab answer and before b7's Monkey
+    Pirates. Case 20261212_005313: the boats popped round 40's MOAB beside the
+    pond and its ceramics ran down that stretch to the exit, past only the
+    glue, while the game waited on Monkey Pirates with $2,353 in hand."""
+    plan = S.load_all()["ouch_half_cash"]["plan"]
+
+    def index(tid, to=None):
+        return next(i for i, st in enumerate(plan)
+                    if st.get("id") == tid and (to is None or st.get("to") == to))
+
+    moab_answer = index("b1", "2-3-0")
+    bomb = index("bm1")
+    assert plan[bomb]["do"] == "place"
+    assert moab_answer < bomb < index("bm1", "1-0-0") < index("b7", "0-4-2"), (moab_answer, bomb)
+
+
 if __name__ == "__main__":
     logging.basicConfig(level=logging.ERROR)
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
