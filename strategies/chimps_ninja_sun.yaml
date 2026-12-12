@@ -121,7 +121,15 @@ planner:
   # the $700 hero step held the cash while reinforce could only add 0-0-0 snipers; round
   # 15 took the one life. The map's own builds (bloodypuddles_impoppable,
   # chimps_sub_druid_water) stay the candidates; CHIMPS and Hard keep this build.
-  excluded_by_mode: {impoppable: ["Pat's Pond", "Dark Dungeons", "Bloody Puddles"]}
+  # not Party Parade or Spillway Impoppable (2026-12-12, cases 20261212_083336 and the
+  # Spillway games of 12-07 17:28, 12-11 02:48 and 12-11 12:04, all lost on round 40's
+  # one MOAB): the build has one MOAB answer before round 40, the Sticky ninja n2 placed by
+  # segment, and on these multi-lane maps it stood on another lane than the MOAB took (Party
+  # Parade: n2 credited 0.63 on Path1, nothing on Path2, where the round rated 0.51). Party
+  # Parade's own build held round 40 in all 8 of its games; Spillway's own build now buys a
+  # map-wide Large Calibre sniper before round 40 (strategies/maps/spillway_impoppable.yaml).
+  # tests/test_moab_lane_answers_1212_offline.py.
+  excluded_by_mode: {impoppable: ["Pat's Pond", "Dark Dungeons", "Bloody Puddles", "Party Parade", "Spillway"]}
 plan:
   - {do: place, id: n1, kind: ninja, role: dps, segment: [0.0, 0.5]}
   - {do: upgrade, id: n1, to: 1-0-1}

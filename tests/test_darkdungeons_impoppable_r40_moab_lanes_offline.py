@@ -20,6 +20,10 @@ margin above what the lost board had.
 Changes checked here: a second Mauler (bmM) on the cell beside the exit
 that sees both MOAB lanes, bought right after bm1's, with the round-35
 druid dr2 and the bare ninjas n4-n6 (no MOAB damage) moved after it.
+2026-12-12 08:12, the next loss: the model had let the Flash Bomb of nm
+stun the MOAB (dps_model._moab_stunnable); re-rated without it the lost
+board reads 0.87 / 0.86, and bmM became two MOAB Press boomerangs, one per
+lane (tests/test_moab_lane_answers_1212_offline.py).
 Run: python tests/test_darkdungeons_impoppable_r40_moab_lanes_offline.py"""
 import json
 import logging
@@ -38,8 +42,8 @@ from btd6bot import dps_model as D  # noqa: E402
 
 MAP, MODE, SID = "Dark Dungeons", "impoppable", "darkdungeons_impoppable"
 MOAB_LANES = ("PathMiddleMoab", "PathTopMoab")
-LOST_BOARD = {"PathMiddleMoab": 1.09, "PathTopMoab": 0.96}   # the round-40 board that leaked
-WANT = 1.2           # each MOAB lane's round-40 margin on the replayed board
+LOST_BOARD = {"PathMiddleMoab": 0.87, "PathTopMoab": 0.86}   # the round-40 board that leaked
+WANT = 0.95          # each MOAB lane's round-40 margin on the replayed board (top lane 0.97 after 12-12)
 MIN_REACH = 35       # track units of a lane a tower must see to count as covering it
 BLIMPS = {bid for bid, b in json.loads((ROOT / "data" / "game_model" / "bloons.json").read_text(encoding="utf-8"))
           .items() if b.get("moab_class")}
@@ -132,16 +136,18 @@ def test_each_moab_lane_holds_round_40_above_the_lost_board():
     assert not short, short
 
 
-def test_the_second_mauler_sees_both_moab_lanes_and_is_bought_before_round_40():
+def test_each_moab_lane_has_its_own_moab_press_bought_before_round_40():
+    """bmM, the second Mauler, gave way to two MOAB Press boomerangs (rgM on
+    the middle lane, rgT on the top one) on 2026-12-12; see
+    tests/test_moab_lane_answers_1212_offline.py."""
     setup, build = _setup(), _build()
-    step = next(st for st in build["plan"] if st["do"] == "place" and st["id"] == "bmM")
-    spot = setup.cell_spot(setup.model.frac_to_cell(*step["at"]))
-    zones = setup.track.zones(spot.x, spot.z, D.profile("bomb", (0, 0, 0)).range, sight=setup.sight)
-    for lane in MOAB_LANES:
-        z = zones[_lane_index(setup, lane)]
-        assert z is not None and z.length >= MIN_REACH, (lane, z)
     board, _ = _replayed_board(build, 40)
-    assert board["bmM"][2] == (0, 3, 2) and board["bm1"][2] == (0, 3, 2), (board["bmM"], board["bm1"])
+    for tid, lane in (("rgM", "PathMiddleMoab"), ("rgT", "PathTopMoab")):
+        kind, at, tiers = board[tid]
+        spot = setup.cell_spot(setup.model.frac_to_cell(*at))
+        z = setup.track.zones(spot.x, spot.z, D.profile(kind, tiers).range, sight=setup.sight)[_lane_index(setup, lane)]
+        assert tiers == (0, 2, 3) and z is not None and z.length >= MIN_REACH, (tid, lane, z)
+    assert board["bm1"][2] == (0, 3, 2), board["bm1"]
 
 
 def test_the_lost_board_reads_as_the_loss_did():

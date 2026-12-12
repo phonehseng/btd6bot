@@ -3686,7 +3686,9 @@ def _control_applies(eff, kind, lay):
         # Sabotage's and MOAB Glue's "Bad" modifier)
         if _is_bad(lay):
             return "Bad" in mods
-        return kind == "stun" or not lay.moab or _moab_slowable(eff)
+        if not lay.moab:
+            return True
+        return _moab_stunnable(eff) if kind == "stun" else _moab_slowable(eff)
     if kind == "debuff" and "slow" in eff and lay.moab:
         return _moab_slowable(eff)          # Glue Strike's +2 is for glued bloons
     if kind == "pushback":
@@ -3707,6 +3709,26 @@ def _moab_slowable(eff):
     lives (calibration of item 9)."""
     mods = eff.get("slow_modifier") or {}
     return "Moabs" not in mods or float(mods["Moabs"]) != 1.0
+
+
+def _moab_stunnable(eff):
+    """Does a stun hold MOAB-class bloons? Not when it carries a "Moabs"
+    slow modifier of 1 or 0: the game's way of leaving blimps out, as for
+    slows (_moab_slowable). Bloon Impact (bomb 4-x-x) and the Ninja's Flash
+    Bomb (x-x-3) stun "non-MOAB-class" bloons only (fandom:Flash_Bomb,
+    fandom:Bloon_Impact), and both carry "Moabs": 1.0. A stun with no
+    "Moabs" entry (Bloon Crush), one naming the blimp types (Moab, Bfb,
+    ...: The Biggest One, Striker Jones) or another factor (Glue's 2.5)
+    still holds them.
+
+    Why: Dark Dungeons Impoppable lost round 40 to its MOAB on the middle
+    lane twice on 2026-12-12 (journals 20261212_050522 and _081221) while
+    the build's rating, with status effects on, read 1.09-1.23 there. A
+    2-0-3 ninja (nm) by the exit made 0.87 of that margin by stunning the
+    lone MOAB with its Flash Bomb; without that stun the board rated
+    0.35, as the live forecast (status effects off) had it at 0.5."""
+    mods = eff.get("slow_modifier") or {}
+    return "Moabs" not in mods or float(mods["Moabs"]) not in (0.0, 1.0)
 
 
 def _slow_factor(eff, lay):

@@ -20,6 +20,16 @@
 # 40 at 0.27): the margins are relative evidence only (on 85 Impoppable journals the model
 # separates held late rounds from lost ones with an AUC of about 0.64).
 # UNTESTED as a whole; base_success is the map builds' lowest (0.5).
+#
+# 2026-12-12 (loss 20261212_083538, round 40; also 20261211_232241): the MOAB took
+# PathTop past dart3 and ninja3, and the build's one MOAB answer, the Sticky ninja n2,
+# reaches only PathBottom and PathLeft. A lone MOAB takes one of the four lanes whole;
+# the replayed round-40 board rated PathBottom 0.54, PathTop 0.27, PathLeft 0.55, PathRight
+# 0.33 (live 0.20). No second Sticky fits the cash before round 40, so sniper2 goes to
+# Large Calibre 3-2-0 (map-wide, every lane) right after n2's Sticky, and the alchemist a1
+# and village v1 (little at round 40) wait until after b1. Replay: r40 PathBottom 1.00,
+# PathTop 0.44, PathLeft 0.72, PathRight 0.45; rounds 41-56 as high or higher.
+# tests/test_moab_lane_answers_1212_offline.py.
 id: spillway_impoppable
 map: Spillway
 hero: obyn
@@ -72,6 +82,11 @@ plan:
   - {do: upgrade, id: sniper3, to: 0-2-0}
   - {do: upgrade, id: sniper3, to: 1-2-0}
   - {do: upgrade, id: n2, to: 2-0-4}
+  - {do: upgrade, id: sniper2, to: 2-0-0}
+  - {do: upgrade, id: sniper2, to: 3-0-0}
+  - {do: upgrade, id: sniper2, to: 3-1-0}
+  - {do: upgrade, id: sniper2, to: 3-2-0}
+  - {do: place, id: b1, kind: bomb, role: dps, at: [0.131, 0.709]}
   - {do: place, id: a1, kind: alchemist, role: dps, at: [0.168, 0.3]}
   - {do: upgrade, id: a1, to: 1-0-0}
   - {do: upgrade, id: a1, to: 2-0-0}
@@ -83,7 +98,6 @@ plan:
   - {do: upgrade, id: v1, to: 1-0-1}
   - {do: upgrade, id: v1, to: 1-0-2}
   - {do: upgrade, id: v1, to: 2-0-2}
-  - {do: place, id: b1, kind: bomb, role: dps, at: [0.131, 0.709]}
   - {do: upgrade, id: dart3, to: 0-3-2}
   - {do: upgrade, id: n1, to: 4-0-2}
   - {do: place, id: s1, kind: super, role: dps, at: [0.184, 0.385]}
@@ -91,8 +105,6 @@ plan:
   - {do: upgrade, id: s1, to: 2-0-0}
   - {do: upgrade, id: s1, to: 2-0-1}
   - {do: upgrade, id: s1, to: 2-0-2}
-  - {do: upgrade, id: sniper2, to: 1-1-0}
-  - {do: upgrade, id: sniper2, to: 1-2-0}
   - {do: place, id: sniper4, kind: sniper, role: dps, at: [0.639, 0.538]}
   - {do: upgrade, id: ninja2, to: 0-0-1}
   - {do: upgrade, id: ninja2, to: 1-0-1}
@@ -113,12 +125,10 @@ plan:
   - {do: upgrade, id: super1, to: 0-1-0}
   - {do: place, id: super2, kind: super, role: dps, at: [0.681, 0.317]}
   - {do: upgrade, id: super2, to: 1-0-0}
-  - {do: upgrade, id: sniper2, to: 2-2-0}
   - {do: place, id: v2, kind: village, role: dps, at: [0.131, 0.538]}
   - {do: upgrade, id: starter, to: 0-2-4}
   - {do: upgrade, id: super1, to: 0-2-0}
   - {do: upgrade, id: super1, to: 0-3-0}
-  - {do: upgrade, id: sniper2, to: 3-2-0}
   - {do: upgrade, id: super2, to: 2-0-0}
   - {do: upgrade, id: super2, to: 2-1-0}
   - {do: upgrade, id: super2, to: 2-2-0}
