@@ -37,7 +37,7 @@ import pin_spots as P           # noqa: E402
 from btd6bot import dps_model as D  # noqa: E402
 
 SID = "coveredgarden_impoppable"
-FLOORS = {2.0: 0.83, 1.5: 0.63}     # round 40: 0.86 and 0.66 when written
+FLOORS = {2.0: 0.75, 1.5: 0.55}     # round 40: 0.86 and 0.66 when written; 0.78 and 0.57 after the 2026-12-12 MOAB-stun fix (dps_model._moab_stunnable)
 # Kinds whose damage needs the track in range from where they stand.
 SHORT_RANGE = {"ninja", "bomb", "tack", "dart", "boomerang", "ice", "glue", "druid"}
 

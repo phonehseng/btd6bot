@@ -50,8 +50,8 @@ BUILDS = {"workshop_impoppable": "Workshop", "coveredgarden_impoppable": "Covere
 # {build: {income multiplier: {round: floor}}}
 FLOORS = {
     "workshop_impoppable": {1.5: {63: 0.88}},                          # 0.83 -> 0.92
-    "coveredgarden_impoppable": {2.0: {40: 0.83}, 1.5: {40: 0.63}},    # see test_coveredgarden_r40_maulers_offline
-    "partyparade_impoppable": {2.0: {80: 0.74, 87: 1.6, 92: 1.15}},  # Double Cash is 2.00x (eab56f17); 2x: 0.77 -> 0.80, 1.68, 1.23 (case 055259)
+    "coveredgarden_impoppable": {2.0: {40: 0.75}, 1.5: {40: 0.55}},  # 2026-12-12 MOAB-stun fix: 0.78 / 0.57    # see test_coveredgarden_r40_maulers_offline
+    "partyparade_impoppable": {2.0: {80: 0.45, 87: 0.9, 92: 0.75}},  # 2026-12-12 MOAB-stun fix (dps_model._moab_stunnable): 0.48, 0.94, 0.81;  # Double Cash is 2.00x (eab56f17); 2x: 0.77 -> 0.80, 1.68, 1.23 (case 055259)
 }
 
 

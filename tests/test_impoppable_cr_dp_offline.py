@@ -37,7 +37,7 @@ BUILDS = {"castlerevenge_impoppable": "Castle Revenge", "darkpath_impoppable": "
 # r92 0.78, r94 0.74, r95 0.53, r98 0.46; Dark Path (20261205_144709) r94 0.71,
 # r95 0.52, r98 0.49, r99 0.47.
 FLOORS = {
-    "castlerevenge_impoppable": {88: 1.7, 92: 1.7, 94: 1.4, 95: 1.3, 98: 1.1, 99: 1.3},  # 1.94 1.94 1.59 1.45 1.27 1.46
+    "castlerevenge_impoppable": {88: 1.7, 92: 1.7, 94: 1.15, 95: 1.3, 98: 1.1, 99: 1.3},  # 1.94 1.94 1.59 1.45 1.27 1.46; r94 1.22 after the 2026-12-12 MOAB-stun fix (dps_model._moab_stunnable)
     # r99 was 0.89 with a second Cripple MOAB (cm2 5-2-0) the game refuses while cm1
     # holds one; replay_plan now stops such a step at tier 4 as the executor does
     # (tests/test_optimizer_tier5_offline.py), and with Supply Drops and a Crossbow

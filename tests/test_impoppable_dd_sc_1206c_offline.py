@@ -38,8 +38,9 @@ BUILDS = {"darkdungeons_impoppable": "Dark Dungeons", "shipcapture_impoppable": 
 # at when written (shown after the #). The free dart is counted as $240 of start cash
 # (FREE_DART_CASH), as the game gives it.
 FLOORS = {
-    "darkdungeons_impoppable": {6: 1.1, 9: 0.9, 31: 1.0, 40: 0.85, 60: 1.0, 85: 1.8, 94: 0.9},  # 1.30 1.01 2.68 0.93 1.13 2.04 1.06
-    "shipcapture_impoppable": {6: 0.65, 13: 2.0, 40: 0.95, 70: 2.0, 92: 1.0, 95: 0.45},          # 0.74 7.26 1.06 2.51 1.14 0.52
+    # r85 1.56 after the 2026-12-12 MOAB-stun fix and the round-40 MOAB Press boomerangs
+    "darkdungeons_impoppable": {6: 1.1, 9: 0.9, 31: 1.0, 40: 0.85, 60: 1.0, 85: 1.5, 94: 0.9},  # 1.30 1.01 2.68 0.93 1.13 2.04 1.06
+    "shipcapture_impoppable": {6: 0.65, 13: 2.0, 40: 0.75, 70: 2.0, 92: 1.0, 95: 0.45},          # 0.74 7.26 1.06 2.51 1.14 0.52; r40 0.82 after the 2026-12-12 MOAB-stun fix
 }
 FREE_DART_CASH = 650 + 240
 

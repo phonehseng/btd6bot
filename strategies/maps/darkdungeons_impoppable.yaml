@@ -71,6 +71,8 @@
 # Replay r40: PathMiddleMoab 1.31, PathTopMoab 0.97 (lost boards 0.73-0.93). The top lane
 # stays thin: its better cells (0.686,0.422) crowd the late village v9, which then has no
 # legal cell. tests/test_moab_lane_answers_1212_offline.py.
+# The two boomerangs' cost pushed h1's 5-2-0 past round 85 (0.68); it now comes before
+# the village v9: r80 0.82, r85 1.56.
 id: darkdungeons_impoppable
 map: Dark Dungeons
 hero: sauda
@@ -199,12 +201,12 @@ plan:
   - {do: upgrade, id: h1, to: 3-2-0}
   - {do: upgrade, id: h1, to: 4-2-0}
   - {do: place, id: h2, kind: heli, role: dps, at: [0.51, 0.6]}
+  - {do: upgrade, id: h1, to: 5-2-0}
   - {do: place, id: v9, kind: village, role: dps, at: [0.665, 0.462]}
   - {do: upgrade, id: v9, to: 2-3-0}
   - {do: upgrade, id: h2, to: 0-2-0}
   - {do: upgrade, id: h2, to: 4-2-0}
   - {do: upgrade, id: nm, to: 2-0-4}
-  - {do: upgrade, id: h1, to: 5-2-0}
   - {do: place, id: cm1, kind: sniper, role: dps, at: [0.516, 0.249]}
   - {do: upgrade, id: cm1, to: 4-2-0}
   - {do: upgrade, id: cm1, to: 5-2-0}

@@ -1,6 +1,6 @@
 {
  "about": "Heroes ranked on merit by tools/rank_heroes.py: each hero alone at its best spot, at the bot's estimated level, mean log2(damage-model margin) over the sample rounds. Read by towers.hero_merit_order (fallbacks, generated builds). Corvus is not rated.",
- "made": "2026-12-07",
+ "made": "2026-12-12",
  "maps": [
   "Monkey Meadow",
   "Logs"
@@ -31,8 +31,8 @@
   "psi": -1.648,
   "sauda": -1.718,
   "ezili": -2.069,
-  "pat_fusty": -2.111,
   "rosalia": -2.162,
+  "pat_fusty": -2.249,
   "quincy": -2.372,
   "gwendolin": -2.426,
   "obyn": -2.703,
