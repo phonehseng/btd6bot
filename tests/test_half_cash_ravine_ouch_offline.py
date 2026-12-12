@@ -57,6 +57,8 @@ RAVINE_PATH1 = 0.55       # rounds 22-32: 0.63-1.27 when written
 RAVINE_R35_38 = 0.6       # rounds 35-38 (the losses came on 34-36): 0.68-1.0 after the 2026-12-10 reorder, 0.47 before
 OUCH_MIN = 0.65           # 0.75 when written (round 78)
 OUCH_R40 = 1.0            # 1.19 when written
+OUCH_R60 = 2.0            # 2.54 since the 2026-12-12 sniper reorder (1.76 before, lost live twice)
+OUCH_R56_64 = 1.0         # rounds 56-64: 1.15 or more since the reorder (R64 0.85 before)
 
 
 def _model_start_cash():
@@ -145,6 +147,22 @@ def test_ouch_half_cash_holds_every_round():
     worst = min(m, key=m.get)
     assert m[worst] >= OUCH_MIN, f"round {worst} rated {m[worst]:.2f}"
     assert m[40] >= OUCH_R40, round(m[40], 2)
+    assert m[60] >= OUCH_R60, round(m[60], 2)
+    near = {rnd: round(m[rnd], 2) for rnd in range(56, 65)}
+    assert min(near.values()) >= OUCH_R56_64, near
+
+
+def test_ouch_buys_cripple_moab_before_pirate_lord():
+    """s1's Cripple MOAB (4-0-0) and s2's Deadly Precision (3-0-0) come
+    before b7's Pirate Lord (0-5-2, $31,320). Cases 20261212_042335 and
+    _060910: the plan waited on Pirate Lord from round 49 and met round 60's
+    BFB with $18,375 in hand; the BFB went down one lane whole, past the
+    pond boats. The map-wide snipers reach whichever lane it takes."""
+    plan = S.load_all()["ouch_half_cash"]["plan"]
+    order = [(st.get("id"), st.get("to", "place")) for st in plan]
+    pirate_lord = order.index(("b7", "0-5-2"))
+    assert order.index(("s1", "4-0-0")) < pirate_lord
+    assert order.index(("s2", "3-0-0")) < pirate_lord
 
 
 def test_both_maps_play_their_own_build_not_the_general_ones():

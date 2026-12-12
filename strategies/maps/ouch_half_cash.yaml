@@ -62,6 +62,16 @@
 # had in hand from round 39. The replay keeps round 40 at 1.19 (the model
 # rates the whole route and does not see where the MOAB pops) and its
 # lowest round at 0.74 (round 78); round 64 drops from 1.15 to 0.76.
+# 2026-12-12: past round 40 now, lost twice on round 60 (cases
+# 20261212_042335, _060910): one BFB down one lane, whole, in about eight
+# seconds, with $18,375 in hand - the plan had waited on b7's Pirate Lord
+# ($31,320) since round 49. The live forecast rated round 60 at 1.79 on that
+# board; the pond boats did not touch the BFB. The map-wide snipers' Cripple
+# MOAB and Deadly Precision (and the village) now come before Pirate Lord,
+# about $14,700 bought by round 56 from the cash the game had (live: $16,739
+# at round 56 with nothing bought since round 48). Replay: R60 1.76 -> 2.54,
+# R56-64 1.15 or more (R64 0.85 -> 1.15), rounds 22-49 unchanged; R78 0.74 ->
+# 0.68, R75 1.41 -> 1.02, R80 1.41 -> 1.23.
 id: ouch_half_cash
 map: "#Ouch"
 hero: quincy
@@ -106,18 +116,27 @@ plan:
   - {do: place, id: s2, kind: sniper, role: dps, target: strong, at: [0.067, 0.129]}        # map-wide
   - {do: upgrade, id: s1, to: 1-0-0}
   - {do: upgrade, id: b3, to: 0-4-2}
-  - {do: upgrade, id: b7, to: 0-5-2}
-  - {do: place, id: v1, kind: village, role: support, at: [0.601, 0.487]}                   # east of the pond: Jungle Drums for the boats
-  - {do: upgrade, id: v1, to: 1-0-0}
-  - {do: upgrade, id: s2, to: 1-0-0}
-  - {do: place, id: w1, kind: wizard, role: dps, at: [0.281, 0.402]}                        # west square
+  # Round 60's BFB, before Pirate Lord. Cases 20261212_042335 and _060910:
+  # the plan waited from round 49 on b7's Pirate Lord ($31,320) with $18,375
+  # in hand at round 60, and the BFB went down one lane whole (Path1 once,
+  # Path3 once) past the pond boats in about eight seconds; the one MOAB
+  # Takedown had been spent on round 59. Map-wide snipers reach whichever
+  # lane it takes: Cripple MOAB stuns it and Full Metal / Deadly Precision
+  # hit it, about $14,700 bought on rounds 49-57 with the cash the game had.
   - {do: upgrade, id: s1, to: 2-0-0}
   - {do: upgrade, id: s1, to: 3-0-0}
-  - {do: upgrade, id: g1, to: 0-2-0}
+  - {do: upgrade, id: s2, to: 1-0-0}
+  - {do: upgrade, id: s1, to: 4-0-0}                                     # Cripple MOAB: round 60's BFB, round 80's ZOMG
+  - {do: upgrade, id: s2, to: 2-0-0}
+  - {do: upgrade, id: s2, to: 3-0-0}
+  - {do: place, id: v1, kind: village, role: support, at: [0.601, 0.487]}                   # east of the pond: Jungle Drums for the boats
+  - {do: upgrade, id: v1, to: 1-0-0}
   - {do: upgrade, id: v1, to: 2-0-0}
+  - {do: upgrade, id: b7, to: 0-5-2}
+  - {do: place, id: w1, kind: wizard, role: dps, at: [0.281, 0.402]}                        # west square
+  - {do: upgrade, id: g1, to: 0-2-0}
   - {do: place, id: b2, kind: buccaneer, role: dps, at: [0.377, 0.436]}                     # pond: lanes 1, 2, 4
   - {do: upgrade, id: b1, to: 2-4-0}
-  - {do: upgrade, id: s1, to: 4-0-0}                                     # Maim MOAB: round 80's ZOMG
 answers:
   lead: [{do: upgrade, id: b3, to: 0-2-2}]
   camo: [{do: upgrade, id: b4, to: 2-0-2}]
