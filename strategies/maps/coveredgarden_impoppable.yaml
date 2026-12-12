@@ -47,14 +47,14 @@ planner:
 plan:
   - {do: place, id: n1, kind: ninja, role: dps, segment: [0.0, 0.5], at: [0.056, 0.743]}
   - {do: upgrade, id: n1, to: 1-0-1}
-  - {do: place, id: hero, kind: hero, role: dps, segment: [0.0, 0.6], at: [0.0561, 0.615]}  # 2026-12-12: 0.067,0.606 refused by the regenerated map file
+  - {do: place, id: hero, kind: hero, role: dps, segment: [0.0, 0.6], at: [0.035, 0.215]}  # off the entrance: mb2 stands there
   - {do: upgrade, id: n1, to: 2-0-1}
   - {do: place, id: n2, kind: ninja, role: dps, segment: [0.2, 0.8], at: [0.826, 0.334]}
   - {do: upgrade, id: n2, to: 2-0-2}
   - {do: upgrade, id: n2, to: 2-0-3}
   # rounds 30-100: bought by tools/optimize_builds.py's greedy on the damage model,
   # saving for the carry (`*_carry*`) by its round
-  - {do: place, id: wiz_carry1, kind: wizard, role: support, at: [0.056, 0.811]}
+  - {do: place, id: wiz_carry1, kind: wizard, role: support, at: [0.045, 0.351]}  # the Phoenix is map-wide: off the entrance for mb1
   - {do: place, id: sky501, kind: skywarden, role: support, at: [0.815, 0.487]}
   - {do: place, id: sky502, kind: skywarden, role: support, at: [0.815, 0.555]}
   - {do: place, id: sky503, kind: skywarden, role: support, at: [0.061, 0.487]}
@@ -63,6 +63,9 @@ plan:
   - {do: upgrade, id: sky502, to: 0-2-0}
   - {do: place, id: sky505, kind: skywarden, role: support, at: [0.826, 0.606]}
   - {do: upgrade, id: sky505, to: 1-0-0}
+  # Round 40's MOAB, third try (loss 20261212_045538, see the block at n2 2-0-4 below).
+  - {do: place, id: mb1, kind: bomb, role: dps, at: [0.067, 0.811]}
+  - {do: upgrade, id: mb1, to: 0-3-0}
   - {do: place, id: dru506, kind: druid, role: support, at: [0.035, 0.555]}
   - {do: upgrade, id: dru506, to: 1-0-1}
   - {do: upgrade, id: n1, to: 3-0-1}
@@ -71,13 +74,19 @@ plan:
   - {do: upgrade, id: sky505, to: 2-0-0}
   - {do: place, id: des507, kind: desperado, role: support, at: [0.035, 0.879]}
   - {do: upgrade, id: sky505, to: 2-0-1}
-  # Round 40 still lost after Bloonjitsu/Sticky Bomb (8 more losses, 2026-12-11,
-  # e.g. 20261211_230419: the MOAB leaked past n2 at depth 0.98 with 4 of the 1-2-0
-  # snipers bought in round 39). A third ninja, Flash Bomb, bought before the
-  # druid and the desperado: replayed round 40 rates 0.92 (was 0.61) with Double
-  # Cash and 0.72 (was 0.39) at 1.5x income; rounds 34-100 rate no lower.
-  - {do: place, id: n3, kind: ninja, role: dps, at: [0.035, 0.453]}
-  - {do: upgrade, id: n3, to: 2-0-3}
+  # Round 40 still lost with n3 (loss 20261212_045538, the ninth): n3's pin
+  # [0.035, 0.453] reaches no track at all (0 track cells, at 2-0-3's range too),
+  # so the executor passed it over and stood n3 under a pane at 0.19,0.35, where its
+  # upgrades waited on shut glass until round 37; the replay's 0.92 had rated a
+  # tower the game could not put there. Pane-free ground that reaches the track is
+  # four cells, all at the entrance (n1, the hero, the wizard, dru506): the wizard
+  # (Phoenix, map-wide) and the hero (Etienne's drones) move off it, and two MOAB
+  # Maulers take their cells, hitting the MOAB as it enters instead of at the exit
+  # where n2's Sticky Bomb could not finish it. Replayed, round 40 rates 0.86 with
+  # Double Cash and 0.66 at 1.5x (honestly without n3: 0.61 and 0.39; the game's
+  # own forecast was 0.51).
+  - {do: place, id: mb2, kind: bomb, role: dps, at: [0.056, 0.624]}
+  - {do: upgrade, id: mb2, to: 2-3-0}
   - {do: upgrade, id: dru506, to: 2-0-1}
   - {do: upgrade, id: sky504, to: 2-0-0}
   - {do: upgrade, id: sky504, to: 2-0-1}
@@ -89,25 +98,25 @@ plan:
   - {do: upgrade, id: n1, to: 4-0-2}
   - {do: upgrade, id: n2, to: 2-0-4}
   - {do: place, id: sni508, kind: sniper, role: support, at: [0.045, 0.112]}
-  - {do: place, id: sni509, kind: sniper, role: support, at: [0.035, 0.164]}
+  - {do: place, id: sni509, kind: sniper, role: support, at: [0.056, 0.164]}
   - {do: upgrade, id: sky503, to: 2-0-1}
   - {do: place, id: sni510, kind: sniper, role: support, at: [0.815, 0.181]}
-  - {do: place, id: sni511, kind: sniper, role: support, at: [0.045, 0.215]}
+  - {do: place, id: sni511, kind: sniper, role: support, at: [0.056, 0.266]}
   - {do: upgrade, id: sni511, to: 1-2-0}
-  - {do: place, id: sni512, kind: sniper, role: support, at: [0.035, 0.266]}
+  - {do: place, id: sni512, kind: sniper, role: support, at: [0.04, 0.411]}
   - {do: upgrade, id: sni512, to: 1-2-0}
   - {do: upgrade, id: sni510, to: 1-0-0}
   - {do: upgrade, id: sni510, to: 1-1-0}
   - {do: upgrade, id: sni510, to: 1-2-0}
   - {do: upgrade, id: sni509, to: 1-0-0}
   - {do: upgrade, id: sni509, to: 1-2-0}
-  - {do: place, id: sni513, kind: sniper, role: support, at: [0.067, 0.3]}
+  - {do: place, id: sni513, kind: sniper, role: support, at: [0.029, 0.777]}
   - {do: upgrade, id: sni513, to: 1-2-0}
   - {do: upgrade, id: sni508, to: 0-2-0}
-  - {do: place, id: sni514, kind: sniper, role: support, at: [0.045, 0.351]}
+  - {do: place, id: sni514, kind: sniper, role: support, at: [0.056, 0.93]}
   - {do: upgrade, id: sni514, to: 1-2-0}
   - {do: upgrade, id: sni508, to: 1-2-0}
-  - {do: place, id: sni515, kind: sniper, role: support, at: [0.056, 0.402]}
+  - {do: place, id: sni515, kind: sniper, role: support, at: [0.815, 0.683]}
   - {do: upgrade, id: sni515, to: 0-1-0}
   - {do: upgrade, id: sni515, to: 0-2-0}
   - {do: upgrade, id: sni515, to: 1-2-0}
@@ -157,6 +166,7 @@ answers:
   ceramic:
     - {do: upgrade, id: n1, to: 3-0-2}
   moab:
+    - {do: upgrade, id: mb1, to: 0-3-0}   # MOAB Mauler at the entrance
     - {do: upgrade, id: n2, to: 2-0-4}   # Sticky Bomb; 2-0-3 (Flash Bomb) does little to a MOAB
   bfb:
     - {do: upgrade, id: n2, to: 2-0-4}
