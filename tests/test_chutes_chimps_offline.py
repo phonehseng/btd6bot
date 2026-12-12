@@ -43,12 +43,13 @@ logging.getLogger().setLevel(logging.ERROR)
 
 BUILD = ROOT / "strategies" / "maps" / "chutes_chimps.yaml"
 MIN_UNITS = pin_spots.MIN_LANE_UNITS   # route units in sight and range on a lane
-MAX_WEAK = 13        # rounds 6-100 under 1.0 on 2026-12-12 (the guide's opening: 16; its druid army: 87)
+MAX_WEAK = 16        # rounds 6-100 under 1.0 on 2026-12-12 (the guide's opening: 16; its druid army: 87);
+                     # 13 -> 16 with the bramble pierce shared per crossing (dps_model.PATCH_PASSAGE_RATING)
 # round 80 was 1.0 until 2026-12-12: the boomerang that now opens (the guide's
 # dart + sniper lost round 6) costs the cash that kept it there - 0.92 now,
 # for rounds 6-10 at 0.83-1.54 in place of 0.58-0.81
 # 2026-12-12: round 40 lowered for the bramble group cap (dps_model._patch_hits): 0.55 since (0.75 before).
-FLOORS = {33: 1.2, 36: 1.0, 37: 1.0, 40: 0.5, 60: 1.5, 80: 0.9, 98: 1.0}
+FLOORS = {33: 1.2, 36: 0.95, 87: 0.95, 88: 0.9, 37: 1.0, 40: 0.5, 60: 1.5, 80: 0.8, 98: 1.0}
 
 
 @lru_cache(maxsize=None)

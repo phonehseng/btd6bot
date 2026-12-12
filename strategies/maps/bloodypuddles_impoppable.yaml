@@ -64,12 +64,11 @@
 # Loss 2026-12-12 12:07 (round 63, the 20th; s6 0-2-4 bought in round 62, s7 still 0-2-2; rated 1.83
 # live): last_minutes.mp4 shows the first ceramic burst broken at the top of the middle lane and a snake
 # of Pinks running straight to its exit; a Yellow (-4) leaked 4 s in, no bramble piles on that lane.
-# The model gave each layer of a ceramic's tree a bramble's whole pierce (dps_model.PATCH_PASSAGE_RATING)
-# and worked a small bloon's tree to its slow top layer's deadline (_Rates.pace): with both fixed the
-# death board rates 0.71 on every lane (brambles alone had lifted it from 0.31), while the rounds that
-# held keep their margins. No local tower lifts it (the lanes all rate alike); the map-wide answer is an
+# The model gave each layer of a ceramic's tree a bramble's whole pierce (dps_model.PATCH_PASSAGE_RATING):
+# fixed, the death board rates 0.69-0.74 on the five lanes (the brambles alone had lifted it from 0.31 to 1.85),
+# while the rounds 30-62 of that game, all held, keep their margins. No local tower lifts it (the lanes all rate alike); the map-wide answer is an
 # Apache Dartship (heli 4-0-2, $29,820) at the Apopalypse build's live heli spot: replayed round 63
-# 0.63 -> 1.33, 64 0.98 -> 1.37, bought before dr7's Jungle upgrade, dr4 / dr5 1-4-0 moved last.
+# 0.63 -> 1.31, 64 0.98 -> 1.37, bought before dr7's Jungle upgrade, dr4 / dr5 1-4-0 moved last.
 # UNTESTED live. tests/test_bp_r63_pink_stream_offline.py holds it.
 id: bloodypuddles_impoppable
 map: Bloody Puddles

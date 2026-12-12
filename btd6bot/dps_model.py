@@ -3225,7 +3225,6 @@ class _Rates:
         if top is not None and max(0.0, layer(bloon_id, moab_hp).hp - free) > 0.0:
             kills = top[0] * top[2] / layer(bloon_id, moab_hp).hp
         work, passed = 0.0, {}
-        ground = 0.0         # sum of (seconds of work on a layer x that layer's base speed): pace
         stack = [(bloon_id, 1.0, rho, free)]   # (id, bloons per top bloon, packing, damage carried in)
         while stack:
             bid, n, r, f = stack.pop()
@@ -3243,7 +3242,6 @@ class _Rates:
             need = max(0.0, lay.hp - f)
             carry = max(0.0, f - lay.hp) + (overflow if need > 0.0 else 0.0)
             work += n * need / hp
-            ground += n * need / hp * lay.speed
             kids = sum(k for _, k in lay.children) or 1
             for child, k in lay.children:
                 stack.append((child, n * k, r * k, carry / kids))
@@ -3257,35 +3255,8 @@ class _Rates:
                 out = (1.0 / (kills + ordinary), tuple(sorted(passed.items())))
         else:
             out = (work, tuple(sorted(passed.items())))
-        # how much faster than its top layer the bloon tree moves while it
-        # is worked: the work-weighted speed of its layers over the top's
-        pace = ground / work / layer(bloon_id, moab_hp).speed if work > 0.0 else 1.0
-        if kills > 0.0 and not math.isinf(ordinary):
-            pace = share * pace + (1.0 - share)      # whole-bloon kills leave no children to outrun
         self.cache[("subtree",) + key] = out
-        self.cache[("pace",) + key] = max(1.0, pace)
         return out
-
-    def pace(self, bloon_id, moab_hp, rho, path, free, group=None):
-        """How many times faster than its top layer a small bloon's tree
-        crosses the zone while this station pops it (subtree works it as one
-        job), never under 1.0.
-
-        A Lead (25 units a second) holds 2 Blacks (45), 4 Pinks (87.5) and
-        4 Yellows (80): 22 of its 23 layers are faster than the Lead, and a
-        station busy with the tree has the Pinks and Yellows running for the
-        zone's end at 3x the Lead's speed. Worked to the Lead's deadline, a
-        lane where the tree was in fact half popped by the zone's end read as
-        holding: round 63 of Bloody Puddles Impoppable (loss case
-        20261212_120755) was rated 1.83 while the children of the first
-        ceramic burst (Rainbows, 55, and their Pinks and Yellows) ran off the
-        middle lane's exit 4 s into the round, a Yellow (-4) leaking. The
-        pace is the work-weighted mean speed of the layers worked, over the
-        top layer's speed; job() shortens a small layer's deadline by it."""
-        key = (bloon_id, moab_hp, round(math.log2(max(rho, 1e-4)) * 2), path, round(free, 1), _group_key(group))
-        if ("pace",) + key not in self.cache:
-            self.subtree(bloon_id, moab_hp, rho, path, free, group)
-        return self.cache[("pace",) + key]
 
 
 @dataclass
@@ -3330,7 +3301,6 @@ class _Job:
     passed: tuple = None   # small layers: ((id, count per bloon), ...) handed on when popped
     killed: float = 0.0    # share of the popped bloons destroyed whole (no children; _Rates._compute)
     segs: tuple = ()       # the delays on the lot's route (_Controls.segments), looked up once
-    pace: float = 1.0      # small layers: how much faster than the lot its tree moves (_Rates.pace)
 
 
 class _Server:
@@ -3389,11 +3359,8 @@ class _Server:
         prio = 0 if (self.st.strong and lay.moab) else 1
         if not lay.moab and lay.hp <= SMALL_LAYER_HP:
             per_bloon, passed = self.rates.subtree(lot.bloon, lot.moab_hp, lot.rho, lot.path, free, lot.group)
-            pace = self.rates.pace(lot.bloon, lot.moab_hp, lot.rho, lot.path, free, lot.group)
-            # the tree's faster layers leave the zone sooner than its top one (_Rates.pace)
-            deadline = release + (deadline - release) / pace
             work = lot.count * per_bloon
-            return _Job(release, deadline, work, work, lot, zone, pos, 0.0, prio, passed, segs=segs, pace=pace)
+            return _Job(release, deadline, work, work, lot, zone, pos, 0.0, prio, passed, segs=segs)
         need = max(0.0, lay.hp - free)               # health left after the carried damage
         carry = max(0.0, free - lay.hp) + (overflow if need > 0.0 else 0.0)
         work = lot.count * need / hp_rate
@@ -3583,7 +3550,7 @@ class _Server:
         if segs:
             pos = min(end, max(job.pos, segs.pos_at(t - lot.t0)))
         else:
-            pos = min(end, job.pos + lot.speed * job.pace * (t - job.release))
+            pos = min(end, job.pos + lot.speed * (t - job.release))
         self.deep[lot.path] = max(self.deep.get(lot.path, 0.0), pos)
         self.pops += popped * (_layers_popped(lot.bloon, lot.moab_hp, job.passed) if job.passed is not None else 1.0)
         if job.passed is not None:

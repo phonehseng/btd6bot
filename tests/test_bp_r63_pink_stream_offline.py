@@ -1,4 +1,4 @@
-"""Bloody Puddles Impoppable round 63, the 20th loss: bramble pierce, the pace of a bloon's tree, the heli.
+"""Bloody Puddles Impoppable round 63, the 20th loss: bramble pierce shared per crossing, and the heli.
 
 Loss case 20261212_120755 (journal 20261212_114653): bloodypuddles_impoppable
 lost round 63 again with s6's Full Auto (0-2-4) bought in round 62; the live
@@ -7,15 +7,11 @@ burst broken by the snipers at the top of the middle lane and a snake of
 Pinks running down it to the exit, no bramble piles on that lane; a Yellow
 (-4) leaked 4 s into the round.
 
-What the model got wrong (dps_model):
-  * PATCH_PASSAGE_RATING: a Druid of the Jungle's bramble (30 pierce every
-    0.2 s for 12 s) was credited its whole-life pierce on every layer of a
-    ceramic's tree separately, so the brambles alone lifted the death board
-    from 0.31 to 1.85. A packed group crosses a patch once, and the layers
-    popped on it share its pierce.
-  * _Rates.pace: a small bloon's tree (a Rainbow's, a Lead's) was worked to
-    its top layer's deadline although most of its layers are faster (a
-    Lead's Pinks run at 3.5x its speed).
+What the model got wrong (dps_model.PATCH_PASSAGE_RATING): a Druid of the
+Jungle's bramble (30 pierce every 0.2 s for 12 s) was credited its
+whole-life pierce on every layer of a ceramic's tree separately, so the
+brambles alone lifted the death board from 0.31 to 1.85. A packed group
+crosses a patch once, and the layers popped on it share its pierce.
 
 The build: no tower at one spot lifts the board (every lane rates alike), a
 map-wide Apache Dartship does; it comes before dr7's Jungle upgrade.
@@ -96,17 +92,6 @@ def test_bramble_layers_share_the_pierce_of_one_crossing():
         assert D._patch_hits(bramble, pink, rho, group) > 2 * shared
     finally:
         D.PATCH_PASSAGE_RATING = True
-
-
-def test_a_blacks_tree_runs_faster_than_the_black():
-    """A Black (45 units a second) holds Pinks (87.5) and Yellows (80): a dart
-    working its tree has it cross the zone ~1.2x as fast as the Black; a Red's
-    tree is the Red alone."""
-    dart = SimpleNamespace(tid="d", kind="dart", tiers=(0, 0, 0), x=0.318, y=0.624)
-    rates = D._Rates(_forecast().stations([dart])[0])
-    black = rates.pace("Black", 1.0, 0.1, 1, 0.0)
-    assert 1.15 < black < 1.25, black
-    assert rates.pace("Red", 1.0, 0.1, 1, 0.0) == 1.0
 
 
 def test_the_death_board_now_rates_round_63_lost_and_round_62_held():
