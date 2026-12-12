@@ -72,12 +72,15 @@ MAPS = ROOT / "strategies" / "maps"
 EXIT_SHARE = 0.15       # the last share of a route's visible length (progress 0.85 .. 1)
 MIN_REACH = 0.3         # of that stretch the opening must reach on every route a round uses
 OPENING_ROUND = 7       # towers bought by this round count as the opening
-# Water Park, 2026-12-12 (case 20261212_102931, lost round 6 on a sub + wizard
-# that left the slide lane to a lone wizard): the $650 goes on a druid and a
-# slide dart (model 1.65 on round 6 against the lost board's 0.63), and the
-# pool-exit dart is the very next buy, which pin_spots.buy_rounds counts at
-# round 8 - so the opening there is what stands by round 8.
-OPENING_ROUNDS = {"Water Park": 8}
+# Per-map, per-route exceptions to OPENING_ROUND: {map: {route index: round}}.
+# Water Park had a whole-map exception (round 8) from 11:50 on 2026-12-12,
+# when its pool-exit dart came after round 6; the next game (case
+# 20261212_114540) lost round 7 at that bare exit, since round 7's $168 does
+# not buy the $215 dart. Now the pool lane (route 0, rounds 7 and 9) is held
+# to round 7 like every other map, and only the slide lane (route 1, rounds 6
+# and 8) may wait for its exit dart until round 8: no legal $650 board reaches
+# both exits and still rates round 7 over 0.4 (the build's header).
+OPENING_ROUNDS = {"Water Park": {1: 8}}
 ROUNDS = (6, 7)
 
 # The boards that lost, from their journals' place events (towers at 0-0-0).
@@ -157,11 +160,9 @@ def used_routes(map_name):
     return sorted(used)
 
 
-def opening_board(build_id):
-    """[(kind, x, y)] of the build's towers bought by its opening round
-    (OPENING_ROUNDS, else OPENING_ROUND; no hero)."""
+def opening_board(build_id, last=OPENING_ROUND):
+    """[(kind, x, y)] of the build's towers bought by round ``last`` (no hero)."""
     d = yaml.safe_load((MAPS / f"{build_id}.yaml").read_text(encoding="utf-8"))
-    last = OPENING_ROUNDS.get(d["map"], OPENING_ROUND)
     bought = pin_spots.buy_rounds(d["plan"], "chimps", d.get("hero"))
     return [(st["kind"], st["at"][0], st["at"][1]) for i, st in enumerate(d["plan"])
             if st["do"] == "place" and st["kind"] != "hero" and bought[i] <= last]
@@ -177,11 +178,16 @@ def test_the_lost_boards_left_an_exit_bare():
 
 def test_the_openings_reach_every_exit_a_round_uses():
     for map_name, build_id in BUILDS.items():
-        board = opening_board(build_id)
-        assert len(board) >= 2, (build_id, board)
-        reach = exit_reach(map_name, board)
-        short = {i: round(reach[i], 2) for i in used_routes(map_name) if reach[i] < MIN_REACH}
-        assert not short, (build_id, board, reach)
+        assert len(opening_board(build_id)) >= 2, build_id
+        late = OPENING_ROUNDS.get(map_name, {})
+        reach_by = {}   # one exit_reach per opening round: the forecast caches a board's
+                        # stations, so a second call on the same board records no zones
+        for i in used_routes(map_name):
+            last = late.get(i, OPENING_ROUND)
+            if last not in reach_by:
+                reach_by[last] = exit_reach(map_name, opening_board(build_id, last))
+            reach = reach_by[last][i]
+            assert reach >= MIN_REACH, (build_id, i, last, round(reach, 2))
 
 
 def test_the_pins_are_legal():

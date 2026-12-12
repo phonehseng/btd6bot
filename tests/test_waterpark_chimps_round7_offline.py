@@ -74,7 +74,13 @@ def test_the_opening_holds_the_slide_and_reaches_the_pool_exit():
     Round 6 now starts with a tower on the centre floaty (both lanes loop
     round it) and one on the slide; the pool's bottom left, where the round-7
     losses leaked, gets its tower as the first buy round 6's pops pay for
-    (pin_spots.buy_rounds counts it at round 8)."""
+    (pin_spots.buy_rounds counts it at round 8).
+
+    Changed again 2026-12-12 13:00 (case 20261212_114540, lost round 7): that
+    dart costs $215 and round 7 starts with $168, so round 7 met the bare pool
+    exit once more. Round 6 now buys the centre druid and the pool-exit dart;
+    the druid's Druidic Reach is bought in round 7 and the slide dart by
+    round 8, the slide lane's next round."""
     d = build()
     assert not OR.aimed_pierce_opening(d)
     assert OR.double_counted_share(d) <= 0.5, OR.double_counted_share(d)
@@ -84,10 +90,10 @@ def test_the_opening_holds_the_slide_and_reaches_the_pool_exit():
     centre = lambda st: abs(st["at"][0] - 0.505) < 0.04 and abs(st["at"][1] - 0.606) < 0.04   # noqa: E731
     slide = lambda st: 0.55 < st["at"][0] < 0.7 and 0.4 < st["at"][1] < 0.52                  # noqa: E731
     pool = lambda st: st["at"][0] < 0.25 and st["at"][1] > 0.7                                # noqa: E731
-    assert any(centre(st) for st in first) and any(slide(st) for st in first), first
-    assert any(pool(st) for r, st in placed if r <= 8), placed
-    # and it is the next tower after the round-6 pair: nothing is bought before it
-    assert pool(placed[2][1]), placed[:3]
+    assert any(centre(st) for st in first) and any(pool(st) for st in first), first
+    assert any(slide(st) for r, st in placed if r <= 8), placed
+    reach = [i for i, st in enumerate(d["plan"]) if st == {"do": "upgrade", "id": "dr1", "to": "0-0-1"}]
+    assert reach and bought[reach[0]] <= 7, (reach, bought)
 
 
 def test_round_6_starts_with_two_damage_towers():
