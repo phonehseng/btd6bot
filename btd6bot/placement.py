@@ -144,6 +144,39 @@ def needs_sight(kind, hero=None):
     return bool(e.get("needs_line_of_sight", True))
 
 
+# Spots the live game took a tower on although the map geometry calls them
+# illegal (tools/proven_spots.py): a few units' disagreement between the map
+# file's outlines and the game's own test, e.g. Ravine's middle spot.
+PROVEN_FILE = DATA / "proven_spots.json"
+PROVEN_DISABLED = False     # tools/proven_spots.py --write judges the geometry alone
+
+
+@lru_cache(maxsize=1)
+def _proven_table():
+    try:
+        return json.loads(PROVEN_FILE.read_text(encoding="utf-8")).get("maps", {})
+    except (OSError, ValueError):
+        return {}
+
+
+def journal_proven(model, kind, hero=None):
+    """Bool grid of the cells where the game has taken a tower whose
+    footprint is at least as big as this one's, on a surface this one may
+    use (data/proven_spots.json): if that tower fit, this one fits."""
+    grid = np.zeros(model.heat.shape, bool)
+    if PROVEN_DISABLED:
+        return grid
+    from .mapgeom import map_id_for
+    rows = _proven_table().get(map_id_for(model.name) or "", [])
+    radius, where = footprint_radius(kind, hero), surfaces(kind, hero)
+    for other, other_hero, fx, fy in rows:
+        if footprint_radius(other, other_hero) >= radius and surfaces(other, other_hero) & where:
+            cx, cy = model.frac_to_cell(fx, fy)
+            if 0 <= cy < grid.shape[0] and 0 <= cx < grid.shape[1]:
+                grid[cy, cx] = True
+    return grid
+
+
 def units_per_cell(model):
     """World units spanned by one grid cell (horizontally)."""
     from .mapgeom import WORLD_PX_PER_UNIT_1920
@@ -320,6 +353,9 @@ def valid_spots(model, kind, hero=None, towers=(), where=None,
         proven |= accepted("water")
         ok |= water
         free |= water & ~refused("water")
+    refused_any = np.zeros(ok.shape, bool)
+    for surface in where:
+        refused_any |= refused(surface)
     if size_limit is not None:
         fits = size_limit >= size_level(kind, hero)
         ok &= fits
@@ -362,6 +398,11 @@ def valid_spots(model, kind, hero=None, towers=(), where=None,
     # refusal_layer draws for refusals).
     if footprint_radius(kind, hero) <= SHARED_REFUSAL_RADIUS:
         roomy = roomy | proven
+    # cells the journals show a tower of this footprint or bigger standing
+    # on (journal_proven): kept, whatever the map file says about them
+    shown = journal_proven(model, kind, hero)
+    roomy |= shown
+    free |= shown & ~refused_any
     valid = roomy & free
     # a tower under the HUD could be bought but never selected again
     if valid.shape == (GRID[1], GRID[0]):
