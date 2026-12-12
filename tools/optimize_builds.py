@@ -1735,7 +1735,11 @@ def replay_plan(plan, rounds=None, account=None, lane=None, live_sight=False, fr
 
     A tower placed without an "at" (an exit tower, left to the executor's
     choice) is paid for but left off the board: the model cannot know
-    where it will stand.
+    where it will stand. So is a tower whose pin the live executor passes
+    over, its range reaching less track than the executor's floor there
+    (tools/pin_reach.py): Covered Garden Impoppable (2026-12-12) rated 0.92
+    at round 40 on a ninja whose pin reached no track, and the game stood
+    it under a pane.
 
     lane: the index of one of the track's scenarios (Track.scenarios): every
     round is then played on that lane, whichever lane the game sends it down
@@ -1772,6 +1776,9 @@ def replay_plan(plan, rounds=None, account=None, lane=None, live_sight=False, fr
     hero_bought = None      # the round the hero was bought, for its income
     held = {}               # step id -> the round the executor began holding it (freeze_clash)
     steps = plan.get("plan") or []
+    # pinned towers the live executor would move off their pins (pin_reach)
+    import pin_reach
+    moved = pin_reach.under_floor_cached(plan, mode, learned=USE_LEARNED)
     margins = {}
     for rnd in range(econ.start_round, econ.end_round + 1):
         if "hero" in towers:
@@ -1785,7 +1792,7 @@ def replay_plan(plan, rounds=None, account=None, lane=None, live_sight=False, fr
                 break             # the step's `round:` gate (Executor.try_step): later steps wait behind it
             if step["do"] == "place" and step["kind"] == "hero":
                 cost = T.hero_cost(plan.get("hero") or "quincy", econ.family)
-            elif step["do"] == "place" and not step.get("at"):
+            elif step["do"] == "place" and (not step.get("at") or step.get("id") in moved):
                 spot = None
                 cost = place_cost(step["kind"], (0, 0, 0), econ.family, None, [])
             elif step["do"] == "place":

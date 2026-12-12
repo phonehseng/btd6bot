@@ -83,9 +83,9 @@ plan:
   - {do: upgrade, id: d3, to: 1-0-1}
   - {do: upgrade, id: d3, to: 2-0-1}
   - {do: upgrade, id: d3, to: 3-0-1}
-  - {do: place, id: d4, kind: druid, role: dps, at: [0.387, 0.811]}
+  - {do: place, id: d4, kind: druid, role: dps, at: [0.371, 0.802]}  # 2026-12-12: [0.387, 0.811] reached 43 track cells, under the live floor 99
   - {do: upgrade, id: d4, to: 0-1-1}
-  - {do: place, id: d5, kind: druid, role: dps, at: [0.441, 0.692]}
+  - {do: place, id: d5, kind: druid, role: dps, at: [0.436, 0.675]}  # 2026-12-12: [0.441, 0.692] reached 41 track cells, under the live floor 99
   - {do: upgrade, id: d5, to: 0-1-1}
   - {do: place, id: d6, kind: druid, role: dps, at: [0.484, 0.709]}
   - {do: upgrade, id: d6, to: 0-1-1}
