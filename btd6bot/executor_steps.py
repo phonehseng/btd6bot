@@ -81,6 +81,8 @@ class StepsMixin:
                     continue
                 if self._discount_forbidden(p, target):
                     continue
+                if self._ground_doomed(p, rnd):
+                    continue          # the map destroys it within a few rounds: cash kept
                 if not self._reachable(p):
                     self.g.fail_reason = "pane"
                     return "wait"     # under a closed pane: set aside until its round
@@ -603,6 +605,52 @@ class StepsMixin:
             return False
         pane = self._open_pane()
         return pane is not None and pane[0] in tried and len(tried) < pane[1]
+
+    # How many rounds ahead an upgrade looks for the map destroying the
+    # tower's ground (_ground_doomed): Erosion's melts come up to two rounds
+    # before their trigger round (match_follow.MELT_LEAD), and a tier bought
+    # should serve at least two rounds after that. In the loss case the
+    # trigger round was 55, the melt came at 53, wiz507's tiers were bought
+    # at 51 and 52.
+    DOOMED_WITHIN = 4
+
+    def _ground_doomed(self, p, rnd):
+        """Does the map destroy the ground under tower p within DOOMED_WITHIN
+        rounds of round `rnd`? Such a tower is not upgraded: the game removes
+        it with the ground, and the tiers would serve a round or two.
+
+        Erosion Impoppable (2026-12-12 06:44, loss case
+        20261212_070129_Erosion_impoppable): wiz507 went 1-2-0 -> 3-2-0
+        ($2,280) in rounds 51-52 and the melt of round 53 took it, with
+        bom508, dar501 and spi35 - the cash at round 53 shows no refund.
+        The new phase's subs could only go down from round 55, and round 55
+        leaked with a gutted board. False whenever the map has no vanishing
+        ground, the round is unknown, or the geometry cannot be read."""
+        if rnd is None or p.kind == "hero":
+            return False
+        try:
+            from . import mapgeom as G
+            key = (getattr(self.m, "name", None), rnd)
+            cache = self.__dict__.setdefault("_doomed_cache", {})
+            if key not in cache:
+                geom = G.load(self.m.name)
+                cache.clear()          # one round's grid is all that is needed
+                cache[key] = G.lost_ground(self.m, geom, rnd, rnd + self.DOOMED_WITHIN) if geom else None
+            lost = cache[key]
+            if lost is None:
+                return False
+            cx, cy = self.m.frac_to_cell(p.x, p.y)
+            h, w = lost.shape
+            doomed = bool(0 <= cy < h and 0 <= cx < w and lost[cy, cx])
+        except Exception:
+            return False
+        if doomed:
+            said = self.__dict__.setdefault("_doomed_said", set())
+            if (p.tid, rnd) not in said:
+                said.add((p.tid, rnd))
+                log.info("%s: the map destroys its ground within %d rounds - not upgraded",
+                         p.tid, self.DOOMED_WITHIN)
+        return doomed
 
     # How far ahead a plan tower waits for its pinned ground to appear
     # (_wait_for_pinned_ground): a phase and a bit on Erosion.
