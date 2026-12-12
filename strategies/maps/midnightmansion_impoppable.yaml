@@ -44,6 +44,16 @@
 # sniper to 3-2-0 before n1, written the same day for the same losses: its round 40
 # replays 0.19 at Double Cash, this order 0.48; Maim MOAB is global and covers the
 # right route that change was for).
+#
+# Round 91, 2026-12-12: lost twice (cases 20261212_114318 and _160304) to
+# round 91's 20 BFBs, both times on the left route (Path2, leaks at 0.165, 0.752
+# and 0.398, 0.63) beside n1, the only ninja there. Both games bought n2's $48k
+# Master Bomber (n2 stands by the right route) before n1's $42k Grandmaster: one
+# bought the Grandmaster a second before the leak, the other never could and
+# sat at $28k with rounds 86-91 rated 0.08-0.24. Grandmaster now comes before
+# Master Bomber (the late-game search, impoppable_builds.py extend, picks the
+# same order); in replay rounds 86-91 rate the same or higher (r86 0.55 -> 0.58)
+# and r81-85 dip slightly, the model not knowing which route a tower covers.
 id: midnightmansion_impoppable
 map: Midnight Mansion
 hero: obyn
@@ -113,9 +123,9 @@ plan:
   - {do: upgrade, id: starter, to: 5-2-0}
   - {do: place, id: sn5, kind: sniper, role: dps, at: [0.59, 0.164]}
   - {do: upgrade, id: sn5, to: 0-4-2}
+  - {do: upgrade, id: n1, to: 5-0-2}      # Grandmaster: the left route, where round 91 leaked twice
   - {do: upgrade, id: n2, to: 2-0-5}
   - {do: upgrade, id: sn5, to: 0-5-2}
-  - {do: upgrade, id: n1, to: 5-0-2}
 fill: []
 panic:
   - {do: place, kind: ninja, role: exit}

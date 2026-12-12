@@ -1,4 +1,4 @@
-"""Bloody Puddles Impoppable: Maim MOAB snipers before the Cripple MOAB for round 87.
+"""Bloody Puddles Impoppable: Maim MOAB snipers around the Cripple MOAB for rounds 87 and 92.
 
 Loss case 20261212_133258_BloodyPuddles_impoppable: the first game on the
 Apache Dartship build held round 63 and every round up to 86, then lost
@@ -7,11 +7,13 @@ held $16-30k idle from round 79 to round 83 for s1's Cripple MOAB
 ($38,400), and only two of the four Maim MOAB snipers came after it.
 
 Checked here:
-  * the four late snipers s9-s12 reach Maim MOAB (4-2-0) before s1's
-    Cripple MOAB (5-2-0) in the plan;
+  * s9 / s10 reach Maim MOAB (4-2-0) before s1's Cripple MOAB (5-2-0) and
+    s11 / s12 after it: case 20261212_153548 held round 87 with all four
+    first and lost round 92 with the Cripple MOAB still unpaid;
   * replayed as the executor buys (optimize_builds.replay_plan, Double
     Cash from the build's optimizer scenario), round 87 rates at least
-    R87_FLOOR (0.81 on the old order, 1.00 on this one).
+    R87_FLOOR (0.81 on the oldest order, 1.13 on this one) and round 92 at
+    least R92_FLOOR (0.63 with all four Maim snipers first, 0.73 now).
 
 Run: python tests/test_bp_r87_zomg_offline.py (no game)."""
 import sys
@@ -26,8 +28,10 @@ sys.path.insert(0, str(ROOT / "tools"))
 import optimize_builds as O  # noqa: E402
 
 BUILD = ROOT / "strategies" / "maps" / "bloodypuddles_impoppable.yaml"
-LATE_MAIM = ("s9", "s10", "s11", "s12")   # the map-wide Maim MOAB snipers along the top
-R87_FLOOR = 0.95                           # old order 0.81, this order 1.00 (2026-12-12)
+MAIM_BEFORE = ("s9", "s10")   # map-wide Maim MOAB snipers bought before the Cripple MOAB
+MAIM_AFTER = ("s11", "s12")   # ... and the two bought after it
+R87_FLOOR = 0.95                           # oldest order 0.81, this order 1.13 (2026-12-12)
+R92_FLOOR = 0.70                           # all four Maim first 0.63, this order 0.73 (2026-12-12)
 
 
 def _build():
@@ -39,16 +43,19 @@ def _upgrade_index(plan, tower, tiers):
     return next(i for i, st in enumerate(plan) if st.get("id") == tower and st.get("to") == tiers)
 
 
-def test_maim_moab_snipers_come_before_the_cripple_moab():
+def test_cripple_moab_sits_between_the_maim_moab_snipers():
     plan = _build()["plan"]
     cripple = _upgrade_index(plan, "s1", "5-2-0")
-    for sid in LATE_MAIM:
+    for sid in MAIM_BEFORE:
         assert _upgrade_index(plan, sid, "4-2-0") < cripple, sid
+    for sid in MAIM_AFTER:
+        assert _upgrade_index(plan, sid, "4-2-0") > cripple, sid
 
 
-def test_round_87_replays_held():
-    margins = O.replay_plan(_build(), rounds=[87])
+def test_rounds_87_and_92_replay_held():
+    margins = O.replay_plan(_build(), rounds=[87, 92])
     assert margins[87] >= R87_FLOOR, margins
+    assert margins[92] >= R92_FLOOR, margins
 
 
 if __name__ == "__main__":
