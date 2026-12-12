@@ -1,4 +1,4 @@
-# Caretaker log
+﻿# Caretaker log
 
 ## 2026-10-21 18:25
 - Found no supervisor or bot running: bot.log stopped at 16:46 ("first visit to Logs: scanning placement") and supervisor.log logged no exit, so the whole process tree was killed from outside (no crash event, no traceback). BTD6 was still running.
@@ -84,7 +84,7 @@
 ## 2026-11-02 22:40
 - Bot status: running again (BTD6Bot task Running, bot.py run since 20:29, reloaded 22:28; playing Pat's Pond Military Only, round 45, no lives lost). From 21:44 to 22:28 it was stuck: five games in a row refused with "no defence could be placed", the last three waiting 10 min each for a code fix. Safe mode ON (tripped again by the loss; 0/64 wins to leave, trips 4).
 - Since the 21:54 entry: 3 wins (Sunken Columns Easy, Dark Path Primary Only, Cargo Primary Only), 1 loss (Dark Path Deflation, round 35, solo_dartling).
-- Stuck cause, fixed in af14398: seasonal scenery next to the cash counter. Tricky Tracks' Halloween graffiti read as '$3.700-00ÃƒÂ¥Ã¢â‚¬Â¦Ã†â€™', and Encrypted's falling leaves added a phantom digit. Every read was rejected and the bot never buys on unknown cash. The cash parser now cuts trailing junk, accepts a padded read only when it repeats a clean one, and cash_stable no longer ends on a bad frame; all 52 recorded frames read correctly.
+- Stuck cause, fixed in af14398: seasonal scenery next to the cash counter. Tricky Tracks' Halloween graffiti read as '$3.700-00ÃƒÆ’Ã‚Â¥ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦Ãƒâ€ Ã¢â‚¬â„¢', and Encrypted's falling leaves added a phantom digit. Every read was rejected and the bot never buys on unknown cash. The cash parser now cuts trailing junk, accepts a padded read only when it repeats a clean one, and cash_stable no longer ends on a bad frame; all 52 recorded frames read correctly.
 - Loss diagnosed (diagnosis.md, handled): general Deflation build too weak (rated 0.48 for round 40 once fully bought, $115 left), while the planner trusted the optimized build's 2.04 ceiling. Code fix not done yet: backlog item 14 (rate the build before Play in no-income modes and leave the game instead of losing; planner uses the optimized build or the build's own rating). Next run: do item 14. The 28 old folders still say "status: new".
 
 ## 2026-11-02 23:52
@@ -112,7 +112,7 @@
 ## 2026-11-03 02:59
 - Bot status: running (BTD6Bot task Running, bot.py run since 01:41 with reloads, recorder up, BTD6 responding); playing Dark Castle Military Only, round 56, no lives lost. Safe mode ON (streak 1, trips 4).
 - Since the 01:47 entry: 6 wins (Enchanted Glade Military Only/Reverse, Cargo Medium/Military Only/Reverse, Dark Castle Medium), 4 losses (Spillway, High Finance, Cornfield, Sanctuary Medium) - all diagnosed and handled.
-- Spillway (01bc6af): OCR reads "$500" as "ÃƒÂ¥Ã‚Â­Ã‚Â¦500" at full resolution; str.isalnum() accepts the glyph, so the price looked blank and sub paths closed. Second root cause of backlog item 10 (~80 blank reads/hour after the '#' fix).
+- Spillway (01bc6af): OCR reads "$500" as "ÃƒÆ’Ã‚Â¥Ãƒâ€šÃ‚Â­Ãƒâ€šÃ‚Â¦500" at full resolution; str.isalnum() accepts the glyph, so the price looked blank and sub paths closed. Second root cause of backlog item 10 (~80 blank reads/hour after the '#' fix).
 - High Finance / Cornfield (2aed24b): mapfit gave global-range towers full coverage without checking room; now counts towers that fit (High Finance heli/ace/mortar 0, Cornfield ace 1/3). All 88 maps re-measured.
 - ddc7271: safe mode now plays only p >= 0.85 games and idles otherwise (the three p 0.78-0.84 safe-mode games all lost). Sanctuary: platforms carry towers (backlog 16). 28 old (Oct 22-24) loss folders triaged: 7 superseded by later wins, 21 grouped by cause.
 - Next run: if the bot idles ("safe mode plays only games with p >= 0.85"), raise confidence with better builds rather than lowering the bar; check the "shows no price" hourly count fell; backlog 11 (reinforce while saving) and 16.
@@ -2513,4 +2513,4 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Bot running (task Running, state.txt fresh: #Ouch Half Cash round 33 at 04:25, picked before this run's fix landed; the bot reloads it after the game). Recorder running. Safe mode ON (4 trips). No STOP, PAUSE or dev_active file, no tracebacks in the last 300 lines. Auto Start not flagged.
 - Since 03:45: 0 wins, 5 defeats (Haunted CHIMPS r92, Encrypted CHIMPS r23, Another Brick CHIMPS r7, Ravine Half Cash r40 twice).
 - Ravine / #Ouch Half Cash: 140 losses in 7 days and about 3.5 h a day, every one on rounds 26-40. The idle fallback kept picking them at p=0.34 "(n=0)" although ravine_half_cash was 0-57. Cause: every play-code commit restarts every build's version, so the record resets to n=0. Fixed in 6912f8d5: after 15 or more lifetime losses, p is capped at 3x the lifetime win rate (0-57 -> 0.05). The games are still played when nothing else is open. 111 Ravine/#Ouch Half Cash case folders are marked handled with one shared diagnosis.md. The builds themselves still fall short of round 40's MOAB; next idea: `fast_track: false` on them.
-- Still status new (19 cases): Balance, Haunted, Encrypted, Another Brick CHIMPS; Bloody Puddles Impoppable round 63 (x3); Party Parade, Dark Dungeons, Covered Garden, Spillway Impoppable. check.py --quick: ALL OK.
+- Still status new: 360 case folders in all (most of them old). The newest: Balance, Haunted, Encrypted, Another Brick CHIMPS; Bloody Puddles Impoppable round 63 (x3); Party Parade, Dark Dungeons, Covered Garden, Spillway Impoppable. check.py --quick: ALL OK.
