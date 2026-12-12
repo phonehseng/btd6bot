@@ -2686,6 +2686,9 @@ class Bot:
         # (retry.DeathRoundCheck); the owner's NEXT pick is never checked
         death = DeathRoundCheck(self.strats, check.version, self.account, rows=check.rows)
         self._death = death
+        # an edited build with a long same-round losing record comes back only
+        # when this replay rates its death round held (retry.losing_record)
+        check.death = death
         # the retry rule for one-life games (pick_policy.RetryJudge): builds
         # kept per version so the next edit can be diffed against the one
         # that lost; the games below consult it, and so does the watch

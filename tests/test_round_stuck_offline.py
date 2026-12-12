@@ -67,6 +67,79 @@ def test_split_leaves_stuck_builds_out_of_fresh_and_stale():
         assert check.stuck == {KEY: [38, 40, 40]}
 
 
+def stale_check(rows, build="b2"):
+    """A StaleCheck over `rows` whose current build of KEY is `build`."""
+    d = tempfile.mkdtemp()
+    path = Path(d) / "results.jsonl"
+    path.write_text("\n".join(json.dumps(r) for r in rows), encoding="utf-8")
+    check = retry.StaleCheck({}, results=path)
+    check.version = lambda sid: f"{build}.now"
+    return check
+
+
+class FakeDeath:
+    """DeathRoundCheck stand-in: a fixed margin per round, calls counted."""
+
+    def __init__(self, margins):
+        self.margins, self.asked = margins, []
+
+    def rating_at(self, map_name, mode, sid, version, rnd, strat, fresh=False):
+        self.asked.append((version, rnd))
+        return self.margins.get(rnd)
+
+
+# Ravine Half Cash on 2026-12-12: five round-40 losses on build 18efba9d, a
+# re-pin made build 7ae34440, which lost round 40 twice more and was picked
+# again at 06:01 as a fallback (two losses on the new hash, under three).
+RAVINE_0601 = [row(40, "18efba9d.c1"), row(40, "18efba9d.c2"), row(40, "18efba9d.c3"),
+               row(40, "7ae34440.c3"), row(40, "7ae34440.c4")]
+
+
+def test_long_record_survives_a_build_edit_that_lost_again():
+    check = stale_check(RAVINE_0601, build="7ae34440")
+    check.death = FakeDeath({40: 2.0})
+    assert retry.stuck_rounds(RAVINE_0601, "7ae34440") is None     # the old rule let it through
+    assert check.round_stuck(KEY) == [40] * 5
+    assert "has not changed" in check.record_why[KEY]
+    assert check.death.asked == []          # an unchanged build is not even replayed
+
+
+def test_an_edited_build_needs_the_replay_to_hold_the_death_round():
+    check = stale_check(RAVINE_0601, build="fresh")
+    check.death = FakeDeath({40: 0.6})
+    assert check.round_stuck(KEY) is not None
+    assert "0.60" in check.record_why[KEY]
+    check = stale_check(RAVINE_0601, build="fresh")
+    check.death = FakeDeath({40: 1.3})
+    assert check.round_stuck(KEY) is None
+    assert check.death.asked == [("fresh.now", 40)]
+
+
+def test_an_edited_build_the_replay_cannot_rate_stays_out():
+    check = stale_check(RAVINE_0601, build="fresh")
+    check.death = FakeDeath({})
+    assert check.round_stuck(KEY) is not None
+    check = stale_check(RAVINE_0601, build="fresh")           # no replay at all
+    assert check.round_stuck(KEY) is not None
+
+
+def test_solo_ace_scattered_round_40s_on_one_build_are_a_record():
+    # solo_ace, Ravine Half Cash, one build: rounds 43, 47, 63, 40, 43
+    rows = [row(r, "e444.c") for r in (43, 47, 63, 40, 43)]
+    record = retry.losing_record(rows)
+    assert sorted(int(r["round"]) for r in record) == [40, 43, 43]
+    check = stale_check(rows, build="e444")
+    assert check.round_stuck(KEY) is not None
+
+
+def test_a_build_that_moved_past_its_wall_has_no_record():
+    # #Ouch Half Cash: three round-40 losses, then a fix and two at round 60
+    rows = [row(40, "a.c"), row(40, "a.c"), row(40, "a.c"), row(60, "b.c"), row(60, "b.c")]
+    assert retry.losing_record(rows) is None
+    rows = [row(40, "a.c")] * 4 + [row(0, "a.c", "victory"), row(40, "a.c")]
+    assert retry.losing_record(rows) is None                     # a win ends it
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

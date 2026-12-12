@@ -368,6 +368,93 @@ def stuck_rounds(rows: Iterable[Mapping], build: str | None,
     return None
 
 
+# ---------------------------------------------------------------------------
+# Long same-round losing records: survive a build edit only with a replay
+# ---------------------------------------------------------------------------
+#
+# stuck_rounds above ends its run at the first row on another build hash, so
+# any edit to the build lifts the bench. On 2026-12-12 that let Ravine Half
+# Cash back in twice: ravine_half_cash lost round 40 five times on build
+# 18efba9d, a re-pin (cb09efd0) made build 7ae34440, and that lost round 40
+# again at 04:04, 05:16 and 06:02 - each time picked as a fallback because
+# two losses on the new hash were under ROUND_STUCK_LOSSES. solo_ace lost ten
+# games on one build at rounds 28-63, mostly 40-47, never three within two
+# rounds, so it was never benched at all.
+#
+# A build whose last RECORD_LOSSES counted losses (no win between, any build
+# hash) hold RECORD_MIN_IN_BAND within RECORD_BAND rounds of each other has a
+# long same-round record. It is picked again only when both hold:
+#   - its build hash now is none of the hashes that lost in that band (the
+#     build really changed), and
+#   - the offline replay of the current build (rate_round, cached per version
+#     by DeathRoundCheck) rates every death round in the band at
+#     DEATH_ROUND_BAR or more (the change addresses the death round).
+# A build the replay cannot rate stays benched: nothing says the change helps.
+
+RECORD_LOSSES = 5
+RECORD_MIN_IN_BAND = 3
+RECORD_BAND = 4
+
+
+def losing_record(rows: Iterable[Mapping], losses: int = RECORD_LOSSES,
+                  min_in_band: int = RECORD_MIN_IN_BAND,
+                  band: int = RECORD_BAND) -> list[Mapping] | None:
+    """The losing rows (newest first) of one (map, mode, strategy)'s `rows`
+    (oldest first) that make a long same-round record, or None.
+
+    The last `losses` counted losses with a round, stopping at a win, are
+    looked at; the window of `band` rounds holding most of them must hold at
+    least `min_in_band` and the newest loss (the round it dies on now: #Ouch
+    Half Cash got past its round-40 wall and then lost round 60, which is a
+    new problem, not the old record). The rows in that window are returned
+    (the earliest window on a tie, as the first wall is the one to beat)."""
+    recent: list[Mapping] = []
+    for row in reversed(list(rows)):
+        if not counts(row):
+            continue
+        if row.get("outcome") in WIN_OUTCOMES:
+            break
+        try:
+            rnd = int(row.get("round") or 0)
+        except (TypeError, ValueError):
+            rnd = 0
+        if rnd > 0:
+            recent.append(row)
+        if len(recent) == losses:
+            break
+    if len(recent) < min_in_band:
+        return None
+    best: list[Mapping] = []
+    newest = int(recent[0]["round"])
+    for start in sorted({int(r["round"]) for r in recent}):
+        inside = [r for r in recent if start <= int(r["round"]) <= start + band]
+        if len(inside) > len(best) and start <= newest <= start + band:
+            best = inside
+    return best if len(best) >= min_in_band else None
+
+
+def record_blocks(record: Sequence[Mapping], build: str | None,
+                  rate: Callable[[int], float | None]) -> str | None:
+    """Why a build with the long same-round losing `record` (losing_record)
+    may not be picked on build hash `build`, or None when it may.
+
+    rate(rnd): the replay margin of the current build at round rnd, or None
+    when it cannot be rated."""
+    rounds = sorted({int(r["round"]) for r in record})
+    lost_on = {version_parts(r.get("version"))[0] for r in record}
+    shown = "/".join(str(int(r["round"])) for r in record)
+    if not build or build in lost_on:
+        return f"lost round {shown} and its build has not changed since"
+    for rnd in rounds:
+        margin = rate(rnd)
+        if margin is None:
+            return f"lost round {shown}; its new build cannot be replayed to show round {rnd} is fixed"
+        if margin < DEATH_ROUND_BAR:
+            return (f"lost round {shown}; its new build still replays round {rnd} at "
+                    f"{margin:.2f} (under {DEATH_ROUND_BAR:.1f})")
+    return None
+
+
 class StaleCheck:
     """The stale-build rule for the live runner: one object per pick, with
     the play code hashed once and logs/results.jsonl read once.
@@ -386,6 +473,11 @@ class StaleCheck:
         self._versions: dict[str, str] = {}
         self._grouped: dict[tuple[str, str, str], list[Mapping]] | None = None
         self.stuck: dict[tuple[str, str, str], list[int]] = {}
+        # why a long same-round record keeps a build out (record_blocks)
+        self.record_why: dict[tuple[str, str, str], str] = {}
+        # the runner's DeathRoundCheck, set after both exist; it replays an
+        # edited build at its death round (losing_record)
+        self.death = None
 
     def round_stuck(self, key: tuple[str, str, str]) -> list[int] | None:
         """stuck_rounds of (map, mode, strategy) `key` on its current build."""
@@ -394,7 +486,29 @@ class StaleCheck:
         mine = self._grouped.get(key)
         if not mine:
             return None
-        return stuck_rounds(mine, version_parts(self.version(key[2]))[0])
+        build = version_parts(self.version(key[2]))[0]
+        rounds = stuck_rounds(mine, build)
+        if rounds is not None:
+            return rounds
+        # the long same-round record (losing_record): an edited build comes
+        # back only when the replay says the death round is now held
+        record = losing_record(mine)
+        if record is None:
+            return None
+        why = record_blocks(record, build, lambda rnd: self._replay_margin(key, rnd))
+        if why is None:
+            return None
+        self.record_why[key] = why
+        return [int(r["round"]) for r in record]
+
+    def _replay_margin(self, key: tuple[str, str, str], rnd: int) -> float | None:
+        """The replay margin of round `rnd` on the current build of `key`,
+        through the runner's DeathRoundCheck (self.death, cached per
+        version); None without one."""
+        if self.death is None:
+            return None
+        map_name, mode, sid = key
+        return self.death.rating_at(map_name, mode, sid, self.version(sid), rnd, self.strats.get(sid))
 
     def version(self, sid: str) -> str:
         """play_version of build `sid` as it stands now."""
@@ -419,8 +533,11 @@ class StaleCheck:
                 kept.append(c)
             elif key not in self.stuck:
                 self.stuck[key] = rounds
-                log.info("benched until its build changes: %s/%s/%s lost round %s on this build",
-                         *key, "/".join(map(str, rounds)))
+                if key in self.record_why:
+                    log.info("benched: %s/%s/%s %s", *key, self.record_why[key])
+                else:
+                    log.info("benched until its build changes: %s/%s/%s lost round %s on this build",
+                             *key, "/".join(map(str, rounds)))
         cands = kept
         streaks = self.stale((c.map, c.mode, c.s.id) for c in cands)
         fresh = [c for c in cands if (c.map, c.mode, c.s.id) not in streaks]
