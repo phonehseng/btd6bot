@@ -404,6 +404,8 @@ class BlimpMixin:
                     continue
                 if self.no_income and self._is_income(p.kind, t):
                     continue
+                if self._tier5_held_elsewhere(p.kind, t, p.tid):
+                    continue
                 gain = TH.blimp_capacity([(p.tid, p.kind, t)], load, track, rng, reach) - before
                 if gain > 0:
                     cross = "-".join(map(str, t))
@@ -420,6 +422,8 @@ class BlimpMixin:
                     t = TH._tiers(cross)
                     if any(a > c for a, c in zip(t, caps)) or (self.no_income and self._is_income(kind, list(t))):
                         continue
+                    if self._tier5_held_elsewhere(kind, t):
+                        continue
                     gain = TH.blimp_capacity([("__new__", kind, t)], load, track, rng)
                     if gain > 0 and self._copy_speaks_against(kind, t, gain, load, track, rng, reach):
                         continue
@@ -430,6 +434,21 @@ class BlimpMixin:
                         opts.append(opt)
         opts.sort(key=lambda o: -o["gain"] / max(o["cost"], 1))
         return opts[:8]
+
+    def _tier5_held_elsewhere(self, kind, tiers, tid=None):
+        """Does crosspath `tiers` for a `kind` tower (tower `tid`, or a new
+        one when None) need a tier 5 that another tower of that kind already
+        holds? The game allows one of each tier-5 upgrade on the map, so such
+        an option can never be bought (_tier5_taken).
+
+        Party Parade Impoppable (2026-12-12 05:21, loss case 20261212_055259):
+        bl_blimps_bomb stood at 0-5-2 (Bomb Blitz) since round 83, yet from
+        round 89 the ramp's best option was ans_blimps_bomb to 0-5-0. Every
+        try came back "skip", the ramp returned without buying anything else,
+        and round 92 took the one life with $42,556 in hand."""
+        return any(t >= 5 and any(q.kind == kind and q.tid != tid and q.tiers[i] >= 5
+                                  for q in self.g.towers.values())
+                   for i, t in enumerate(tiers))
 
     def _money_before(self, R, rnd):
         """What can be paid before round R, seen from round rnd: the cash in

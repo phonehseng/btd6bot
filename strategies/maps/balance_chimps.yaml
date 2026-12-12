@@ -142,7 +142,7 @@ plan:
   - {do: upgrade, id: r1, to: 3-0-2}                                              # Glaive Ricochet + Red Hot Rangs: lead
   - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.045, 0.589]}  # the Cripple MOAB sniper (global)
   - {do: upgrade, id: s1, to: 0-1-0}                                              # Night Vision
-  - {do: place, id: b1, kind: buccaneer, role: dps, at: [0.419, 0.76]}            # R31 the pond: every route in reach
+  - {do: place, id: b1, kind: buccaneer, role: dps, at: [0.452, 0.785]}           # R31 the pond: every route in reach (re-pinned 2026-12-12 from 0.419, 0.76, which the live game refused)
   - {do: upgrade, id: b1, to: 2-0-0}
   - {do: upgrade, id: b1, to: 2-0-1}                                              # Long Range
   - {do: upgrade, id: b1, to: 2-0-2}                                              # Crow's Nest: camo for the boat and its planes

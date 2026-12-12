@@ -206,6 +206,18 @@ plan:
   - {do: upgrade, id: stk2, to: 2-0-2}
   - {do: upgrade, id: stk2, to: 2-0-3}
   - {do: upgrade, id: stk2, to: 2-0-4}
+  # 2026-12-12 (loss case 20261212_055259, round 92, $42,556 unspent): the Sticky ninja
+  # stk3 (2-0-4, about $5k) now comes before the $60k Phoenix. Replayed at Double Cash
+  # (2.00x, tools/income_check.py), status on: r84 1.96->2.40, r85 1.81->1.94, r87
+  # 1.63->1.68, r91 1.98->2.16, r92 1.18->1.23; lower r89 2.80->2.18. Also moving
+  # snpc 4-2-0 and bb1 4-0-2 ahead dropped r93 1.48->0.68 and r85 to 0.99: not done.
+  - {do: place, id: stk3, kind: ninja, role: dps, at: [0.152, 0.232]}
+  - {do: upgrade, id: stk3, to: 0-0-1}
+  - {do: upgrade, id: stk3, to: 1-0-1}
+  - {do: upgrade, id: stk3, to: 2-0-1}
+  - {do: upgrade, id: stk3, to: 2-0-2}
+  - {do: upgrade, id: stk3, to: 2-0-3}
+  - {do: upgrade, id: stk3, to: 2-0-4}
   # wiz1 0-5-2 (Wizard Lord Phoenix) after stk2's Sticky Bomb: losses 20261211_180319
   # (round 90) and _233838 (round 87, 4 ZOMGs) waited on it with $27-51k idle.
   # Replayed, rounds 80 and 87 rise (0.72->0.77, 0.58->0.68 at 1.5x income).
@@ -219,13 +231,6 @@ plan:
   - {do: upgrade, id: snpc, to: 4-0-0}
   - {do: upgrade, id: snpc, to: 4-1-0}
   - {do: upgrade, id: snpc, to: 4-2-0}
-  - {do: place, id: stk3, kind: ninja, role: dps, at: [0.152, 0.232]}
-  - {do: upgrade, id: stk3, to: 0-0-1}
-  - {do: upgrade, id: stk3, to: 1-0-1}
-  - {do: upgrade, id: stk3, to: 2-0-1}
-  - {do: upgrade, id: stk3, to: 2-0-2}
-  - {do: upgrade, id: stk3, to: 2-0-3}
-  - {do: upgrade, id: stk3, to: 2-0-4}
   - {do: upgrade, id: snpc, to: 5-2-0}
   - {do: place, id: bb1, kind: bomb, role: dps, at: [0.099, 0.555]}
   - {do: upgrade, id: bb1, to: 4-0-2}

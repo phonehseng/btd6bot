@@ -51,7 +51,7 @@ BUILDS = {"workshop_impoppable": "Workshop", "coveredgarden_impoppable": "Covere
 FLOORS = {
     "workshop_impoppable": {1.5: {63: 0.88}},                          # 0.83 -> 0.92
     "coveredgarden_impoppable": {2.0: {40: 0.83}, 1.5: {40: 0.63}},    # see test_coveredgarden_r40_maulers_offline
-    "partyparade_impoppable": {2.0: {80: 0.74}, 1.5: {87: 0.64}},      # 0.72 -> 0.77; 0.58 -> 0.68
+    "partyparade_impoppable": {2.0: {80: 0.74, 87: 1.6, 92: 1.15}},  # Double Cash is 2.00x (eab56f17); 2x: 0.77 -> 0.80, 1.68, 1.23 (case 055259)
 }
 
 
@@ -70,6 +70,8 @@ def test_the_steps_stand_where_the_fix_put_them():
     assert _index(cg, "mb2", "2-3-0") < _index(cg, "dru506", "2-0-1") < _index(cg, "n1", "4-0-2")
     pp = _build("partyparade_impoppable")["plan"]
     assert _index(pp, "stk2", "2-0-4") < _index(pp, "wiz1", "0-5-2")
+    # case 20261212_055259: the Sticky ninja the bank can pay before the $60k Phoenix
+    assert _index(pp, "stk3", "2-0-4") < _index(pp, "wiz1", "0-5-2")
 
 
 def test_the_workshop_guide_is_not_auto_played():
