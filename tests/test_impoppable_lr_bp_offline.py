@@ -99,6 +99,15 @@ def test_the_lost_rounds_replay_over_their_floors():
         assert not low, (sid, low)
 
 
+def test_bloody_puddles_middle_exit_is_covered_before_cripple_moab():
+    """Round 63 leaked a ceramic's yellow at the middle lane's exit three times on 2026-12-11
+    while the cash waited for s4's Cripple MOAB: Triple Guns on sb1 and the exit druid come first."""
+    steps = [(s["do"], s["id"], s.get("to")) for s in _build("bloodypuddles_impoppable")["plan"]]
+    cripple = steps.index(("upgrade", "s4", "2-4-0"))
+    for step in [("upgrade", "sb1", "2-0-3"), ("place", "dr8", None), ("upgrade", "dr8", "0-3-0")]:
+        assert steps.index(step) < cripple, step
+
+
 if __name__ == "__main__":
     logging.disable(logging.WARNING)
     for name, fn in list(globals().items()):
