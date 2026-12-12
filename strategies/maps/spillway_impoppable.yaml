@@ -46,6 +46,14 @@
 # ninjas. Replay at Double Cash: r98 0.52 -> 0.72, r90 0.16 -> 0.40, r96 0.59 -> 0.72;
 # r88 0.59 -> 0.51 and r100 0.43 -> 0.38. At 1.5x income r98 stays at 0.33 and r99 rises
 # 0.08 -> 0.34. tests/test_spillway_r98_maim_moab_offline.py.
+#
+# 2026-12-12 (loss 20261212_150058, round 93, $18k in hand): the plan reached the Sun
+# Avatar (s1 3-0-2, $24,000) at round 84 and never paid it: each round the blimp ramp
+# found it out of reach and spent the cash off-plan (two ace answers, the starter's
+# $17,880 Elite Defender), so the Maim MOABs behind it never came. The Sun Avatar now
+# comes before super1 1-3-0/2-3-0 and sniper3 2-4-0, about four rounds earlier. Replay:
+# Double Cash r82 1.49 -> 1.65, nothing lower; 1.5x income r92 0.45 -> 0.52, r94
+# 0.39 -> 0.49, nothing lower by more than 0.01. tests/test_spillway_r93_sun_first_offline.py.
 id: spillway_impoppable
 map: Spillway
 hero: obyn
@@ -183,10 +191,13 @@ plan:
   - {do: upgrade, id: sniper3, to: 2-3-0}
   - {do: upgrade, id: sp1, to: 2-0-2}
   - {do: upgrade, id: super2, to: 2-3-0}
+  # 2026-12-12 (loss 20261212_150058, round 93): the Sun Avatar was the next step from round 84
+  # on, out of reach for nine rounds, and the blimp ramp spent the cash off-plan meanwhile;
+  # it now comes before super1's and sniper3's tiers, while the blimp rounds are still far
+  - {do: upgrade, id: s1, to: 3-0-2}
   - {do: upgrade, id: super1, to: 1-3-0}
   - {do: upgrade, id: super1, to: 2-3-0}
   - {do: upgrade, id: sniper3, to: 2-4-0}
-  - {do: upgrade, id: s1, to: 3-0-2}
   - {do: upgrade, id: sp1, to: 2-0-3}
   - {do: upgrade, id: sp1, to: 2-0-4}
   - {do: place, id: n4, kind: ninja, role: dps, at: [0.11, 0.368]}
