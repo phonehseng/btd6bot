@@ -63,6 +63,19 @@ plan:
   - {do: upgrade, id: sn1, to: 1-1-0}
   - {do: upgrade, id: sn1, to: 1-2-0}
   - {do: upgrade, id: n2, to: 2-0-4}
+  # Round 40's MOAB can come down the right route (Path1). n2 at its top is the
+  # only tower there; below n2 nothing but the snipers reaches, and the game
+  # refuses every small-tower cell beside the right route's lower half (the
+  # mirror of n1's spot, 0.64, 0.86, included). Twice on 2026-12-12 (cases
+  # 20261212_091323 and _125817) the MOAB's children walked that stretch and
+  # ended the game, while n1's 3-0-2 and 4-0-2 ($4,330, reaching the left
+  # route only) had been bought first. The starter sniper - global range, and
+  # standing in a1's brew - now grows to 3-2-0 (Deadly Precision + Shrapnel)
+  # before n1 does, so round 40 meets two Deadly Precision snipers.
+  - {do: upgrade, id: starter, to: 1-1-0}
+  - {do: upgrade, id: starter, to: 1-2-0}
+  - {do: upgrade, id: starter, to: 2-2-0}
+  - {do: upgrade, id: starter, to: 3-2-0}
   - {do: upgrade, id: n1, to: 3-0-2}
   - {do: upgrade, id: a1, to: 2-2-0}
   - {do: upgrade, id: a1, to: 3-2-0}
@@ -81,10 +94,6 @@ plan:
   - {do: upgrade, id: n4, to: 0-4-0}
   - {do: upgrade, id: n4, to: 1-4-0}
   - {do: upgrade, id: n4, to: 2-4-0}
-  - {do: upgrade, id: starter, to: 1-1-0}
-  - {do: upgrade, id: starter, to: 1-2-0}
-  - {do: upgrade, id: starter, to: 2-2-0}
-  - {do: upgrade, id: starter, to: 3-2-0}
   - {do: upgrade, id: bonus_dart, to: 2-0-4}
   - {do: upgrade, id: starter, to: 4-2-0}
   - {do: upgrade, id: a1, to: 4-2-0}
