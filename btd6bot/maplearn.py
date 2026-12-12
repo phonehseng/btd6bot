@@ -46,6 +46,20 @@ REFUSAL_RESETS = {"mesa": 1, "mesareverse": 1,
                   # (2026-11-06; the ground under its cancel button is red)
                   "trickytracks": 1}
 
+# Bump to run MapModel.migrate_refusals once more on every map (stored per
+# map in the model's meta as "refusal_provenance"): the refusals learned
+# before they carried provenance become the "legacy" layer, and every spot
+# a journal shows the game took a tower on clears them (see that method).
+REFUSAL_PROVENANCE = 1
+# A refusal older than this is forgotten (MapModel.expire_refusals): a bad
+# spot costs one refused probe to learn again, a wrong refusal costs the
+# spot for good.
+REFUSAL_MAX_AGE_S = 30 * 86400
+# Refusal records kept per layer (the newest; the grid keeps their cells).
+REFUSAL_LOG_MAX = 400
+# Game journals the live bot writes (journal.py); read by migrate_refusals.
+JOURNALS = Path(__file__).resolve().parents[1] / "logs" / "journal"
+
 # Grids mapgeom.apply derives from the game's map files, saved with the model
 # (as "geom_<name>") and read back with these types. A model loaded without
 # one of them has to have the geometry applied again (has_geometry_grids).
@@ -57,6 +71,37 @@ GEOMETRY_GRIDS = {"small_only": bool, "sight": bool, "mermonkey_water": bool,
 
 def slug(name):
     return "".join(c for c in name.lower() if c.isalnum())
+
+
+def _ground_slug(name):
+    """slug of a map name without " reverse": both share their ground."""
+    key = slug(name)
+    return key[:-len("reverse")] if key.endswith("reverse") else key
+
+
+def journal_placements(folder, map_name):
+    """(kind, hero or None, fx, fy) of every tower the game journals in
+    `folder` show standing on `map_name` (or its reverse: same ground)."""
+    want = _ground_slug(map_name)
+    for path in sorted(Path(folder).glob("*.jsonl")):
+        hero, mine = None, False
+        try:
+            with path.open(encoding="utf-8") as fh:
+                for line in fh:
+                    try:
+                        ev = json.loads(line)
+                    except ValueError:
+                        continue
+                    if ev.get("ev") == "game_start":
+                        mine = _ground_slug(str(ev.get("map", ""))) == want
+                        hero = ev.get("hero")
+                        if not mine:
+                            break
+                    elif mine and ev.get("ev") == "place" and "x" in ev:
+                        kind = ev.get("kind")
+                        yield kind, (hero if kind == "hero" else None), ev["x"], ev["y"]
+        except OSError:
+            continue
 
 
 class MapModel:
@@ -100,6 +145,24 @@ class MapModel:
         self.refusal_cleanup = 0
         # which REFUSAL_RESETS entry last dropped this map's refusals (0 = never)
         self.refusal_reset = 0
+        # Provenance of every refusal learned since REFUSAL_PROVENANCE, per
+        # layer: dicts with the centre cell "c", square radius "r", unix time
+        # "t", geometry "bundle", "reason" ("probe": the red-ground check
+        # turned the spot down; "click": the probe passed and the click did
+        # not take), tower "kind", round "rnd", and "state" (None: in the
+        # grid; "pending": a lone click refusal, not in the grid until a
+        # second refusal agrees; "outweighed": refused on a proven cell).
+        self.refusal_log = {}
+        # Per layer, the cells refused before provenance existed, and the
+        # geometry stamp they were kept under: they go when it changes.
+        self.refused_legacy = {}
+        self.refusal_legacy_stamp = None
+        self.refusal_legacy_t = None      # unix time they were stamped (they age too)
+        # Per layer, centre cells a tower of that layer has stood on in a
+        # live game: a refusal never covers them again (refuse).
+        self.proven = {}
+        # which REFUSAL_PROVENANCE last ran on this map (0 = never)
+        self.refusal_provenance = 0
 
     # -- persistence ------------------------------------------------------
     @property
@@ -112,6 +175,8 @@ class MapModel:
         scans = {f"scan_{k}": v for k, v in self.scan.items()}
         scans.update({f"refused_{k}": v for k, v in self.refused.items()})
         scans.update({f"accepted_{k}": v for k, v in self.accepted.items()})
+        scans.update({f"proven_{k}": v for k, v in self.proven.items()})
+        scans.update({f"legacyrefused_{k}": v for k, v in self.refused_legacy.items()})
         # everything mapgeom.apply fills, so a later game that finds the
         # geometry already applied (runner._use_geometry) sees the same map;
         # the heights used to be dropped here, and the live forecast and
@@ -131,7 +196,11 @@ class MapModel:
                              "geometry_bundle": self.geometry_bundle,
                              "geometry_version": self.geometry_version,
                              "refusal_cleanup": self.refusal_cleanup,
-                             "refusal_reset": self.refusal_reset}),
+                             "refusal_reset": self.refusal_reset,
+                             "refusal_log": self.refusal_log,
+                             "refusal_legacy_stamp": self.refusal_legacy_stamp,
+                             "refusal_legacy_t": self.refusal_legacy_t,
+                             "refusal_provenance": self.refusal_provenance}),
                 )
                 os.replace(tmp, self.path)
                 return True
@@ -165,8 +234,16 @@ class MapModel:
                         m.refused[k[len("refused_"):]] = d[k].astype(bool)
                     elif k.startswith("accepted_"):
                         m.accepted[k[len("accepted_"):]] = d[k].astype(bool)
+                    elif k.startswith("proven_"):
+                        m.proven[k[len("proven_"):]] = d[k].astype(bool)
+                    elif k.startswith("legacyrefused_"):
+                        m.refused_legacy[k[len("legacyrefused_"):]] = d[k].astype(bool)
                 m.refusal_cleanup = meta.get("refusal_cleanup", 0)
                 m.refusal_reset = meta.get("refusal_reset", 0)
+                m.refusal_log = meta.get("refusal_log", {})
+                m.refusal_legacy_stamp = meta.get("refusal_legacy_stamp")
+                m.refusal_legacy_t = meta.get("refusal_legacy_t")
+                m.refusal_provenance = meta.get("refusal_provenance", 0)
             except Exception:
                 return cls(name, playfield)  # corrupt file: relearn rather than crash
             m.apply_refusal_reset()
@@ -177,6 +254,9 @@ class MapModel:
                 if cleared:
                     log.info(
                         "%s: forgot %d refused cells that later placements contradict", name, cleared)
+            if m.refusal_provenance < REFUSAL_PROVENANCE:
+                m.migrate_refusals()        # in memory; the game's own save keeps it
+            m.expire_refusals(m.geometry_bundle)
         return m
 
     def has_geometry_grids(self):
@@ -219,28 +299,180 @@ class MapModel:
         grid = self.refused.get(surface)
         return grid if grid is not None else np.zeros(self.heat.shape, bool)
 
-    def refuse(self, surface, cx, cy, r=1):
+    def proven_mask(self, layer):
+        """bool grid: centre cells a tower of this refusal layer has stood on."""
+        grid = self.proven.get(layer)
+        return grid if grid is not None else np.zeros(self.heat.shape, bool)
+
+    @staticmethod
+    def _square(grid, cx, cy, r):
+        """The (2r+1)-cell square view of grid around (cx, cy), clipped."""
+        h, w = grid.shape
+        return grid[max(0, cy - r):min(h, cy + r + 1), max(0, cx - r):min(w, cx + r + 1)]
+
+    def _inside(self, cx, cy):
+        h, w = self.heat.shape
+        return 0 <= cx < w and 0 <= cy < h
+
+    def refuse(self, surface, cx, cy, r=1, reason=None, kind=None, rnd=None, now=None):
         """Remember that the game refused a tower centred on cell (cx, cy):
         the (2r+1)-cell square around it is never offered again, in this game
-        or later ones (saved with the model, untouched by mapgeom.apply)."""
+        or later ones (saved with the model, untouched by mapgeom.apply).
+
+        `surface` is the refusal layer ("land", "land@ace"). Every refusal is
+        logged with its provenance (refusal_log), and two rules keep a wrong
+        one from taking a good spot for good:
+          * a proven cell (a tower of this layer stood there: unrefuse) is
+            never covered - the square stops short of it, and a refusal
+            centred on it is logged as "outweighed" and blocks nothing. The
+            2026-12-12 audit found 128 journal placements on refused cells,
+            nearly all of them inside the 3x3 square of a refusal centred
+            one cell away (Chutes' super monkey pin, refused next door after
+            standing there in a dozen games);
+          * a lone "click" refusal (the red-ground probe passed, the click
+            did not take: a misclick, a box over the map, a stuck preview)
+            is only logged ("pending"); it enters the grid once a second
+            refusal within its square agrees.
+        Returns how many cells were newly marked refused."""
+        now = time.time() if now is None else now
+        rec = {"c": [int(cx), int(cy)], "r": int(r), "t": round(now), "bundle": self.geometry_bundle,
+               "reason": reason, "kind": kind, "rnd": rnd, "state": None}
+        log_ = self.refusal_log.setdefault(surface, [])
+        near = [e for e in log_ if e.get("state") != "outweighed"
+                and max(abs(e["c"][0] - cx), abs(e["c"][1] - cy)) <= max(r, e.get("r", 1))]
+        marked = 0
+        if self._inside(cx, cy) and self.proven_mask(surface)[cy, cx]:
+            rec["state"] = "outweighed"
+        elif reason == "click" and not near:
+            rec["state"] = "pending"
+        else:
+            for e in near:
+                if e.get("state") == "pending":    # this refusal agrees with it
+                    e["state"] = None
+                    marked += self._mark(surface, e)
+            marked += self._mark(surface, rec)
+        log_.append(rec)
+        del log_[:-REFUSAL_LOG_MAX]
+        return marked
+
+    def _mark(self, surface, rec):
+        """Set the refused square of one log record, proven cells left out."""
         grid = self.refused.get(surface)
         if grid is None:
             grid = self.refused[surface] = np.zeros(self.heat.shape, bool)
-        h, w = grid.shape
-        grid[max(0, cy - r):min(h, cy + r + 1), max(0, cx - r):min(w, cx + r + 1)] = True
+        cx, cy = rec["c"]
+        r = rec.get("r", 1)
+        sq = self._square(grid, cx, cy, r)
+        new = ~sq & ~self._square(self.proven_mask(surface), cx, cy, r)
+        sq |= new
+        return int(new.sum())
 
     def unrefuse(self, surface, cx, cy, r=1):
         """A tower now stands centred on cell (cx, cy): the ground there is
         proven placeable, so any refusal learned for that square was wrong
-        (the opposite of refuse). Returns how many refused cells were cleared."""
+        (the opposite of refuse). The centre is remembered as proven for this
+        layer, so a later refusal next door cannot cover it again, and the
+        log records centred in the square are dropped. Returns how many
+        refused cells were cleared."""
+        if self._inside(cx, cy):
+            grid = self.proven.get(surface)
+            if grid is None:
+                grid = self.proven[surface] = np.zeros(self.heat.shape, bool)
+            grid[cy, cx] = True
+        if surface in self.refusal_log:
+            self.refusal_log[surface] = [
+                e for e in self.refusal_log[surface]
+                if max(abs(e["c"][0] - cx), abs(e["c"][1] - cy)) > r]
+        legacy = self.refused_legacy.get(surface)
+        if legacy is not None:
+            self._square(legacy, cx, cy, r)[:] = False
         grid = self.refused.get(surface)
         if grid is None:
             return 0
-        h, w = grid.shape
-        sq = grid[max(0, cy - r):min(h, cy + r + 1), max(0, cx - r):min(w, cx + r + 1)]
+        sq = self._square(grid, cx, cy, r)
         n = int(sq.sum())
         sq[:] = False
         return n
+
+    def expire_refusals(self, stamp, now=None):
+        """Forget the refusals that no longer speak for this map: log records
+        older than REFUSAL_MAX_AGE_S or learned under another geometry stamp
+        (`stamp`, runner._use_geometry: a game update or a new extractor), and
+        the legacy cells (refused before provenance) once the stamp they were
+        kept under changes or they are REFUSAL_MAX_AGE_S old. Cells another live record still covers stay.
+        Returns how many refused cells were cleared."""
+        now = time.time() if now is None else now
+        cleared = 0
+        for layer in set(self.refused) | set(self.refusal_log):
+            records = self.refusal_log.get(layer, [])
+            stale = [e for e in records
+                     if now - e.get("t", 0) > REFUSAL_MAX_AGE_S
+                     or (stamp is not None and e.get("bundle") not in (None, stamp))]
+            keep = [e for e in records if e not in stale]
+            drop_legacy = layer in self.refused_legacy and (
+                (stamp is not None and self.refusal_legacy_stamp != stamp)
+                or now - (self.refusal_legacy_t or now) > REFUSAL_MAX_AGE_S)
+            if not stale and not drop_legacy:
+                continue
+            gone = np.zeros(self.heat.shape, bool)
+            for e in stale:
+                if e.get("state") is None:
+                    self._square(gone, *e["c"], e.get("r", 1))[:] = True
+            if drop_legacy:
+                gone |= self.refused_legacy.pop(layer)
+            for e in keep:              # still vouched for by a live record
+                if e.get("state") is None:
+                    self._square(gone, *e["c"], e.get("r", 1))[:] = False
+            grid = self.refused.get(layer)
+            if grid is not None and grid.shape == gone.shape:
+                cleared += int((grid & gone).sum())
+                grid &= ~gone
+            self.refusal_log[layer] = keep
+        if not self.refused_legacy:
+            self.refusal_legacy_stamp = self.refusal_legacy_t = None
+        if cleared:
+            log.info("%s: %d stale refused cells expired", self.name, cleared)
+        return cleared
+
+    def migrate_refusals(self, journals=None):
+        """One-off move to refusals with provenance (REFUSAL_PROVENANCE).
+
+        The refused cells learned so far carry no time and no geometry
+        stamp, so nothing could ever expire them: they become the legacy
+        layer, kept until the geometry stamp changes or they age out
+        (expire_refusals). Then
+        every tower the journals (logs/journal) show standing on this map
+        proves its cell (unrefuse on each of its refusal layers): those
+        refusals were wrong. Without journals (a worktree) nothing is
+        stamped, so the live checkout still runs it. Returns cells cleared."""
+        folder = Path(journals) if journals is not None else JOURNALS
+        if not folder.is_dir():
+            return 0
+        for layer, grid in self.refused.items():
+            if grid.any():
+                self.refused_legacy[layer] = grid.copy()
+        self.refusal_legacy_stamp = self.geometry_bundle
+        self.refusal_legacy_t = round(time.time())
+        cleared = 0
+        for kind, hero, fx, fy in journal_placements(folder, self.name):
+            cleared += self.learn_placed(kind, hero, *self.frac_to_cell(fx, fy))
+        self.refusal_provenance = REFUSAL_PROVENANCE
+        if cleared:
+            log.info("%s: forgot %d refused cells the journals show a tower stood on",
+                     self.name, cleared)
+        return cleared
+
+    def learn_placed(self, kind, hero, cx, cy):
+        """A `kind` tower (hero: which one) stands centred on (cx, cy): unrefuse
+        and prove the cell on every refusal layer of the tower - its
+        surfaces' shared layers and its own (placement.refusal_layer).
+        Returns the refused cells cleared."""
+        from . import placement as PL       # placement imports this module
+        cx, cy = int(round(cx)), int(round(cy))
+        layers = set()
+        for surface in PL.surfaces(kind, hero):
+            layers |= {surface, PL.refusal_layer(surface, kind, hero)}
+        return sum(self.unrefuse(layer, cx, cy) for layer in sorted(layers))
 
     def forget_contradicted_refusals(self):
         """One-off clean-up of refusals that later games contradicted.
@@ -273,7 +505,7 @@ class MapModel:
         if self.refusal_reset >= want:
             return 0
         dropped = sum(int(g.sum()) for g in self.refused.values())
-        self.refused = {}
+        self.refused, self.refusal_log, self.refused_legacy = {}, {}, {}
         self.refusal_reset = want
         log.info("%s: dropped all %d learned refused cells (REFUSAL_RESETS %d)",
                  self.name, dropped, want)

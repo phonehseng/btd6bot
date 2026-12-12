@@ -740,6 +740,7 @@ class StepsMixin:
         if not persist:
             log.warning("%s: %d clicks in a row refused and nothing placed - more likely the "
                         "game than the ground; not learned for this map", kind, self.g.click_refusals)
+        clicks = getattr(self.g, "click_refused_spots", None) or ()
         for spot in getattr(self.g, "refused_spots", None) or ():
             if spot not in fracs:
                 continue
@@ -747,7 +748,7 @@ class StepsMixin:
             self.failed_spots.add((kind, cx, cy))
             self._block_refused(kind, cx, cy)
             if persist:
-                self._learn_blocked(kind, cx, cy)
+                self._learn_blocked(kind, cx, cy, reason="click" if spot in clicks else "probe")
             self.step_spot_fails[key] = self.step_spot_fails.get(key, 0) + 1
 
     # A support tower placed "near" others (an alchemist next to the ninja it

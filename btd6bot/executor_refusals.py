@@ -7,10 +7,14 @@ from .strategy_tables import log
 
 class RefusalsMixin:
     # -- helpers ------------------------------------------------------------
-    def _learn_blocked(self, kind, cx, cy):
+    def _learn_blocked(self, kind, cx, cy, reason="probe"):
         """The game refused this spot although the map model said it was fine:
         record it in the model's refused layer (MapModel.refuse), so later
-        games (any mode) never try it again.
+        games (any mode) never try it again. `reason` ("probe" or "click",
+        Game.click_refused_spots), the tower kind, the round and the time go
+        with it (MapModel.refusal_log): a lone click refusal waits for a
+        second one to agree, and a cell a tower has stood on is never
+        covered (MapModel.refuse).
 
         Root cause of the refused-spot loop: refusals used to be written into
         model.scan, which mapgeom.apply() rebuilds from the game files; and
@@ -59,9 +63,20 @@ class RefusalsMixin:
                      "the ground may be fine on an empty map)", cx, cy, near)
             return
         layers = self._refusal_layers(kind)
+        rnd = getattr(self, "now_round", None)
+        marked = 0
         for layer in layers:
-            refuse(layer, cx, cy)
-        log.info("learned: %s spot (%d,%d) is not placeable on this map", "/".join(layers), cx, cy)
+            try:
+                marked += refuse(layer, cx, cy, reason=reason, kind=kind, rnd=rnd) or 0
+            except TypeError:           # a model without provenance (tests' stand-ins)
+                refuse(layer, cx, cy)
+                marked += 1
+        if not marked:
+            log.info("%s spot (%d,%d) refused (%s) - logged, not blocked (a tower stood there, "
+                     "or a lone click refusal)", "/".join(layers), cx, cy, reason)
+            return
+        log.info("learned: %s spot (%d,%d) is not placeable on this map (%s)",
+                 "/".join(layers), cx, cy, reason)
         self.learned_blocks += 1
         if (self.learned_blocks > 10 and cls in self.m.scan
                 and getattr(self.m, "geometry_bundle", None) is None):

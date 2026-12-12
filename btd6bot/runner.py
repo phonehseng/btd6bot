@@ -1196,6 +1196,9 @@ class Bot:
         # game update and an improved extractor re-apply the geometry
         stamp = f'{geom.get("bundle")}#v{geom.get("version")}'
         mapgeom.forget_pane_refusals(model, geom)
+        # refusals learned under another geometry stamp (and the ones from
+        # before refusals carried one) no longer speak for this map
+        model.expire_refusals(stamp)
         if model.geometry_bundle == stamp and model.scanned("land") and model.has_geometry_grids():
             return True
         mapgeom.apply(model, geom)

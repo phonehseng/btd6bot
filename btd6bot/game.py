@@ -82,6 +82,7 @@ class Game:
         self.last_price = None     # panel price of the last upgrade tried (None: unread)
         self.refused_spots = []    # (fx, fy) the last place() call found refused
         self.click_refusals = 0    # ... of which the click (not the probe) was refused
+        self.click_refused_spots = []   # those spots: (fx, fy)
         self.last_spot = None      # (fx, fy) where the last place() released its hold
         self._frame = None
         self._frame_t = 0
@@ -614,6 +615,7 @@ class Game:
         self.fail_reason = None
         self.refused_spots = []
         self.click_refusals = 0     # spots the probe passed but the click did not take
+        self.click_refused_spots = []
         self.last_spot = None
         if not self.screen_ok():
             self.fail_reason = "screen"
@@ -650,6 +652,7 @@ class Game:
                 # spot it refuses (the probe missed it): try the next spot
                 log.info("spot %.3f,%.3f refused the click for %s", sx, sy, kind)
                 self.refused_spots.append((sx, sy))
+                self.click_refused_spots.append((sx, sy))
                 self.click_refusals += 1
                 # After a refused click the held tower's preview can stop
                 # following the cursor: it stays on the refused spot, every

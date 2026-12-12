@@ -191,16 +191,23 @@ class SpotRulesMixin:
         """The tower stands: the ground under it is placeable, so any refusal
         learned there in an earlier game was wrong and is forgotten
         (MapModel.unrefuse). Without this a wrong refusal lived forever."""
-        unrefuse = getattr(self.m, "unrefuse", None)
-        if unrefuse is None or kind == "hero":
-            return
         cx, cy = (int(round(v)) for v in self.m.frac_to_cell(p.x, p.y))
-        surface = "water" if T.TOWERS.get(kind, {}).get("placement") == "water" else "land"
-        n = unrefuse(surface, cx, cy)
-        from .placement import refusal_layer
-        own = refusal_layer(surface, kind)
-        if own != surface:
-            n += unrefuse(own, cx, cy)
+        learn = getattr(self.m, "learn_placed", None)
+        if learn is not None:
+            # every refusal layer of the tower, heroes and land-or-water
+            # towers included (both used to be left out, so their wrong
+            # refusals never cleared), and the cell is proven from now on
+            n = learn(kind, self.g.hero if kind == "hero" else None, cx, cy)
+        else:
+            unrefuse = getattr(self.m, "unrefuse", None)
+            if unrefuse is None or kind == "hero":
+                return
+            surface = "water" if T.TOWERS.get(kind, {}).get("placement") == "water" else "land"
+            n = unrefuse(surface, cx, cy)
+            from .placement import refusal_layer
+            own = refusal_layer(surface, kind)
+            if own != surface:
+                n += unrefuse(own, cx, cy)
         if n:
             log.info("learned: %s stands at (%d,%d) - forgot %d refused cells there", kind, cx, cy, n)
 
