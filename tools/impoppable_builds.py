@@ -393,6 +393,9 @@ def late_goals(build, deadline=96, cap=GOAL_MARGIN_CAP, max_goals=20, log=None):
         towers, cash, hero_round, _left = replay_to(opt, steps, first)
         if hero_round is not None:
             towers = opt._level_hero(towers, hero_round, first)
+        # Erosion: the goals stand on the ground there in round `first` (and
+        # count while their ice lasts), as late_game's purchases do
+        opt.setup.set_round(first)
         rounds = range(first, opt.econ.end_round + 1)
         base = opt.ev.margins(towers, rounds)
         weak = [r for r in rounds if base[r] < cap]
