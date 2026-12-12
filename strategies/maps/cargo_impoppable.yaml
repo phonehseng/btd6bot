@@ -161,7 +161,7 @@ plan:
   - {do: upgrade, id: dart2, to: 2-0-4}
   - {do: place, id: alchemist5, kind: alchemist, role: dps, at: [0.302, 0.581]}
   - {do: upgrade, id: bl_blimps_bomb, to: 4-0-2}
-  - {do: place, id: bl_blimps_super, kind: super, role: dps, at: [0.184, 0.521]}
+  - {do: place, id: bl_blimps_super, kind: super, role: dps, at: [0.184, 0.513]}  # 2026-12-12: [0.184, 0.521] reached 1 track cells, under the live floor 4
   - {do: place, id: bl_blimps_alchemist, kind: alchemist, role: dps, at: [0.275, 0.547]}
   - {do: place, id: ace1, kind: ace, role: dps, at: [0.206, 0.624]}
   - {do: upgrade, id: ace1, to: 0-1-0}

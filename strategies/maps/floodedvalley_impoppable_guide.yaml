@@ -150,7 +150,7 @@ plan:
   - {do: place, id: sub517, kind: sub, role: dps, at: [0.569, 0.164]}
   - {do: upgrade, id: sub517, to: 2-1-0}
   - {do: upgrade, id: sub517, to: 2-3-0}
-  - {do: place, id: sub518, kind: sub, role: dps, at: [0.623, 0.589]}
+  - {do: place, id: sub518, kind: sub, role: dps, at: [0.617, 0.589]}  # 2026-12-12: [0.623, 0.589] reached 38 track cells, under the live floor 57
   - {do: upgrade, id: sub518, to: 2-0-0}
   - {do: upgrade, id: buc507, to: 4-0-2}
   - {do: upgrade, id: sub518, to: 2-0-4}

@@ -164,7 +164,7 @@ plan:
   - {do: upgrade, id: sub521, to: 2-3-0}
   - {do: upgrade, id: mer505, to: 3-1-0}
   - {do: upgrade, id: mer505, to: 3-2-0}
-  - {do: place, id: sub523, kind: sub, role: support, at: [0.334, 0.913]}
+  - {do: place, id: sub523, kind: sub, role: support, at: [0.334, 0.905]}  # 2026-12-12: [0.334, 0.913] reached 15 track cells, under the live floor 18
   - {do: upgrade, id: sub523, to: 0-3-0}
   - {do: upgrade, id: sub523, to: 1-3-0}
   - {do: upgrade, id: sub523, to: 2-3-0}

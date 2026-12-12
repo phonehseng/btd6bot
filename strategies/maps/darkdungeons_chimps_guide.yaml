@@ -154,7 +154,7 @@ plan:
   - {do: upgrade, id: t1, to: 2-0-5}
   - {do: upgrade, id: i2, to: 5-2-0}
   - {do: upgrade, id: a4, to: 4-2-0}
-  - {do: place, id: g3, kind: glue, role: dps, target: strong, at: [0.489, 0.5724]}  # 0.516,0.555 refused by the 2026-12 map file
+  - {do: place, id: g3, kind: glue, role: dps, target: strong, at: [0.484, 0.572]}  # 0.516,0.555 refused by the 2026-12 map file; was [0.489, 0.5724], under the live reach floor
   - {do: upgrade, id: g3, to: 0-2-4}
   - {do: upgrade, id: i1, to: 5-2-0}
   - {do: place, id: m2, kind: mermonkey, role: dps, at: [0.804, 0.726]}

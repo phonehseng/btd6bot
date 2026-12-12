@@ -59,7 +59,7 @@ plan:
   - {do: place, id: r1, kind: boomerang, role: dps, at: [0.419, 0.402]}           # R7
   - {do: place, id: hero, kind: hero, role: dps, at: [0.387, 0.334]}              # R10 Obyn
   - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.323, 0.078]}  # R13 on Strong
-  - {do: place, id: d1, kind: druid, role: dps, near: [hero], at: [0.387, 0.232]}  # R15
+  - {do: place, id: d1, kind: druid, role: dps, near: [hero], at: [0.382, 0.249]}  # R15; 2026-12-12: [0.387, 0.232] reached 58 track cells, under the live reach floor 99
   - {do: place, id: d2, kind: druid, role: dps, near: [d1], at: [0.345, 0.232]}   # R15
   - {do: upgrade, id: s1, to: 0-2-1}
   - {do: place, id: v1, kind: village, role: support, near: [d1, d2], at: [0.441, 0.232]}
