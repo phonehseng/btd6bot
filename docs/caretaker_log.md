@@ -2555,3 +2555,10 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Lost Crevasse CHIMPS r98 (case 20261212_095647, handled): every plan step was bought, but late. The bot held $6-15k in rounds 94-96 for round 100's BAD answer (Cripple MOAB, a fill step the cash never reaches), so Crossbow Master waited to round 96 with $18-36k in the bank. 30 fortified BFBs and 8 ZOMGs got out. Fix: the BAD answer is now the plan's Pre-emptive Strike step (standing about round 88), so nothing is held. New offline test.
 - Open: Lost Crevasse's board is still thin against round 98 (blimp check 0.1x); more blimp damage before round 95 is the next change if it loses again. Bloody Puddles r30 and the older Impoppable cases are still status new.
 - check.py --quick: 3 FAIL, all failing on main before this change (test_lane_cover, test_refused_spots, test_target_point); 3 tests stopped by the timeout.
+
+## 2026-12-12 11:50
+- Bot running (task Running, state.txt fresh). Recorder running. Safe mode ON (4 trips). No STOP, PAUSE or dev_active file, no tracebacks. Auto Start not flagged.
+- Since the 10:25 entry: 0 wins, 4 defeats: Water Park CHIMPS r6, Bloody Puddles Impoppable r37, Spillway Impoppable r40, Erosion Impoppable r55.
+- Water Park CHIMPS r6 (case 20261212_102931, handled; this is the ninth r6-7 loss there). The sub at the pool reached only water, so a lone 0-0-0 wizard met round 6's slide lane; the model had rated the board 0.63. Fix (a085e92a): a druid on the centre floaty and a dart on the slide at round 6 (1.65 / 1.41 on rounds 6-7), then a dart at the pool exit. Pins are legal and never refused, and the tests are updated.
+- Another session's commit 7024ef53 covers Spillway Impoppable r40. The loss-case backlog is large (about 380 folders still say status: new, mostly older Impoppable / Half Cash games), and the newest Bloody Puddles cases are still open.
+- check.py --quick: 3 FAIL, all failing on main before this change (test_lane_cover, test_refused_spots, test_target_point). 3 tests were stopped by the timeout.
