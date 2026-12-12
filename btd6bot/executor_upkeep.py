@@ -81,7 +81,10 @@ class UpkeepMixin:
                 continue   # it rides a moving platform: what it reaches changes every round
             reach = self._reach(p.kind)
             valid = PL.valid_spots(self.m, p.kind, removed=tuple(self.removed))
-            if reach is None or valid is None or not valid.any():
+            if reach is None or valid is None:
+                continue
+            valid = self._offerable(valid)   # only cells a tower could be moved to
+            if not valid.any():
                 continue
             best = float(reach[valid].max())
             if best < self.SELL_MIN_BEST_CELLS:

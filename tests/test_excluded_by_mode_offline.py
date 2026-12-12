@@ -85,6 +85,23 @@ def test_the_generic_ninja_build_is_kept_off_dark_dungeons_impoppable():
     others = [sid for sid, s in specs.items() if P._strategy_fits(s, "Dark Dungeons", category, "impoppable")]
     assert "darkdungeons_impoppable" in others, others
 
+
+def test_the_generic_ninja_build_is_kept_off_bloody_puddles_impoppable():
+    """Bloody Puddles Impoppable (chimps_ninja_sun 0-6 by 2026-12-12, all six
+    lost on round 15, case 20261212_044352): the generic opening was rated
+    under 1 on rounds 6-13 and never caught up. The map's own builds stay
+    candidates (the bot never idles on an open medal), and the generic build
+    keeps the map's CHIMPS medal."""
+    specs = _live_specs()
+    build = specs["chimps_ninja_sun"]
+    from btd6bot.account import AccountState
+    category = AccountState().map_category("Bloody Puddles")
+    assert not P._strategy_fits(build, "Bloody Puddles", category, "impoppable")
+    assert P._strategy_fits(build, "Bloody Puddles", category, "chimps")
+    others = [sid for sid, s in specs.items() if P._strategy_fits(s, "Bloody Puddles", category, "impoppable")]
+    assert "bloodypuddles_impoppable" in others, others
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

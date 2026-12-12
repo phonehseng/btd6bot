@@ -767,17 +767,35 @@ class MapModel:
         if near is not None:
             nr = near_radius or 6
             cover[(xx - near[0]) ** 2 + (yy - near[1]) ** 2 > nr ** 2] = -1
-        # keep a margin from the play-field border; lives/cash/round HUD covers
-        # roughly the top 8% of the screen
-        cover[:8, :] = -1
-        cover[-2:, :] = -1
-        cover[:, :2] = -1
-        cover[:, -4:] = -1
+        cover[self.screen_margin_mask(cover.shape)] = -1
+        return cover
+
+    def screen_margin_mask(self, shape):
+        """Bool grid (of `shape`) of the cells no spot is ever offered on: a
+        margin along the play field's border - the lives/cash/round HUD covers
+        roughly the top 8% of the screen - and the in-game buttons drawn over
+        the field (UI_OVERLAYS). score_spots refuses them; anything that
+        compares a spot against "the best legal cell" must leave them out
+        too, or a cell that can never be picked sets the bar.
+
+        Last Resort Impoppable (2026-12-12, case 20261212_050426): a cell
+        under the top HUD, (128,4), was legal ground and reached 267 track
+        cells; the reach floor (MIN_REACH_SHARE of the best legal cell)
+        became 120, while every cell score_spots could offer reached at most
+        103. Both ninjas and the bonus dart were given up for the game, no
+        probe was tried (it needed 1.2 x 267), and the snipers that took the
+        cash lost round 36."""
+        hh, ww = shape
+        mask = np.zeros((hh, ww), bool)
+        mask[:8, :] = True
+        mask[-2:, :] = True
+        mask[:, :2] = True
+        mask[:, -4:] = True
         for rect in UI_OVERLAYS:
             x0, y0 = self.frac_to_cell(rect[0], rect[1])
             x1, y1 = self.frac_to_cell(rect[2], rect[3])
-            cover[max(0, y0):y1 + 1, max(0, x0):x1 + 1] = -1
-        return cover
+            mask[max(0, y0):y1 + 1, max(0, x0):x1 + 1] = True
+        return mask
 
     def best_spots(self, cover, n=30):
         flat = cover.ravel()
