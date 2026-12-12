@@ -113,6 +113,9 @@ OPENING_KNOWN = {
                              "10 .89): a learning game",
     "encrypted_chimps": "no written guide and no proven opening; the best searched opening (skywardens and a "
                         "druid round the crypt) rates round 9 at 0.97 corrected: a learning game (2026-12-06)",
+    "chutes_chimps": "the guide's dart + sniper lost round 6 live (case 20261212_021210, opening_rule.GUIDE_LOST); "
+                     "the dart + boomerang + boat that replaced it rates rounds 6-7 at 0.94/0.83 raw and has a "
+                     "boat by round 10 (AIMED_PIERCE, backlog 107): a learning game (2026-12-12)",
 }
 # tiers the main account cannot buy (docs/chimps_map_guides.md, "Account
 # constraints"): [top, middle, bottom] caps; every other tower is 5-5-5

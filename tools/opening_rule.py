@@ -352,6 +352,8 @@ GUIDE_LOST = {
     "Lost Crevasse": "20261113_072717 and 20261113_111120 (round 6): Sauda alone, at two spots, 22 and 23 pops",
     "Underground": "20261206_185857 (round 10): two desperados and the dart to 0-2-0, the guide's board; "
                    "rounds 6-10 came 78-83% along the route",
+    "Chutes": "20261212_021142 (round 6): the guide's dart at the X + a sniper on Strong; "
+              "reds from the right lane ran down the side and up through the X past the lone 0-0-0 dart",
 }
 
 
