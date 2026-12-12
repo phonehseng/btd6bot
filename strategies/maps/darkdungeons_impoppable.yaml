@@ -50,6 +50,15 @@
 # before round 28. The round-40 MOAB leaked on PathMiddleMoab beside bm1 0-2-2: bm1 goes to
 # MOAB Mauler (0-3-2) right after d4 0-2-4. Replay: r30 2.20, r34 0.93, r40 0.93 (unchanged
 # where the model already credited the tacks). tests/test_darkdungeons_impoppable_1212_offline.py.
+# 2026-12-12 (loss 20261212_051512, round 40, first game after the change above): round
+# 30 held (no life lost r6-39). bm1's Mauler was bought in round 39, yet the round-40 MOAB
+# came up the middle corridor past it and popped into ceramics at the centre exit. Rated
+# with the MOAB whole on each MOAB lane, the lost board held PathMiddleMoab 1.09 and
+# PathTopMoab 0.96: the model overrates the middle lane's short run to the exit. A second
+# Mauler bmM (0.419,0.317; sees 71 units of PathMiddleMoab and 125 of PathTopMoab) comes
+# right after bm1's, with dr2 and the bare ninjas n4-n6 (no MOAB damage) moved after it.
+# Replay (Double Cash): r40 PathMiddleMoab 1.22, PathTopMoab 1.28 (were 0.85, 0.95).
+# tests/test_darkdungeons_impoppable_r40_moab_lanes_offline.py.
 id: darkdungeons_impoppable
 map: Dark Dungeons
 hero: sauda
@@ -100,23 +109,25 @@ plan:
   - {do: upgrade, id: nm, to: 2-0-1}
   - {do: upgrade, id: nm, to: 2-0-3}
   - {do: place, id: n3, kind: ninja, role: dps, at: [0.206, 0.743]}
-  - {do: place, id: n4, kind: ninja, role: dps, at: [0.414, 0.615]}
-  - {do: place, id: n5, kind: ninja, role: dps, at: [0.393, 0.905]}
   - {do: upgrade, id: d4, to: 0-0-3}
   - {do: upgrade, id: n3, to: 0-0-1}
-  - {do: place, id: dr2, kind: druid, role: dps, at: [0.163, 0.249]}
-  - {do: upgrade, id: dr2, to: 1-3-0}
   - {do: upgrade, id: d4, to: 0-1-3}
   - {do: upgrade, id: n3, to: 2-0-1}
   - {do: place, id: d5, kind: dart, role: dps, at: [0.302, 0.624]}
   - {do: upgrade, id: d5, to: 0-0-3}
   - {do: upgrade, id: n3, to: 2-0-2}
   - {do: upgrade, id: d4, to: 0-2-3}
-  - {do: place, id: n6, kind: ninja, role: dps, at: [0.163, 0.181]}
   - {do: upgrade, id: d5, to: 1-0-3}
   - {do: upgrade, id: d4, to: 0-2-4}
   - {do: upgrade, id: bm1, to: 0-2-2}
   - {do: upgrade, id: bm1, to: 0-3-2}
+  - {do: place, id: bmM, kind: bomb, role: dps, at: [0.419, 0.317]}
+  - {do: upgrade, id: bmM, to: 0-3-2}
+  - {do: place, id: n4, kind: ninja, role: dps, at: [0.414, 0.615]}
+  - {do: place, id: n5, kind: ninja, role: dps, at: [0.393, 0.905]}
+  - {do: place, id: dr2, kind: druid, role: dps, at: [0.163, 0.249]}
+  - {do: upgrade, id: dr2, to: 1-3-0}
+  - {do: place, id: n6, kind: ninja, role: dps, at: [0.163, 0.181]}
   - {do: upgrade, id: d3, to: 0-0-1}
   - {do: upgrade, id: dr2, to: 2-3-0}
   - {do: upgrade, id: bm2, to: 0-2-2}
