@@ -148,7 +148,7 @@ plan:
   - {do: upgrade, id: v1, to: 2-2-0}                                      # Jungle Drums
   - {do: upgrade, id: b1, to: 5-2-0}                                      # Carrier Flagship
   - {do: upgrade, id: v1, to: 4-2-0}                                      # Primary Mentoring, before round 80
-  - {do: place, id: r1, kind: boomerang, role: dps, at: [0.190, 0.513]}   # west island, below the village
+  - {do: place, id: r1, kind: boomerang, role: dps, at: [0.1737, 0.5128]}  # 2026-12-12: 0.19,0.513 refused by the regenerated map file; west island, below the village
   - {do: upgrade, id: r1, to: 3-0-2}
   - {do: upgrade, id: r1, to: 5-0-2}                                      # Glaive Lord, before round 80
   - {do: upgrade, id: s1, to: 4-1-0}                                      # Maim MOAB (in place of Ray of Doom)

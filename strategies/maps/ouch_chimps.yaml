@@ -61,7 +61,7 @@ plan:
   - {do: place, id: b1, kind: buccaneer, role: dps, at: [0.452, 0.521]}                 # R8 a boat in the pond (searched, 2026-12-06): rounds 11-20 1.1-2.4 with it, 0.3-0.7 on the guide's order
   - {do: upgrade, id: b1, to: 0-1-0}                                                    # Grape Shot
   - {do: place, id: sk1, kind: skywarden, role: dps, at: [0.59, 0.504]}                 # three skywardens by round 14 (searched): rounds 12-20
-  - {do: place, id: sk2, kind: skywarden, role: dps, at: [0.281, 0.504]}              
+  - {do: place, id: sk2, kind: skywarden, role: dps, at: [0.2752, 0.5043]}                # 2026-12-12: 0.281,0.504 refused by the regenerated map file
   - {do: place, id: sk3, kind: skywarden, role: dps, at: [0.623, 0.521]}              
   - {do: place, id: sb2, kind: sub, role: dps, target: strong, at: [0.494, 0.504]}      # the guide's sub2
   - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.601, 0.078]}    # the guide's sniper1, top right, Strong

@@ -210,7 +210,7 @@ plan:
   # (round 90) and _233838 (round 87, 4 ZOMGs) waited on it with $27-51k idle.
   # Replayed, rounds 80 and 87 rise (0.72->0.77, 0.58->0.68 at 1.5x income).
   - {do: upgrade, id: wiz1, to: 0-5-2}
-  - {do: place, id: pe1, kind: village, role: support, at: [0.088, 0.436]}
+  - {do: place, id: pe1, kind: village, role: support, at: [0.0882, 0.4531]}  # 2026-12-12: 0.088,0.436 refused by the regenerated map file
   - {do: upgrade, id: pe1, to: 5-2-0}
   - {do: place, id: snpc, kind: sniper, role: dps, at: [0.537, 0.402]}
   - {do: upgrade, id: snpc, to: 1-0-0}

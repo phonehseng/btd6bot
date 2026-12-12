@@ -105,8 +105,8 @@ planner:
 plan:
   - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.548, 0.777]}   # south shore: sees 78% of the route, the most of any legal spot
   - {do: upgrade, id: s1, to: 0-1-0}   # Night Vision: camo from round 24 (first, so the base economy has it too)
-  - {do: place, id: t1, kind: tack, role: dps, at: [0.227, 0.811]}   # bottom left, the best legal tack spot
-  - {do: place, id: t2, kind: tack, role: dps, at: [0.59, 0.709]}   # right of the southern bay
+  - {do: place, id: t1, kind: tack, role: dps, at: [0.2271, 0.7939]}  # 2026-12-12: 0.227,0.811 refused by the regenerated map file; bottom left, the best legal tack spot
+  - {do: place, id: t2, kind: tack, role: dps, at: [0.5905, 0.6917]}  # 2026-12-12: 0.59,0.709 refused by the regenerated map file; right of the southern bay
   - {do: place, id: b1, kind: buccaneer, role: dps, at: [0.345, 0.811]}   # southern bay, south-west corner
   - {do: upgrade, id: b1, to: 0-2-0}   # Hot Shot: lead from round 28
   - {do: place, id: b2, kind: buccaneer, role: dps, at: [0.409, 0.675]}   # southern bay, north edge
@@ -121,7 +121,7 @@ plan:
   - {do: place, id: hero, kind: hero, role: dps, at: [0.366, 0.726]}   # Brickell in the bay
   - {do: upgrade, id: sb1, to: 2-0-4}   # Armor Piercing Darts
   - {do: upgrade, id: s1, to: 2-2-0}   # Full Metal Jacket + Shrapnel: camo leads
-  - {do: place, id: s2, kind: sniper, role: dps, target: strong, at: [0.484, 0.845]}   # south shore, west of s1
+  - {do: place, id: s2, kind: sniper, role: dps, target: strong, at: [0.4836, 0.828]}  # 2026-12-12: 0.484,0.845 refused by the regenerated map file; south shore, west of s1
   - {do: upgrade, id: s2, to: 2-2-0}   # second camo-lead popper (round 59: 50 camo leads)
   - {do: upgrade, id: b1, to: 4-2-0}   # Aircraft Carrier: planes over the whole route
   - {do: upgrade, id: b2, to: 4-0-2}   # Aircraft Carrier with camo

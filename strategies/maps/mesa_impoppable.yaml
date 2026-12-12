@@ -154,7 +154,7 @@ plan:
   - {do: upgrade, id: hel520, to: 3-0-0}
   - {do: upgrade, id: dar521, to: 1-0-4}
   - {do: upgrade, id: hel520, to: 3-0-2}
-  - {do: place, id: hel522, kind: heli, role: support, at: [0.281, 0.896]}
+  - {do: place, id: hel522, kind: heli, role: support, at: [0.2805, 0.8791]}  # 2026-12-12: 0.281,0.896 refused by the regenerated map file
   - {do: upgrade, id: eng511, to: 3-1-0}
   - {do: upgrade, id: hel522, to: 1-0-0}
   - {do: upgrade, id: hel522, to: 1-0-2}
@@ -188,7 +188,7 @@ plan:
   - {do: upgrade, id: dar521, to: 2-0-4}
   - {do: upgrade, id: dru528, to: 0-3-1}
   - {do: upgrade, id: ace_carry3, to: 2-0-4}
-  - {do: place, id: dru532, kind: druid, role: support, at: [0.024, 0.811]}
+  - {do: place, id: dru532, kind: druid, role: support, at: [0.024, 0.8024]}  # 2026-12-12: 0.024,0.811 refused by the regenerated map file
   - {do: upgrade, id: dru532, to: 0-3-0}
   - {do: upgrade, id: dru532, to: 0-3-1}
   - {do: place, id: dru533, kind: druid, role: support, at: [0.58, 0.743]}

@@ -67,10 +67,10 @@ plan:
   - {do: upgrade, id: sni8, to: 1-0-0}                                                    # Full Metal Jacket
   - {do: upgrade, id: hel1, to: 3-0-2}                                                    # Razor Rotors
   - {do: upgrade, id: sni4, to: 1-2-0}                                                    # Shrapnel Shot
-  - {do: place, id: hel6, kind: heli, role: dps, at: [0.248, 0.283]}
+  - {do: place, id: hel6, kind: heli, role: dps, at: [0.2538, 0.2913]}  # 2026-12-12: 0.248,0.283 refused by the regenerated map file
   - {do: upgrade, id: hel6, to: 2-0-0}                                                    # Pursuit first
   - {do: upgrade, id: hel6, to: 3-2-0}                                                    # Razor Rotors + IFR (camo): round 37
-  - {do: place, id: hel5, kind: heli, role: dps, at: [0.783, 0.675]}
+  - {do: place, id: hel5, kind: heli, role: dps, at: [0.7882, 0.6746]}  # 2026-12-12: 0.783,0.675 refused by the regenerated map file
   - {do: upgrade, id: hel5, to: 2-0-0}                                                    # Pursuit first
   - {do: upgrade, id: hel5, to: 2-0-2}
   - {do: upgrade, id: hel5, to: 3-0-2}                                                    # Razor Rotors

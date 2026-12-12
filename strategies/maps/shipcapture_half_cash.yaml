@@ -78,21 +78,21 @@ plan:
   - {do: place, id: hero, kind: hero, role: dps, at: [0.500, 0.624]}                       # central grate, between the lanes; no $200 opener dart
   - {do: place, id: snp1, kind: sniper, role: dps, target: strong, at: [0.409, 0.215]}     # bow
   - {do: upgrade, id: snp1, to: 1-2-0}                                                     # Night Vision (camo, R24), Full Metal Jacket (lead, R28), Shrapnel
-  - {do: place, id: bmb1, kind: bomb, role: dps, at: [0.452, 0.692]}                       # central grate
+  - {do: place, id: bmb1, kind: bomb, role: dps, at: [0.4515, 0.6831]}  # 2026-12-12: 0.452,0.692 refused by the regenerated map file; central grate
   - {do: upgrade, id: bmb1, to: 0-2-2}
-  - {do: place, id: bmb2, kind: bomb, role: dps, at: [0.409, 0.692]}                       # central grate
+  - {do: place, id: bmb2, kind: bomb, role: dps, at: [0.4035, 0.7002]}  # 2026-12-12: 0.409,0.692 refused by the regenerated map file; central grate
   - {do: upgrade, id: bmb2, to: 0-2-2}
-  - {do: place, id: bmb3, kind: bomb, role: dps, at: [0.387, 0.138]}                       # crow's nest / bow
+  - {do: place, id: bmb3, kind: bomb, role: dps, at: [0.3928, 0.155]}  # 2026-12-12: 0.387,0.138 refused by the regenerated map file; crow's nest / bow
   - {do: upgrade, id: bmb3, to: 0-2-2}
   - {do: place, id: bmb4, kind: bomb, role: dps, at: [0.468, 0.138]}                       # crow's nest / bow
   - {do: upgrade, id: bmb4, to: 0-2-2}
-  - {do: place, id: bmb5, kind: bomb, role: dps, at: [0.366, 0.709]}                       # central grate
+  - {do: place, id: bmb5, kind: bomb, role: dps, at: [0.3607, 0.7087]}  # 2026-12-12: 0.366,0.709 illegal on the regenerated map file; central grate
   - {do: upgrade, id: bmb5, to: 3-0-2}
   - {do: upgrade, id: bmb1, to: 0-3-2}                                                     # MOAB Mauler: round 40
   - {do: upgrade, id: bmb4, to: 0-2-3}
   - {do: place, id: mer1, kind: mermonkey, role: dps, at: [0.494, 0.692]}                  # central grate
   - {do: upgrade, id: mer1, to: 3-0-0}
-  - {do: place, id: mer2, kind: mermonkey, role: dps, at: [0.270, 0.675]}                  # left deck
+  - {do: place, id: mer2, kind: mermonkey, role: dps, at: [0.2645, 0.6746]}  # 2026-12-12: 0.27,0.675 refused by the regenerated map file; left deck
   - {do: upgrade, id: mer2, to: 3-0-0}
   - {do: upgrade, id: mer1, to: 3-0-1}
   - {do: upgrade, id: mer2, to: 3-0-1}
@@ -107,9 +107,9 @@ plan:
   - {do: upgrade, id: snp2, to: 1-2-0}
   - {do: place, id: snp3, kind: sniper, role: dps, target: strong, at: [0.526, 0.266]}
   - {do: upgrade, id: snp3, to: 1-2-0}
-  - {do: place, id: ic1, kind: ice, role: dps, at: [0.430, 0.760]}                         # central grate
+  - {do: place, id: ic1, kind: ice, role: dps, at: [0.4302, 0.7513]}  # 2026-12-12: 0.43,0.76 refused by the regenerated map file; central grate
   - {do: upgrade, id: ic1, to: 2-0-4}
-  - {do: place, id: snp4, kind: sniper, role: dps, target: strong, at: [0.355, 0.283]}
+  - {do: place, id: snp4, kind: sniper, role: dps, target: strong, at: [0.3607, 0.2828]}  # 2026-12-12: 0.355,0.283 refused by the regenerated map file
   - {do: upgrade, id: snp4, to: 1-2-0}
   - {do: place, id: snp5, kind: sniper, role: dps, target: strong, at: [0.473, 0.283]}
   - {do: upgrade, id: snp5, to: 1-2-0}

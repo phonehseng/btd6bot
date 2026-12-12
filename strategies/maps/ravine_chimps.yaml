@@ -55,14 +55,14 @@ planner:
 plan:
   - {do: place, id: x1, kind: dart, role: dps, target: strong, at: [0.077, 0.436]}
   - {do: place, id: x2, kind: dart, role: dps, target: last, at: [0.441, 0.232]}
-  - {do: place, id: x3, kind: dart, role: dps, at: [0.302, 0.777]}
+  - {do: place, id: x3, kind: dart, role: dps, at: [0.2912, 0.7769]}  # 2026-12-12: 0.302,0.777 refused by the regenerated map file
   - {do: upgrade, id: x3, to: 0-1-0}
   - {do: place, id: x4, kind: dart, role: dps, target: strong, at: [0.772, 0.913]}
   - {do: place, id: x5, kind: dart, role: dps, target: strong, at: [0.815, 0.521]}
   - {do: upgrade, id: x1, to: 0-2-0}
   - {do: target, id: x1, mode: first}
   - {do: upgrade, id: x1, to: 0-3-0}
-  - {do: place, id: x6, kind: dart, role: dps, near: [x3], at: [0.27, 0.76]}
+  - {do: place, id: x6, kind: dart, role: dps, near: [x3], at: [0.2645, 0.7428]}  # 2026-12-12: 0.27,0.76 illegal on the regenerated map file
   - {do: upgrade, id: x3, to: 0-2-0}
   - {do: upgrade, id: x3, to: 0-3-0}
   - {do: place, id: hero, kind: hero, role: dps, at: [0.238, 0.777]}
@@ -80,7 +80,7 @@ plan:
   - {do: place, id: v1, kind: village, role: support, at: [0.633, 0.112]}
   - {do: upgrade, id: dr2, to: 3-0-0}
   - {do: upgrade, id: v1, to: 0-0-2}
-  - {do: place, id: p2, kind: spike, role: dps, near: [dr2], at: [0.623, 0.3]}
+  - {do: place, id: p2, kind: spike, role: dps, near: [dr2], at: [0.6225, 0.3083]}  # 2026-12-12: 0.623,0.3 refused by the regenerated map file
   - {do: upgrade, id: p2, to: 0-0-2}
   - {do: upgrade, id: p1, to: 1-0-2}
   - {do: place, id: w1, kind: wizard, role: dps, at: [0.398, 0.164]}
