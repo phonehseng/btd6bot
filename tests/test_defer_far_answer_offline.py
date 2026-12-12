@@ -81,6 +81,24 @@ def test_answered_as_before_once_the_threat_is_near_or_a_gap():
     assert not bare(weak_now=True, strength=False)._defer_far_answer("camo", 94)
 
 
+def test_a_round_rated_likely_lost_holds_nothing_for_a_far_answer():
+    """Erosion Impoppable (2026-12-12 08:56): round 35 rated 0.42 with one
+    life. With $764 the round-40 moab answer ($11,400) was unpayable and
+    "holding only $0" was logged; the melting ice sold towers, the bank rose
+    to $6,684 and $5,703 was held silently - the round ended $6,204 unspent."""
+    ex = bare(weak_now=True, due=40, cost=11400.0, income=5697.0)
+    ex.rules = {"one_life": True}
+    ex.margin_now = lambda rnd: 0.42
+    ex.cash_seen = 764.0
+    assert ex._defer_far_answer("zomg", 35) and ex.held_cash == 0.0
+    ex.held_cash, ex.cash_seen = 0.0, 6684.0     # the bank after the ice melted
+    assert ex._defer_far_answer("zomg", 35)
+    assert ex.held_cash == 0.0                   # the weak round gets the cash
+    # a round not likely lost keeps the part income cannot rebuild, as before
+    ex.held_cash, ex.margin_now = 0.0, (lambda rnd: 0.8)
+    assert ex._defer_far_answer("zomg", 35) and round(ex.held_cash) == 11400 - 5697
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

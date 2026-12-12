@@ -61,8 +61,25 @@ class HoldsMixin:
             # said, so it goes the usual way (answer_threat, then _hold_for)
             return False
         keep = self._far_keep(cost, due, rnd, weak_now, f"the {threat} answer")
+        if keep and weak_now and self._likely_lost_first(due, rnd):
+            # the rule _hold_for applies to every other hold: an answer for a
+            # later round buys nothing if this one takes the only life.
+            # Erosion Impoppable (2026-12-12 08:56): round 35, rated 0.42,
+            # logged "holding only $0" for round 40's moab answer while the
+            # bank was $764 (unpayable, _far_keep); the melting ice sold
+            # towers, the bank rose to $6,684, the answer became payable and
+            # $5,703 was held without a word - round 35 ended with $6,204.
+            note = ("defer-far-lost-first", threat, rnd)
+            if note not in self._notes():
+                self.noted.add(note)
+                log.warning("round %d is rated likely lost with one life: nothing is held for the "
+                            "%s answer (round %d) - the cash goes to this round", rnd, threat, due)
+            keep = 0.0
         self.held_cash = getattr(self, "held_cash", 0.0) + keep
-        note = ("defer-far", threat, rnd)
+        # keyed on whether anything is held: the keep is worked out every
+        # tick and grows with the bank (_far_keep), so a hold that starts at
+        # $0 and later claims cash is logged again
+        note = ("defer-far", threat, rnd, keep > 0)
         if note not in self._notes():
             self.noted.add(note)
             log.warning("threat %s (round %d) waits: %s first - holding only $%d of its $%.0f, "
@@ -370,7 +387,7 @@ class HoldsMixin:
         if cost is not None and due_round is not None and due_round - rnd > self.FAR_ROUNDS and weak:
             keep = self._far_keep(cost, due_round, rnd, True, what)
             self.held_cash = getattr(self, "held_cash", 0.0) + keep
-            note = ("weak-hold", what, rnd)
+            note = ("weak-hold", what, rnd, keep > 0)   # logged again once it claims cash
             if note not in self._notes():
                 self.noted.add(note)
                 log.warning("round %d is weak: holding only $%d for %s (round %d, $%s) - income "
