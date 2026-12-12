@@ -72,7 +72,7 @@ plan:
   - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.323, 0.078]}
   - {do: place, id: s2, kind: sniper, role: dps, target: strong, at: [0.366, 0.078]}
   - {do: place, id: hero, kind: hero, role: dps, at: [0.302, 0.198]}
-  - {do: place, id: d1, kind: druid, role: dps, at: [0.174, 0.436]}
+  - {do: place, id: d1, kind: druid, role: dps, at: [0.179, 0.428]}  # 2026-12-12: [0.174, 0.436] reached 73 track cells, under the live floor 88
   - {do: upgrade, id: d1, to: 0-1-0}
   - {do: upgrade, id: d1, to: 0-2-0}
   - {do: upgrade, id: d1, to: 0-3-0}
@@ -102,7 +102,7 @@ plan:
   - {do: place, id: s3, kind: sniper, role: dps, target: strong, near: [v1], at: [0.473, 0.078]}
   - {do: upgrade, id: s3, to: 3-2-0}
   - {do: upgrade, id: s3, to: 4-2-0}
-  - {do: place, id: w1, kind: wizard, role: dps, near: [v1], at: [0.377, 0.266]}
+  - {do: place, id: w1, kind: wizard, role: dps, near: [v1], at: [0.355, 0.274]}  # 2026-12-12: [0.377, 0.266] reached 73 track cells, under the live floor 123
   - {do: upgrade, id: w1, to: 2-0-4}
   - {do: upgrade, id: w1, to: 2-0-5}
   - {do: place, id: a2, kind: alchemist, role: support, near: [w1], at: [0.452, 0.181]}

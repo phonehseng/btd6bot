@@ -50,7 +50,7 @@ BUILDS = {"workshop_impoppable": "Workshop", "coveredgarden_impoppable": "Covere
 # {build: {income multiplier: {round: floor}}}
 FLOORS = {
     "workshop_impoppable": {1.5: {63: 0.88}},                          # 0.83 -> 0.92
-    "coveredgarden_impoppable": {2.0: {40: 0.85}, 1.5: {40: 0.65}},    # 0.61 -> 0.92; 0.39 -> 0.72
+    "coveredgarden_impoppable": {2.0: {40: 0.83}, 1.5: {40: 0.63}},    # see test_coveredgarden_r40_maulers_offline
     "partyparade_impoppable": {2.0: {80: 0.74}, 1.5: {87: 0.64}},      # 0.72 -> 0.77; 0.58 -> 0.68
 }
 
@@ -67,7 +67,7 @@ def test_the_steps_stand_where_the_fix_put_them():
     ws = _build("workshop_impoppable")["plan"]
     assert _index(ws, "dr2", "1-3-0") < _index(ws, "h1", "3-0-2") < _index(ws, "sp1", "2-0-5")
     cg = _build("coveredgarden_impoppable")["plan"]
-    assert _index(cg, "n3", "2-0-3") < _index(cg, "dru506", "2-0-1") < _index(cg, "n1", "4-0-2")
+    assert _index(cg, "mb2", "2-3-0") < _index(cg, "dru506", "2-0-1") < _index(cg, "n1", "4-0-2")
     pp = _build("partyparade_impoppable")["plan"]
     assert _index(pp, "stk2", "2-0-4") < _index(pp, "wiz1", "0-5-2")
 
@@ -92,7 +92,7 @@ def test_each_id_placed_once():
 
 
 def test_new_pins_are_legal_in_plan_order_and_never_refused():
-    new = {"workshop_impoppable": {"dr2"}, "coveredgarden_impoppable": {"n3"}}
+    new = {"workshop_impoppable": {"dr2"}, "coveredgarden_impoppable": {"mb1", "mb2"}}
     for sid, ids in new.items():
         b = _build(sid)
         pn = P.Pinner(BUILDS[sid], "impoppable", hero=b["hero"])

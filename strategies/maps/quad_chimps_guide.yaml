@@ -87,7 +87,7 @@ plan:
   - {do: place, id: x1, kind: dart, role: dps, at: [0.387, 0.283]}
   - {do: place, id: hero, kind: hero, role: dps, at: [0.27, 0.606]}
   - {do: place, id: x2, kind: dart, role: dps, at: [0.641, 0.488]}
-  - {do: place, id: u1, kind: sub, role: dps, target: strong, at: [0.409, 0.436]}
+  - {do: place, id: u1, kind: sub, role: dps, target: strong, at: [0.393, 0.428]}  # 2026-12-12: [0.409, 0.436] reached 0 track cells, under the live floor 21
   - {do: upgrade, id: u1, to: 1-0-0}
   - {do: upgrade, id: u1, to: 2-0-0}
   - {do: target, id: u1, mode: first}
