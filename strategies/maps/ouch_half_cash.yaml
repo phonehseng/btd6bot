@@ -78,7 +78,7 @@ planner:
   base_success: {half_cash: 0.5}
   maps: ["#Ouch"]
 plan:
-  - {do: place, id: hero, kind: hero, role: dps, at: [0.281, 0.500]}                        # Quincy first, west square between lanes 1 and 2: no $200 opener dart
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.2752, 0.5043]}  # 2026-12-12: 0.281,0.5 refused by the regenerated map file; Quincy first, west square between lanes 1 and 2: no $200 opener dart
   - {do: place, id: b3, kind: buccaneer, role: dps, at: [0.473, 0.453]}                     # pond: reaches all 4 lanes
   - {do: place, id: b4, kind: buccaneer, role: dps, at: [0.452, 0.521]}                     # pond: reaches all 4 lanes
   - {do: place, id: b6, kind: buccaneer, role: dps, at: [0.409, 0.487]}                     # pond: reaches all 4 lanes

@@ -47,7 +47,7 @@ FAR_PINS = {
     "bazaar_half_cash": {("sniper", (0.142, 0.504)), ("bomb", (0.633, 0.845)), ("village", (0.751, 0.675))},
     "hedge_half_cash": {("tack", (0.697, 0.555)), ("tack", (0.697, 0.479)), ("wizard", (0.697, 0.4))},
     "midnightmansion_impoppable": {("sniper", (0.158, 0.129)), ("ninja", (0.692, 0.138))},
-    "ravine_half_cash": {("wizard", (0.302, 0.777))},
+    "ravine_half_cash": {("wizard", (0.302, 0.777)), ("hero", (0.09, 0.56))},
     "shipcapture_half_cash": {("sniper", (0.409, 0.215)), ("bomb", (0.468, 0.138)), ("sniper", (0.452, 0.215))},
     "skates_half_cash": {("buccaneer", (0.398, 0.606))},
     "workshop_impoppable": {("farm", (0.04, 0.257))},
