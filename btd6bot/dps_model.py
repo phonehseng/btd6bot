@@ -574,7 +574,7 @@ def _refresh_of(p):
     return float(p.get("pierce_refresh") or 0.0) if p.get("lifespan") else 0.0
 
 
-def _patch_hits(src, lay, rho):
+def _patch_hits(src, lay, rho, group=None):
     """Hits one lingering patch lands over its life (Source.refresh): its
     pierce every refresh, pierce x life / refresh in all, but no more than
     the bloons that cross it while it lies there (1 + rho x (v x life +
@@ -582,11 +582,22 @@ def _patch_hits(src, lay, rho):
     at least 1, at most life / refresh), width = 2 x (patch radius + bloon
     radius). A bloon of base speed v (the layer's: the mode's speed factor
     is not known here) crossing a 15-unit Wall of Fire takes about ten
-    ticks; a dense stream fills its 300 hits."""
+    ticks; a dense stream fills its 300 hits.
+
+    The bloons that cross it are never more than the spawn group sent down
+    this route (group: the lot's Lot.group, GROUP_ZONE_CAP), the same cap
+    the zones get (_zone_for_group). Without it a Druid of the Jungle's
+    12 s bramble (0-4-x) read a 40-ceramic burst packed 4 to a unit as
+    235 ceramics walking over it: the vines of eight druids were credited
+    ~10,000 of round 63's 14,413 RBE on Bloody Puddles Impoppable, the
+    board was rated 4.6 on every lane, and the middle lane's burst leaked
+    in 19 games of 19 (2026-12-10..12; tests/test_bp_r63_bramble_offline.py)."""
     v = max(lay.speed, 1e-3)
     width = 2.0 * (src.patch_radius + lay.radius)
     ticks = max(1.0, min(src.life / src.refresh, math.ceil(width / v / src.refresh)))
     passing = 1.0 + rho * (v * src.life + width)
+    if GROUP_ZONE_CAP and group is not None:
+        passing = min(passing, max(group, 1.0))
     return min(src.pierce * src.life / src.refresh, passing * ticks)
 
 
@@ -3009,7 +3020,7 @@ def _hit_rate(src, lay, rho, zone, group=None):
         cost = sum(c for tag, c in src.pierce_cost.items() if tag == "" or tag in lay.tags)
         pierce = max(1.0, pierce / (1.0 + cost))
     if src.refresh and src.life > 0.0:
-        per_shot = _patch_hits(src, lay, rho) * pierce / max(src.pierce, 1e-9)
+        per_shot = _patch_hits(src, lay, rho, group) * pierce / max(src.pierce, 1e-9)
     elif src.off_struck:
         per_shot = min(pierce, met)
     else:

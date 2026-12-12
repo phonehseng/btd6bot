@@ -51,6 +51,16 @@
 # and a Druid of the Jungle at the only free legal cell by that exit (0.414, 0.896) come before s4 2-4-0.
 # Replay: rounds 55-64 unchanged (it buys them after round 63), 65/66 2.13/2.71 -> 2.25/2.92; UNTESTED live.
 # tests/test_impoppable_lr_bp_offline.py holds it.
+# Losses 2026-12-11 22:24 / 2026-12-12 01:48 (round 63 again, with sb1 2-0-3 and dr8 standing; rated
+# 4.60 live): last_minutes.mp4 of case 20261212_020944 shows the first 40-ceramic burst come down the
+# middle lane in one packed snake; the sub breaks the shells and a stream of their children (reds to
+# rainbows) walks past dr1 and dr8 off the bottom - a green (-3) leaked 7 s into the round. The model
+# read Druid of the Jungle brambles as meeting 235 ceramics of a 40-ceramic burst and credited the
+# vines with ~10,000 of the round's 14,413 RBE; with the burst capped to its group (dps_model.
+# _patch_hits) the board rates 1.81. s4's Cripple MOAB adds nothing there (1.81 -> 1.83; round 64
+# 0.99 -> 1.00); Full Auto + Shrapnel on s6 ($8,160) adds 1.94 and round 64 1.31, s7 too 1.98 / 1.58,
+# and fires map-wide at whichever lane the round takes. So s6 0-2-4 now comes before dr8 and s7
+# 0-2-4 before the Cripple MOAB. UNTESTED live. tests/test_bp_r63_bramble_offline.py holds it.
 id: bloodypuddles_impoppable
 map: Bloody Puddles
 hero: obyn
@@ -124,13 +134,15 @@ plan:
   # Round 63's middle-lane ceramics (see the 2026-12-11 note above): pierce at that lane's exit
   # before the $7,560 Cripple MOAB, which the cash used to sit waiting for.
   - {do: upgrade, id: sb1, to: 2-0-3}
+  # Round 63 again (2026-12-12, see the note above): Full Auto Rifles with Shrapnel before the
+  # exit druid and the Cripple MOAB - map-wide, so they shoot at whichever lane the burst takes.
+  - {do: upgrade, id: s6, to: 0-2-4}
   - {do: place, id: dr8, kind: druid, role: dps, at: [0.414, 0.896]}
   - {do: upgrade, id: dr8, to: 0-3-0}
+  - {do: upgrade, id: s7, to: 0-2-4}
   - {do: upgrade, id: s4, to: 2-4-0}
   - {do: place, id: s8, kind: sniper, role: dps, at: [0.51, 0.138]}
   - {do: upgrade, id: s8, to: 4-2-0}
-  - {do: upgrade, id: s6, to: 0-2-4}
-  - {do: upgrade, id: s7, to: 0-2-4}
   - {do: upgrade, id: s1, to: 5-2-0}
   - {do: place, id: s9, kind: sniper, role: dps, at: [0.516, 0.198]}
   - {do: upgrade, id: s9, to: 4-2-0}

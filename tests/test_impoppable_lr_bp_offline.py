@@ -46,7 +46,9 @@ BUILDS = {"lastresort_impoppable": "Last Resort", "bloodypuddles_impoppable": "B
 # boards replay at: Last Resort round 23 0.36; Bloody Puddles rounds 28 and 37 0.06.
 FLOORS = {
     "lastresort_impoppable": {20: 1.5, 23: 1.5, 27: 1.6, 28: 3.0},     # 1.74, 1.70, 1.83, 3.33 when written
-    "bloodypuddles_impoppable": {28: 3.0, 37: 1.2, 40: 1.2},           # 3.55, 1.35, 1.38 when written
+    # 3.55, 1.35, 1.38 when written; 3.55, 1.33, 1.11 since the bramble patches meet no more
+    # bloons than their spawn group (dps_model._patch_hits, 2026-12-12)
+    "bloodypuddles_impoppable": {28: 3.0, 37: 1.2, 40: 1.0},
 }
 
 
