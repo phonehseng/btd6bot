@@ -71,7 +71,7 @@ def under_floor(build, mode=None, learned=True):
         kind, tid = st["kind"], st.get("id") or st["kind"]
         if kind not in UNCHECKED_KINDS:
             valid = ex._legal_cells(kind)
-            floor = ex._reach_floor(kind, valid, ex.SELL_REACH_SHARE)
+            floor = ex._pin_floor(kind, valid)   # the executor's own rule (lower in no-sell modes)
             if floor is not None:
                 cx, cy = (int(round(v)) for v in ex.m.frac_to_cell(*st["at"]))
                 reach = ex._reach(kind)

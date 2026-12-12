@@ -51,16 +51,13 @@ FAR_PINS = {
     "darkdungeons_impoppable_guide": {"i2"},
     "floodedvalley_impoppable_guide": {"des503"},
     "mesa_impoppable": {"dru540", "wiz535", "wiz542", "des547", "des548"},
-    "ravine_chimps": {"x4"},
     "shipcapture_half_cash": {"bmb3", "bmb4"},
-    "spillway_impoppable": {"n4"},
     "sulfursprings_chimps": {"d1"},
     "sunkencolumns_impoppable": {"ps1"},
-    # d2 (2026-12-12): pinned for the pool lane's EXIT stretch, where eight
-    # round-7 losses leaked (tests/test_early_exits_offline.py), not for the
-    # most route overall: 49 against a floor of 51.6
-    "waterpark_chimps": {"r2", "d2"},
     "xfactor_chimps": {"x2", "t1"},
+    # Since Executor._pin_floor (2026-12-12) a CHIMPS pin only has to reach
+    # some track: Water Park's d2/r2 and Ravine's x4 pass, and Spillway's n4
+    # left its plan (bafa9026).
 }
 
 
@@ -123,6 +120,17 @@ def test_replay_leaves_a_passed_over_pin_off_the_board():
     assert O.replay_plan(pinned, rounds=rounds) == O.replay_plan(unpinned, rounds=rounds)
 
 
+def test_a_chimps_exit_pin_is_kept():
+    """Water Park CHIMPS (loss case 20261212_180500): d2's pool-exit pin
+    reaches 49 track cells, under the sale floor of ~52, and was passed over;
+    the next cell was refused and round 6 was lost on the druid alone.
+    CHIMPS never sells, so the pin only has to reach some track
+    (Executor._pin_floor) and is kept."""
+    _, d = G.load("waterpark_chimps")
+    G.ML.DATA = pin_spots.live_maps_dir()
+    assert "d2" not in pin_reach.under_floor(d, "chimps"), "d2's pin must be used in CHIMPS"
+
+
 if __name__ == "__main__":
     logging.disable(logging.WARNING)
     new, far, other = _split(under_floor_everywhere())
@@ -130,5 +138,6 @@ if __name__ == "__main__":
     print("FAR_PINS still under it:", far)
     print("other sessions' builds:", other)
     test_replay_leaves_a_passed_over_pin_off_the_board()
+    test_a_chimps_exit_pin_is_kept()
     assert not new, new
     print("all tests passed")

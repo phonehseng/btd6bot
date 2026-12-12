@@ -492,6 +492,30 @@ class SpotsMixin:
     # standing: an opening cannot wait for its second tower, a built defence can.
     FREEZE_HOLD_PRICE_SHARE = 0.25
 
+    # The least track (cells) a pinned spot must reach in a no-sell mode:
+    # any at all. A pin that reaches nothing is still a mistake to pass over.
+    PIN_MIN_REACH_NO_SELL = 1.0
+
+    def _pin_floor(self, kind, valid):
+        """The least track a researched pin (`at`) of a `kind` tower must
+        reach before it is used, or None when no floor applies.
+
+        Where towers can be sold it is the sale floor (SELL_REACH_SHARE of
+        the best legal spot's reach): a pin under it would be sold as soon as
+        it stands. In no-sell modes (CHIMPS) sell_useless never sells, so
+        that reason is gone and the pin only has to reach some track.
+
+        Water Park CHIMPS (2026-12-12, loss case 20261212_180500): d2 was
+        pinned on the pool lane's exit stretch, where every round-6/7 loss
+        had leaked. Its spot reaches 49 track cells against a sale floor of
+        52 (it was chosen for the exit, not for the most route), so it was
+        passed over; the next cell was refused by the game, the step was set
+        aside and round 6 was lost on the druid alone."""
+        sale_floor = self._reach_floor(kind, valid, self.SELL_REACH_SHARE)
+        if sale_floor is None or not getattr(self, "no_sell", False):
+            return sale_floor    # None: global range, no track or no legal ground known
+        return self.PIN_MIN_REACH_NO_SELL
+
     def _at_in_reach(self, kind, step, valid, spots):
         """The cells round a step's researched spot (`at`, from _at_spots)
         whose range reaches the track sell_useless asks of a standing tower
@@ -505,8 +529,11 @@ class SpotsMixin:
         placed there, grown to 0-4-0 ($6,570) and sold at round 68, and the
         plan's DDT and BAD answer was gone for the rest of the game (round
         98's fortified BFBs and ZOMGs leaked). A spot under the floor is
-        passed over; the search goes on round it, then relaxes as usual."""
-        floor = self._reach_floor(kind, valid, self.SELL_REACH_SHARE)
+        passed over; the search goes on round it, then relaxes as usual.
+
+        The floor comes from _pin_floor: in no-sell modes (CHIMPS) nothing is
+        ever sold, so a researched pin only has to reach the track at all."""
+        floor = self._pin_floor(kind, valid)
         if floor is None:
             return spots
         reach = self._reach(kind)
