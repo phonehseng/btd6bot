@@ -54,6 +54,15 @@
 # comes before super1 1-3-0/2-3-0 and sniper3 2-4-0, about four rounds earlier. Replay:
 # Double Cash r82 1.49 -> 1.65, nothing lower; 1.5x income r92 0.45 -> 0.52, r94
 # 0.39 -> 0.49, nothing lower by more than 0.01. tests/test_spillway_r93_sun_first_offline.py.
+#
+# 2026-12-12 (loss 20261212_171127, round 98 a third time; ZOMGs leaked at the top while
+# the Cripple MOAB sniper cm1 got its last tier mid-round): the live purchases matched the
+# Double Cash replay within a round, so the plan itself is short of money at the end.
+# The Shinobi Tactics ninja n4 ($8,535, round 87-88) adds nothing to rounds 90-100 on the
+# replayed board and is gone. Replay at Double Cash: r94 0.74 -> 0.87, r96 0.72 -> 0.83,
+# r97 0.77 -> 0.90, no round 84-100 lower by more than 0.04; at 1.5x income r96
+# 0.37 -> 0.42, r98 0.33 -> 0.38. cm1 moved off a spot under the HUD where it could not be
+# selected. tests/test_spillway_r98_no_shinobi_offline.py.
 id: spillway_impoppable
 map: Spillway
 hero: obyn
@@ -200,11 +209,10 @@ plan:
   - {do: upgrade, id: sniper3, to: 2-4-0}
   - {do: upgrade, id: sp1, to: 2-0-3}
   - {do: upgrade, id: sp1, to: 2-0-4}
-  - {do: place, id: n4, kind: ninja, role: dps, at: [0.11, 0.368]}
-  - {do: upgrade, id: n4, to: 0-1-0}
-  - {do: upgrade, id: n4, to: 0-2-0}
-  - {do: upgrade, id: n4, to: 0-3-0}
-  - {do: upgrade, id: n4, to: 0-4-0}
+  # 2026-12-12 (loss 20261212_171127, round 98): a Shinobi Tactics ninja n4 (0-4-0, $8,535)
+  # stood here. Taking it off the round-98 board lowered no round 90-100 (it buffs only the
+  # ninjas in its own small reach, and none of the late ones stand there); its money now
+  # brings the Maim and Cripple MOAB snipers about a round sooner
   - {do: upgrade, id: b1, to: 0-2-0}
   - {do: upgrade, id: b1, to: 0-3-0}
   - {do: upgrade, id: b1, to: 0-4-0}
@@ -232,7 +240,9 @@ plan:
   - {do: upgrade, id: st1, to: 2-0-4}
   - {do: place, id: st2, kind: ninja, role: dps, at: [0.665, 0.93]}
   - {do: upgrade, id: st2, to: 2-0-4}
-  - {do: place, id: cm1, kind: sniper, role: dps, at: [0.323, 0.078]}
+  # cm1 stood at [0.323, 0.078] until 2026-12-12: there, under the top HUD strip, the tower
+  # was placed but could never be selected, and the bot bought a second one here
+  - {do: place, id: cm1, kind: sniper, role: dps, at: [0.307, 0.121]}
   - {do: upgrade, id: cm1, to: 4-2-0}
   - {do: upgrade, id: ac1, to: 2-4-0}
   - {do: upgrade, id: ac2, to: 0-1-0}
