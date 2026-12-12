@@ -31,9 +31,11 @@ Town/City's pop-cash bonus.
 Mode rules: nothing in a mode without income (Deflation: `income` False) or
 with income towers banned (CHIMPS: `no_income_towers`; the game pays
 Benjamin nothing there either). Half Cash halves it [UNVERIFIED for
-Benjamin and farms; the cautious reading]. Double Cash is NOT applied: whether it
-doubles Benjamin's and the farms' pay was never checked, and counting
-money that may not come is the risky direction.
+Benjamin and farms; the cautious reading]. Double Cash is NOT applied: the
+journals show Benjamin's Cyber Cash paid once with Double Cash on (+$140 a
+round at level 2-7 on top of the doubled round cash, tools/income_check.py,
+2026-12-12); the farms' pay was never checked, and counting money that may
+not come is the risky direction.
 """
 from __future__ import annotations
 
