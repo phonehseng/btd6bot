@@ -500,7 +500,8 @@ class BlimpMixin:
                 # time: keep the cash for it (Match's idle spending must not eat it)
                 return "plan_hold"
             if (rnd < last_call or not (one_life or self._plan_stuck(self.plan[self.idx]))) \
-                    and not (one_life and self._plan_step_out_of_reach(self.plan[self.idx], money, R)):
+                    and not (self._blimps_end_the_game(R)
+                             and self._plan_step_out_of_reach(self.plan[self.idx], money, R)):
                 return "plan"
             # The round before the blimps, still short, and the plan is stuck
             # (steps set aside, or its next placement already refused this
@@ -669,6 +670,17 @@ class BlimpMixin:
                         "the plan gives its turn to blimp damage", R, st, cost, money)
         return cost > money
 
+    def _blimps_end_the_game(self, R):
+        """Would round R's blimps end the game if they got through? Always
+        with one life; in a mode with lives when the lives they cost
+        (blimp_load's "leak") are at least the mode's lives (MODE_RULES) -
+        the same test ramp_bar uses for its RAMP_OK_LETHAL bar."""
+        if self.rules.get("one_life"):
+            return True
+        lives = (self.rules or {}).get("lives")
+        leak = (self.blimp_load(R) or {}).get("leak")
+        return bool(lives and leak and leak >= lives)
+
     def _plan_first_gives_up_ramp(self, R, ratio, money):
         """Does a plan_first build's plan lose its turn as the blimp ramp
         for blimp round R? True in a one-life game when the blimp check
@@ -711,8 +723,17 @@ class BlimpMixin:
         and Sulfur Springs one plan step short and Lost Crevasse two
         (tests/test_chimps_intermediate_guides_offline): the cash went to
         loose blimp damage, as at Cracked. Impoppable has the opposite record
-        (Dark Castle 2026-11-06: check 0.2x, model 2.18, the MOAB leaked)."""
-        if not self.rules.get("one_life") or ratio >= self.RAMP_OK or self.idx >= len(self.plan):
+        (Dark Castle 2026-11-06: check 0.2x, model 2.18, the MOAB leaked).
+
+        Not only with one life: also when round R's blimps getting through
+        would cost the mode's lives (_blimps_end_the_game), as a MOAB (616
+        lives) does in every mode with lives. Ravine and #Ouch Half Cash
+        (2026-12-10..12, about 45 games, every one lost on rounds 36-40):
+        #Ouch read round 40's MOAB at 0.88x with the plan waiting for Monkey
+        Pirates ($4,210, out of reach before round 40), and the MOAB took
+        all 52 lives with $2,353 in hand (case 20261212_004915); the plan
+        kept its turn because the game had lives."""
+        if not self._blimps_end_the_game(R) or ratio >= self.RAMP_OK or self.idx >= len(self.plan):
             return False
         if self.mode == "chimps":
             return False
