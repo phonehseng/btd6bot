@@ -97,7 +97,7 @@ def test_each_tier_5_path_is_bought_once():
         for st in _build(sid)["plan"]:
             if st["do"] == "place":
                 kinds[st["id"]] = st["kind"]
-            elif st["id"] in kinds:
+            elif st.get("id") in kinds:     # `do: clear` steps have no id
                 for path, tier in enumerate(int(c) for c in str(st["to"]).split("-")):
                     if tier == 5:
                         top.setdefault((kinds[st["id"]], path), set()).add(st["id"])
