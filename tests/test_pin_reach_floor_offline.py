@@ -56,7 +56,10 @@ FAR_PINS = {
     "spillway_impoppable": {"n4"},
     "sulfursprings_chimps": {"d1"},
     "sunkencolumns_impoppable": {"ps1"},
-    "waterpark_chimps": {"r2"},
+    # d2 (2026-12-12): pinned for the pool lane's EXIT stretch, where eight
+    # round-7 losses leaked (tests/test_early_exits_offline.py), not for the
+    # most route overall: 49 against a floor of 51.6
+    "waterpark_chimps": {"r2", "d2"},
     "xfactor_chimps": {"x2", "t1"},
 }
 

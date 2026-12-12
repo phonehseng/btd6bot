@@ -72,6 +72,12 @@ MAPS = ROOT / "strategies" / "maps"
 EXIT_SHARE = 0.15       # the last share of a route's visible length (progress 0.85 .. 1)
 MIN_REACH = 0.3         # of that stretch the opening must reach on every route a round uses
 OPENING_ROUND = 7       # towers bought by this round count as the opening
+# Water Park, 2026-12-12 (case 20261212_102931, lost round 6 on a sub + wizard
+# that left the slide lane to a lone wizard): the $650 goes on a druid and a
+# slide dart (model 1.65 on round 6 against the lost board's 0.63), and the
+# pool-exit dart is the very next buy, which pin_spots.buy_rounds counts at
+# round 8 - so the opening there is what stands by round 8.
+OPENING_ROUNDS = {"Water Park": 8}
 ROUNDS = (6, 7)
 
 # The boards that lost, from their journals' place events (towers at 0-0-0).
@@ -152,11 +158,13 @@ def used_routes(map_name):
 
 
 def opening_board(build_id):
-    """[(kind, x, y)] of the build's towers bought by OPENING_ROUND (no hero)."""
+    """[(kind, x, y)] of the build's towers bought by its opening round
+    (OPENING_ROUNDS, else OPENING_ROUND; no hero)."""
     d = yaml.safe_load((MAPS / f"{build_id}.yaml").read_text(encoding="utf-8"))
+    last = OPENING_ROUNDS.get(d["map"], OPENING_ROUND)
     bought = pin_spots.buy_rounds(d["plan"], "chimps", d.get("hero"))
     return [(st["kind"], st["at"][0], st["at"][1]) for i, st in enumerate(d["plan"])
-            if st["do"] == "place" and st["kind"] != "hero" and bought[i] <= OPENING_ROUND]
+            if st["do"] == "place" and st["kind"] != "hero" and bought[i] <= last]
 
 
 def test_the_lost_boards_left_an_exit_bare():

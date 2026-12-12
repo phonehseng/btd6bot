@@ -193,7 +193,9 @@ def test_every_tower_is_pinned_legal_and_never_refused():
 # build id -> {tower id: why it is left}
 REACH_KNOWN = {
     "waterpark_chimps": {"r2": "50 of 84 cells (0.804, 0.215); the build is the caretaker's, reworked "
-                               "round by round since 2026-11-12"},
+                               "round by round since 2026-11-12",
+                         "d2": "48 of 56 cells (0.18, 0.74): pinned for the pool lane's exit stretch, where "
+                               "eight round-7 losses leaked, not for the most route (2026-12-12)"},
 }
 
 

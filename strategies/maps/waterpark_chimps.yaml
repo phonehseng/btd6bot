@@ -195,6 +195,27 @@
 # third and fourth towers (R7-8: the centre floaty, the slide). Still UNPROVEN
 # and under 1.0 on the credited model: the next game is a learning game
 # (tests/test_early_exits_offline.py).
+#
+# Opening, 2026-12-12 (case 20261212_102931_WaterPark_chimps, lost round 6, 15
+# s into the round). Round 6 takes the slide lane. The stills show the sub's
+# range circle at the pool's bottom left reaching only water and the edge of
+# the slide track, so the lone 0-0-0 wizard on the slide met round 6's reds
+# and blues by itself and a green left at the top left. The damage model
+# (tools/optimize_builds Evaluator, live sight) had rated that board 0.63 on
+# round 6 and 0.50 on round 8; it lost where the model said it would. A scan
+# of every $650 board of two or three towers (dart, wizard, sub, boomerang,
+# tack, glue, ninja, druid on each kind's 25 best spots) put a druid on the
+# centre floaty first: both lanes loop round it. The opening now:
+#   R6 druid (0.505, 0.606) + dart on the slide (0.63, 0.49), $645:
+#      model 1.65 1.41 1.63 1.30 on rounds 6-9 (lost board 0.63 1.03 0.50 0.84);
+#   R7-8 a dart at the pool's bottom left (0.18, 0.74) for the pool lane's exit,
+#      the first buy round 6's pops pay for (pin_spots.buy_rounds: round 8)
+#      (38% of its last 15% in reach; the slide dart 35% of the slide lane's):
+#      1.65 1.66 1.63 1.49, and 1.00 on round 10. Without it round 7 still rates
+#      1.41, so the pool lane's first round is not left to it alone.
+# Both dart pins are the nearest cells legal in plan order and never refused
+# live (tests/guide_checks.py); the drafted 0.633/0.174 cells were not.
+# The skywarden on the centre floaty (sk3) is gone: the druid has its cell.
 id: waterpark_chimps
 map: Water Park
 hero: rosalia
@@ -203,8 +224,8 @@ starter: none         # the guide's own opening is the opener: no extra dart (20
 plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys (Executor.plan_first)
 modes: [chimps]
 planner:
-  towers: {sub: [0, 0, 0], wizard: [0, 0, 0], skywarden: [1, 0, 0], boomerang: [3, 2, 2], sniper: [0, 2, 2], village: [2, 2, 0], ace: [2, 0, 5], alchemist: [3, 2, 0], spike: [2, 0, 5]}
-  revised: "2026-12-06T12:00"   # the skywarden opening (see "Opening, 2026-12-06")
+  towers: {druid: [0, 0, 0], dart: [0, 0, 0], skywarden: [1, 0, 0], boomerang: [3, 2, 2], sniper: [0, 2, 2], village: [2, 2, 0], ace: [2, 0, 5], alchemist: [3, 2, 0], spike: [2, 0, 5]}
+  revised: "2026-12-12T11:30"   # the druid + darts opening (see "Opening, 2026-12-12")
   maps: [Water Park]
   # an untested guide build: the map builds' lowest rate, as the Beginner CHIMPS
   # guide builds had before their first games (tools/pin_spots.UNTESTED_SUCCESS)
@@ -213,12 +234,14 @@ plan:
   # The opening, 2026-12-06 (case 20261205_032348_WaterPark_chimps, lost round 7 for the fifth
   # time): four skywardens and two of their first tiers by round 9, in place of the guide's dart +
   # boomerang that never held (see "Opening, 2026-12-06").
-  - {do: place, id: sb1, kind: sub, role: dps, at: [0.12, 0.743]}                 # R6 the bottom pool by the pool lane's exit: where all eight losses leaked (2026-12-07, cases 20261206_154353/_184015)
-  - {do: place, id: w1, kind: wizard, role: dps, at: [0.612, 0.47]}               # R6 on the slide: both lanes in reach, the slide lane's exit too (was sk1/sk2, two skywardens)
-  - {do: place, id: sk3, kind: skywarden, role: dps, at: [0.494, 0.589]}          # R7-8 the centre floaty (sk1's old cell; the wizard has the slide cell)
-  - {do: place, id: sk4, kind: skywarden, role: dps, at: [0.548, 0.436]}          # R8 on the slide beside the wizard (0.58, 0.453 is too near it)
+  # Opening, 2026-12-12 (case 20261212_102931, lost round 6 on the sub + wizard): see "Opening,
+  # 2026-12-12" in the header. The druid and the slide dart hold the slide lane's round 6, the
+  # pool-exit dart comes for round 7's pool lane.
+  - {do: place, id: dr1, kind: druid, role: dps, at: [0.505, 0.606]}              # R6 the centre floaty: both lanes loop round it (model 1.65 on round 6)
+  - {do: place, id: d1, kind: dart, role: dps, at: [0.63, 0.49]}                  # R6 on the slide: the slide lane's exit stretch (35%)
+  - {do: place, id: d2, kind: dart, role: dps, at: [0.18, 0.74]}                  # R7-8 the pool's bottom left: the pool lane's exit, where the eight round-7 losses leaked
+  - {do: place, id: sk4, kind: skywarden, role: dps, at: [0.548, 0.436]}          # R8 on the slide beside the dart
   - {do: upgrade, id: sk4, to: 1-0-0}                                             # R9
-  - {do: upgrade, id: sk3, to: 1-0-0}                                             # R9
   - {do: place, id: gl1, kind: glue, role: dps, at: [0.345, 0.862]}               # opening search 2026-11-12
   - {do: place, id: hero, kind: hero, role: dps, at: [0.729, 0.283]}              # Rosalia, right of the slide
   - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.334, 0.129]}  # R16 on Strong, left of the slide's bottom circle (moved from 0.794, 0.112: hardening)
