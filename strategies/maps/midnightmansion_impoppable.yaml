@@ -40,7 +40,10 @@
 # left and right paintings: every game found "nothing legal" there, clicked
 # refused spots, and cleared the right painting only in round 39 (one first
 # click found no removal box) or stood sn1 elsewhere; `do: clear` steps now
-# buy each painting ($250) right before its tower.
+# buy each painting ($250) right before its tower. This replaces b3831002 (starter
+# sniper to 3-2-0 before n1, written the same day for the same losses: its round 40
+# replays 0.19 at Double Cash, this order 0.48; Maim MOAB is global and covers the
+# right route that change was for).
 id: midnightmansion_impoppable
 map: Midnight Mansion
 hero: obyn
