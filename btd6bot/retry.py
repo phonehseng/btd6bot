@@ -318,11 +318,63 @@ def stale_builds(keys: Iterable[tuple[str, str, str]], rows: Iterable[Mapping],
     return out
 
 
+# ---------------------------------------------------------------------------
+# Round-stuck builds: the same death round, whatever the play code does
+# ---------------------------------------------------------------------------
+#
+# The stale rule above resets on every play-code edit, and the play code
+# changes several times a day. From 2026-12-10 to 12-12 Ravine and #Ouch
+# Half Cash (ravine_half_cash, ouch_half_cash, obyn_druid_poplust) were lost
+# about 45 times at round 26 or 36-40, Dark Dungeons Impoppable at round 6:
+# each play-code edit made them fresh, they lost twice more on the same round,
+# and they came back as xp-retry / LAST fallback picks in between. A build
+# whose last ROUND_STUCK_LOSSES losses on its current *build* hash (the code
+# hash ignored) all died within ROUND_STUCK_SPREAD rounds of each other is
+# benched outright - not even a fallback - until its build changes or it wins.
+# A play-code edit does not lift it: those edits demonstrably did not move
+# the death round. The owner's NEXT file still plays it (never blocked).
+
+ROUND_STUCK_LOSSES = 3
+ROUND_STUCK_SPREAD = 2
+
+
+def stuck_rounds(rows: Iterable[Mapping], build: str | None,
+                 losses: int = ROUND_STUCK_LOSSES,
+                 spread: int = ROUND_STUCK_SPREAD) -> list[int] | None:
+    """The death rounds (newest first) when one (map, mode, strategy)'s
+    `rows` (oldest first) end with `losses` counted losses on build hash
+    `build` (version_parts, any code hash) whose rounds lie within `spread`
+    of each other; else None. A win, a row on another build hash, a row
+    without a version or a loss without a round ends the run."""
+    if not build:
+        return None
+    found: list[int] = []
+    for row in reversed(list(rows)):
+        if not counts(row):
+            continue
+        if row.get("outcome") in WIN_OUTCOMES:
+            break
+        if version_parts(row.get("version"))[0] != build:
+            break
+        try:
+            rnd = int(row.get("round") or 0)
+        except (TypeError, ValueError):
+            rnd = 0
+        if rnd <= 0:
+            break
+        found.append(rnd)
+        if len(found) == losses:
+            return found if max(found) - min(found) <= spread else None
+    return None
+
+
 class StaleCheck:
     """The stale-build rule for the live runner: one object per pick, with
     the play code hashed once and logs/results.jsonl read once.
 
-    strats: the loaded strategies (load_all) the bot plays with now."""
+    strats: the loaded strategies (load_all) the bot plays with now.
+    After split(), `stuck` holds {(map, mode, strategy): death rounds} of
+    the round-stuck builds it left out (stuck_rounds)."""
 
     def __init__(self, strats: Mapping[str, Mapping], results: Path | str | None = None,
                  folder: Path | str | None = None, limit: int = STREAK_LIMIT):
@@ -332,6 +384,17 @@ class StaleCheck:
         self.code = code_fingerprint(folder)
         self.rows = read_results(results)
         self._versions: dict[str, str] = {}
+        self._grouped: dict[tuple[str, str, str], list[Mapping]] | None = None
+        self.stuck: dict[tuple[str, str, str], list[int]] = {}
+
+    def round_stuck(self, key: tuple[str, str, str]) -> list[int] | None:
+        """stuck_rounds of (map, mode, strategy) `key` on its current build."""
+        if self._grouped is None:
+            self._grouped = by_build(self.rows)
+        mine = self._grouped.get(key)
+        if not mine:
+            return None
+        return stuck_rounds(mine, version_parts(self.version(key[2]))[0])
 
     def version(self, sid: str) -> str:
         """play_version of build `sid` as it stands now."""
@@ -346,7 +409,19 @@ class StaleCheck:
 
     def split(self, cands: list) -> tuple[list, list, dict]:
         """(fresh, stale, streaks) of planner candidates (objects with .map,
-        .mode and .s.id), each list in the order given."""
+        .mode and .s.id), each list in the order given. Round-stuck builds
+        are in neither list: they are recorded in self.stuck and logged."""
+        kept = []
+        for c in cands:
+            key = (c.map, c.mode, c.s.id)
+            rounds = self.round_stuck(key)
+            if rounds is None:
+                kept.append(c)
+            elif key not in self.stuck:
+                self.stuck[key] = rounds
+                log.info("benched until its build changes: %s/%s/%s lost round %s on this build",
+                         *key, "/".join(map(str, rounds)))
+        cands = kept
         streaks = self.stale((c.map, c.mode, c.s.id) for c in cands)
         fresh = [c for c in cands if (c.map, c.mode, c.s.id) not in streaks]
         stale = [c for c in cands if (c.map, c.mode, c.s.id) in streaks]
