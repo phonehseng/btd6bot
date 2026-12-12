@@ -51,6 +51,12 @@ id: ouch_half_cash
 map: "#Ouch"
 hero: quincy
 plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys (Executor.plan_first)
+# No default panic towers either. Case 20261211_185504: a few lives lost on
+# rounds 26-38 (100 lives, cheap) made the executor's default panic buy six
+# tacks, 17 buys and $3,632 in all - more than b1's $970 Cannon Ship, the
+# moab answer - and round 40's blimp check read 0.3 with $249 in hand. The
+# replay that tuned this plan buys no panic towers.
+constraints: {no_default_panic: true}
 modes: [half_cash]
 planner:
   towers: {buccaneer: [2, 5, 2], glue: [0, 2, 0], sniper: [4, 0, 0], village: [2, 0, 0], wizard: [0, 0, 0], bomb: [0, 0, 0]}

@@ -71,6 +71,11 @@ id: ravine_half_cash
 map: Ravine
 hero: obyn
 plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys before it is done
+# No default panic towers either: they spent $952-1,884 a game of the plan's
+# cash (cases 20261211_163046, _175428, _183930) before round 40's MOAB,
+# whose answer (s1 2-2-0) and blimp check were short. The replay that tuned
+# this plan buys no panic towers.
+constraints: {no_default_panic: true}
 modes: [half_cash]
 planner:
   towers: {wizard: [4, 2, 0], ninja: [4, 2, 3], bomb: [1, 2, 4], sniper: [4, 2, 0], druid: [1, 1, 1], spike: [1, 0, 1], alchemist: [2, 0, 0]}

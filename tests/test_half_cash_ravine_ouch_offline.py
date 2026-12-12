@@ -147,6 +147,21 @@ def test_both_maps_play_their_own_build_not_the_general_ones():
         assert s["modes"] == [MODE] and s.get("plan_first") is True and S.validate(s) == [], sid
 
 
+def test_no_panic_towers_take_the_plan_cash():
+    """Neither build buys the executor's default panic towers after a leak
+    (constraints.no_default_panic, Executor.__init__). On 2026-12-11 a few
+    cheap lives lost on rounds 26-38 bought tacks with $3,632 of #Ouch's plan
+    cash (case 20261211_185504) and $952-1,884 of Ravine's (_163046, _175428,
+    _183930); both games then met round 40's MOAB short of their moab answer.
+    The replays above, which tuned these plans, buy no panic towers either."""
+    loaded = S.load_all()
+    for sid in ("ravine_half_cash", "ouch_half_cash"):
+        s = loaded[sid]
+        assert S.constraints(s).get("no_default_panic") is True, sid
+        assert not s.get("panic"), sid
+        assert "no_default_panic" in S.ENFORCED_CONSTRAINTS
+
+
 if __name__ == "__main__":
     logging.basicConfig(level=logging.ERROR)
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
