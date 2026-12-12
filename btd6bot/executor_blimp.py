@@ -552,6 +552,10 @@ class BlimpMixin:
                 # hold dribbled the cash into sub tiers; round 98 took the life
                 # with $35,730 in the bank.
                 fits = [best]
+            else:
+                last = self._last_round_buy(opts, cash, rnd, R, short)
+                if last is not None:
+                    fits = [last]
         if not fits and not rest and opts and ("ramp-nothing-matters", R) not in self.noted:
             self.noted.add(("ramp-nothing-matters", R))
             best = max(opts, key=lambda o: o["gain"] / max(o["cost"], 1))
@@ -583,6 +587,34 @@ class BlimpMixin:
         cash - a single big upgrade the bank was built for."""
         cost = opt.get("cost") or 0
         return R - rnd <= 2 and 0 < cost <= cash and cost >= self.IDLE_BUY_CASH_SHARE * cash
+
+    def _last_round_buy(self, opts, cash, rnd, R, short):
+        """With one life and the blimps due this round or the next, the
+        affordable option with the most blimp damage per dollar - or None.
+
+        _idle_cash_buys looks only at the best option overall; when that one
+        costs a little more than the bank, nothing was bought at all, though
+        the bank could still buy a good share of the damage that is missing.
+        Party Parade Impoppable (2026-12-12 00:06, partyparade_impoppable,
+        loss case 20261212_000658): round 87's four ZOMGs were rated 0.5x,
+        the best buy was an ace to 5-0-0 at $54,960 with $50,971 in hand,
+        and the ramp logged that "all the cash ... would not add a tenth"
+        and bought nothing; the ZOMGs took the one life with $51k banked.
+
+        Here that sentence is tested for real: when spending the whole bank
+        at the best affordable rate adds at least RAMP_MIN_GAIN_SHARE of
+        the shortfall, the best affordable option is bought (one per tick,
+        so the next tick can buy again). In a mode with lives, or with the
+        blimps further off, the cash keeps waiting as before."""
+        if not bool((getattr(self, "rules", None) or {}).get("one_life")) or R - rnd > 1 or not cash:
+            return None
+        affordable = [o for o in opts if 0 < (o.get("cost") or 0) <= cash and o.get("gain", 0) > 0]
+        if not affordable:
+            return None
+        best = max(affordable, key=lambda o: o["gain"] / o["cost"])
+        if best["gain"] / best["cost"] * cash < self.RAMP_MIN_GAIN_SHARE * short:
+            return None    # even the whole bank would barely move the reading
+        return best
 
     def _worth_ramping(self, opt, money, short):
         """Is a blimp-damage option that neither closes the shortfall nor
