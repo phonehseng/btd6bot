@@ -38,5 +38,26 @@
       "Every generated build: Geared Apopalypse lost round 36 (2026-11-09 22:01): every cell that reaches the track turns on a gear (tests/test_apopalypse_geared_offline.py).",
       "Every generated build: the general builds lost all eight games on Tricky Tracks' ABR, Double HP, Half Cash, Apopalypse and Impoppable (tests/test_trickytracks_excluded_offline.py)."
     ]
+  },
+  "ace": {
+    "by_mode": {
+      "half_cash": [
+        "#Ouch",
+        "Ravine"
+      ]
+    },
+    "why": [
+      "solo_ace: lost all ten games on #Ouch Half Cash and all ten on Ravine Half Cash by 2026-12-12 (rounds 28-63); the maps' own Half Cash builds stay the candidates (tests/test_zero_win_generals_excluded_offline.py)."
+    ]
+  },
+  "heli": {
+    "by_mode": {
+      "abr": [
+        "Bloody Puddles"
+      ]
+    },
+    "why": [
+      "solo_heli: lost all four games on Bloody Puddles ABR by 2026-12-12, each on round 37 (tests/test_zero_win_generals_excluded_offline.py)."
+    ]
   }
 }

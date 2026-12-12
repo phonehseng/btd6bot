@@ -1768,6 +1768,8 @@ def exclusions(kind):
     # excludes (hand_exclusions: the general builds lost there - #Ouch,
     # Erosion, Sanctuary and Tricky Tracks in Apopalypse ...)
     by_mode = {m: set(ms) for m, ms in (every.get("by_mode") or {}).items()}
+    for m, ms in (out.get("by_mode") or {}).items():    # this build's own live losses
+        by_mode.setdefault(m, set()).update(ms)
     for mode in candidate_modes(kind):
         by_mode.setdefault(mode, set()).update(hand_exclusions(mode))
     by_mode = {m: sorted(ms) for m, ms in by_mode.items() if ms}

@@ -129,7 +129,15 @@ planner:
   # Parade's own build held round 40 in all 8 of its games; Spillway's own build now buys a
   # map-wide Large Calibre sniper before round 40 (strategies/maps/spillway_impoppable.yaml).
   # tests/test_moab_lane_answers_1212_offline.py.
-  excluded_by_mode: {impoppable: ["Pat's Pond", "Dark Dungeons", "Bloody Puddles", "Party Parade", "Spillway"]}
+  # not the 17 Impoppable maps below from Balance on (2026-12-12): by logs/results.jsonl the
+  # build lost every game it played there, 3 or more each (Balance 0-36, Last Resort 0-30,
+  # Cargo 0-13, Castle Revenge 0-12, Dark Path 0-10, Erosion 0-7, Muddy Puddles 0-6, ...).
+  # Every one has its own Impoppable build, which stays the candidate; Hard and CHIMPS keep
+  # this build. tests/test_zero_win_generals_excluded_offline.py.
+  excluded_by_mode: {impoppable: ["Pat's Pond", "Dark Dungeons", "Bloody Puddles", "Party Parade", "Spillway",
+                                  Balance, "Bloonarius Prime", Cargo, "Castle Revenge", "Covered Garden", "Dark Path",
+                                  "Enchanted Glade", Erosion, "Firing Range", "Last Resort", Mesa, "Midnight Mansion",
+                                  "Muddy Puddles", Quad, "Ship Capture", "Sunken Columns", "Sunset Gulch"]}
 plan:
   - {do: place, id: n1, kind: ninja, role: dps, segment: [0.0, 0.5]}
   - {do: upgrade, id: n1, to: 1-0-1}

@@ -68,7 +68,9 @@ def test_the_heli_opening_is_kept_off_ravine_half_cash():
     others = [sid for sid, s in specs.items() if P._strategy_fits(s, "Ravine", category, "half_cash")]
     # 2026-12-07: the generated solo_ace now keeps Half Cash (regenerated under LOTS_PER_GROUP 12: blimp damage
     # 0.99 -> kept, min blimp ratio 2.42), so it is a candidate too; it was ["obyn_druid_poplust", "ravine_half_cash"]
-    assert others == ["obyn_druid_poplust", "solo_ace", "ravine_half_cash"], others
+    # 2026-12-12: obyn_druid_poplust (0-48) and solo_ace (0-10) are off Ravine Half Cash too
+    # (tests/test_zero_win_generals_excluded_offline.py); the map's own build is left
+    assert others == ["ravine_half_cash"], others
 
 
 def test_the_generic_ninja_build_is_kept_off_dark_dungeons_impoppable():

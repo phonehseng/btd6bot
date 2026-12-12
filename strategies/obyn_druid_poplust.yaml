@@ -14,6 +14,11 @@ planner:
   # not Tricky Tracks (2026-11-09): Half Cash replays 59 rounds under 1 there
   # (tests/test_trickytracks_excluded_offline.py)
   excluded_maps: [Tricky Tracks]
+  # not #Ouch, Bazaar or Ravine Half Cash (2026-12-12): 0-47, 0-3 and 0-48 there by
+  # logs/results.jsonl (#Ouch and Bazaar mostly round 40, Ravine round 26). Each map has its
+  # own Half Cash build, which stays the candidate; Medium and Hard keep this build.
+  # tests/test_zero_win_generals_excluded_offline.py.
+  excluded_by_mode: {half_cash: ["#Ouch", Bazaar, Ravine]}
 plan:
   - {do: place, id: d1, kind: druid, role: dps, segment: [0.0, 0.5]}
   - {do: place, id: hero, kind: hero, role: support, near: [d1], near_radius: 7}

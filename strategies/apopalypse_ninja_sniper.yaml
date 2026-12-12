@@ -80,7 +80,11 @@ planner:
   # every round 15-60 there (2026-11-13), and darkdungeons_apopalypse.yaml's
   # screen found no short-range tower that holds a room past round 16.
   # apopalypse_apache_spikes already excludes it; the map build stays.
-  excluded_maps: [Tricky Tracks, Sunken Columns, Castle Revenge, Dark Path, Spillway, Mesa, Ravine, Muddy Puddles, Flooded Valley, Erosion, Sanctuary, "#Ouch", Dark Dungeons]
+  # not Bloody Puddles, Firing Range or Sunset Gulch (2026-12-12): 0-3, 0-4 and 0-3 there by
+  # logs/results.jsonl (rounds 23-56). apopalypse_apache_spikes, the solo builds and Bloody
+  # Puddles' own build stay candidates. tests/test_zero_win_generals_excluded_offline.py.
+  excluded_maps: [Tricky Tracks, Sunken Columns, Castle Revenge, Dark Path, Spillway, Mesa, Ravine, Muddy Puddles, Flooded Valley, Erosion, Sanctuary, "#Ouch", Dark Dungeons,
+                  Bloody Puddles, Firing Range, Sunset Gulch]
 # The Fast Track start is round 15, and Apopalypse sends it while the
 # opening is still being bought: Ravine, Dark Path and Muddy Puddles
 # (2026-11-06) lost 95-143 lives in the first 15 s with one ninja, an

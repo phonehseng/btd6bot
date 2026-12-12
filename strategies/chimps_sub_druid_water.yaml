@@ -18,7 +18,12 @@ planner:
   # map destroyed the ground under its towers at rounds 17 and 34 (8 plan
   # steps queued again), the model rated every round from 7 at 0.06, and
   # round 54 took the life. Its towers need ground Erosion keeps taking.
-  excluded_by_mode: {impoppable: [Erosion]}
+  # not Bloody Puddles, Cargo, Peninsula or Sunken Columns Impoppable (2026-12-12): by
+  # logs/results.jsonl the build never won there - Bloody Puddles 0-30 (rounds 11-59, 8-16
+  # min each, last r51 08:11 and r30 09:21 on 12-12), Cargo 0-12, Peninsula 0-3, Sunken
+  # Columns 0-3 (all three on round 98). Each map has its own Impoppable build, which stays
+  # the candidate; Hard and CHIMPS keep this build. tests/test_zero_win_generals_excluded_offline.py.
+  excluded_by_mode: {impoppable: [Erosion, "Bloody Puddles", Cargo, Peninsula, "Sunken Columns"]}
   maps: [Logs, Resort, Lotus Island, Spa Pits, "Pat's Pond", Peninsula, Off The Coast, Cargo,
          Sunken Columns, Dark Castle, Bloody Puddles,
          Water Park, Downstream, Streambed, Spice Islands, Ravine, Sanctuary, Ship Capture,

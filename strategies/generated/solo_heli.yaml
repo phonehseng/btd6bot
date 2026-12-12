@@ -61,7 +61,9 @@ planner:
   # (tests/test_trickytracks_excluded_offline.py).
   # Every generated build: also kept off the maps every hand-written general
   # build of a mode excludes there (gen_builds.hand_exclusions).
-  excluded_by_mode: {apopalypse: ["#Ouch", "Dark Dungeons", Erosion, Geared, Sanctuary, "Tricky Tracks"], abr: ["Tricky Tracks"], military_only: [Sanctuary, "Tricky Tracks"], reverse: [Sanctuary, "Tricky Tracks"]}
+  # solo_heli: lost all four games on Bloody Puddles ABR by 2026-12-12, each on
+  # round 37 (tests/test_zero_win_generals_excluded_offline.py).
+  excluded_by_mode: {apopalypse: ["#Ouch", "Bloody Puddles", "Dark Dungeons", Erosion, Geared, Sanctuary, "Tricky Tracks"], abr: ["Bloody Puddles", "Tricky Tracks"], military_only: [Sanctuary, "Tricky Tracks"], reverse: [Sanctuary, "Tricky Tracks"]}
 plan:
   - {do: place, id: o1, kind: sniper, role: dps, segment: [0.0, 0.6]}   # Heli Pilot costs $1,500 - more than the $650 start: a Sniper Monkey holds the first rounds
   - {do: place, id: a1, kind: heli, role: dps, segment: [0.0, 0.5]}   # main line: 3-2-0
