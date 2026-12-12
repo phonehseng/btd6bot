@@ -750,15 +750,26 @@ def blimp_capacity(towers, load, track_len, range_of=None, reach_of=None):
 
 def track_length(geom, playfield=None):
     """Visible length (world units) of a map's bloon lane: the median of its
-    active, visible paths, counted between the first and last point that is
-    on screen. None without geometry."""
+    routes, each the sum of its active, visible paths, counted between the
+    first and last point that is on screen. None without geometry.
+
+    A route is what one bloon rides from entrance to exit
+    (dps_model.map_routes). On most maps it is one path, but some chain
+    several: Workshop's belt is ten pieces joined by splitters (11-149
+    units each). The median of the pieces gave Workshop 21 units, about a
+    tenth of a route, and the blimp check (executor_blimp._reach_fn spreads
+    this length over the track cells) then read every tower's reach a tenth
+    as long: rounds 56-62 of Workshop Impoppable read 0.3-0.5x while the
+    damage model rated them 2.0 or more, and the ramp put $13k into loose
+    aces and a Super Monkey that the plan had saved for the round-63
+    Perma-Spike (loss cases 20261211_173731, _194834 and _213318)."""
     if not geom:
         return None
     import numpy as np
     from .layout import LAYOUTS
     from .mapgeom import Projection, _visible_span
     proj = Projection(playfield or LAYOUTS["16:10"]["playfield"])
-    lengths = []
+    by_id = {}
     for path in geom.get("paths") or ():
         if path.get("hidden") or not path.get("active", True) or len(path.get("points") or ()) < 2:
             continue
@@ -766,11 +777,27 @@ def track_length(geom, playfield=None):
         a, b = _visible_span(proj.to_cells(pts))
         seg = np.linalg.norm(np.diff(pts[a:b + 1, :2], axis=0), axis=1)
         if seg.size:
-            lengths.append(float(seg.sum()))
-    if not lengths:
+            by_id[path.get("id")] = float(seg.sum())
+    if not by_id:
         return None
-    lengths.sort()
+    lengths = [sum(by_id[p] for p in route if p in by_id) for route in _route_paths(geom)]
+    lengths = sorted(x for x in lengths if x > 0) or sorted(by_id.values())
     return lengths[len(lengths) // 2]
+
+
+def _route_paths(geom):
+    """The path ids of each route of a map (dps_model.map_routes), or one
+    route per path when the routes cannot be read (geometry without
+    splitter data must still give a length)."""
+    try:
+        from .dps_model import map_routes      # (dps_model imports this module)
+        routes, _ = map_routes(geom)
+        out = [list(r.get("paths") or ()) for r in routes]
+        if any(out):
+            return out
+    except Exception:
+        pass
+    return [[p.get("id")] for p in geom.get("paths") or ()]
 
 
 def clear_caches():

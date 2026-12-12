@@ -123,13 +123,21 @@ LIVE_BOMB = ("ans_blimps_bomb", "bomb", "0-0-0", 0.810, 0.649)
 SUPER_CASH, SUPER_ROUND = 3000, 38
 
 
-def test_nothing_is_bought_when_nothing_matters():
+def test_no_bare_drip_when_one_buy_matters():
     """Round 38, one bomb standing, $3,000 in hand: live the check placed a
-    bare super. No option adds a tenth of what is missing, so nothing is
-    bought and the cash is left to the plan and to reinforce."""
+    bare super, then a new bare kind each round.
+
+    Until 2026-12-11 Workshop's track was measured as 21 units (the median
+    of its ten belt pieces, threats.track_length), every option's gain was
+    a tenth of its worth, none was worth its price and nothing was bought.
+    Measured per route (308 units) a Fighter Plane ace (3-0-0) adds about
+    300 of the ~430 blimp HP missing for $3,360 of the $6,036 before round
+    40: one purchase that matters. The check now starts that ace, and still
+    no bare super or other bare kind."""
     if not TH.available():
         return
     ex = _executor(BOARD + [LIVE_BOMB])
+    assert ex._track_length() > 250, "Workshop's route, not one belt piece"
     ex.g.cash = ex.cash_seen = SUPER_CASH
     ex.idx = len(ex.plan)           # the plan has no say here: only the check's own pick is asked
     load = ex.blimp_load(BLIMP_ROUND)
@@ -139,14 +147,16 @@ def test_nothing_is_bought_when_nothing_matters():
                              for r in range(SUPER_ROUND, BLIMP_ROUND))
     opts = ex._dps_options(load)
     assert opts, "the check still has options to weigh"
-    # a tier 5 (a $167,040 Super Mines) would close it, but not on the $6,036
-    # that comes before round 40: none the cash can pay closes it
+    # a tier 5 would close it, but not on the cash that comes before round 40
     assert all(o["gain"] < short for o in opts if o["cost"] <= money), "none closes the shortfall"
-    assert not any(ex._worth_ramping(o, money, short) for o in opts), "none is worth its price"
+    big = [o for o in opts if o["cost"] <= money and o["gain"] >= ex.RAMP_MIN_GAIN_SHARE * short]
+    assert big and all(not o["desc"].endswith("0-0-0") for o in big), big
     assert ex._worth_ramping({"gain": 3502.0, "cost": 3360}, 33_782, 47_263),         "Water Park round 84: an ace adding 7% for a tenth of the cash is"
-    before = dict(ex.g.towers)
-    assert ex._answer_ramp(BLIMP_ROUND, load, ratio, SUPER_CASH, SUPER_ROUND) == "none"
-    assert ex.g.towers == before and ex.g.cash == SUPER_CASH, "no tower placed, no cash spent"
+    before = set(ex.g.towers)
+    ex._answer_ramp(BLIMP_ROUND, load, ratio, SUPER_CASH, SUPER_ROUND)
+    new = {tid: ex.g.towers[tid].kind for tid in set(ex.g.towers) - before}
+    assert set(new.values()) <= {o["steps"][0].get("kind") for o in big}, new
+    assert "super" not in new.values(), new
 
 
 def test_a_first_copy_is_still_offered():
