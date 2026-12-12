@@ -113,7 +113,7 @@ plan:
   - &rest {do: upgrade, id: b1, to: 2-2-0}
   - {do: upgrade, id: b2, to: 2-0-2}
   - {do: place, id: b3, kind: buccaneer, role: dps, at: [0.387, 0.402]}   # river, upper bend (west): placed early so no surplus copy takes the spot
-  - {do: place, id: hero, kind: hero, role: dps, at: [0.43, 0.402]}   # Brickell between b2 and b3
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.4302, 0.385]}  # 2026-12-12: 0.43,0.402 refused by the regenerated map file; Brickell between b2 and b3
   - {do: upgrade, id: b1, to: 3-2-0}   # Destroyer
   - {do: upgrade, id: b2, to: 3-0-2}   # Destroyer with camo
   - {do: place, id: sb1, kind: sub, role: dps, at: [0.43, 0.658]}   # river, lower bend

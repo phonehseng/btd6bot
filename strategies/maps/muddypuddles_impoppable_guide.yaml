@@ -52,7 +52,7 @@ plan:
   - {do: upgrade, id: s1, to: 1-0-1}
   - {do: upgrade, id: u2, to: 2-0-3}
   - {do: upgrade, id: u2, to: 2-0-4}
-  - {do: place, id: u3, kind: sub, role: dps, at: [0.366, 0.692]}
+  - {do: place, id: u3, kind: sub, role: dps, at: [0.3607, 0.6746]}  # 2026-12-12: 0.366,0.692 refused by the regenerated map file
   - {do: upgrade, id: u3, to: 1-0-0}
   - {do: upgrade, id: u3, to: 2-0-0}
   - {do: upgrade, id: u3, to: 2-0-1}

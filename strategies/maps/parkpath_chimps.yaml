@@ -99,7 +99,7 @@ plan:
   - {do: upgrade, id: b2, to: 3-0-2}   # second Destroyer
   - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.794, 0.69]}   # lower-right lawn: sees the whole route
   - {do: upgrade, id: s1, to: 4-2-0}   # Maim MOAB
-  - {do: place, id: sb1, kind: sub, role: dps, at: [0.697, 0.317]}   # stream by the entrance
+  - {do: place, id: sb1, kind: sub, role: dps, at: [0.7027, 0.3169]}  # 2026-12-12: 0.697,0.317 refused by the regenerated map file; stream by the entrance
   - {do: upgrade, id: sb1, to: 2-0-4}   # Armor Piercing Darts
   - {do: place, id: v1, kind: village, role: support, at: [0.521, 0.351]}   # reaches both boats
   - {do: upgrade, id: v1, to: 2-3-0}   # MIB: camo + every damage type for the boats

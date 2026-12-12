@@ -82,7 +82,7 @@ plan:
   - {do: place, id: b4, kind: buccaneer, role: dps, at: [0.633, 0.606]}   # pool, bottom right
   - {do: upgrade, id: s1, to: 2-2-0}   # Full Metal Jacket, Large Calibre, Night Vision, Shrapnel
   - {do: upgrade, id: b1, to: 3-0-2}   # Destroyer
-  - {do: place, id: hero, kind: hero, role: dps, at: [0.580, 0.624]}   # Brickell, bottom of the pool
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.5905, 0.6235]}  # 2026-12-12: 0.58,0.624 refused by the regenerated map file; Brickell, bottom of the pool
   - {do: upgrade, id: s1, to: 3-2-0}   # Deadly Precision: the round-40 MOAB
   - {do: upgrade, id: b3, to: 2-0-2}
   - {do: upgrade, id: b2, to: 3-2-0}   # Destroyer
@@ -90,7 +90,7 @@ plan:
   - {do: place, id: bm1, kind: bomb, role: dps, at: [0.238, 0.419]}   # inside the left S-bend: both lanes
   - {do: upgrade, id: bm1, to: 2-0-3}   # Recursive Cluster: the round-63 rush
   - {do: upgrade, id: s1, to: 4-2-0}   # Maim MOAB: BFB answer
-  - {do: place, id: a1, kind: alchemist, role: support, at: [0.676, 0.428]}   # right of the pool: reaches b1-b4
+  - {do: place, id: a1, kind: alchemist, role: support, at: [0.6813, 0.4191]}  # 2026-12-12: 0.676,0.428 refused by the regenerated map file; right of the pool: reaches b1-b4
   - {do: upgrade, id: a1, to: 4-2-0}   # Stronger Stimulant
   - {do: upgrade, id: b1, to: 4-0-2}   # Aircraft Carrier
   - {do: place, id: v1, kind: village, role: support, at: [0.521, 0.411]}   # above the pool

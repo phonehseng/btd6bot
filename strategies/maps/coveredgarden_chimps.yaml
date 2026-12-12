@@ -108,7 +108,7 @@ planner:
   # guide builds had before their first games (tools/pin_spots.UNTESTED_SUCCESS)
   base_success: {chimps: 0.5}
 plan:
-  - {do: place, id: e1, kind: desperado, role: dps, at: [0.067, 0.606]}         # R6 next to the fountain
+  - {do: place, id: e1, kind: desperado, role: dps, at: [0.0561, 0.615]}  # 2026-12-12: 0.067,0.606 refused by the regenerated map file; R6 next to the fountain
   - {do: place, id: e2, kind: desperado, role: dps, segment: [0.0, 0.3], at: [0.056, 0.743]}  # R6 bottom-left of the fountain: the start of the track
   - {do: place, id: d1, kind: druid, role: dps, at: [0.035, 0.555]}             # R9 in front, under the track
   - {do: place, id: hero, kind: hero, role: dps, segment: [0.0, 0.4], at: [0.04, 0.325]}  # R13 Rosalia, in front over the entrance track

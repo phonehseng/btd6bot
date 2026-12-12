@@ -68,7 +68,7 @@ plan:
   - {do: upgrade, id: hel3, to: 2-0-0}                                                # Pursuit first
   - {do: upgrade, id: hel3, to: 3-2-0}                                                # Razor Rotors + IFR: a second camo heli (rounds 47 and 78)
   - {do: upgrade, id: s2, to: 1-2-0}                                                  # Shrapnel Shot
-  - {do: place, id: bom1, kind: bomb, role: dps, at: [0.452, 0.854]}                  # bottom-centre island, under the shared stretch
+  - {do: place, id: bom1, kind: bomb, role: dps, at: [0.4569, 0.8365]}  # 2026-12-12: 0.452,0.854 refused by the regenerated map file; bottom-centre island, under the shared stretch
   - {do: upgrade, id: bom1, to: 0-2-3}                                                # Cluster Bombs: round 63's ceramic/lead rush
   - {do: upgrade, id: hel2, to: 4-0-2}                                                # Apache Dartship: BFBs (R60)
   - {do: upgrade, id: hel1, to: 4-2-0}                                                # Apache Dartship

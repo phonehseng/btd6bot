@@ -83,7 +83,7 @@ planner:
   # guide builds had before their first games (tools/pin_spots.UNTESTED_SUCCESS)
   base_success: {chimps: 0.5}
 plan:
-  - {do: place, id: x1, kind: dart, role: dps, at: [0.43, 0.572]}                       # R6 the guide's dart, at the X: both lanes
+  - {do: place, id: x1, kind: dart, role: dps, at: [0.4409, 0.5554]}  # 2026-12-12: 0.43,0.572 refused by the regenerated map file; R6 the guide's dart, at the X: both lanes
   - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.687, 0.146]}    # R6 the guide's sniper on Strong, top right
   - {do: place, id: s2, kind: sniper, role: dps, target: strong, at: [0.644, 0.129]}    # R8 the guide's second sniper on Strong
   - {do: place, id: d1, kind: druid, role: dps, at: [0.43, 0.76]}                       # R11 the guide's druid, below the X

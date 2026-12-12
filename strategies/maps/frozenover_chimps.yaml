@@ -71,7 +71,7 @@ planner:
   revised: "2026-11-07T04:00"
 plan:
   - {do: place, id: b1, kind: buccaneer, role: dps, at: [0.484, 0.453]}   # top of the central pond: the opener
-  - {do: place, id: hero, kind: hero, role: dps, at: [0.297, 0.649]}      # Etienne, right after the buccaneer
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.2966, 0.632]}  # 2026-12-12: 0.297,0.649 refused by the regenerated map file; Etienne, right after the buccaneer
   - {do: upgrade, id: b1, to: 0-1-0}                                      # middle path first (the guide)
   - {do: upgrade, id: b1, to: 0-2-0}                                      # Hot Shot: lead
   - {do: upgrade, id: b1, to: 1-2-0}

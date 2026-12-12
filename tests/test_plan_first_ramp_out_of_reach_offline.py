@@ -74,7 +74,10 @@ def _setup(rnd, one_life=True):
     ex._init_threats()
     ex.cash_seen = CASH[rnd]
     if not one_life:
-        ex.rules = dict(ex.rules, one_life=False)
+        # lives to spare: more than round 91's blimps cost if they leak
+        # (with fewer, a game-ending blimp round gives the turn away too,
+        # test_plan_first_ramp_lethal_lives_offline)
+        ex.rules = dict(ex.rules, one_life=False, lives=10_000_000)
     return ex
 
 
@@ -139,7 +142,7 @@ def test_a_far_short_blimp_round_is_not_given_away():
 
 
 def test_with_lives_to_spare_the_plan_keeps_its_turn():
-    """The rule is for one-life games."""
+    """The rule is for blimp rounds that would end the game."""
     if not _ready():
         return
     ex = _setup(87, one_life=False)

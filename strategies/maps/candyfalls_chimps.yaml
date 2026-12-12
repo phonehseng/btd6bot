@@ -108,7 +108,7 @@ plan:
   - {do: upgrade, id: b1, to: 0-2-0}   # Hot Shot: lead from round 28
   - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.804, 0.896]}   # right-hand lawn: sees the whole route
   - {do: upgrade, id: s1, to: 0-1-0}   # Night Vision: camo from round 24
-  - {do: place, id: b2, kind: buccaneer, role: dps, at: [0.430, 0.641]}   # lower bend, inside the village's reach
+  - {do: place, id: b2, kind: buccaneer, role: dps, at: [0.4355, 0.6235]}  # 2026-12-12: 0.43,0.641 refused by the regenerated map file; lower bend, inside the village's reach
   - {do: upgrade, id: b2, to: 0-2-0}
   - {do: place, id: v1, kind: village, role: support, at: [0.313, 0.624]}   # left bank: reaches b1 and b2
   - {do: upgrade, id: v1, to: 0-2-0}   # Radar Scanner: camo for both boats (round 33)
@@ -121,7 +121,7 @@ plan:
   - {do: upgrade, id: b1, to: 4-2-0}   # Aircraft Carrier: planes reach the whole route
   - {do: upgrade, id: v1, to: 2-3-0}   # MIB: camo + every damage type (DDTs)
   - {do: upgrade, id: b2, to: 4-2-0}
-  - {do: place, id: su1, kind: super, role: dps, at: [0.633, 0.777]}   # base Super Monkey: the round-63 rush answer
+  - {do: place, id: su1, kind: super, role: dps, at: [0.6493, 0.7854]}  # 2026-12-12: 0.633,0.777 refused by the regenerated map file; base Super Monkey: the round-63 rush answer
   - {do: upgrade, id: b1, to: 5-2-0}   # Carrier Flagship
   - {do: place, id: sp1, kind: spike, role: dps, at: [0.174, 0.521]}   # top-left loop: the end-of-round leaks
   - {do: upgrade, id: sp1, to: 2-0-4}
