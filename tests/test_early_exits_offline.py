@@ -80,7 +80,10 @@ OPENING_ROUND = 7       # towers bought by this round count as the opening
 # to round 7 like every other map, and only the slide lane (route 1, rounds 6
 # and 8) may wait for its exit dart until round 8: no legal $650 board reaches
 # both exits and still rates round 7 over 0.4 (the build's header).
-OPENING_ROUNDS = {"Water Park": {1: 8}}
+# 2026-12-12 19:00 (case 20261212_180500): the engineer opening puts the slide
+# dart down at round 6 and the pool dart by round 7, so Water Park meets the
+# common OPENING_ROUND on both lanes and needs no exception.
+OPENING_ROUNDS = {}
 ROUNDS = (6, 7)
 
 # The boards that lost, from their journals' place events (towers at 0-0-0).

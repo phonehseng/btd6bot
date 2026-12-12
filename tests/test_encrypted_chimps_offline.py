@@ -22,7 +22,11 @@ What is tested
   * the right exit's skywarden (sk3) gets its 2-0-0 before round 22 and
     before the druid's 1-3-0: rounds 22 and 23 leaked by the right exit on
     2026-12-12 (cases 20261212_040158, _073630) while every purchase from
-    round 13 on went to the left lane.
+    round 13 on went to the left lane;
+  * the left lane's Hard Thorns and glue come before Sauda and before
+    round 15: round 15's rush left by the LEFT exit on 2026-12-12 17:42
+    (case 20261212_174215) while every purchase from round 10 on (sk4,
+    Sauda, sk1's tiers) went to the right lane or the centre.
 
 Run: python tests/test_encrypted_chimps_offline.py (no game).
 """
@@ -112,6 +116,16 @@ def test_the_right_exit_is_upgraded_before_round_22():
     right = idx[("sk3", "2-0-0")]
     assert right < idx[("d1", "1-3-0")] and right < idx[("sk2", "2-0-0")]
     assert bought[right] <= 21, bought[right]
+
+
+def test_the_left_exit_is_built_before_round_15():
+    d = build()
+    bought = pin_spots.buy_rounds(d["plan"], "chimps", d.get("hero"))
+    idx = {(st["id"], st.get("to", "place")): i for i, st in enumerate(d["plan"])}
+    left = [idx[("d1", "1-0-0")], idx[("gl1", "place")]]
+    assert all(i < idx[("hero", "place")] for i in left), left
+    assert all(bought[i] <= 14 for i in left), [bought[i] for i in left]
+    assert bought[idx[("sk1", "2-0-0")]] < 24     # camo (round 24) still in time
 
 
 if __name__ == "__main__":

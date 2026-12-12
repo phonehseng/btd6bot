@@ -72,28 +72,39 @@ def test_the_opening_holds_the_slide_and_reaches_the_pool_exit():
     """Changed 2026-12-12 (case 20261212_102931, lost round 6): the sub at the
     pool reached only water, so the slide lane's round 6 met a lone wizard.
     Round 6 now starts with a tower on the centre floaty (both lanes loop
-    round it) and one on the slide; the pool's bottom left, where the round-7
-    losses leaked, gets its tower as the first buy round 6's pops pay for
-    (pin_spots.buy_rounds counts it at round 8).
+    round it) and one on the slide.
 
-    Changed again 2026-12-12 13:00 (case 20261212_114540, lost round 7): that
-    dart costs $215 and round 7 starts with $168, so round 7 met the bare pool
-    exit once more. Round 6 now buys the centre druid and the pool-exit dart;
-    the druid's Druidic Reach is bought in round 7 and the slide dart by
-    round 8, the slide lane's next round."""
+    Changed again 2026-12-12 13:00 (case 20261212_114540, lost round 7): the
+    pool-exit dart came after round 6 and round 7 met the bare pool exit.
+
+    Changed a third time 2026-12-12 19:00 (case 20261212_180500, lost round
+    6): the druid + pool dart opening left round 6 to the druid alone when
+    the pool dart was passed over. The centre tower is now an engineer
+    ($380), so the centre and the slide dart ($595) stand for round 6 and
+    leave the $215 pool-exit dart affordable by round 7 ($55 + round 6's
+    $163): every lane meets its first round with its exit in reach."""
     d = build()
     assert not OR.aimed_pierce_opening(d)
     assert OR.double_counted_share(d) <= 0.5, OR.double_counted_share(d)
     bought = pin_spots.buy_rounds(d["plan"], "chimps", d.get("hero"))
     placed = [(bought[i], st) for i, st in enumerate(d["plan"]) if st["do"] == "place" and st["kind"] != "hero"]
-    first = [st for r, st in placed if r == 6]
-    centre = lambda st: abs(st["at"][0] - 0.505) < 0.04 and abs(st["at"][1] - 0.606) < 0.04   # noqa: E731
+    centre = lambda st: abs(st["at"][0] - 0.5) < 0.04 and abs(st["at"][1] - 0.6) < 0.04       # noqa: E731
     slide = lambda st: 0.55 < st["at"][0] < 0.7 and 0.4 < st["at"][1] < 0.52                  # noqa: E731
     pool = lambda st: st["at"][0] < 0.25 and st["at"][1] > 0.7                                # noqa: E731
-    assert any(centre(st) for st in first) and any(pool(st) for st in first), first
-    assert any(slide(st) for r, st in placed if r <= 8), placed
-    reach = [i for i, st in enumerate(d["plan"]) if st == {"do": "upgrade", "id": "dr1", "to": "0-0-1"}]
-    assert reach and bought[reach[0]] <= 7, (reach, bought)
+    first = [st for r, st in placed if r == 6]
+    assert any(centre(st) for st in first) and any(slide(st) for st in first), first
+    assert any(pool(st) for r, st in placed if r <= 7), placed
+    # round 7's cash: the $650 less round 6's towers, plus round 6's $163
+    spent = sum(S.T.tower_cost(st["kind"], "hard") for st in first)
+    assert 650 - spent + 163 >= S.T.tower_cost("dart", "hard"), spent
+
+
+def test_the_pool_dart_is_off_the_refused_rim():
+    """18:04 on 2026-12-12 the game refused a dart at (0.195, 0.743), the
+    pink floaty's lower right rim; the pin now stands in its middle column."""
+    d = build()
+    d2 = next(st for st in d["plan"] if st.get("id") == "d2")
+    assert abs(d2["at"][0] - 0.178) < 0.01 and d2["at"][1] <= 0.735, d2["at"]
 
 
 def test_round_6_starts_with_two_damage_towers():
