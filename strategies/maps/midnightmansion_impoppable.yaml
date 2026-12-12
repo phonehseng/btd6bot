@@ -26,6 +26,21 @@
 # (AUC ~0.64).
 # No upgrade whose price the 2026-12-04 update changed (branch data/game-model-1204).
 # UNTESTED in a live game; base_success is the map builds' lowest (0.5).
+#
+# Round 40, 2026-12-12: lost at 09:13 and 12:58 to round 40's single MOAB
+# (Path1, past n2's Sticky Bomb); the 11:43 game, the same purchases to round
+# 39, held it and reached 91. All three held ~$5k from round 23 to 32 for the
+# Sticky Bomb, spent the rest of their cash on Bloonjitsu, a 3-2-0 alchemist
+# and Sharp Shooter, and stood round 40 rated 0.15-0.17. The alchemist adds
+# nothing to round 40 in the model (it buffs only the 1-0-0 starter). Now
+# sn1's Maim MOAB (global, both routes) comes straight after its 3-2-0, the
+# Sticky Bomb after Sharp Shooter and the alchemist's 2-2-0/3-2-0 after n4:
+# round 40 replays 0.27 -> 0.48 at Double Cash (0.10 -> 0.33 at 1.5x), round
+# 38 0.20 -> 0.53, rounds 45+ unchanged. sn1's and n4's pins lie under the
+# left and right paintings: every game found "nothing legal" there, clicked
+# refused spots, and cleared the right painting only in round 39 (one first
+# click found no removal box) or stood sn1 elsewhere; `do: clear` steps now
+# buy each painting ($250) right before its tower.
 id: midnightmansion_impoppable
 map: Midnight Mansion
 hero: obyn
@@ -57,26 +72,28 @@ plan:
   - {do: upgrade, id: a1, to: 2-0-0}
   - {do: upgrade, id: n1, to: 2-0-2}
   - {do: upgrade, id: bonus_dart, to: 0-0-1}
+  - {do: clear, obstacle: RemovableLeft}    # sn1's pin is under the left painting
   - {do: place, id: sn1, kind: sniper, role: dps, at: [0.158, 0.129]}
   - {do: upgrade, id: sn1, to: 1-0-0}
   - {do: upgrade, id: a1, to: 2-1-0}
   - {do: upgrade, id: sn1, to: 1-1-0}
   - {do: upgrade, id: sn1, to: 1-2-0}
-  - {do: upgrade, id: n2, to: 2-0-4}
-  - {do: upgrade, id: n1, to: 3-0-2}
-  - {do: upgrade, id: a1, to: 2-2-0}
-  - {do: upgrade, id: a1, to: 3-2-0}
-  - {do: upgrade, id: n1, to: 4-0-2}
   - {do: upgrade, id: sn1, to: 2-2-0}
   - {do: upgrade, id: sn1, to: 3-2-0}
+  - {do: upgrade, id: sn1, to: 4-2-0}     # Maim MOAB before round 40's MOAB (see the 2026-12-12 note)
+  - {do: upgrade, id: n1, to: 3-0-2}
+  - {do: upgrade, id: n1, to: 4-0-2}
   - {do: upgrade, id: bonus_dart, to: 1-0-1}
+  - {do: clear, obstacle: RemovableRight}   # n4's pin is under the right painting
   - {do: place, id: n4, kind: ninja, role: dps, at: [0.692, 0.138]}
   - {do: upgrade, id: bonus_dart, to: 1-0-2}
   - {do: upgrade, id: bonus_dart, to: 1-0-3}
   - {do: upgrade, id: bonus_dart, to: 1-0-4}
+  - {do: upgrade, id: n2, to: 2-0-4}
   - {do: upgrade, id: n4, to: 0-1-0}
   - {do: upgrade, id: n4, to: 0-2-0}
-  - {do: upgrade, id: sn1, to: 4-2-0}
+  - {do: upgrade, id: a1, to: 2-2-0}
+  - {do: upgrade, id: a1, to: 3-2-0}
   - {do: upgrade, id: n4, to: 0-3-0}
   - {do: upgrade, id: n4, to: 0-4-0}
   - {do: upgrade, id: n4, to: 1-4-0}
@@ -107,6 +124,7 @@ answers:
   ceramic:
     - {do: upgrade, id: n1, to: 3-0-2}
   moab:
+    - {do: upgrade, id: sn1, to: 4-2-0}   # Maim MOAB
     - {do: upgrade, id: n2, to: 2-0-3}
   bfb:
     - {do: upgrade, id: n2, to: 2-0-4}

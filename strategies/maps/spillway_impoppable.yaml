@@ -37,6 +37,15 @@
 # them and lifts every lane; n2's $6,000 Sticky (PathBottom and PathLeft only) moves after
 # the alchemist. Replay: r40 PathBottom 1.72, PathTop 1.07, PathLeft 1.61, PathRight 1.43;
 # r59 falls 1.14 -> 0.57, most other rounds 36-88 rise. tests/test_spillway_r40_fighter_plane_offline.py.
+#
+# 2026-12-12 (loss 20261212_121149, round 98 again after the Fighter Plane fix; $930 in
+# hand, plan done to spike2 2-2-0): 30 fortified BFBs and 8 ZOMGs went through every lane.
+# On the replayed round-98 board spike1 ($9.4k), spike2 ($7.3k) and ace1 ($3.9k) add
+# nothing to round 98; Maim MOAB on sniper1 (4-0-2) and sniper4 (4-0-0) adds the most per
+# dollar. Those three towers are gone and the two Maim MOABs come before the Sticky
+# ninjas. Replay at Double Cash: r98 0.52 -> 0.72, r90 0.16 -> 0.40, r96 0.59 -> 0.72;
+# r88 0.59 -> 0.51 and r100 0.43 -> 0.38. At 1.5x income r98 stays at 0.33 and r99 rises
+# 0.08 -> 0.34. tests/test_spillway_r98_maim_moab_offline.py.
 id: spillway_impoppable
 map: Spillway
 hero: obyn
@@ -193,21 +202,18 @@ plan:
   - {do: upgrade, id: ac1, to: 1-2-0}
   - {do: upgrade, id: ac1, to: 2-2-0}
   - {do: upgrade, id: ac1, to: 2-3-0}
-  - {do: place, id: spike1, kind: spike, role: dps, at: [0.11, 0.794]}
-  - {do: upgrade, id: spike1, to: 0-0-1}
-  - {do: upgrade, id: spike1, to: 0-0-2}
-  - {do: upgrade, id: spike1, to: 1-0-2}
-  - {do: upgrade, id: spike1, to: 2-0-2}
-  - {do: upgrade, id: spike1, to: 2-0-3}
-  - {do: upgrade, id: spike1, to: 2-0-4}
-  - {do: place, id: ace1, kind: ace, role: dps, at: [0.719, 0.402]}
-  - {do: upgrade, id: ace1, to: 0-1-0}
-  - {do: upgrade, id: ace1, to: 0-2-0}
-  - {do: upgrade, id: ace1, to: 1-2-0}
-  - {do: upgrade, id: ace1, to: 2-2-0}
-  - {do: upgrade, id: ace1, to: 2-3-0}
   - {do: upgrade, id: super4, to: 0-2-3}
   - {do: upgrade, id: ninja2, to: 1-0-4}
+  # 2026-12-12 (loss 20261212_121149, round 98: 30 fortified BFBs and 8 ZOMGs, $930 in hand):
+  # Maim MOAB on sniper1 and sniper4, bought with the money of spike1, spike2 and ace1
+  # (nothing at round 98 on that board)
+  - {do: upgrade, id: sniper1, to: 2-0-2}
+  - {do: upgrade, id: sniper1, to: 3-0-2}
+  - {do: upgrade, id: sniper1, to: 4-0-2}
+  - {do: upgrade, id: sniper4, to: 1-0-0}
+  - {do: upgrade, id: sniper4, to: 2-0-0}
+  - {do: upgrade, id: sniper4, to: 3-0-0}
+  - {do: upgrade, id: sniper4, to: 4-0-0}
   # 2026-12-06: before the aces' Ground Zero (r92-94 in the game, which then lost round 98):
   # two Sticky Bomb ninjas and a Maim MOAB sniper, the best lift per dollar on its
   # round-90 board for the DDT rounds 90-100
@@ -223,12 +229,6 @@ plan:
   - {do: upgrade, id: ac2, to: 1-2-0}
   - {do: upgrade, id: ac2, to: 2-2-0}
   - {do: upgrade, id: ac2, to: 2-3-0}
-  - {do: place, id: spike2, kind: spike, role: dps, at: [0.596, 0.896]}
-  - {do: upgrade, id: spike2, to: 0-1-0}
-  - {do: upgrade, id: spike2, to: 1-1-0}
-  - {do: upgrade, id: spike2, to: 2-1-0}
-  - {do: upgrade, id: spike2, to: 2-2-0}
-  - {do: upgrade, id: spike2, to: 3-2-0}
   - {do: upgrade, id: ac2, to: 2-4-0}
   - {do: upgrade, id: b1, to: 0-5-0}
 fill: []
