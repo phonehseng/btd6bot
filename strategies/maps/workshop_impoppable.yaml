@@ -114,6 +114,13 @@ plan:
   - {do: place, id: d2, kind: dart, role: dps, at: [0.804, 0.65]}
   - {do: upgrade, id: d2, to: 2-0-4}
   - {do: place, id: h1, kind: heli, role: dps, at: [0.152, 0.129]}
+  # Rounds 57-63 (losses 20261211_172136, _193236, _211823 at round 63, $35k idle):
+  # the plan saved for sp1 2-0-5 ($54,000) with the defence it had at round 55, and
+  # the real income runs about 1.5x, not the 2x the replay assumes. A second
+  # Thorn Swarm druid here lifts rounds 57-66 at 1.5x from 0.83 to 0.92 (63) and
+  # leaves the late game as it was.
+  - {do: place, id: dr2, kind: druid, role: dps, at: [0.494, 0.606]}
+  - {do: upgrade, id: dr2, to: 1-3-0}
   - {do: upgrade, id: h1, to: 3-0-2}
   - {do: upgrade, id: sp1, to: 2-0-5}
   - {do: upgrade, id: f1, to: 2-0-4}

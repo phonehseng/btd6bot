@@ -38,8 +38,18 @@
 # 2026-12-11: the live map file now refuses two pins (the hero's 0.088,0.249 and bm2's
 # 0.323,0.462 - tests/test_impoppable_dd_sc_1206c_offline.py failed on them), so both
 # moved to the nearest legal, never-refused cell in plan order (0.077,0.249 and
-# 0.307,0.479). chimps_ninja_sun no longer plays this map in Impoppable (16 defeats),
+# 0.307,0.479).
+# 2026-12-12: the regenerated map file refuses bm2's 0.307,0.479 too; it moved to the
+# nearest legal, never-refused cell in plan order, 0.2057,0.4787. chimps_ninja_sun no longer plays this map in Impoppable (16 defeats),
 # so this build is the map's main candidate.
+# 2026-12-12 (losses 20261211_175525 r30, _214617 r30, _201304 r40): nine leads leaked
+# on PathRight and PathMiddle at round 30 (model 1.85). r1/r2 at x 0.655 saw 24-26 units
+# of PathRight behind the wall and popped 2 and 0 bloons all game; r1 moved to 0.7294,0.2146
+# (65 units) and r2 to the right lane's entrance, 0.8149,0.8109 (45). bm1 (middle) and bm2
+# (left) now come right after d2's camo, before nm, so each lane has a deep lead popper
+# before round 28. The round-40 MOAB leaked on PathMiddleMoab beside bm1 0-2-2: bm1 goes to
+# MOAB Mauler (0-3-2) right after d4 0-2-4. Replay: r30 2.20, r34 0.93, r40 0.93 (unchanged
+# where the model already credited the tacks). tests/test_darkdungeons_impoppable_1212_offline.py.
 id: darkdungeons_impoppable
 map: Dark Dungeons
 hero: sauda
@@ -72,9 +82,9 @@ plan:
   - {do: place, id: n1, kind: ninja, role: dps, at: [0.377, 0.624]}
   - {do: place, id: n2, kind: ninja, role: dps, at: [0.158, 0.726]}
   - {do: upgrade, id: dr1, to: 0-3-1}
-  - {do: place, id: r1, kind: boomerang, role: dps, at: [0.655, 0.334]}
+  - {do: place, id: r1, kind: boomerang, role: dps, at: [0.7294, 0.2146]}
   - {do: upgrade, id: r1, to: 0-0-1}
-  - {do: place, id: r2, kind: boomerang, role: dps, at: [0.655, 0.266]}
+  - {do: place, id: r2, kind: boomerang, role: dps, at: [0.8149, 0.8109]}
   - {do: upgrade, id: r2, to: 0-0-1}
   - {do: upgrade, id: r1, to: 0-0-2}
   - {do: upgrade, id: r2, to: 0-0-2}
@@ -84,6 +94,8 @@ plan:
   - {do: upgrade, id: r1, to: 0-1-2}
   - {do: upgrade, id: d2, to: 0-0-2}
   - {do: upgrade, id: d2, to: 0-3-2}
+  - {do: place, id: bm1, kind: bomb, role: dps, at: [0.302, 0.555]}
+  - {do: place, id: bm2, kind: bomb, role: dps, at: [0.2057, 0.4787]}
   - {do: place, id: nm, kind: ninja, role: dps, at: [0.366, 0.3]}
   - {do: upgrade, id: nm, to: 2-0-1}
   - {do: upgrade, id: nm, to: 2-0-3}
@@ -103,12 +115,10 @@ plan:
   - {do: place, id: n6, kind: ninja, role: dps, at: [0.163, 0.181]}
   - {do: upgrade, id: d5, to: 1-0-3}
   - {do: upgrade, id: d4, to: 0-2-4}
-  - {do: place, id: bm1, kind: bomb, role: dps, at: [0.302, 0.555]}
-  - {do: upgrade, id: bm1, to: 0-0-2}
-  - {do: upgrade, id: d3, to: 0-0-1}
   - {do: upgrade, id: bm1, to: 0-2-2}
+  - {do: upgrade, id: bm1, to: 0-3-2}
+  - {do: upgrade, id: d3, to: 0-0-1}
   - {do: upgrade, id: dr2, to: 2-3-0}
-  - {do: place, id: bm2, kind: bomb, role: dps, at: [0.307, 0.479]}
   - {do: upgrade, id: bm2, to: 0-2-2}
   - {do: upgrade, id: d5, to: 1-0-4}
   - {do: upgrade, id: n3, to: 3-0-2}
