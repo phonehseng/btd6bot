@@ -13,7 +13,8 @@ guide's druid army replays at 87 of rounds 6-100 under 1.0.
 
 What is tested
 --------------
-  * the opening meets tools/opening_rule as the guide's own;
+  * the guide's opening, lost live at round 6 on 2026-12-12, is listed in
+    opening_rule.GUIDE_LOST and replaced by a dart + boomerang + boat;
   * every damage tower bought by round 10 sees MIN_UNITS of route on each
     lane, and the boat's cell reaches both lanes;
   * the replay (live sight, status effects on) has no more than MAX_WEAK
@@ -42,8 +43,11 @@ logging.getLogger().setLevel(logging.ERROR)
 
 BUILD = ROOT / "strategies" / "maps" / "chutes_chimps.yaml"
 MIN_UNITS = pin_spots.MIN_LANE_UNITS   # route units in sight and range on a lane
-MAX_WEAK = 24        # rounds 6-100 under 1.0 on 2026-12-06 (the guide's druid army: 87)
-FLOORS = {33: 1.2, 36: 1.0, 37: 1.0, 40: 0.75, 60: 1.5, 80: 1.0, 98: 1.0}
+MAX_WEAK = 13        # rounds 6-100 under 1.0 on 2026-12-12 (the guide's opening: 16; its druid army: 87)
+# round 80 was 1.0 until 2026-12-12: the boomerang that now opens (the guide's
+# dart + sniper lost round 6) costs the cash that kept it there - 0.92 now,
+# for rounds 6-10 at 0.83-1.54 in place of 0.58-0.81
+FLOORS = {33: 1.2, 36: 1.0, 37: 1.0, 40: 0.75, 60: 1.5, 80: 0.9, 98: 1.0}
 
 
 @lru_cache(maxsize=None)
@@ -67,9 +71,13 @@ def pinner():
     return pin_spots.Pinner("Chutes", "chimps", build().get("hero"))
 
 
-def test_the_opening_is_the_guides():
-    src, why = OR.opening_source(build())
-    assert src == "guide", why
+def test_the_lost_guide_opening_is_replaced():
+    """The guide's dart + sniper lost round 6 live (case 20261212_021210):
+    the map is in opening_rule.GUIDE_LOST, and the build now opens with a
+    dart and a boomerang at the X, then the boat, with no sniper before it."""
+    assert "Chutes" in OR.GUIDE_LOST
+    first = [(st["id"], st["kind"]) for st in build()["plan"][:3]]
+    assert first == [("x1", "dart"), ("r0", "boomerang"), ("b1", "buccaneer")], first
 
 
 def test_the_opening_and_the_boat_reach_both_lanes():
@@ -92,7 +100,8 @@ def test_the_replay_has_few_weak_rounds():
     m = margins()
     weak = {r: round(v, 2) for r, v in m.items() if v < 1.0}
     assert len(weak) <= MAX_WEAK, weak
-    assert not [r for r in weak if 41 <= r <= 91], weak
+    # rounds 41-91 hold, but for a round whose floor (FLOORS) is set under 1.0
+    assert not [r for r in weak if 41 <= r <= 91 and FLOORS.get(r, 1.0) >= 1.0], weak
     low = {r: round(m[r], 2) for r, f in FLOORS.items() if m[r] < f}
     assert not low, low
 
