@@ -102,6 +102,25 @@ def test_moar_glaives_come_before_the_flagship_and_round_63():
     assert bought[moar] <= MOAR_BY, bought
 
 
+RIGHT_EXIT_NINJA = (0.612, 0.709)   # the Sticky Bomb ninja's cell by the right-hand exit (rated best of 23)
+
+
+def test_a_camo_shuriken_ninja_stands_at_the_right_exit_before_cripple_moab():
+    """Case 20261212_140221: round 95's camo regrow purples leaked at the
+    right-hand exit, where the wizard (magic) and the Hot Shot (fire) pop
+    none of them. A ninja with Seeking Shuriken (sharp, sees camo) now
+    stands at the right-hand exit before Cripple MOAB, which is still
+    bought by CRIPPLE_BY (test above); Sticky Bomb stays a fill step."""
+    d = _build()
+    plan = d["plan"]
+    n1 = plan[_index(plan, "n1")]
+    assert n1["kind"] == "ninja" and tuple(n1["at"]) == RIGHT_EXIT_NINJA, n1
+    seeking = next(i for i, st in enumerate(plan) if st.get("id") == "n1" and st.get("do") == "upgrade")
+    assert O.parse_cross(plan[seeking]["to"])[2] >= 1, "Seeking Shuriken: the bottom path's first tier"
+    assert _index(plan, "w1", "4-2-0") < _index(plan, "n1") < seeking < _index(plan, "s1", "5-1-0")
+    assert any(st.get("id") == "n1" and st.get("to") == "2-0-4" for st in d["fill"]), "Sticky Bomb as a fill step"
+
+
 def test_the_wizard_stands_by_the_96_round_games_cell_in_the_villages_range():
     d = _build()
     plan = d["plan"]

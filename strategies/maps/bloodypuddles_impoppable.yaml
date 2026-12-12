@@ -70,6 +70,14 @@
 # Apache Dartship (heli 4-0-2, $29,820) at the Apopalypse build's live heli spot: replayed round 63
 # 0.63 -> 1.31, 64 0.98 -> 1.37, bought before dr7's Jungle upgrade, dr4 / dr5 1-4-0 moved last.
 # UNTESTED live. tests/test_bp_r63_pink_stream_offline.py holds it.
+# Loss 2026-12-12 13:33 (case 20261212_133258, round 87, one life): the Apache build's first game held
+# round 63 and every round up to 86. Round 87's four ZOMGs (40,000 blimp HP) leaked with the blimp check
+# at 0.6x. The plan had held $16-30k idle from round 79 to 83 for s1's Cripple MOAB ($38,400), and only
+# s9 / s10's Maim MOAB came after it. Maim MOAB on s9-s12 (about $12k each, map-wide) now comes
+# before the Cripple MOAB. Replayed (Double Cash, as the executor buys), before -> after: 85 0.82 -> 0.88,
+# 87 0.81 -> 1.00, 88 0.78 -> 1.14, 84 2.40 -> 1.78, 86 2.86 -> 1.49; later rounds come out lower
+# (90 0.90 -> 0.63, 93 1.34 -> 0.90, 94 0.70 -> 0.52), with the Cripple MOAB a few rounds later.
+# Round 87 is the wall the live game met. tests/test_bp_r87_zomg_offline.py holds it.
 id: bloodypuddles_impoppable
 map: Bloody Puddles
 hero: obyn
@@ -156,7 +164,8 @@ plan:
   - {do: upgrade, id: s4, to: 2-4-0}
   - {do: place, id: s8, kind: sniper, role: dps, at: [0.51, 0.138]}
   - {do: upgrade, id: s8, to: 4-2-0}
-  - {do: upgrade, id: s1, to: 5-2-0}
+  # Round 87's four ZOMGs (case 20261212_133258): the Maim MOAB snipers s9-s12 now come before s1's
+  # Cripple MOAB ($38,400), which the cash sat waiting for from round 79 to 83.
   - {do: place, id: s9, kind: sniper, role: dps, at: [0.516, 0.198]}
   - {do: upgrade, id: s9, to: 4-2-0}
   - {do: place, id: s10, kind: sniper, role: dps, at: [0.644, 0.223]}
@@ -166,6 +175,7 @@ plan:
   - {do: upgrade, id: s11, to: 4-2-0}
   - {do: place, id: s12, kind: sniper, role: dps, at: [0.729, 0.198]}
   - {do: upgrade, id: s12, to: 4-2-0}
+  - {do: upgrade, id: s1, to: 5-2-0}                                              # Cripple MOAB, after the Maim snipers
   - {do: upgrade, id: s4, to: 2-5-0}
   # dr4 / dr5's Jungle upgrades, after the heli (2026-12-12 12:07): the model rated them for bramble
   # pierce the game does not have.

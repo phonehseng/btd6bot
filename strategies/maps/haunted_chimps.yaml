@@ -252,6 +252,20 @@
 # 1.30 -> 0.84, 94 1.15 -> 1.09) but rated 92 at 1.43 and 94 at 1.15 on the
 # boards that lost them (backlog 112), so the order follows the games.
 # (tests/test_haunted_chimps_cripple_first_offline.py)
+# A shuriken for round 95's purples (2026-12-12, case 20261212_140221: the first
+# game on "Arcane Spike first again" got two rounds further, Arcane Spike at 84,
+# Cripple MOAB at 93, the Assassin at 94, and lost round 95 waiting $3,467 short
+# of the Eliminator). Round 95 is 500 camo regrow purples, 250 camo regrow
+# fortified leads, 30 DDTs and 50 fortified MOABs; the stills (end_022-028) show
+# the purples streaming out of the right-hand exit past the bomb. Purples shrug
+# off magic and fire, so the Arcane Spike wizard and the Hot Shot add nothing to
+# them, and on that exit only the crossbow pops them. A ninja (sharp, sees camo)
+# at the Sticky Bomb ninja's cell (0.612, 0.709) with Sharp Shurikens and
+# Seeking Shuriken (about $1.6k) now comes before Cripple MOAB; on the CHIMPS
+# cash curve Cripple MOAB still stands by round 94, and Sticky Bomb stays a fill
+# step. The damage model barely moves (replay_plan, live sight: 94 1.11 -> 1.06,
+# 95 0.84 -> 0.83, 96 0.95 -> 1.01): it does not split a round's purples from
+# its other bloons by exit (backlog 112), so the change follows the stills.
 id: haunted_chimps
 map: Haunted
 hero: sauda
@@ -261,7 +275,7 @@ plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus bu
 modes: [chimps]
 planner:
   towers: {dart: [0, 0, 3], sub: [2, 0, 4], buccaneer: [5, 2, 0], village: [4, 2, 0], mermonkey: [4, 2, 0], alchemist: [4, 0, 1], bomb: [0, 5, 0], ninja: [2, 0, 4], sniper: [5, 1, 0], boomerang: [4, 0, 2], wizard: [4, 2, 0]}
-  revised: "2026-12-12T09:00"   # Arcane Spike before Cripple MOAB (see "Arcane Spike first again")
+  revised: "2026-12-12T14:40"   # a shuriken ninja before Cripple MOAB (see "A shuriken for round 95's purples")
   maps: [Haunted]
   # an untested guide build: the map builds' lowest rate, as the Beginner CHIMPS
   # guide builds had before their first games (tools/pin_spots.UNTESTED_SUCCESS)
@@ -304,15 +318,17 @@ plan:
   # 2026-12-06 lost rounds 88-94.
   - {do: place, id: w1, kind: wizard, role: dps, at: [0.265, 0.658]}              # in the Radar and the Drums, beside the 96-round game's cell (see "Cripple MOAB first")
   - {do: upgrade, id: w1, to: 4-2-0}                                              # Arcane Spike, about round 83
-  - {do: upgrade, id: s1, to: 5-1-0}                                            # Cripple MOAB, about round 92 live
+  # round 95's camo regrow purples at the right-hand exit (case 20261212_140221, see "A shuriken for round 95's purples")
+  - {do: place, id: n1, kind: ninja, role: dps, at: [0.612, 0.709]}
+  - {do: upgrade, id: n1, to: 2-0-1}                                              # Sharp Shurikens, Seeking Shuriken
+  - {do: upgrade, id: s1, to: 5-1-0}                                          # Cripple MOAB, about round 92 live
   - {do: place, id: e1, kind: bomb, role: dps, at: [0.558, 0.598]}                # the rounds 96-100 blimp answer, by the right-hand exit's branch (see "The Eliminator on the right-hand branch")
   - {do: upgrade, id: e1, to: 0-4-0}                                              # MOAB Assassin
   - {do: upgrade, id: e1, to: 0-5-0}                                              # MOAB Eliminator
 fill:
-  # the Sticky Bomb ninja by the right-hand exit, if the cash comes: in the plan it took the cost past
-  # what a CHIMPS game pays by round 100 (test_chimps_intermediate_guides_offline)
-  - {do: place, id: n1, kind: ninja, role: dps, at: [0.612, 0.709]}
-  - {do: upgrade, id: n1, to: 2-0-4}                                              # Sticky Bomb
+  # the plan's ninja by the right-hand exit on to Sticky Bomb, if the cash comes: in the plan it took the
+  # cost past what a CHIMPS game pays by round 100 (test_chimps_intermediate_guides_offline)
+  - {do: upgrade, id: n1, to: 2-0-4}                                            # Sticky Bomb
 answers:
   lead: [{do: upgrade, id: b1, to: 2-2-0}]
   camo: [{do: upgrade, id: x1, to: 0-0-3}]
