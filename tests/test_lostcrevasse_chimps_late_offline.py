@@ -56,6 +56,8 @@ PROVEN_LAST = {"do": "upgrade", "id": "r1", "to": "3-0-2"}
 OLD_LATE = {95: 0.59, 99: 0.78, 100: 0.82}
 PRE_EMPTIVE_BY = 90
 CROSSBOW_BY = 96        # case 20261206_181908: bought during round 98 it was a round late
+# the round the one-life lookahead (6 rounds) starts treating round 100's BAD as due
+BAD_HOLD_FROM = 100 - 6
 
 
 @lru_cache(maxsize=None)
@@ -110,6 +112,21 @@ def test_crossbow_master_comes_before_round_98_and_before_the_mines():
     mines = next(i for i, st in enumerate(plan) if st.get("id") == "p1" and st.get("to") == "4-2-0")
     assert cb < mines, (cb, mines)
     assert bought[cb] <= CROSSBOW_BY, bought[cb]
+
+
+def test_the_bad_answer_is_a_plan_step_standing_before_the_hold_starts():
+    """Case 20261212_095647_LostCrevasse_chimps: with the Cripple MOAB fill
+    step as the BAD answer the executor held $6-15k for it in rounds 94-96
+    (executor_holds._defer_far_answer), and Crossbow Master waited. Every BAD
+    answer step must be a plan step bought by round BAD_HOLD_FROM, so the
+    answer already stands when the one-life lookahead reaches round 100."""
+    d = build()
+    plan = d["plan"]
+    bought = pin_spots.buy_rounds(plan, "chimps", d.get("hero"))
+    keys = [(st.get("id"), st.get("to")) for st in plan]
+    for ans in d["answers"]["bad"]:
+        i = keys.index((ans["id"], ans["to"]))     # ValueError: not a plan step
+        assert bought[i] <= BAD_HOLD_FROM, (ans, bought[i])
 
 if __name__ == "__main__":
     for name, fn in list(globals().items()):

@@ -471,6 +471,19 @@
 # table stops at tier 4; branch chimps/blimp-figures adds the tier 5s), so the
 # order follows the game: the late answer was a round late. Cripple MOAB is a
 # fill step for round 100. tests/test_lostcrevasse_chimps_late_offline.py.
+#
+# Round 98, 2026-12-12 (case 20261212_095647_LostCrevasse_chimps, 09:29-09:56,
+# the second game on the 2026-12-07 order): lost round 98 again to its 30
+# fortified BFBs and 8 ZOMGs (stills: blimps over the whole board, the ice still
+# being bought). Every plan step was bought, but late: the bot held $6,368,
+# $12,502 and $15,476 at rounds 94-96 for round 100's BAD answer, the Cripple
+# MOAB ($34,560; "threat bad (round 100) waits ... holding only $X"), so Crossbow
+# Master waited with $18-36k in the bank and came at round 96 (the replay: 95),
+# the mines at 97 and Embrittlement during round 98. Change: the `bad` answer is
+# the Pre-emptive Strike step (standing from about round 88, as chimps_ninja_sun's
+# MOAB Eliminator is its BAD answer), so nothing is held; the Cripple MOAB stays a
+# fill step. With the bank of rounds 94-96 free, Crossbow Master is affordable at
+# round 94-95 and the mines and ice come a round or two sooner.
 id: lostcrevasse_chimps
 map: Lost Crevasse
 hero: quincy
@@ -536,7 +549,9 @@ answers:
   bfb: [{do: upgrade, id: b1, to: 4-2-0}, {do: upgrade, id: b1, to: 5-2-0}]
   zomg: [{do: upgrade, id: s1, to: 4-2-0}]
   ddt: [{do: upgrade, id: v1, to: 0-2-0}, {do: upgrade, id: b1, to: 5-2-0}]
-  # Pre-emptive Strike, Crossbow Master and the Mines rate round 100 at 1.11; Cripple MOAB is the tier
-  # the coverage table names for the BAD (not a plan step: the cash ends at round 98)
-  bad: [{do: upgrade, id: s1, to: 5-2-0}]
+  # Pre-emptive Strike, Crossbow Master and the Mines rate round 100 at 1.11. The BAD answer is the
+  # plan's own Pre-emptive Strike step (standing by round 88), not the Cripple MOAB fill step: with
+  # Cripple ($34,560) as the answer the executor held $6-15k for it in rounds 94-96 (case
+  # 20261212_095647), Crossbow Master waited to round 96 and round 98 was lost (see "Round 98, 2026-12-12").
+  bad: [{do: upgrade, id: sb1, to: 0-5-0}]
   rush: [{do: upgrade, id: r1, to: 3-0-2}]
