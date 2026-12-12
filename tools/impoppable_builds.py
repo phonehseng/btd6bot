@@ -203,6 +203,10 @@ def replay_to(opt, steps, until):
     towers, cash, i, hero_round = {}, econ.start_cash, 0, None
     unplaced = {}     # id -> (kind, tiers): a tower with no `at` (an exit tower), paid for, off the board
     for rnd in range(econ.start_round, until):
+        # the towers on ice that is gone by this round (Erosion): refunded,
+        # off the board (as replay_plan has it)
+        cash += setup.melt_refund(list(towers.values()), rnd)
+        towers = {tid: t for tid, t in towers.items() if t.spot.until is None or rnd <= t.spot.until}
         while i < len(steps):
             st = steps[i]
             if st.get("round") and rnd < int(st["round"]):
@@ -256,8 +260,6 @@ def replay_to(opt, steps, until):
                 t = towers[st["id"]]
                 towers[st["id"]] = O.Tower(t.tid, t.kind, t.spot, O.parse_cross(st["to"]), t.spent + cost)
             i += 1
-        # the towers whose ice melted at a phase's end are gone (as replay_plan has it)
-        towers = {tid: t for tid, t in towers.items() if t.spot.until is None or rnd <= t.spot.until}
         opt.hero_at = hero_round
         cash += opt.round_cash(list(towers.values()), rnd)
     return list(towers.values()), cash, hero_round, steps[i:]
@@ -302,6 +304,13 @@ def late_game(build, from_round, hero=None, kinds=None, lookahead=O.LOOKAHEAD, a
     plan = O.Plan(build["map"], MODE, None, hero, econ=opt.econ, boosts=BOOSTS)
     last = min(until or opt.econ.end_round, opt.econ.end_round)
     for rnd in range(from_round, last + 1):
+        # Erosion: this phase's ground, and the towers on ice that is gone
+        # are refunded and off the board - as Optimizer.run and replay_plan
+        # have it. Without this the greedy counted the melted towers to the
+        # end of the game and bought its new ones on ice it thought lasted.
+        opt.setup.set_round(rnd)
+        cash += opt.setup.melt_refund(towers, rnd)
+        towers = opt.setup.alive(towers, rnd)
         if hero_round is not None:
             towers = opt._level_hero(towers, hero_round, rnd)
         window = list(range(rnd, min(last, rnd + lookahead) + 1))
