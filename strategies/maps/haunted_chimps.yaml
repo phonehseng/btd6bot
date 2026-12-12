@@ -236,6 +236,22 @@
 # the Flagship's estimated round 71 -> 72, the plan still done by round 99.
 # A Crossbow Master (0-0-4) or a village 3-2-0 moved round 63 by 0.03 or
 # less. (tests/test_haunted_chimps_cripple_first_offline.py)
+# Arcane Spike first again (2026-12-12, cases 20261212_035120 round 92 and
+# _072933 round 94, both on the M.O.A.R. Glaives version): the plan saved
+# rounds 80-88 for Cripple MOAB ($34,560, bought round 88 from $34k), then the
+# MOAB Assassin (round 91) and the wizard, which reached only 3-2-0 by round
+# 92 and waited for Arcane Spike with $6,600 when round 94 (25 BFBs, 6 ZOMGs)
+# leaked; round 92's 50 fortified MOABs and 4 ZOMGs leaked the other game.
+# Nothing was refused or given up. Since Cripple MOAB went first (2026-12-06)
+# every game died on rounds 88-94 (seven games); the only board that held
+# rounds 93-95 (case 20261113_011030, lost 96 to a misread glue price) had
+# Arcane Spike at round 82 and bought Cripple MOAB at round 92. The plan
+# follows that order now: wizard to 4-2-0 right after Maim MOAB (about round
+# 83 on the plan's cash), then Cripple MOAB, then the Assassin and the
+# Eliminator. The damage model prefers Cripple first (92 1.43 -> 1.15, 93
+# 1.30 -> 0.84, 94 1.15 -> 1.09) but rated 92 at 1.43 and 94 at 1.15 on the
+# boards that lost them (backlog 112), so the order follows the games.
+# (tests/test_haunted_chimps_cripple_first_offline.py)
 id: haunted_chimps
 map: Haunted
 hero: sauda
@@ -245,7 +261,7 @@ plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus bu
 modes: [chimps]
 planner:
   towers: {dart: [0, 0, 3], sub: [2, 0, 4], buccaneer: [5, 2, 0], village: [4, 2, 0], mermonkey: [4, 2, 0], alchemist: [4, 0, 1], bomb: [0, 5, 0], ninja: [2, 0, 4], sniper: [5, 1, 0], boomerang: [4, 0, 2], wizard: [4, 2, 0]}
-  revised: "2026-12-12T03:40"   # M.O.A.R. Glaives before the Flagship (see "M.O.A.R. Glaives before the Flagship")
+  revised: "2026-12-12T09:00"   # Arcane Spike before Cripple MOAB (see "Arcane Spike first again")
   maps: [Haunted]
   # an untested guide build: the map builds' lowest rate, as the Beginner CHIMPS
   # guide builds had before their first games (tools/pin_spots.UNTESTED_SUCCESS)
@@ -282,14 +298,15 @@ plan:
   - {do: place, id: a1, kind: alchemist, role: support, near: [s1, v1], at: [0.27, 0.521]}  # by the sniper and the village (was 0.558, 0.589: in reach of no tower)
   - {do: upgrade, id: a1, to: 4-0-1}                                            # Stronger Stimulant
   - {do: upgrade, id: s1, to: 4-1-0}                                            # Night Vision, Maim MOAB
-  # Cripple MOAB and the Arcane Spike wizard straight after Maim (case 20261205_022629, see "Cripple
-  # MOAB first"): the board that held rounds 93-95 live (journal of case 20261113_011030) had both by
-  # round 92; every board with the Eliminator and the ninjas instead lost rounds 91-94.
-  - {do: upgrade, id: s1, to: 5-1-0}                                            # Cripple MOAB, about round 88
+  # The Arcane Spike wizard straight after Maim, then Cripple MOAB (2026-12-12, cases 20261212_035120 and
+  # _072933, see "Arcane Spike first again"): the one board that held rounds 93-95 live (case
+  # 20261113_011030) had Arcane Spike by round 82 and Cripple MOAB at 92; seven Cripple-first boards since
+  # 2026-12-06 lost rounds 88-94.
   - {do: place, id: w1, kind: wizard, role: dps, at: [0.265, 0.658]}              # in the Radar and the Drums, beside the 96-round game's cell (see "Cripple MOAB first")
+  - {do: upgrade, id: w1, to: 4-2-0}                                              # Arcane Spike, about round 83
+  - {do: upgrade, id: s1, to: 5-1-0}                                            # Cripple MOAB, about round 92 live
   - {do: place, id: e1, kind: bomb, role: dps, at: [0.558, 0.598]}                # the rounds 96-100 blimp answer, by the right-hand exit's branch (see "The Eliminator on the right-hand branch")
-  - {do: upgrade, id: e1, to: 0-4-0}                                              # MOAB Assassin before Arcane Spike: its ability fires on the blimp rounds 91-94 (case 20261206_174140)
-  - {do: upgrade, id: w1, to: 4-2-0}                                              # Arcane Spike
+  - {do: upgrade, id: e1, to: 0-4-0}                                              # MOAB Assassin
   - {do: upgrade, id: e1, to: 0-5-0}                                              # MOAB Eliminator
 fill:
   # the Sticky Bomb ninja by the right-hand exit, if the cash comes: in the plan it took the cost past

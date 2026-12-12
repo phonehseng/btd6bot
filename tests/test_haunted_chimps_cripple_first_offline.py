@@ -1,4 +1,14 @@
-"""Haunted CHIMPS: Cripple MOAB and the Arcane Spike wizard before the Eliminator (2026-12-06).
+"""Haunted CHIMPS: the Arcane Spike wizard, then Cripple MOAB, before the Eliminator.
+
+2026-12-12 (cases 20261212_035120, round 92, and 20261212_072933, round
+94): Cripple MOAB first, then the MOAB Assassin, left the wizard at 3-2-0 by
+round 92 and waiting for Arcane Spike with $6,600 when round 94 leaked.
+Since Cripple MOAB went first (2026-12-06) seven games died on rounds 88-94;
+the 96-round game below had Arcane Spike at 82 and Cripple MOAB at 92. The
+order is now the 96-round game's: Maim MOAB, Arcane Spike, Cripple MOAB,
+the Assassin, the Eliminator.
+
+Before (2026-12-06):
 
 Loss cases 20261205_022629_Haunted_chimps and 20261113_110409_Haunted_chimps
 lost round 94 (25 BFBs, 6 ZOMGs) on the same board: the plan had saved
@@ -14,8 +24,8 @@ all those boards alike (backlog 112), so the build follows the games:
 Cripple MOAB right after Maim MOAB, then the wizard, then the Eliminator.
 
 Checked here:
-  * the order: Maim MOAB, Cripple MOAB, the wizard's Arcane Spike, the
-    bomb, the Eliminator; no second Sticky Bomb ninja;
+  * the order: Maim MOAB, the wizard's Arcane Spike, Cripple MOAB, the
+    bomb's Assassin, the Eliminator; no second Sticky Bomb ninja;
   * on the CHIMPS cash curve (pin_spots.buy_rounds) Cripple MOAB is bought
     by round CRIPPLE_BY and the wizard's Arcane Spike by WIZARD_BY - the
     96-round game had them by 92 and 82, and its board held 93-95;
@@ -41,11 +51,9 @@ import optimize_builds as O  # noqa: E402
 import pin_spots  # noqa: E402
 
 BUILD = ROOT / "strategies" / "maps" / "haunted_chimps.yaml"
-CRIPPLE_BY = 90           # the 96-round game had Cripple MOAB by round 92
-WIZARD_BY = 95            # ... and the wizard's Arcane Spike by 82, before Cripple; 93 until 2026-12-07, when the
-                          # MOAB Assassin went before it (case 20261206_174140: Arcane Spike by 92 and round 94 lost)
-ASSASSIN_BY = 92          # the MOAB Assassin and its ability stand for rounds 92-94; 91 until 2026-12-12, when
-                          # M.O.A.R. Glaives ($2,160) went before the Flagship for round 63 (case 20261212_031141)
+WIZARD_BY = 84            # the 96-round game had the wizard's Arcane Spike by round 82, before Cripple
+CRIPPLE_BY = 94           # ... and Cripple MOAB at 92 (the plan's cash curve runs a round or two behind live:
+                          # Cripple MOAB came at 88 live where it says 89)
 WIZARD_CELL = (0.238, 0.607)   # the 96-round game's wizard (0.2378, 0.6065); the pin stands within NEAR of it
 NEAR = 0.06                    # screen fractions: that cell is under the executor's reach floor
 VILLAGE_RANGE = 40.0      # a village's base range in world units (Radar Scanner reaches this far)
@@ -62,23 +70,19 @@ def _index(plan, tower, tiers=None):
     return next(i for i, st in enumerate(plan) if st.get("id") == tower and st.get("to") == tiers)
 
 
-def test_cripple_moab_and_the_wizard_come_before_the_eliminator():
+def test_the_wizard_then_cripple_moab_come_before_the_eliminator():
     plan = _build()["plan"]
-    order = [_index(plan, "s1", "4-1-0"), _index(plan, "s1", "5-1-0"), _index(plan, "w1"),
-             _index(plan, "w1", "4-2-0"), _index(plan, "e1", "0-5-0")]
+    order = [_index(plan, "s1", "4-1-0"), _index(plan, "w1"), _index(plan, "w1", "4-2-0"),
+             _index(plan, "s1", "5-1-0"), _index(plan, "e1", "0-4-0"), _index(plan, "e1", "0-5-0")]
     assert order == sorted(order), order
-    # 2026-12-07 (case 20261206_174140): the MOAB Assassin, $3,725 and an
-    # ability for the blimp rounds, comes before Arcane Spike's $10,800
-    assert _index(plan, "e1", "0-4-0") < _index(plan, "w1", "4-2-0"), "MOAB Assassin before Arcane Spike"
     assert not any(st.get("id") == "n2" for st in plan), "the second Sticky Bomb ninja is dropped"
 
 
 def test_cripple_moab_and_arcane_spike_are_bought_in_time():
     d = _build()
     bought = pin_spots.buy_rounds(d["plan"], d["modes"][0], d.get("hero"))
-    assert bought[_index(d["plan"], "s1", "5-1-0")] <= CRIPPLE_BY, bought
     assert bought[_index(d["plan"], "w1", "4-2-0")] <= WIZARD_BY, bought
-    assert bought[_index(d["plan"], "e1", "0-4-0")] <= ASSASSIN_BY, bought
+    assert bought[_index(d["plan"], "s1", "5-1-0")] <= CRIPPLE_BY, bought
 
 
 MOAR_BY = 58              # round 63's ceramic rush (case 20261212_031141): M.O.A.R. Glaives stand well before it
