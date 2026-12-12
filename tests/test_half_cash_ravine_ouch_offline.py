@@ -91,8 +91,13 @@ def _pins_hold(strat, r, model):
 
 
 def _no_early_extras(r, before):
+    """No answer or surplus buys before round `before`, except the blimp
+    ramp's own (ans_blimps_*): since 2026-12-12 a plan_first plan gives the
+    ramp its turn when a game-ending blimp round reads short and the plan's
+    next step cannot be paid in time (test_plan_first_ramp_lethal_lives_offline)."""
     assert r["gaps"] == [], r["gaps"]
-    early = [a for a in r["answers"] + r["surplus"] if a[0] < before and "opener" not in a[1]]
+    early = [a for a in r["answers"] + r["surplus"]
+             if a[0] < before and "opener" not in a[1] and "ans_blimps" not in a[1]]
     assert early == [], early
 
 
@@ -123,6 +128,14 @@ def test_ravine_half_cash_buys_path1_before_path2_extras():
     assert first(("wA", "1-2-0")) < first(("spC", "place")) < len(order)
     assert first(("bT", "0-2-3")) < first(("dC", "place"))
     assert first(("bT", "0-1-3")) < first(("aM", "place"))
+
+
+def test_both_builds_place_their_hero():
+    """Every Half Cash build that has won places its hero; these two named
+    one and never placed it (no hero in any of ~85 lost games' journals)."""
+    for sid in ("ravine_half_cash", "ouch_half_cash"):
+        plan = S.load_all()[sid]["plan"]
+        assert any(st.get("do") == "place" and st.get("kind") == "hero" for st in plan), sid
 
 
 def test_ouch_half_cash_holds_every_round():

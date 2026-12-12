@@ -47,6 +47,12 @@
 # Monkey Pirates, $4,210-5,180) out of reach. b1's Cannon Ship ($970, a
 # fourth cannon on MOABs) now comes right after b3's, before Monkey Pirates,
 # and is the moab answer.
+# 2026-12-12 (about 22 more losses, round 40): round 40's MOAB read 0.88x
+# while the plan held $2,353 for Monkey Pirates ($4,210, out of reach before
+# round 40) - the ramp gave its turn back to the plan because the game had
+# lives. Fixed in Executor._blimps_end_the_game (replay: R40 check 0.9 ->
+# 1.05x). Quincy (named, never placed) now goes first in the west square,
+# as every won Half Cash build places its hero.
 id: ouch_half_cash
 map: "#Ouch"
 hero: quincy
@@ -63,6 +69,7 @@ planner:
   base_success: {half_cash: 0.5}
   maps: ["#Ouch"]
 plan:
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.281, 0.500]}                        # Quincy first, west square between lanes 1 and 2: no $200 opener dart
   - {do: place, id: b3, kind: buccaneer, role: dps, at: [0.473, 0.453]}                     # pond: reaches all 4 lanes
   - {do: place, id: b4, kind: buccaneer, role: dps, at: [0.452, 0.521]}                     # pond: reaches all 4 lanes
   - {do: place, id: b6, kind: buccaneer, role: dps, at: [0.409, 0.487]}                     # pond: reaches all 4 lanes

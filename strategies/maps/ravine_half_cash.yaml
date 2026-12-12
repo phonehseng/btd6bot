@@ -67,6 +67,16 @@
 # the cash for it while rounds 36-38 leaked (fixed in executor_holds: no firm
 # hold for an answer out of reach). The moab answer is now s1's map-wide
 # Large Calibre (2-2-0), which every Path's MOAB passes.
+# 2026-12-12 (about 30 more losses 12-10..12, rounds 38-40): the journals
+# show round 38's leads/whites leaking down Path1-split1 past wL at 0-0-0
+# and round 40's MOAB read 0.43x by the blimp check (replay: R40 0.12-0.28
+# in every reorder, added trunk Mauler or second sniper). The plan never
+# placed its hero: every Half Cash build that has won places one. Obyn now
+# stands at L (Path1-split1) after the opening (the model does not count
+# heroes, so the replay cannot show his worth; R22-32 are unchanged), and
+# the blimp ramp may now take the plan's turn when round 40 reads short and
+# the next step is out of reach (Executor._blimps_end_the_game). Still not
+# a safe build by the model.
 id: ravine_half_cash
 map: Ravine
 hero: obyn
@@ -98,6 +108,7 @@ plan:
   - {do: upgrade, id: nL, to: 3-0-1}
   - {do: upgrade, id: bT, to: 0-0-1}
   - {do: upgrade, id: dA, to: 1-1-0}
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.090, 0.560]}                        # Obyn at L by Path1-split1 (the round-38/40 leak lane), after the opening: his totem buffs wL/nL
   - {do: place, id: wA, kind: wizard, role: dps, at: [0.532, 0.164]}                        # A: Path1-split2 and Path2-split2
   - {do: upgrade, id: wA, to: 0-1-0}
   - {do: upgrade, id: wA, to: 0-2-0}
