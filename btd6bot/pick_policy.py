@@ -109,13 +109,6 @@ REV_COOLDOWN_H = 3.0
 # model rates in 0.01 steps and a margin of 1.0 is "just holds", so 0.25 is
 # a quarter of a round's worth of defence.
 MATERIAL_RISE = 0.25
-# Death rounds up to this one are not held to "the edit must rate better":
-# over rounds 6-10 the model's margin barely tells held from leaked (AUC 0.66,
-# tools/opening_rule.py), and a lost opening is usually one it rated high
-# (Another Brick CHIMPS: a sub + wizard rated 1.27 at round 7 lost it four
-# times; the ninja + dart that replaced it on 2026-12-12 rates 1.13). Every
-# other gate (rating floor, a diff touching the round, the rest) still applies.
-MODEL_BLIND_ROUND = 10
 # Losses in a row on one unchanged build after which an edited CHIMPS_WATCH
 # line ("# rev N") no longer brings the build back (RetryJudge.judge): the
 # first loss may be retried once for a code fix, a second identical loss says
@@ -343,7 +336,7 @@ class Verdict:
     """The judge's answer for one one-life retry."""
     allow: bool
     code: str                 # first-try, opening-low, fix, line-edit, unknown-baseline, second-try,
-                              # unchanged, rating-low, rating-not-better, no-touch, cooldown
+                              # unchanged, rating-low, no-touch, cooldown
     reason: str               # one log line
     death_round: int | None = None
     rating_now: float | None = None
@@ -546,9 +539,15 @@ class RetryJudge:
                          if snap is not None and known is not None else None)
         rise = (r_now - v.rating_then) if (r_now is not None and v.rating_then is not None) else None
         material = rise is not None and rise >= MATERIAL_RISE
-        if rise is not None and rise <= 0 and rnd > MODEL_BLIND_ROUND:
-            return self._no(v, "rating-not-better", f"{tag}; the round rates {r_now:.2f} now, "
-                            f"{v.rating_then:.2f} on the version that lost: the edit does not help it")
+        # No "the edit must rate the round better" gate: the rating floor above
+        # already asks the round to rate as held now, and a round lost while
+        # rated as held is one the model did not see leak, so an edit that
+        # answers the leak need not rate higher (2026-12-12: Another Brick
+        # CHIMPS lost round 7 four times rated 1.27, its new opening rates
+        # 1.13; Encrypted CHIMPS lost rounds 22-23 rated 2.2 by the right
+        # exit, the right-exit upgrade moved earlier rates 2.07). The edit
+        # must still touch the round (below) and wait out the rest; a rise of
+        # MATERIAL_RISE still ends the rest early.
         if snap is not None:
             diff = self.diff_since(map_name, mode, sid, then_build, rnd) or BuildDiff()
             v.touched = diff.touching(rnd)

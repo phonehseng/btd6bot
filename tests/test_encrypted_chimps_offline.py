@@ -18,7 +18,11 @@ What is tested
     OPENING_FLOOR on every round 6-10;
   * the plan is paid for by round 100 on CHIMPS cash, and the replay (live
     sight, status effects on, as CHIMPS rates live) has no more than
-    MAX_WEAK rounds of 6-100 under 1.0, with the blimp rounds 40 and 60 held.
+    MAX_WEAK rounds of 6-100 under 1.0, with the blimp rounds 40 and 60 held;
+  * the right exit's skywarden (sk3) gets its 2-0-0 before round 22 and
+    before the druid's 1-3-0: rounds 22 and 23 leaked by the right exit on
+    2026-12-12 (cases 20261212_040158, _073630) while every purchase from
+    round 13 on went to the left lane.
 
 Run: python tests/test_encrypted_chimps_offline.py (no game).
 """
@@ -99,6 +103,15 @@ def test_the_plan_is_paid_for_and_holds_most_rounds():
     weak = {r: round(v, 2) for r, v in m.items() if v < 1.0}
     assert len(weak) <= MAX_WEAK, weak
     assert all(m[r] >= f for r, f in HELD_FLOORS.items()), {r: m[r] for r in HELD_FLOORS}
+
+
+def test_the_right_exit_is_upgraded_before_round_22():
+    d = build()
+    bought = pin_spots.buy_rounds(d["plan"], "chimps", d.get("hero"))
+    idx = {(st["id"], st.get("to", "place")): i for i, st in enumerate(d["plan"])}
+    right = idx[("sk3", "2-0-0")]
+    assert right < idx[("d1", "1-3-0")] and right < idx[("sk2", "2-0-0")]
+    assert bought[right] <= 21, bought[right]
 
 
 if __name__ == "__main__":

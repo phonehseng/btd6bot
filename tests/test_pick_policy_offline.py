@@ -227,10 +227,11 @@ def test_a_fix_touching_the_death_round_is_played_after_the_cooldown():
         assert not v.allow and v.code == "cooldown", v
 
 
-def test_an_opening_death_is_not_held_to_a_better_rating():
-    """Rounds up to MODEL_BLIND_ROUND: a changed opening may rate lower than
-    the one that lost (Another Brick CHIMPS, 2026-12-12: 1.27 lost round 7
-    four times; the fix rates 1.13) and is still played."""
+def test_a_fix_need_not_rate_the_lost_round_higher():
+    """A round lost while the model rated it held: the edit that answers it
+    may rate lower and is still played if it touches the round (Another Brick
+    CHIMPS, 2026-12-12: round 7 lost four times rated 1.27, the new opening
+    rates 1.13; Encrypted CHIMPS round 22 rated 2.2, the fix 2.07)."""
     with tempfile.TemporaryDirectory() as tmp:
         lost = copy.deepcopy(OLD)
         lost["planner"]["rating"] = 1.27
@@ -238,10 +239,9 @@ def test_an_opening_death_is_not_held_to_a_better_rating():
         fixed["plan"][0] = place("x1", "ninja", [0.43, 0.496])     # bought on round 6
         fixed["planner"]["rating"] = 1.13
         strats = {KEY[2]: fixed}
-        v = judge_for(strats, [loss(lost, 7, 8)], tmp, snapshots=[lost]).judge(*KEY, line_changed=True)
-        assert v.allow and v.code == "fix", v
-        v = judge_for(strats, [loss(lost, 14, 8)], tmp, snapshots=[lost]).judge(*KEY, line_changed=True)
-        assert not v.allow and v.code == "rating-not-better", v
+        for rnd in (7, 22):
+            v = judge_for(strats, [loss(lost, rnd, 8)], tmp, snapshots=[lost]).judge(*KEY, line_changed=True)
+            assert v.allow and v.code == "fix", (rnd, v)
 
 
 def test_an_edit_after_the_death_round_or_without_a_better_rating_is_not_a_retry():
@@ -252,7 +252,7 @@ def test_an_edit_after_the_death_round_or_without_a_better_rating_is_not_a_retry
         late["plan"][4] = up("x2", "0-3-0")                 # bought before round 18, after round 14
         strats = {KEY[2]: late}
         v = judge_for(strats, [loss(lost, 14, 20)], tmp, snapshots=[lost]).judge(*KEY, line_changed=True)
-        assert not v.allow and v.code == "rating-not-better", v   # same rating (1.1 = 1.1)
+        assert not v.allow and v.code == "no-touch", v        # same rating (1.1 = 1.1), bought later
         late["planner"]["rating"] = 1.3
         v = judge_for(strats, [loss(lost, 14, 20)], tmp, snapshots=[lost]).judge(*KEY, line_changed=True)
         assert not v.allow and v.code == "no-touch", v        # better, but by something bought later
