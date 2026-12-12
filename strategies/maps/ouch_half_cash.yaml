@@ -47,6 +47,15 @@
 # Monkey Pirates, $4,210-5,180) out of reach. b1's Cannon Ship ($970, a
 # fourth cannon on MOABs) now comes right after b3's, before Monkey Pirates,
 # and is the moab answer.
+# 2026-12-12: lost on round 40 again (case 20261212_005313) with $2,353
+# unspent: the plan waited for b7's Monkey Pirates. The recording shows the
+# boats did pop the MOAB, beside the pond on the west lane, and its ceramics
+# then ran down the west lane's last stretch to the exit with only the glue
+# beside it. The south-west bomb (bm1, last in the plan before) now comes
+# right after the Cannon Ship, with Bigger Bombs: about $675 that the game
+# had in hand from round 39. The replay keeps round 40 at 1.19 (the model
+# rates the whole route and does not see where the MOAB pops) and its
+# lowest round at 0.74 (round 78); round 64 drops from 1.15 to 0.76.
 id: ouch_half_cash
 map: "#Ouch"
 hero: quincy
@@ -79,6 +88,11 @@ plan:
   - {do: upgrade, id: b6, to: 2-3-0}
   - {do: upgrade, id: b3, to: 0-3-2}
   - {do: upgrade, id: b1, to: 2-3-0}                                     # fourth Cannon Ship before round 40's MOAB
+  # The west lane's last stretch, from the pond down to the exit: round 40's
+  # MOAB is popped beside the pond and its ceramics run down here (case
+  # 20261212_005313), so a bomb covers it before the Monkey Pirates.
+  - {do: place, id: bm1, kind: bomb, role: dps, at: [0.281, 0.760]}                         # south-west square, beside the exit stretch
+  - {do: upgrade, id: bm1, to: 1-0-0}
   - {do: upgrade, id: b7, to: 0-4-2}
   - {do: upgrade, id: b6, to: 2-4-0}
   - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.024, 0.129]}        # map-wide (ouch_medium's sniper spot)
@@ -90,7 +104,6 @@ plan:
   - {do: upgrade, id: v1, to: 1-0-0}
   - {do: upgrade, id: s2, to: 1-0-0}
   - {do: place, id: w1, kind: wizard, role: dps, at: [0.281, 0.402]}                        # west square
-  - {do: place, id: bm1, kind: bomb, role: dps, at: [0.281, 0.760]}                         # south-west square
   - {do: upgrade, id: s1, to: 2-0-0}
   - {do: upgrade, id: s1, to: 3-0-0}
   - {do: upgrade, id: g1, to: 0-2-0}
