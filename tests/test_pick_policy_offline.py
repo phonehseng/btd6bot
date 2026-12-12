@@ -177,6 +177,19 @@ def test_a_build_that_lost_unchanged_is_not_replayed_by_the_watch():
         assert not judge_for(strats, [rows[0], later], tmp).judge(*KEY, allow_unchanged_once=True).allow
 
 
+def test_a_line_edit_does_not_bring_back_a_build_that_lost_twice_unchanged():
+    """Another Brick CHIMPS lost round 7 four times on one build (2026-12-07
+    to 2026-12-12): the watch read its untouched line as edited after bot
+    restarts, and each "line edit" bought another game."""
+    with tempfile.TemporaryDirectory() as tmp:
+        strats = {KEY[2]: build(*OLD["plan"], rating=1.5)}
+        once = [loss(strats[KEY[2]], 7, 10)]
+        assert judge_for(strats, once, tmp).judge(*KEY, line_changed=True).code == "line-edit"
+        twice = [loss(strats[KEY[2]], 7, 20), loss(strats[KEY[2]], 7, 10)]
+        v = judge_for(strats, twice, tmp).judge(*KEY, line_changed=True)
+        assert not v.allow and v.code == "unchanged-repeat", v
+
+
 def test_a_loss_without_a_round_is_judged_on_the_build_alone():
     with tempfile.TemporaryDirectory() as tmp:
         strats = {KEY[2]: build(*OLD["plan"], rating=0.5)}       # the rating is never asked

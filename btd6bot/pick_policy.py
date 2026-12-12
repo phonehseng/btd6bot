@@ -109,6 +109,11 @@ REV_COOLDOWN_H = 3.0
 # model rates in 0.01 steps and a margin of 1.0 is "just holds", so 0.25 is
 # a quarter of a round's worth of defence.
 MATERIAL_RISE = 0.25
+# Losses in a row on one unchanged build after which an edited CHIMPS_WATCH
+# line ("# rev N") no longer brings the build back (RetryJudge.judge): the
+# first loss may be retried once for a code fix, a second identical loss says
+# the board itself has to change.
+LINE_EDIT_LOSS_LIMIT = 2
 # Keys of a loaded strategy that say nothing about how it plays: edits to
 # them do not make a build "different" for the diff.
 DIFF_IGNORED_KEYS = frozenset({"id", "planner", "bot_ready", "bot_ready_reasons", "bot_ready_reason",
@@ -514,6 +519,14 @@ class RetryJudge:
                 return self._yes(v, "second-try", f"{tag}; its first loss on this version, played once more")
             if not line_changed:
                 return self._no(v, "unchanged", f"{tag}; the build is the one that lost, nothing edited")
+            if losses_here >= LINE_EDIT_LOSS_LIMIT:
+                # A "# rev N" note buys one more game for an unchanged build,
+                # not one per note: the watch saw the line as edited after
+                # bot restarts although nobody touched it, and Another Brick
+                # CHIMPS lost round 7 four times on one build (2026-12-07 to
+                # 2026-12-12). After that many losses only a build edit counts.
+                return self._no(v, "unchanged-repeat", f"{tag}; {losses_here} losses in a row on this build - "
+                                "a line edit no longer brings it back, only a build change does")
             if hours < self.rev_cooldown_h:
                 return self._no(v, "cooldown", f"{tag}; line edited but the map played {hours:.1f} h ago "
                                 f"(rests {self.rev_cooldown_h:g} h)")
