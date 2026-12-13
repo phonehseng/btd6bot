@@ -54,6 +54,17 @@
 # Master Bomber (the late-game search, impoppable_builds.py extend, picks the
 # same order); in replay rounds 86-91 rate the same or higher (r86 0.55 -> 0.58)
 # and r81-85 dip slightly, the model not knowing which route a tower covers.
+#
+# Round 91 again, 2026-12-12 21:34 (case 20261212_213454): Grandmaster came at
+# round 84, then $11-35k sat idle for seven rounds waiting on n2's $48k Master
+# Bomber ("nothing $30264 buys helps", 1 purchase tried: the map was full).
+# Only one cell was left for a sniper, and reinforce's round-59 "another
+# alchemist" (a 4-0-2 beside the dart) had taken it - removing it from the
+# final board changes no round by more than 0.03. A Maim MOAB sniper on that
+# cell (tier 5s are one per kind, so not a second Cripple MOAB), bought right
+# after the Grandmaster, costs about a quarter of the Master Bomber and rates
+# (tools/rate_board.py, the case's board): r89 0.68 -> 0.79, r91 0.66 -> 0.80,
+# r87 0.28 -> 0.33. A cheap place step at round ~59 holds the cell.
 id: midnightmansion_impoppable
 map: Midnight Mansion
 hero: obyn
@@ -71,7 +82,7 @@ plan:
   - {do: upgrade, id: n1, to: 0-0-1}
   - {do: upgrade, id: n1, to: 1-0-1}
   - {do: place, id: starter, kind: sniper, role: dps, at: [0.548, 0.164]}
-  - {do: place, id: bonus_dart, kind: dart, role: dps, at: [0.211, 0.291]}
+  - {do: place, id: bonus_dart, kind: dart, role: dps, at: [0.211, 0.342]}   # where the games place it (free dart)
   - {do: upgrade, id: n1, to: 2-0-1}
   - {do: place, id: n2, kind: ninja, role: dps, at: [0.644, 0.317]}
   - {do: upgrade, id: n2, to: 0-0-1}
@@ -118,12 +129,19 @@ plan:
   - {do: upgrade, id: bonus_dart, to: 2-0-4}
   - {do: upgrade, id: starter, to: 4-2-0}
   - {do: upgrade, id: a1, to: 4-2-0}
+  - {do: place, id: sn6, kind: sniper, role: dps, at: [0.222, 0.291]}   # holds the cell (see the 2026-12-12 21:34 note)
   - {do: upgrade, id: bonus_dart, to: 2-0-5}
   # late game
   - {do: upgrade, id: starter, to: 5-2-0}
   - {do: place, id: sn5, kind: sniper, role: dps, at: [0.59, 0.164]}
   - {do: upgrade, id: sn5, to: 0-4-2}
   - {do: upgrade, id: n1, to: 5-0-2}      # Grandmaster: the left route, where round 91 leaked twice
+  - {do: upgrade, id: sn6, to: 1-0-0}     # a second Maim MOAB while the $48k Master Bomber is unpayable
+  - {do: upgrade, id: sn6, to: 2-0-0}
+  - {do: upgrade, id: sn6, to: 3-0-0}
+  - {do: upgrade, id: sn6, to: 4-0-0}
+  - {do: upgrade, id: sn6, to: 4-1-0}
+  - {do: upgrade, id: sn6, to: 4-2-0}
   - {do: upgrade, id: n2, to: 2-0-5}
   - {do: upgrade, id: sn5, to: 0-5-2}
 fill: []

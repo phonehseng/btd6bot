@@ -55,7 +55,12 @@ FLOORS = {
     "quad_impoppable": {93: 1.9, 95: 1.5, 97: 1.4, 98: 1.15, 100: 1.2},              # 2.92 1.68 1.65 1.66 1.34; 2026-12-12 MOAB-stun fix: 2.02 1.65 1.53 1.27 1.33
     "muddypuddles_impoppable": {76: 1.15, 95: 1.8, 98: 1.0, 99: 2.7, 100: 1.4},      # 1.28 2.04 1.13 3.02 1.56
     "enchantedglade_impoppable": {95: 1.4, 98: 1.35, 99: 1.45, 100: 1.3},            # 1.58 1.51 1.63 1.46
-    "midnightmansion_impoppable": {77: 0.45, 86: 0.5},                                 # 0.51 0.59
+    # 2026-12-12 21:34 loss (case 20261212_213454): a Maim MOAB sniper sn6 now
+    # comes before the $48k Master Bomber, which the live game never could pay
+    # (rounds 84-91 at $11-35k). The Double Cash replay reaches the Bomber by
+    # round 86, so r86 0.58 -> 0.35 there, while r90/r91/r93 rise 0.39/0.41/0.23
+    # -> 0.49/0.44/0.37; the floors follow the order the live cash can buy.
+    "midnightmansion_impoppable": {77: 0.45, 86: 0.3, 90: 0.45, 91: 0.4, 93: 0.33},   # 0.51 0.35 0.49 0.44 0.37
 }
 
 
