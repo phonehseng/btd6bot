@@ -63,6 +63,15 @@
 # r97 0.77 -> 0.90, no round 84-100 lower by more than 0.04; at 1.5x income r96
 # 0.37 -> 0.42, r98 0.33 -> 0.38. cm1 moved off a spot under the HUD where it could not be
 # selected. tests/test_spillway_r98_no_shinobi_offline.py.
+#
+# 2026-12-13 (round 98 lost three more times: 20261212_185015, 20261213_013044,
+# 20261213_105501): live, the whole plan but its last step was bought by round 96, and the
+# cash then pooled for the $31,200 MOAB Eliminator (b1 0-5-0) it could not reach: round 98
+# began with $13,610 and $5,125 unspent in two of the games. A third Maim MOAB sniper,
+# sniper5 (4-0-0), now comes before the Eliminator. Replay at 2.6x income (about how far the
+# live games got): r96 1.15 -> 1.20, r97 1.18 -> 1.24, r98 0.87 -> 0.98, r100 0.83 -> 0.81;
+# at 1.5x and 2.0x nothing changes (the plan does not get there). Moving the Eliminator
+# earlier instead lowered r98 to 0.45. tests/test_spillway_r98_third_maim_offline.py.
 id: spillway_impoppable
 map: Spillway
 hero: obyn
@@ -251,6 +260,11 @@ plan:
   - {do: upgrade, id: ac2, to: 2-2-0}
   - {do: upgrade, id: ac2, to: 2-3-0}
   - {do: upgrade, id: ac2, to: 2-4-0}
+  # 2026-12-13 (round 98 lost three more times): with every step before it bought, the plan
+  # waited on the $31,200 MOAB Eliminator and met round 98 holding cash that bought nothing.
+  # A third Maim MOAB sniper (bought tier by tier) gives that money blimp damage first
+  - {do: place, id: sniper5, kind: sniper, role: dps, at: [0.724, 0.632]}
+  - {do: upgrade, id: sniper5, to: 4-0-0}
   - {do: upgrade, id: b1, to: 0-5-0}
 fill: []
 panic:
