@@ -24,7 +24,7 @@ EXCLUDED = {
         "Muddy Puddles", "Quad", "Ship Capture", "Sunken Columns", "Sunset Gulch"],
     ("apopalypse_ninja_sniper", "apopalypse"): ["Bloody Puddles", "Firing Range", "Sunset Gulch"],
     ("obyn_druid_poplust", "half_cash"): ["#Ouch", "Bazaar", "Ravine", "Sunset Gulch", "Water Park"],
-    ("solo_ace", "half_cash"): ["#Ouch", "Ravine", "Water Park"],
+    ("solo_ace", "half_cash"): ["#Ouch", "Ravine", "Sunset Gulch", "Water Park"],
     ("solo_heli", "abr"): ["Bloody Puddles"],
 }
 # a mode the build still plays on that map

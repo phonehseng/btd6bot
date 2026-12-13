@@ -70,7 +70,10 @@ planner:
   # 08:33, case 20261213_083351): round 63 was rated 0.48 from round 61 while
   # a5's $3,565 Dart Storm could not be paid from Half Cash income;
   # obyn_druid_poplust lost the same round twice there.
-  excluded_by_mode: {apopalypse: ["#Ouch", "Bloody Puddles", "Dark Dungeons", Erosion, Geared, Sanctuary, "Tricky Tracks"], abr: ["Tricky Tracks"], double_hp: ["Tricky Tracks"], half_cash: ["#Ouch", Bazaar, Ravine, "Tricky Tracks", "Water Park"], military_only: [Sanctuary, "Tricky Tracks"], reverse: [Sanctuary, "Tricky Tracks"]}
+  # Sunset Gulch Half Cash: 0-21 in Half Cash, lost round 63 there on
+  # 2026-12-13 09:32 and replays round 40 at 0.12; hard_ninja_alch_sun
+  # (39c9eb9b) takes this medal instead.
+  excluded_by_mode: {apopalypse: ["#Ouch", "Bloody Puddles", "Dark Dungeons", Erosion, Geared, Sanctuary, "Tricky Tracks"], abr: ["Tricky Tracks"], double_hp: ["Tricky Tracks"], half_cash: ["#Ouch", Bazaar, Ravine, "Sunset Gulch", "Tricky Tracks", "Water Park"], military_only: [Sanctuary, "Tricky Tracks"], reverse: [Sanctuary, "Tricky Tracks"]}
 plan:
   - {do: place, id: o1, kind: sniper, role: dps, segment: [0.0, 0.6]}   # Monkey Ace costs $800 - more than the $650 start: a Sniper Monkey holds the first rounds
   - {do: place, id: a1, kind: ace, role: dps, segment: [0.0, 0.5]}   # main line: 4-2-0
