@@ -1,0 +1,85 @@
+# Balance, CHIMPS: BTD6 BluePrint's "Lazy Inferno Ring + Super Brittle (5
+# stops)" Sauda guide, step by step with plan_first, with the tack in the
+# middle of the central loop where the guide puts its key tower.
+#
+# Why: balance_chimps moved the guide's tack to the left edge because the
+# bot's map data refused the loop's middle and rated it far below the
+# entrances. The cause was the extractor (gamefiles._flatten_nodes,
+# GEOMETRY_VERSION 9): each sub-path's "Circles" node, 23-28 nodes that take
+# the bloons two to three times round the central island, was read as one
+# node at the island's centre, so the routes cut a hairpin through the island
+# instead of circling it. Read right, a 0-0-0 tack on the island reaches
+# about 330 units of every route (about 40 at either entrance) and the
+# island plot is legal (tests/test_balance_central_loop_offline.py).
+#
+# Guide: BTD6 BluePrint (https://www.youtube.com/watch?v=apOdpf5OR7M, v5x),
+# written round by round in the description; the author's rounds are the
+# latest safe ones (confidence: video-description, written round steps).
+# Hero: Sauda, R6.
+# Core towers: Tack 5-0-2 (Inferno Ring), Ice 5-2-0 (Super Brittle),
+# Alchemist 4-2-0 (Stronger Stimulant).
+# Guide order: R6 Sauda -> R15 tack 3-0-2 -> R37 tack 4-0-2 + ice 4-2-0 ->
+# R66 tack 5-0-2 -> R90 ice 5-2-0 + alchemist 4-2-0. Bought on CHIMPS cash
+# (pin_spots.buy_rounds): Sauda R6, tack 3-0-2 R14, 4-0-2 R28, ice 4-2-0 R37,
+# 5-0-2 R66, ice 5-2-0 R80, alchemist 4-2-0 R82.
+#
+# Adapted, and why:
+#   * the island holds one tower (a 3x2-cell centre area): the tack, the
+#     guide's main damage, stands there. Sauda and the ice take the two XL
+#     plots either side of the island (0.355 / 0.505, 0.504). Six layouts
+#     were pinned and replayed (live sight, status effects): tack on the
+#     island 20 rounds of 6-100 under 1.0; Sauda on the island and the tack
+#     on an XL plot 36-37; the guide's literal "top middle" plot is not
+#     legal in the live model for these towers, and pinning near it put the
+#     tack at the top edge (88);
+#   * the alchemist: no legal cell is left within its range of the tack once
+#     the three plots are taken, so pin_spots put it at (0.751, 0.453), out
+#     of the tack's reach - it buffs nothing there. needs-live-check: move it
+#     by hand if the game allows a cell beside the island.
+#
+# Patch drift: guide v5x; game v58.0. No change to the build's tiers found.
+#
+# Replay (optimize_builds.replay_plan, live sight): 20 rounds of 6-100 under
+# 1.0 (balance_chimps: 33); worst 78 0.12, 51 0.23, 62 0.25, 70 0.28, 74
+# 0.29, 56 0.35. tools/simulate_threats: plan 24/24, no threat gaps; plan
+# affordable by round 82. The model has no hero damage and under-rates
+# Inferno Ring.
+#
+# Status: UNTESTED, never played. base_success 0.5 (under the 0.80 CHIMPS bar:
+# it plays when the NEXT file or CHIMPS_WATCH names it).
+id: balance_chimps_guide2
+map: Balance
+hero: sauda
+starter: none
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys (Executor.plan_first)
+modes: [chimps]
+planner:
+  towers: {tack: [5, 0, 2], ice: [5, 2, 0], alchemist: [4, 2, 0]}
+  revised: "2026-12-13T12:00"
+  maps: [Balance]
+  base_success: {chimps: 0.5}
+plan:
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.355, 0.504]}       # R6 the left XL plot by the island
+  - {do: place, id: t1, kind: tack, role: dps, at: [0.43, 0.521]}          # the central island: every route circles it
+  - {do: upgrade, id: t1, to: 1-0-0}
+  - {do: upgrade, id: t1, to: 2-0-0}
+  - {do: upgrade, id: t1, to: 3-0-0}
+  - {do: upgrade, id: t1, to: 3-0-1}
+  - {do: upgrade, id: t1, to: 3-0-2}                                       # by R15 (the guide)
+  - {do: upgrade, id: t1, to: 4-0-2}                                       # Ring of Fire, by R37
+  - {do: place, id: i1, kind: ice, role: dps, at: [0.505, 0.504]}          # the right XL plot by the island
+  - {do: upgrade, id: i1, to: 1-0-0}
+  - {do: upgrade, id: i1, to: 2-0-0}
+  - {do: upgrade, id: i1, to: 3-0-0}
+  - {do: upgrade, id: i1, to: 3-1-0}
+  - {do: upgrade, id: i1, to: 3-2-0}
+  - {do: upgrade, id: i1, to: 4-2-0}                                       # Embrittlement, by R37
+  - {do: upgrade, id: t1, to: 5-0-2}                                       # Inferno Ring, by R66
+  - {do: upgrade, id: i1, to: 5-2-0}                                       # Super Brittle, by R90
+  - {do: place, id: a1, kind: alchemist, role: support, near: [t1], at: [0.751, 0.453]}   # needs-live-check: out of the tack's reach
+  - {do: upgrade, id: a1, to: 1-0-0}
+  - {do: upgrade, id: a1, to: 2-0-0}
+  - {do: upgrade, id: a1, to: 3-0-0}
+  - {do: upgrade, id: a1, to: 3-1-0}
+  - {do: upgrade, id: a1, to: 3-2-0}
+  - {do: upgrade, id: a1, to: 4-2-0}                                       # Stronger Stimulant, by R90
