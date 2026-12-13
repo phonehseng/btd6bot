@@ -48,6 +48,13 @@
 #     leaked a green on the one life. Replay (live sight): round 13
 #     0.92 -> 1.72, round 14 0.70 -> 1.56, round 12 0.85 -> 0.81, the rest
 #     of rounds 6-40 unchanged or higher.
+#   * a second dart d2 on the lower-left island (tools/pin_spots.Pinner),
+#     after the Crossbow. Loss 2026-12-13 04:19 (case
+#     20261213_041915_Ascent_chimps): with the dart and the sub both at the
+#     top right, round 15's reds ran out on the lower-left stretch nothing
+#     reached (end_028.jpg). Replay (live sight): round 15 0.72 -> 0.88,
+#     rounds 14-27 higher (16 1.04 -> 1.48, 21 0.99 -> 1.20, 25 0.80 ->
+#     0.99), round 13 unchanged; the guide's own placements are not written.
 #
 # Patch: written for v56.0 (2026-08-05); the game is v58.0 (2026-12-04).
 # Changes since: 57.0 Rosalia's sub-tower now starts on its pad (not at
@@ -101,6 +108,7 @@ plan:
   - {do: upgrade, id: d1, to: 0-2-2}
   - {do: upgrade, id: sb1, to: 1-0-0}
   - {do: upgrade, id: d1, to: 0-2-3}    # Crossbow before the sub's 2-0-0: see "Loss 2026-12-13" above
+  - {do: place, id: d2, kind: dart, role: dps, at: [0.174, 0.777]}   # lower-left lane: see "Loss 2026-12-13 04:19" above
   - {do: upgrade, id: sb1, to: 2-0-0}
   - {do: place, id: hero, kind: hero, role: dps, at: [0.548, 0.624]}
   - {do: place, id: x1, kind: desperado, role: dps, at: [0.419, 0.453]}

@@ -13,7 +13,11 @@ over 1.0 in the damage model.
 What is tested
 --------------
   * the Crossbow step comes before the sub's 2-0-0 in the plan;
-  * the replay (live sight) rates rounds 13 and 14 at least 1.0.
+  * the replay (live sight) rates rounds 13 and 14 at least 1.0;
+  * a second dart d2 stands on the lower-left lane before the sub's 2-0-0:
+    round 15's reds leaked there (2026-12-13 04:19, loss case
+    20261213_041915_Ascent_chimps); the replay rates round 15 at least 0.85
+    (0.72 without it).
 
 Run: python tests/test_ascent_chimps_guide_offline.py (no game).
 """
@@ -56,7 +60,16 @@ def test_rounds_13_14_hold():
         assert margins[rnd] >= 1.0, f"round {rnd} rated {margins[rnd]:.2f}"
 
 
+def test_lower_left_dart_lifts_round_15():
+    plan = build()["plan"]
+    d2 = next(i for i, s in enumerate(plan) if s.get("id") == "d2" and s["do"] == "place")
+    assert d2 < _index(plan, "sb1", "2-0-0")
+    margins = O.replay_plan(build(), range(14, 17), live_sight=True)
+    assert margins[15] >= 0.85, f"round 15 rated {margins[15]:.2f}"
+
+
 if __name__ == "__main__":
     test_crossbow_before_sub_200()
     test_rounds_13_14_hold()
+    test_lower_left_dart_lifts_round_15()
     print("ok")
