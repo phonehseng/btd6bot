@@ -1,0 +1,69 @@
+﻿# Covered Garden, Impoppable: OneEyedDeacon's Rosalia + Flying Fortress CHIMPS guide,
+# played unchanged on Impoppable (a straight copy of coveredgarden_chimps.yaml).
+#
+# Why: Covered Garden's Impoppable medal is not won. The main build
+# (coveredgarden_impoppable.yaml, the caretaker's) replays under 1.0 in 33 of rounds
+# 30-100, worst 100 0.11, 96 0.12, 98 0.12, 87-88 0.15: its late game has no camo
+# DDT/BAD answer that stands off the cycling panes. A CHIMPS guide is a proven
+# Impoppable strategy (CHIMPS is Impoppable with more rules), and Double Cash brings the
+# guide's Flying Fortress (ace 0-2-5, Spy Plane camo) long before the DDT rounds.
+#
+# Guide: OneEyedDeacon, Covered Garden CHIMPS (https://www.youtube.com/watch?v=u0-X2o8hfQQ,
+# v50.0), round by round in the description; docs/chimps_map_guides.md, Covered Garden,
+# Strategy 1. Pins, adaptations and patch notes: see coveredgarden_chimps.yaml.
+#
+# Ratings (2026-12-13, tools/impoppable_builds.rate: Double Cash, live map file, status
+# effects on): under 1.0 in 7 of rounds 6-100, all in the opening: 6 0.39 (two
+# desperados, the guide's own R6), 7 0.83, 10 0.76, 38 0.64, 40 0.87, 43 0.94.
+# Every round 44-100 is at or over 1.0 (main build: 33 rounds of 30-100 under).
+# The early gaps are the guide's opening on its own cash; Rosalia, whom the model
+# does not count, stands from R13. tests/test_coveredgarden_impoppable_guide_offline.py.
+#
+# Status: UNTESTED, never played. base_success 0.5, like the other untested guide builds.
+id: coveredgarden_impoppable_guide
+map: Covered Garden
+hero: rosalia
+starter: none         # the guide's own opening is the opener: no extra dart (2026-11-12, Firing Range and Ancient Portal
+                      # lost rounds 9 and 22 with a $215 starter the guide never bought; Sulfur Springs 2026-11-07 the same)
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys (Executor.plan_first)
+modes: [impoppable]
+planner:
+  towers: {desperado: [0, 0, 0], druid: [1, 3, 0], sniper: [0, 2, 2], ace: [0, 2, 5], spike: [2, 0, 5]}
+  revised: "2026-11-12T12:00"
+  maps: [Covered Garden]
+  # an untested guide build: the map builds' lowest rate, as the Beginner CHIMPS
+  # guide builds had before their first games (tools/pin_spots.UNTESTED_SUCCESS)
+  base_success: {impoppable: 0.5}
+plan:
+  - {do: place, id: e1, kind: desperado, role: dps, at: [0.0561, 0.615]}  # 2026-12-12: 0.067,0.606 refused by the regenerated map file; R6 next to the fountain
+  - {do: place, id: e2, kind: desperado, role: dps, segment: [0.0, 0.3], at: [0.056, 0.743]}  # R6 bottom-left of the fountain: the start of the track
+  - {do: place, id: d1, kind: druid, role: dps, at: [0.035, 0.555]}             # R9 in front, under the track
+  - {do: place, id: hero, kind: hero, role: dps, segment: [0.0, 0.4], at: [0.04, 0.325]}  # R13 Rosalia, in front over the entrance track
+  - {do: upgrade, id: d1, to: 0-1-0}                                            # R14
+  - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.035, 0.913]}  # R18 on the bench, Strong
+  - {do: upgrade, id: s1, to: 0-1-0}                                            # R18 Night Vision: camo
+  - {do: upgrade, id: d1, to: 0-3-0}                                            # R22
+  - {do: upgrade, id: s1, to: 0-2-1}                                            # R26
+  - {do: upgrade, id: d1, to: 1-3-0}                                            # R27 Hard Thorns: lead
+  - {do: upgrade, id: s1, to: 0-2-2}                                            # R30
+  - {do: place, id: ac1, kind: ace, role: dps, at: [0.045, 0.828]}              # R30 (pinned first: the open strips hold one ace)
+  - {do: upgrade, id: ac1, to: 0-0-2}                                           # R34-35
+  - {do: upgrade, id: ac1, to: 0-0-3}                                           # R37
+  - {do: upgrade, id: ac1, to: 0-2-3}                                           # R37 Spy Plane: camo for the ace itself (2026-12-06; was 2-0-3)
+  - {do: upgrade, id: ac1, to: 0-2-4}                                           # R51 Spectre, with Spy Plane's camo
+  - {do: upgrade, id: ac1, to: 0-2-5}                                           # R92 Flying Fortress, with Spy Plane's camo
+  - {do: place, id: p1, kind: spike, role: dps, segment: [0.85, 1.0], at: [0.035, 0.164]}  # added: a spike factory at the exit; its Perma-Spike is a fill step (see above)
+fill:
+  - {do: upgrade, id: p1, to: 2-0-4}                                            # Deadly Spikes, if the cash comes
+  - {do: upgrade, id: p1, to: 2-0-5}                                            # Perma-Spike
+answers:
+  camo: [{do: upgrade, id: s1, to: 0-1-0}]
+  lead: [{do: upgrade, id: d1, to: 1-3-0}]
+  ceramic: [{do: upgrade, id: ac1, to: 0-2-3}]
+  moab: [{do: upgrade, id: ac1, to: 0-2-3}]
+  bfb: [{do: upgrade, id: ac1, to: 0-2-4}]
+  rush: [{do: upgrade, id: d1, to: 1-3-0}]
+  zomg: [{do: upgrade, id: ac1, to: 0-2-5}]
+  ddt: [{do: upgrade, id: ac1, to: 0-2-5}]
+  bad: [{do: upgrade, id: ac1, to: 0-2-5}]
+
