@@ -42,6 +42,12 @@ answers with a `Verdict` (allow, a code, one log line). In order:
      bar is not applied to it, but a round under 0.3 is not noise: X Factor's
      guide opening rated 0.18 at round 6 and died there (2026-12-06);
      Sanctuary (0.06) and Ravine (0.15) rate lower still.
+     **Since 2026-12-13 `GUIDE_FLOOR` equals `DEATH_ROUND_BAR` (1.0)**, so a
+     guide opening gets no special trust any more. That morning 13 untested
+     guide first attempts were played, and 11 died in rounds 6-15. They were
+     rated 0.35-1.03, no worse than the two that held (0.55, 0.71). The
+     builds adapt the guides, dropping towers the model has no cell for, so
+     the opening the bot plays is not the guide's.
    Otherwise **opening-low**. A round the replay cannot rate (a general build
    without spots) does not count against a build; a model-only opening source
    is not trusted. Impoppable first attempts are not checked: on the

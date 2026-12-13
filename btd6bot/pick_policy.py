@@ -88,7 +88,19 @@ TRUSTED_OPENING_SOURCES = ("proven", "guide")   # tools/opening_rule.opening_sou
 # Run), so a round under 0.3 is not noise. X Factor's guide opening, rated 0.18
 # at round 6, died there on 2026-12-06; Sanctuary (0.06) and Ravine (0.15)
 # rate lower still. A live-proven opening has no floor.
-GUIDE_FLOOR = 0.3
+#
+# Raised to the full bar on 2026-12-13: the 0.3 floor was tried live and the
+# guide label did not hold up. A code change marked every guide build as
+# changed, and the watch then gave 13 untested guide openings their first
+# game between 01:45 and 05:12. 11 of them died in rounds 6-15 (Another Brick,
+# Sunken Columns, Cargo, Cornfield, Peninsula, Pat's Pond, Geared, Mesa, Dark
+# Path, Castle Revenge, Enchanted Glade, most within 20 seconds of round 6).
+# Their opening ratings (0.35-1.03) were no lower than the two that held
+# (Off The Coast 0.55, Sunset Gulch 0.71). Our builds are adapted guides that
+# drop towers the model has no cell for (Geared's round-6 dart, for one), so
+# "the guide's opening" is not the opening the bot plays. A guide opening now
+# has to rate the same as any other; only a live-proven one skips the check.
+GUIDE_FLOOR = retry.DEATH_ROUND_BAR
 _SOURCE_CACHE: dict[tuple, str | None] = {}      # (map, mode, build text) -> opening source
 
 # ---------------------------------------------------------------------------

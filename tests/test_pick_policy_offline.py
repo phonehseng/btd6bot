@@ -126,13 +126,18 @@ def test_a_first_attempt_needs_a_trusted_opening_or_rated_opening_rounds():
         assert not v.allow and v.code == "opening-low" and v.death_round == 6 and v.rating_now == 0.18, v
         assert judge_for({KEY[2]: strong}, [], tmp).judge(*KEY).allow
         # a live-proven opening is trusted whatever the model says; a guide opening
-        # down to PP.GUIDE_FLOOR (X Factor's 0.18 is under it); a model-only one is not
+        # only from PP.GUIDE_FLOOR, which since 2026-12-13 is the full bar (11 of
+        # 13 guide first attempts rated 0.35-1.03 died in rounds 6-15); a
+        # model-only one needs the bar too
         got = judge_for({KEY[2]: weak}, [], tmp, opening_source="proven").judge(*KEY)
         assert got.allow and "trusted" in got.reason, got
+        assert PP.GUIDE_FLOOR == retry.DEATH_ROUND_BAR
         assert not judge_for({KEY[2]: weak}, [], tmp, opening_source="guide").judge(*KEY).allow
         middling = build(place("x1", "dart", [0.7, 0.5]), rating=0.45)
-        assert judge_for({KEY[2]: middling}, [], tmp, opening_source="guide").judge(*KEY).allow
+        v = judge_for({KEY[2]: middling}, [], tmp, opening_source="guide").judge(*KEY)
+        assert not v.allow and v.code == "opening-low", v
         assert not judge_for({KEY[2]: middling}, [], tmp, opening_source="model").judge(*KEY).allow
+        assert judge_for({KEY[2]: strong}, [], tmp, opening_source="guide").judge(*KEY).allow
         # Impoppable first attempts are not checked (the opening rule is CHIMPS's)
         assert judge_for({KEY[2]: weak}, [], tmp).judge(KEY[0], "impoppable", KEY[2]).allow
         # a build the replay cannot rate (no spots) is not blocked; a won game needs no check
