@@ -1,0 +1,101 @@
+# Peninsula, Magic Monkeys Only (Hard rules, rounds to 80): a Super Monkey on
+# the bottom-right land plot grown to Legend of the Night's path (2-5-0) and
+# seven Mermonkeys in the water along the route.
+#
+# Why: Peninsula Magic Only had no build; general magic builds lost it twice
+# (tools/medal_coverage.py, 2026-12-13). Peninsula is nearly all water: on
+# the learned live map the land that reaches the route is one small plot
+# by the bottom bend (0.57-0.58, 0.71-0.78), which holds one tower; ninjas,
+# wizards, druids and alchemists all compete for it. The water is open
+# only to the Mermonkey, the one magic tower that floats.
+#
+# Sources:
+#   * tools/optimize_builds.py "Peninsula" magic_only --learned (2026-12-13,
+#     strategies/optimized/peninsula_magic_only.yaml): the towers, spots and
+#     order below are its plan (super on the land plot, mermonkeys at the
+#     water cells that see most route).
+#   * peninsula_chimps_guide.yaml / peninsula_impoppable.yaml: mermonkeys at
+#     (0.58, 0.709) and (0.163, 0.198), the plot and the water by the
+#     entrance, are the guide spots on this map.
+#   * bloonswiki, Strategy:Magic Monkeys Only
+#     (https://www.bloonswiki.com/Strategy:Magic_Monkeys_Only): Obyn is the
+#     mode's hero (magic pierce buff); the plan takes him in place of the
+#     optimizer's Rosalia (the damage model does not rate heroes).
+#
+# Pins: the optimizer's, moved one or two cells where the live game refused
+# the cell (mer2 0.163, 0.198 -> 0.153, 0.198; mer3 -> 0.665, 0.436; mer5 ->
+# 0.195, 0.632) and Obyn to 0.446, 0.3; all legal in plan order and never
+# refused live. The per-step comments (round, cost) are the optimizer's,
+# on base-rate cash.
+#
+# Evidence (2026-12-13, executor-faithful replay simulate_threats.simulate,
+# learned map, Fast Track start R22, Double Cash, each round's start board
+# rated by the live forecast): no gaps, every tower on its pin, plan
+# complete by round 40. Worst R78 0.23, R80 0.38, R30 0.54, R28 0.61, R67
+# 0.65, R37 0.74, R74 0.75, R62 0.96; every other round 1.06 or more.
+# Two more 4-2-0 mermonkeys after the plan were never afforded by round 80.
+# Rounds 78 and 80 sit under the Ravine win's late ratings and the map has
+# no spare ground to add, so the build is NOT bot_ready: it waits for a
+# live hand-check. Test: tests/test_magic_only_builds_offline.py.
+#
+# Status: written 2026-12-13, not played; bot_ready false.
+id: peninsula_magic_only
+map: Peninsula
+hero: obyn
+bot_ready: false
+bot_ready_reason: "replay rates rounds 78 and 80 at 0.23 and 0.38 (header)"
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys before it is done
+modes: [magic_only]
+planner:
+  towers: {super: [2, 5, 0], mermonkey: [4, 4, 4]}
+  base_success: {magic_only: 0.5}
+  maps: [Peninsula]
+plan:
+  - {do: place, id: sup1, kind: super, role: dps, segment: [0.45, 0.66], at: [0.580, 0.743]}   # R22: $4,320, secures round 22; cash left $4,610
+  - {do: upgrade, id: sup1, to: 0-1-0}
+  - {do: place, id: mer2, kind: mermonkey, role: dps, segment: [0.18, 0.25], at: [0.153, 0.198]}   # R22: $325, ahead of round 23; cash left $4,285
+  - {do: upgrade, id: mer2, to: 0-0-1}   # R22: $215, ahead of round 24; cash left $4,070
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.446, 0.3]}   # R22: $945; hero: rated at its estimated level
+  - {do: upgrade, id: mer2, to: 0-1-1}   # R22: $215, ahead of round 24; cash left $2,910
+  - {do: upgrade, id: mer2, to: 0-3-1}   # R22: $2,405, ahead of round 24; cash left $505
+  - {do: place, id: mer3, kind: mermonkey, role: dps, segment: [0.59, 0.65], at: [0.665, 0.436]}   # R23: $325, ahead of round 25; cash left $776
+  - {do: place, id: mer4, kind: mermonkey, role: dps, segment: [0.3, 0.37], at: [0.195, 0.538]}   # R23: $325, ahead of round 25; cash left $451
+  - {do: upgrade, id: mer3, to: 1-0-0}   # R24: $160, ahead of round 27; cash left $845
+  - {do: upgrade, id: sup1, to: 0-2-0}   # R27: $2,050, ahead of round 28; cash left $465
+  - {do: upgrade, id: mer3, to: 1-0-1}   # R27: $215, ahead of round 28; cash left $250
+  - {do: place, id: mer5, kind: mermonkey, role: dps, segment: [0.33, 0.38], at: [0.195, 0.632]}   # R28: $755, secures round 28; cash left $819
+  - {do: upgrade, id: mer5, to: 0-1-1}
+  - {do: upgrade, id: mer4, to: 0-1-0}   # R28: $215, secures round 28; cash left $604
+  - {do: upgrade, id: mer4, to: 1-1-0}   # R28: $160, secures round 28; cash left $444
+  - {do: upgrade, id: mer4, to: 2-1-0}   # R28: $270, secures round 28; cash left $174
+  - {do: upgrade, id: mer5, to: 0-2-1}   # R29: $245, ahead of round 30; cash left $461
+  - {do: upgrade, id: mer3, to: 2-0-1}   # R30: $270, secures round 30; cash left $969
+  - {do: place, id: mer6, kind: mermonkey, role: dps, segment: [0.35, 0.4], at: [0.216, 0.726]}   # R30: $540, secures round 30; cash left $429
+  - {do: upgrade, id: mer6, to: 0-0-1}
+  - {do: upgrade, id: mer6, to: 1-0-1}   # R30: $160, secures round 30; cash left $269
+  - {do: upgrade, id: mer4, to: 2-2-0}   # R30: $245, secures round 30; cash left $24
+  - {do: upgrade, id: mer3, to: 2-0-3}   # R33: $2,460, secures round 33; cash left $566
+  - {do: upgrade, id: sup1, to: 2-2-0}   # R36: $4,860, ahead of round 37; cash left $240
+  - {do: upgrade, id: sup1, to: 2-3-0}   # R40: $8,100, secures round 40; cash left $2,682
+  - {do: place, id: mer7, kind: mermonkey, role: dps, segment: [0.55, 0.58], at: [0.644, 0.589]}   # R40: $945, secures round 40; cash left $1,737
+  - {do: upgrade, id: mer7, to: 1-2-0}
+  - {do: upgrade, id: mer7, to: 2-2-0}   # R40: $270, secures round 40; cash left $1,467
+  - {do: upgrade, id: mer6, to: 2-0-1}   # R40: $270, secures round 40; cash left $1,197
+  - {do: place, id: mer8, kind: mermonkey, role: dps, segment: [0.38, 0.4], at: [0.259, 0.811]}   # R40: $325, secures round 40; cash left $872
+  - {do: upgrade, id: mer8, to: 2-0-0}   # R40: $430, secures round 40; cash left $442
+  - {do: upgrade, id: mer8, to: 2-1-0}   # R40: $215, secures round 40; cash left $227
+  - {do: upgrade, id: mer6, to: 3-0-1}   # R42: $1,945, ahead of round 45; cash left $3,686
+  - {do: upgrade, id: mer5, to: 0-2-3}   # R42: $2,460, ahead of round 45; cash left $1,226
+  - {do: upgrade, id: mer4, to: 3-2-0}   # R43: $1,945, ahead of round 45; cash left $599
+  - {do: upgrade, id: mer6, to: 4-0-1}   # R45: $4,535, ahead of round 48; cash left $1,208
+  - {do: upgrade, id: mer8, to: 2-2-0}   # R45: $245, ahead of round 48; cash left $963
+  - {do: upgrade, id: mer8, to: 3-2-0}   # R46: $1,945, ahead of round 48; cash left $3,862
+  - {do: upgrade, id: mer7, to: 3-2-0}   # R46: $1,945, ahead of round 48; cash left $1,917
+  - {do: upgrade, id: mer4, to: 4-2-0}   # R48: $4,535, secures round 48; cash left $2,088
+  - {do: upgrade, id: mer7, to: 4-2-0}   # R49: $4,535, ahead of round 52; cash left $3,239
+  - {do: upgrade, id: mer8, to: 4-2-0}   # R50: $4,535, ahead of round 58; cash left $8,220
+  - {do: upgrade, id: mer2, to: 0-4-1}   # R52: $8,640, ahead of round 58; cash left $7,809
+  - {do: upgrade, id: sup1, to: 2-4-0}   # R58: $27,000, secures round 58; cash left $1,501
+  - {do: upgrade, id: mer5, to: 0-2-4}   # R60: $8,210, secures round 60; cash left $2,205
+  - {do: upgrade, id: mer3, to: 2-0-4}   # R63: $8,210, ahead of round 64; cash left $1,077
+  - {do: upgrade, id: sup1, to: 2-5-0}   # R80: $75,600, secures round 80; cash left $3,679
