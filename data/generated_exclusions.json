@@ -43,11 +43,13 @@
     "by_mode": {
       "half_cash": [
         "#Ouch",
-        "Ravine"
+        "Ravine",
+        "Water Park"
       ]
     },
     "why": [
-      "solo_ace: lost all ten games on #Ouch Half Cash and all ten on Ravine Half Cash by 2026-12-12 (rounds 28-63); the maps' own Half Cash builds stay the candidates (tests/test_zero_win_generals_excluded_offline.py)."
+      "solo_ace: lost all ten games on #Ouch Half Cash and all ten on Ravine Half Cash by 2026-12-12 (rounds 28-63); the maps' own Half Cash builds stay the candidates (tests/test_zero_win_generals_excluded_offline.py).",
+      "solo_ace: Water Park Half Cash lost round 63 with all 100 lives (2026-12-13 08:33, case 20261213_083351): round 63 was rated 0.48 from round 61 while a5's $3,565 Dart Storm could not be paid from Half Cash income; obyn_druid_poplust lost the same round twice there."
     ]
   },
   "heli": {

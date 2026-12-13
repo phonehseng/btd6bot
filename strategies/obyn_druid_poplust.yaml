@@ -21,7 +21,11 @@ planner:
   # not Sunset Gulch Half Cash (2026-12-13, case 20261213_073240): lost round 40
   # with $1.4k waiting on d1 2-0-4 and two bare snipers as the blimp answer, the
   # damage model rating round 40 at 0.33; this build is 2-100 in Half Cash.
-  excluded_by_mode: {half_cash: ["#Ouch", Bazaar, Ravine, Sunset Gulch]}
+  # not Water Park Half Cash (2026-12-13, cases 20261213_082021 and _090723): lost
+  # round 63 both times with ~$0.9k in hand and sp1's $3,890 2-0-4 unpaid; the
+  # damage model rated round 63 at 0.34-0.41 from round 61. solo_ace lost the same
+  # round there; hard_ninja_alch_sun stays the candidate.
+  excluded_by_mode: {half_cash: ["#Ouch", Bazaar, Ravine, Sunset Gulch, Water Park]}
 plan:
   - {do: place, id: d1, kind: druid, role: dps, segment: [0.0, 0.5]}
   - {do: place, id: hero, kind: hero, role: support, near: [d1], near_radius: 7}

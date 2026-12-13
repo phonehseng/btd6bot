@@ -66,7 +66,11 @@ planner:
   # solo_ace: lost all ten games on #Ouch Half Cash and all ten on Ravine Half
   # Cash by 2026-12-12 (rounds 28-63); the maps' own Half Cash builds stay the
   # candidates (tests/test_zero_win_generals_excluded_offline.py).
-  excluded_by_mode: {apopalypse: ["#Ouch", "Bloody Puddles", "Dark Dungeons", Erosion, Geared, Sanctuary, "Tricky Tracks"], abr: ["Tricky Tracks"], double_hp: ["Tricky Tracks"], half_cash: ["#Ouch", Bazaar, Ravine, "Tricky Tracks"], military_only: [Sanctuary, "Tricky Tracks"], reverse: [Sanctuary, "Tricky Tracks"]}
+  # solo_ace: Water Park Half Cash lost round 63 with all 100 lives (2026-12-13
+  # 08:33, case 20261213_083351): round 63 was rated 0.48 from round 61 while
+  # a5's $3,565 Dart Storm could not be paid from Half Cash income;
+  # obyn_druid_poplust lost the same round twice there.
+  excluded_by_mode: {apopalypse: ["#Ouch", "Bloody Puddles", "Dark Dungeons", Erosion, Geared, Sanctuary, "Tricky Tracks"], abr: ["Tricky Tracks"], double_hp: ["Tricky Tracks"], half_cash: ["#Ouch", Bazaar, Ravine, "Tricky Tracks", "Water Park"], military_only: [Sanctuary, "Tricky Tracks"], reverse: [Sanctuary, "Tricky Tracks"]}
 plan:
   - {do: place, id: o1, kind: sniper, role: dps, segment: [0.0, 0.6]}   # Monkey Ace costs $800 - more than the $650 start: a Sniper Monkey holds the first rounds
   - {do: place, id: a1, kind: ace, role: dps, segment: [0.0, 0.5]}   # main line: 4-2-0
