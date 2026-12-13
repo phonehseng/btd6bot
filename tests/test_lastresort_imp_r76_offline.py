@@ -1,0 +1,86 @@
+"""Last Resort Impoppable: rounds 70-80 hold on the top straight (round 76).
+
+Why
+---
+Lost twice at round 76 on 2026-12-13 (loss cases 20261213_134220 and
+20261213_152140, ~/.btd6bot_cache/losses). Round 76 is one of Last Resort's
+top-straight rounds (round mod 4 = 0: the bloons never leave the top edge)
+and sends 60 regrow ceramics. The late game (tools/impoppable_builds.py) had
+put its round-70s money into the middle and bottom of the map (wizards,
+druids, Maim MOAB snipers), so the board's damage on that lane was short:
+the live forecast rated round 76 at 0.59-0.60 with $3.4k held for a $7.6k
+Maim MOAB, and a yellow leaked 4 s after Play. The replay rated the build
+0.73 there (and 78 at 0.60, 80 at 0.54).
+
+The fix: a dart on the top-left cell beside the straight (dar1020, the only
+cell left there) to Crossbow Master, then a Jungle druid, both ahead of
+s4/s5's Maim MOAB.
+
+What is tested
+--------------
+  * the round-76 board: the build replayed as the executor buys it (Double
+    Cash, live map refusals, tools/impoppable_builds.rate) holds every round
+    70-80 (1.23-4.36 when written; floor 1.1), round 76 itself over 2.0;
+  * dar1020's Crossbow Master comes before s4's Maim MOAB, and without the
+    dart the board is back under 1.0 at round 76 (it is the dart that holds).
+
+Run: python tests/test_lastresort_imp_r76_offline.py (no game, about a minute).
+"""
+import logging
+import sys
+from functools import lru_cache
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tools"))
+
+import impoppable_builds as IB  # noqa: E402
+from btd6bot import dps_model as D  # noqa: E402
+
+FLOOR_70_80 = 1.1
+FLOOR_76 = 2.0
+
+
+@lru_cache(maxsize=None)
+def _build():
+    return yaml.safe_load((ROOT / "strategies" / "maps" / "lastresort_impoppable.yaml").read_text(encoding="utf-8"))
+
+
+@lru_cache(maxsize=None)
+def _rating():
+    IB.use_live_maps()
+    D.STATUS_RATING = True
+    return IB.rate(_build(), rounds=set(range(66, 81)))
+
+
+def test_rounds_70_to_80_hold():
+    m = _rating()
+    low = {r: round(m[r], 2) for r in range(70, 81) if m[r] < FLOOR_70_80}
+    assert not low, low
+    assert m[76] >= FLOOR_76, round(m[76], 2)
+
+
+def test_top_straight_dart_before_the_maim():
+    steps = [(s["do"], s["id"], s.get("to")) for s in _build()["plan"]]
+    assert steps.index(("upgrade", "dar1020", "2-0-5")) < steps.index(("upgrade", "s4", "4-2-0"))
+
+
+def test_round_76_hangs_on_the_top_straight_dart():
+    """Without dar1020 the same board is back under 1.0 at round 76 (0.87
+    when written): the dart, not the later Maim MOABs, holds the lane."""
+    b = _build()
+    plan = [s for s in b["plan"] if s.get("id") != "dar1020"]
+    m = IB.rate(dict(b, plan=plan), rounds={76})
+    assert m[76] < 1.0, round(m[76], 2)
+
+
+if __name__ == "__main__":
+    logging.disable(logging.WARNING)
+    for name, fn in list(globals().items()):
+        if name.startswith("test_"):
+            fn()
+            print("ok", name)
+    print("all tests passed")

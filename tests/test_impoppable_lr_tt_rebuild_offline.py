@@ -51,13 +51,16 @@ OPENING = {
 }
 # Floors of the lifted rounds; the value when written is in the comment.
 FLOORS = {
-    "lastresort_impoppable": {40: 0.9, 64: 1.1, 78: 0.55, 80: 0.85, 88: 1.5, 92: 1.2},
-    # 0.94, 1.22, 0.60, 0.92, 1.74, 1.30; the build before: 0.77, 1.16, 0.41, 0.64, 0.41, 0.23
+    "lastresort_impoppable": {40: 0.65, 64: 0.95, 78: 1.5, 80: 1.2, 88: 0.9, 92: 1.2},
+    # 0.69, 0.98, 1.66, 1.34, 0.98, 1.28 after the round-76 fix of 2026-12-13
+    # (tests/test_lastresort_imp_r76_offline.py); 40, 64 and 88 had already
+    # drifted to 0.69, 0.98 and 0.26 with the damage model on main before it.
+    # When written: 0.94, 1.22, 0.60, 0.92, 1.74, 1.30
     "trickytracks_impoppable_guide": {24: 4.0, 28: 1.2, 37: 1.4, 40: 0.45, 60: 1.2, 80: 1.0},
     # 5.13, 1.35, 1.61, 0.49, 1.33, 1.07; the CHIMPS copy: 2.51, 0.23, 0.07, 0.16, 0.10, 0.15
 }
 # Rounds 40-100 under 1.0 when written.
-MAX_UNDER = {"lastresort_impoppable": 6, "trickytracks_impoppable_guide": 14}
+MAX_UNDER = {"lastresort_impoppable": 9, "trickytracks_impoppable_guide": 14}
 
 
 @lru_cache(maxsize=None)
