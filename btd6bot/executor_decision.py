@@ -14,7 +14,9 @@ table, the state the layers share, and who owns each rule):
                     (reinforce_hold) is taken off what the plan may spend
        deferred     plan steps set aside after refused spots
        quicker      under a click budget a cheaper later step may go first (executor_plan_queue)
-       plan         the build's steps in order; a waiting step ends the tick
+       plan         the build's steps in order; a waiting step ends the tick, except that a
+                    plan_first step waiting LONG_WAIT_ROUNDS for cash lets a later step buy
+                    (_long_wait_buys_behind)
        fill         the build's generic growth once the plan is done, unless _fill_yields
        idle blimp   one-life modes: idle cash into blimp damage (_idle_blimp_damage)
   2. Match._reinforce (reinforce.buy_best) when tick bought nothing and the look-ahead is weak.

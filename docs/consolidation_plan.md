@@ -33,7 +33,7 @@ as it spends (or decides to hold) the cash:
 | 4 | holds taken off the cash the plan may spend | `tick` | `held_cash` (far threat) and `reinforce_hold` (what reinforce saves for, set by Match from `Executor.save_goal`) are subtracted before the plan sees the cash |
 | 5 | deferred steps | `tick` over `self.deferred` | plan steps set aside after refused spots, in their tower's order |
 | 6 | click-budget reordering | `_quicker_step` | under continuous sends (Apopalypse) a later step that costs less clicking may go first |
-| 7 | the plan | `tick` over `self.plan[self.idx:]` -> `try_step` | steps in order as cash allows; a waiting step ends the tick (`waiting`, `wait_cost`) |
+| 7 | the plan | `tick` over `self.plan[self.idx:]` -> `try_step` | steps in order as cash allows; a waiting step ends the tick (`waiting`, `wait_cost`), except that a `plan_first` step that waited `LONG_WAIT_ROUNDS` for cash (`note_cash_wait`) lets a later step buy (`_long_wait_buys_behind`) |
 | 8 | the fill | `tick` over `self.fill` | generic growth once the plan is done, unless `_fill_yields` (model rates a look-ahead round under 1.0) gives the cash to reinforce |
 | 9 | idle blimp damage | `_idle_blimp_damage` | one-life modes only, plan and fill used up: blimp damage for the first short blimp round |
 

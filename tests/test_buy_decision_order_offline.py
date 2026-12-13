@@ -50,6 +50,8 @@ TICK_LAYERS = [
     "_only_free_steps_left",
     "_waiting_line",
     "_note_stuck",
+    "note_cash_wait",               #    rounds the current step has waited for cash ...
+    "_long_wait_buys_behind",       #    ... plan_first: a later step after a long wait (e4c8429f, 2026-12-13)
     "_fill_yields",                 # 8  the fill, unless reinforce should have the cash
     "_idle_blimp_damage",           # 9  idle cash into blimp damage (one-life modes)
 ]
