@@ -51,9 +51,18 @@
 # 3.5: worst 0.68 (R34) -> 0.74 (R59); the check assumes every ace click
 # works, so the old build measured better than it played.
 # Test: tests/test_apopalypse_opening_1213_offline.py.
+# Third game (2026-12-13 07:42, case 20261213_074324) lost round 16 after
+# 48 seconds: with Fast Track the game starts at round 15 and already runs,
+# the 15 s opening spent 10 s on five clicks the turning gears refused, so
+# only s1 and s2 stood (with $6.5k unspent) when round 16 took 69 lives at
+# once. With Fast Track on, Apopalypse has 5 wins in 88 journalled games.
+# `fast_track: false` starts the game at round 1 with red bloons: a refused
+# click on a gear costs nothing there, and the snipers grow with the income.
+# Test: tests/test_fast_track_toggle_offline.py.
 id: geared_apopalypse
 map: Geared
 hero: ezili
+fast_track: false
 modes: [apopalypse]
 planner:
   towers: {sniper: [4, 3, 5], ace: [2, 3, 0]}

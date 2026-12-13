@@ -87,6 +87,28 @@ def test_a_build_written_for_round_3_switches_it_off():
         boosts.read, R.time.sleep = real, sleep
 
 
+def test_geared_apopalypse_starts_at_round_one():
+    """Geared Apopalypse lost round 16 after 48 s (2026-12-13 07:42): from the
+    Fast Track round-15 start the turning gears refused five opening clicks
+    while the game ran. Its build switches the toggle off; Tricky Tracks'
+    Apopalypse build keeps it."""
+    from btd6bot import strategy as S
+    strats = S.load_all()
+    assert boosts.fast_track_wanted("apopalypse", strats["geared_apopalypse"]) is False
+    assert boosts.fast_track_wanted("apopalypse", strats["trickytracks_apopalypse"]) is True
+
+
+def test_tricky_tracks_apopalypse_buys_ceramic_damage_before_the_apache():
+    """Tricky Tracks Apopalypse saved for the Apache with $5-9k idle while
+    fortified ceramics leaked on rounds 44-46 (case 20261213_074918)."""
+    from btd6bot import strategy as S
+    plan = S.load_all()["trickytracks_apopalypse"]["plan"]
+    steps = [(s.get("id"), s.get("to")) for s in plan if s.get("do") == "upgrade"]
+    apache = steps.index(("h1", "4-2-0"))
+    for cheaper in [("s5", "3-2-0"), ("s6", "3-2-0"), ("s2", "0-2-4")]:
+        assert steps.index(cheaper) < apache
+
+
 def test_impoppable_has_no_fast_track_start():
     assert boosts.fast_track_start("impoppable") is None
     assert boosts.fast_track_start("medium") == 15 and boosts.fast_track_start("hard") == 22

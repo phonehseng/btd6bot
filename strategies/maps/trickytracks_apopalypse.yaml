@@ -70,10 +70,16 @@ plan:
   - {do: upgrade, id: s3, to: 4-2-0}
   - {do: upgrade, id: s4, to: 4-2-0}
   - {do: upgrade, id: s1, to: 0-2-4}
-  - {do: upgrade, id: h1, to: 4-2-0}
-  - {do: upgrade, id: s2, to: 0-2-4}
+  # Ceramic damage before the Apache: the third game (2026-12-13 07:44,
+  # case 20261213_074918) bought everything up to s1's Full Auto by round
+  # 41, then stood on "upgrade h1 to 4-2-0" with $5-9k in hand while six
+  # fortified ceramics leaked on rounds 44-46 (the check's weak window,
+  # R33-49). Deadly Precision on s5 and s6 ($3.5k each) and s2's Full Auto
+  # fit in that money; the Apache comes after them.
   - {do: upgrade, id: s5, to: 3-2-0}
   - {do: upgrade, id: s6, to: 3-2-0}
+  - {do: upgrade, id: s2, to: 0-2-4}
+  - {do: upgrade, id: h1, to: 4-2-0}
 answers:
   lead: [{do: upgrade, id: h1, to: 3-2-0}]
   camo: [{do: upgrade, id: h1, to: 3-2-0}]
