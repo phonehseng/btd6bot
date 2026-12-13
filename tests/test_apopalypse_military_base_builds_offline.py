@@ -57,6 +57,25 @@ def test_sanctuary_is_benched_after_two_losses():
     assert st["bot_ready"] is False and st.get("bot_ready_reason"), st.get("bot_ready")
 
 
+def test_geared_and_tricky_tracks_are_benched_with_no_general_in_their_place():
+    """Both lost 4 of 4 on 2026-12-13, the last games after 6b8efb74
+    (cases 084830, 085432). They stay off the planner, and no general build
+    takes the medal in their place: none has ever won either one
+    (apopalypse_apache_spikes 0-1 on Geared, apopalypse_ninja_sniper 0-2
+    on Tricky Tracks, logs/results.jsonl)."""
+    from btd6bot import planner as P
+    from btd6bot.account import AccountState
+    every = S.load_all()
+    acct = AccountState()
+    specs = {sid: P.StrategySpec.from_any(dict(s, id=sid, **(s.get("planner") or {})))
+             for sid, s in every.items() if not s.get("achievement")}
+    for sid, m in (("geared_apopalypse", "Geared"), ("trickytracks_apopalypse", "Tricky Tracks")):
+        assert every[sid]["bot_ready"] is False and every[sid].get("bot_ready_reason"), sid
+        fits = [o for o, sp in specs.items()
+                if P._strategy_fits(sp, m, acct.map_category(m), "apopalypse") and every[o].get("bot_ready")]
+        assert fits == [], (m, fits)
+
+
 def test_pins_are_legal_and_never_refused():
     for sid in BUILDS:
         G.pins_are_legal_and_never_refused(sid, unpinned=UNPINNED.get(sid, ()))

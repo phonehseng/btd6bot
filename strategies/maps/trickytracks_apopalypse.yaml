@@ -36,7 +36,20 @@
 # Apache Dartship.
 # Re-measured with --click-budget 3.5 (a live round's clicks): worst 0.63 (R41) before,
 # 0.71 (R49) after.
+# bot_ready false (2026-12-13): lost 4 of 4 that day - 04:08 r47, 06:17
+# r45, 07:44 r46 (case 074918), and 08:49 r47 (case 20261213_085432) on
+# 6b8efb74's Deadly Precision/Full Auto-first order. The last game's lives
+# reading sat at 59 from round 37 while bloons ran 100% of the route on
+# rounds 38-47, the model still rated 1.7-2.7, and round 47 began with $5,347
+# unspent (journal cause: idle_cash). Still unknown: whether the R33-49
+# fortified-ceramic waves need a different damage type (the check's own
+# worst is 0.71 at R49), why the cash sat unspent with the model above 1.0,
+# and the frozen lives reading (backlog 120). Not played again until a
+# board rates rounds 40-49 near 1.0 with the clicks a live round allows.
+# No general build fits this medal (test_trickytracks_excluded).
 id: trickytracks_apopalypse
+bot_ready: false
+bot_ready_reason: "lost 4 of 4 on 2026-12-13 (r47, r45, r46, r47 after 6b8efb74); fortified ceramics leak r38-47 with $5k idle"
 map: Tricky Tracks
 hero: etienne
 plan_first: true

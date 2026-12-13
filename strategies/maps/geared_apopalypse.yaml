@@ -59,7 +59,20 @@
 # `fast_track: false` starts the game at round 1 with red bloons: a refused
 # click on a gear costs nothing there, and the snipers grow with the income.
 # Test: tests/test_fast_track_toggle_offline.py.
+# bot_ready false (2026-12-13): lost 4 of 4 that day - 03:50 r44, 06:10
+# r44, 07:42 r16 (Fast Track start, case 074324), and 08:41 r40 (case
+# 20261213_084830) on 6b8efb74's round-1 start. In the last game the damage
+# model rated rounds 35-40 at 3.4-5.8 and the bot read 146 lives at round 36,
+# yet round 40 took all 150; eight refused sniper clicks on the gears in
+# that round. Still unknown: why a board the model rates 3.4 dies at round
+# 40 (overrated sniper reach while the gears turn, or the lives reader
+# missing earlier leaks), and whether any land tower besides snipers can
+# hold a cell on the turning gears. Not played again until a board's check
+# matches what the game showed (Sanctuary was benched the same way,
+# 08c96519). No general build fits this medal (tests below).
 id: geared_apopalypse
+bot_ready: false
+bot_ready_reason: "lost 4 of 4 on 2026-12-13 (r44, r44, r16, r40 after 6b8efb74); model rated the r40 board 3.4 yet it lost all 150 lives"
 map: Geared
 hero: ezili
 fast_track: false
