@@ -70,6 +70,13 @@
 # hold a cell on the turning gears. Not played again until a board's check
 # matches what the game showed (Sanctuary was benched the same way,
 # 08c96519). No general build fits this medal (tests below).
+# For the next board, from the same fourth game (2026-12-13 08:42, case 20261213_084830) held 146 lives to round
+# 36, then lost them all by round 40 while the plan waited on s7 with $6.4k
+# idle: s7's pin (0.377, 0.257) and the cells round it were refused five
+# times - the gear had turned s1-s6 (all within 0.03 of it) over that spot.
+# Both unpinned surplus snipers of that game (0.537, 0.342 and 0.500, 0.368)
+# went down on the first click, so s7 and s8 now take the executor's spot.
+# Test: tests/test_apopalypse_military_base_builds_offline.py (UNPINNED).
 id: geared_apopalypse
 bot_ready: false
 bot_ready_reason: "lost 4 of 4 on 2026-12-13 (r44, r44, r16, r40 after 6b8efb74); model rated the r40 board 3.4 yet it lost all 150 lives"
@@ -113,10 +120,12 @@ plan:
   - {do: upgrade, id: s6, to: 0-2-4}                                          # Full Auto Rifle
   - {do: upgrade, id: s1, to: 4-2-0}                                          # Maim MOAB for the R41-60 MOAB windows
   - {do: upgrade, id: s2, to: 4-2-0}                                          # Maim MOAB
-  - {do: place, id: s7, kind: sniper, role: dps, target: strong, at: [0.377, 0.257]} # big gear; map-wide (line of sight)
+  # s7 and s8 unpinned (case 20261213_084830): their pins sat inside the
+  # s1-s6 cluster, which the turning gear carries over them.
+  - {do: place, id: s7, kind: sniper, role: dps, target: strong}             # executor's spot; map-wide (line of sight)
   - {do: upgrade, id: s7, to: 0-2-4}                                          # Full Auto Rifle
   - {do: upgrade, id: s5, to: 3-2-0}                                          # Deadly Precision
-  - {do: place, id: s8, kind: sniper, role: dps, target: strong, at: [0.419, 0.257]} # big gear; map-wide (line of sight)
+  - {do: place, id: s8, kind: sniper, role: dps, target: strong}             # executor's spot; map-wide (line of sight)
   - {do: upgrade, id: s8, to: 0-2-4}                                          # Full Auto Rifle
   - {do: upgrade, id: s3, to: 0-2-5}                                          # Elite Defender
   - {do: upgrade, id: s5, to: 4-2-0}                                          # Maim MOAB

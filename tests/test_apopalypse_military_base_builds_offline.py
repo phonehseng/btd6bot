@@ -35,7 +35,10 @@ BUILDS = {
 }
 
 # Towers left to the executor's own spot search, with the reason in the build's header.
-UNPINNED = {"geared_apopalypse": ("hero",)}   # no legal hero cell on Geared's current geometry
+# Geared: the hero has no legal cell on the current geometry; s7 and s8's
+# pins sat inside the gear's sniper cluster and were refused five times
+# (case 20261213_084830), so the executor picks their spots.
+UNPINNED = {"geared_apopalypse": ("hero", "s7", "s8")}
 
 
 def test_builds_are_valid_map_scoped_and_apopalypse_only():
