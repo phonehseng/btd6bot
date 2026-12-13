@@ -72,9 +72,15 @@ plan:
   - {do: upgrade, id: s4, to: 1-2-0}
   - {do: upgrade, id: s1, to: 0-2-3}
   - {do: upgrade, id: s2, to: 0-2-3}
-  - {do: place, id: s5, kind: sniper, role: dps, target: strong, at: [0.313, 0.164]}
+  # s5 and s6 shoot First, not Strong: the fourth game (2026-12-13 08:49,
+  # case 20261213_085432) had every step but the Apache bought by round 46,
+  # yet round 47's rush ended it with 12 greens, 23 zebras and 44 yellows
+  # leaked (the defeat screen): the pieces of popped rainbows and ceramics,
+  # which six Strong snipers pass over while a bigger bloon is in sight. Two
+  # Shrapnel snipers on First take the pieces nearest the exit.
+  - {do: place, id: s5, kind: sniper, role: dps, target: first, at: [0.313, 0.164]}
   - {do: upgrade, id: s5, to: 1-2-0}
-  - {do: place, id: s6, kind: sniper, role: dps, target: strong, at: [0.355, 0.181]}
+  - {do: place, id: s6, kind: sniper, role: dps, target: first, at: [0.355, 0.181]}
   - {do: upgrade, id: s6, to: 1-2-0}
   # MOAB damage in small steps before the Apache: the first live game
   # (2026-12-13 04:07, loss case 20261213_041334) saved for h1 4-2-0 from
