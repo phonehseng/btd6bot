@@ -1,0 +1,85 @@
+# Muddy Puddles, Magic Monkeys Only (Hard rules, rounds to 80): camo ninjas,
+# Necromancer wizards and Sun Avatars in two groups, one beside each pair of
+# lanes, Obyn in the middle.
+#
+# Why: no Magic Only build existed for this map (docs/medal_coverage.md,
+# 2026-12-13: "no-build", 2 games 0 wins). magic_obyn_ninja_wizard excludes
+# it after losing round 40 (tests/test_magic_only_r40_offline.py).
+#
+# Sources:
+#   * bloonswiki Strategy:Magic_Monkeys_Only: Obyn (or Geraldo) as hero,
+#     ninjas for camo, Sun Avatars late
+#     (https://www.bloonswiki.com/Strategy:Magic_Monkeys_Only)
+#   * bloonswiki Muddy_Puddles: one lane per round, so towers that reach two
+#     lanes earn most (https://www.bloonswiki.com/Muddy_Puddles)
+#   * strategies/maps/ravine_magic_only.yaml: the same tower set, won live.
+#   No written Magic Only guide for this map was found.
+#
+# Map facts (data/map_geometry, dps_model.Track): four lanes take turns, one
+# per round, in the order Path1, Path2, Path3, Path4, Path3, Path2 (the
+# route list is [Path2, Path3, Path4, Path1]). Path2 and Path3 run two rounds
+# in six, Path1 and Path4 one; round 40 (the first MOAB) takes Path4. Spots
+# left of centre reach Path2 + Path1, spots right of it Path3 + Path4; the
+# super at (0.436, 0.351) reaches Path2 and Path3.
+#
+# Pins: chosen from MapSetup.ranked_spots per route, then moved to the
+# nearest legal, never-refused cell in plan order (tools/pin_spots).
+#
+# Replay (2026-12-13, optimize_builds.replay_plan, live sight, Fast Track
+# R22 $8,930, Double Cash): whole plan bought by round 79; worst R73 0.17
+# (Path1), R63 0.23, R80 0.23, R55 0.24, R38/R49 0.26. The model rates Magic
+# Only harshly: the optimizer's own best plan for this map replays at
+# 0.12-0.21, and ravine_magic_only won live from a 0.25 worst round. Untested
+# live: base_success 0.5. Test: tests/test_magic_only_expert_builds_offline.py.
+id: muddypuddles_magic_only
+map: Muddy Puddles
+hero: obyn
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys before it is done
+modes: [magic_only]
+planner:
+  towers: {ninja: [4, 0, 4], wizard: [0, 2, 4], alchemist: [4, 2, 0], super: [3, 0, 2]}
+  base_success: {magic_only: 0.5}
+  maps: [Muddy Puddles]
+optimizer:
+  scenario: {start_round: 22, start_cash: 8930, income_multiplier: 2}
+plan:
+  # Opening (Fast Track R22, $8,930): camo ninjas on both sides, then the
+  # wizards; Sticky Bombs on the right first (round 40's MOAB takes Path4).
+  - {do: place, id: nT, kind: ninja, role: dps, at: [0.281, 0.419]}
+  - {do: upgrade, id: nT, to: 2-0-1}
+  - {do: place, id: nR, kind: ninja, role: dps, at: [0.569, 0.641]}
+  - {do: upgrade, id: nR, to: 2-0-1}
+  - {do: place, id: nB, kind: ninja, role: dps, at: [0.623, 0.828]}
+  - {do: upgrade, id: nB, to: 2-0-1}
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.462, 0.419]}
+  - {do: place, id: wL, kind: wizard, role: dps, at: [0.195, 0.589]}
+  - {do: upgrade, id: wL, to: 0-2-2}
+  - {do: place, id: wR, kind: wizard, role: dps, at: [0.548, 0.572]}
+  - {do: upgrade, id: wR, to: 0-2-2}
+  - {do: upgrade, id: nB, to: 2-0-4}
+  - {do: upgrade, id: nR, to: 2-0-4}
+  - {do: place, id: wB, kind: wizard, role: dps, at: [0.569, 0.181]}
+  - {do: upgrade, id: wB, to: 0-2-2}
+  - {do: upgrade, id: nT, to: 2-0-4}
+  - {do: place, id: aR, kind: alchemist, role: support, at: [0.58, 0.69]}
+  - {do: upgrade, id: aR, to: 3-2-0}
+  - {do: upgrade, id: wR, to: 0-2-4}
+  - {do: upgrade, id: wB, to: 0-2-4}
+  - {do: upgrade, id: wL, to: 0-2-4}
+  # Supers: sT reaches Path2 and Path3, the two lanes with two rounds in six.
+  - {do: place, id: sT, kind: super, role: dps, at: [0.436, 0.351]}
+  - {do: upgrade, id: sT, to: 2-0-2}
+  - {do: place, id: wT, kind: wizard, role: dps, at: [0.302, 0.351]}
+  - {do: upgrade, id: wT, to: 0-2-4}
+  - {do: place, id: sR, kind: super, role: dps, at: [0.623, 0.317]}
+  - {do: upgrade, id: sR, to: 2-0-2}
+  - {do: place, id: sL, kind: super, role: dps, at: [0.216, 0.666]}
+  - {do: upgrade, id: sL, to: 2-0-2}
+  - {do: upgrade, id: aR, to: 4-2-0}
+  - {do: upgrade, id: sT, to: 3-0-2}
+  - {do: upgrade, id: sR, to: 3-0-2}
+  - {do: upgrade, id: sL, to: 3-0-2}
+  - {do: place, id: sB, kind: super, role: dps, at: [0.601, 0.76]}
+  - {do: upgrade, id: sB, to: 3-0-2}
+answers:
+  moab: [{do: upgrade, id: nB, to: 2-0-4}]

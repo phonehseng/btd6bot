@@ -1,0 +1,74 @@
+# Workshop, Magic Monkeys Only (Hard rules, rounds to 80): camo and
+# early-round damage above the belt, then everything else in the exit pocket,
+# the one patch of ground that reaches the MOAB chute's stretch.
+#
+# Why: no Magic Only build existed for this map (docs/medal_coverage.md,
+# 2026-12-13: "no-build", 2 games 0 wins). Every general build lost Workshop
+# at round 40 (see strategies/maps/workshop_double_hp.yaml): MOAB-class
+# bloons drop down a hidden chute and ride only the belt's last ~106 units
+# (x 0.566-0.852), and tables block sight.
+#
+# Sources:
+#   * bloonswiki Strategy:Magic_Monkeys_Only: Obyn as hero, ninjas for camo,
+#     Super Monkeys late (https://www.bloonswiki.com/Strategy:Magic_Monkeys_Only)
+#   * bloon.games Workshop map page (https://bloon.games/btd6-wiki/maps/workshop/):
+#     the chute opens at round 40; damage at the exit covers belt and chute
+#   * BlueCliff, Workshop Hard No MK (https://www.youtube.com/watch?v=sukBmxvnnk4):
+#     a ninja 4-0-2 above the belt carries the early game
+#   * strategies/maps/workshop_double_hp.yaml: the exit-pocket and above-belt
+#     spots. No written Magic Only guide for this map was found.
+#
+# Map facts (dps_model.Track): two routes, the whole belt and the chute's
+# stretch (the second is the first's tail). Of every magic tower's legal
+# cells only the exit pocket (0.79-0.84, 0.61-0.62) and n1/w1 above the belt
+# by the chute's exit reach the second route; Super Monkeys anywhere else
+# reach none of it (tools/pin_reach.py passed over every other super spot).
+#
+# Replay (2026-12-13, optimize_builds.replay_plan, live sight, Fast Track
+# R22 $8,930, Double Cash): whole plan bought by round 53 (the rest goes to
+# the bot's reinforce); rounds 22-39 rate 1.5-6.9; R40 0.38 (the first MOAB,
+# Sticky Bomb from R33, the pocket super 2-0-0 from R31); worst R80 0.13
+# (BFB), R75 0.39, R72 0.42, rounds 60-79 at 0.39-1.16. A pocket wizard in
+# place of the super rated R40 0.29 and R80 0.06. The model rates Magic Only
+# harshly (ravine_magic_only won live from a 0.25 worst round). Untested
+# live: base_success 0.5. Test: tests/test_magic_only_expert_builds_offline.py.
+id: workshop_magic_only
+map: Workshop
+hero: obyn
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys before it is done
+modes: [magic_only]
+planner:
+  towers: {ninja: [4, 0, 4], wizard: [0, 2, 4], alchemist: [4, 2, 0], super: [3, 2, 0], druid: [1, 3, 0]}
+  base_success: {magic_only: 0.5}
+  maps: [Workshop]
+optimizer:
+  scenario: {start_round: 22, start_cash: 8930, income_multiplier: 2}
+plan:
+  # Above the belt (route 1 only, before the chute): camo ninja, Obyn, a
+  # wizard and a Druid of the Jungle path druid for the pre-MOAB rounds.
+  - {do: place, id: n1, kind: ninja, role: dps, at: [0.516, 0.453]}
+  - {do: upgrade, id: n1, to: 2-0-1}
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.387, 0.453]}
+  - {do: place, id: w1, kind: wizard, role: dps, at: [0.473, 0.453]}
+  - {do: upgrade, id: w1, to: 0-2-2}
+  - {do: place, id: d1, kind: druid, role: dps, at: [0.323, 0.453]}
+  - {do: upgrade, id: d1, to: 1-3-0}
+  # The exit pocket: the only ground that reaches the chute's stretch, where
+  # every MOAB-class bloon rides from round 40.
+  - {do: place, id: nE, kind: ninja, role: dps, at: [0.836, 0.606]}
+  - {do: place, id: sE, kind: super, role: dps, at: [0.788, 0.624]}
+  - {do: upgrade, id: sE, to: 2-0-0}
+  - {do: upgrade, id: nE, to: 2-0-4}
+  - {do: place, id: aE, kind: alchemist, role: support, at: [0.639, 0.368]}
+  - {do: upgrade, id: aE, to: 3-2-0}
+  - {do: upgrade, id: sE, to: 2-2-0}
+  - {do: upgrade, id: w1, to: 0-2-4}
+  - {do: upgrade, id: n1, to: 4-0-1}
+  - {do: upgrade, id: aE, to: 4-2-0}
+  - {do: upgrade, id: sE, to: 3-2-0}
+  - {do: place, id: nE2, kind: ninja, role: dps, at: [0.724, 0.692]}
+  - {do: upgrade, id: nE2, to: 2-0-4}
+  - {do: place, id: aE2, kind: alchemist, role: support, at: [0.794, 0.368]}
+  - {do: upgrade, id: aE2, to: 4-0-0}
+answers:
+  moab: [{do: upgrade, id: nE, to: 2-0-4}]
