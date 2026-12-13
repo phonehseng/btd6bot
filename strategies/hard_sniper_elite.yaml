@@ -37,7 +37,15 @@ hero: etienne
 # ABR dropped 2026-11-10: 0 wins in 4 (Bloonarius Prime R27, Quad R63, Mesa
 # R27, Sunken Columns R23) - the snipers' opening cannot hold ABR's early
 # camo/lead rounds after the Fast Track start.
-modes: [hard, double_hp]
+# Double HP dropped 2026-12-13: Water Park lost on round 27 twice that morning
+# (05:46 and 06:50, loss cases 054813 and 065248), each under two minutes after
+# the round-22 start, like Ancient Portal R27 before it - 3 of its 6 Double HP
+# games, and 8 of its 20 games overall, died on rounds 23-27. The $9,700 Fast
+# Track opening is two 2-0-2 snipers and a Radar village; against Double HP's
+# round 27 the model rated that board 0.32 from the start.
+# Builds written for that start (double_hp_sniper_sun, water_sub_alch,
+# hard_ninja_alch_sun) play Double HP instead.
+modes: [hard]
 planner:
   towers: {sniper: [2, 0, 5], village: [2, 3, 0], boomerang: [5, 0, 2], spike: [2, 0, 4]}
   # Untested on this account: the planner caps unproven Hard priors at 0.85
