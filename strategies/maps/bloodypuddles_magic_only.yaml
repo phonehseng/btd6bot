@@ -1,0 +1,81 @@
+# Bloody Puddles, Magic Monkeys Only (Hard rules, rounds to 80): three
+# groups of camo ninjas, Necromancer wizards and Sun Avatars (west, centre,
+# east), so each of the five lanes has a ninja, a wizard and a super in reach.
+#
+# Why: no Magic Only build existed for this map (docs/medal_coverage.md,
+# 2026-12-13: "no-build", 2 games 0 wins). magic_obyn_ninja_wizard excludes
+# it after losing round 40 (tests/test_magic_only_r40_offline.py).
+#
+# Sources:
+#   * bloonswiki Strategy:Magic_Monkeys_Only: Obyn as hero, ninjas for camo,
+#     Sun Avatars late (https://www.bloonswiki.com/Strategy:Magic_Monkeys_Only)
+#   * bloonswiki Bloody_Puddles: five short lanes, two spawn each round
+#     (https://www.bloonswiki.com/Bloody_Puddles)
+#   * strategies/maps/bloodypuddles_military_only.yaml (lane facts) and
+#     ravine_magic_only.yaml (the tower set, won live).
+#   No written Magic Only guide for this map was found.
+#
+# Map facts (dps_model.Track): routes [Path3R, Path5, Path3, Path2, Path4,
+# Path1]; the model plays every lane alone with the whole round, which is
+# harsher than the game's pairs. West spots reach Path2 + Path1, centre spots
+# Path3 + Path2 or Path4, east spots Path5 + Path4.
+#
+# Replay (2026-12-13, optimize_builds.replay_plan, live sight, Fast Track
+# R22 $8,930, Double Cash): whole plan bought by round 76. Worst R40 0.06:
+# only two Sticky Bombs (nC R33, nW R38) are affordable before it, so the
+# east lane (Path5) rates at the floor alone; any order leaves one group
+# without (east first: Path3 at 0.06). Then R75/R80 0.12, R73 0.15, R63 0.16,
+# rounds 41-80 mostly 0.2-0.7. The model rates Magic Only harshly
+# (ravine_magic_only won live from a 0.25 worst round). Untested live:
+# base_success 0.5. bot_ready: false until round 40 holds on every lane
+# (a live check of which lanes round 40's MOAB takes, or cheaper MOAB damage
+# for the third group). Test: tests/test_magic_only_expert_builds_offline.py.
+id: bloodypuddles_magic_only
+map: Bloody Puddles
+hero: obyn
+bot_ready: false
+bot_ready_reason: "replay: round 40 at the model floor on one lane (only two Sticky Bombs affordable)"
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys before it is done
+modes: [magic_only]
+planner:
+  towers: {ninja: [4, 0, 4], wizard: [0, 2, 4], alchemist: [4, 2, 0], super: [3, 0, 2]}
+  base_success: {magic_only: 0.5}
+  maps: [Bloody Puddles]
+optimizer:
+  scenario: {start_round: 22, start_cash: 8930, income_multiplier: 2}
+plan:
+  # Three groups: west (Path2 + Path1), centre (Path3, + Path2 or Path4),
+  # east (Path5 + Path4); a camo ninja and a wizard each first.
+  - {do: place, id: nW, kind: ninja, role: dps, at: [0.184, 0.675]}
+  - {do: upgrade, id: nW, to: 2-0-1}
+  - {do: place, id: nE, kind: ninja, role: dps, at: [0.655, 0.402]}
+  - {do: upgrade, id: nE, to: 2-0-1}
+  - {do: place, id: nC, kind: ninja, role: dps, at: [0.462, 0.504]}
+  - {do: upgrade, id: nC, to: 2-0-1}
+  - {do: place, id: wW, kind: wizard, role: dps, at: [0.216, 0.402]}
+  - {do: upgrade, id: wW, to: 0-2-2}
+  - {do: place, id: wC, kind: wizard, role: dps, at: [0.494, 0.317]}
+  - {do: upgrade, id: wC, to: 0-2-2}
+  - {do: place, id: wE, kind: wizard, role: dps, at: [0.633, 0.658]}
+  - {do: upgrade, id: wE, to: 0-2-2}
+  # Sticky Bombs for round 40's MOAB: only two are affordable by then (see header).
+  - {do: upgrade, id: nC, to: 2-0-4}
+  - {do: upgrade, id: nW, to: 2-0-4}
+  - {do: upgrade, id: nE, to: 2-0-4}
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.377, 0.291]}
+  - {do: upgrade, id: wC, to: 0-2-4}
+  - {do: upgrade, id: wW, to: 0-2-4}
+  - {do: upgrade, id: wE, to: 0-2-4}
+  - {do: place, id: sC, kind: super, role: dps, at: [0.355, 0.777]}
+  - {do: upgrade, id: sC, to: 2-0-2}
+  - {do: place, id: sW, kind: super, role: dps, at: [0.174, 0.589]}
+  - {do: upgrade, id: sW, to: 2-0-2}
+  - {do: place, id: sE, kind: super, role: dps, at: [0.665, 0.325]}
+  - {do: upgrade, id: sE, to: 2-0-2}
+  - {do: place, id: aC, kind: alchemist, role: support, at: [0.505, 0.385]}
+  - {do: upgrade, id: aC, to: 4-2-0}
+  - {do: upgrade, id: sC, to: 3-0-2}
+  - {do: upgrade, id: sW, to: 3-0-2}
+  - {do: upgrade, id: sE, to: 3-0-2}
+answers:
+  moab: [{do: upgrade, id: nC, to: 2-0-4}]

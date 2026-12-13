@@ -1,0 +1,77 @@
+# Sunset Gulch, Magic Monkeys Only (Hard rules, rounds to 80): Obyn with camo
+# ninjas, Necromancer wizards and Sun Avatars on the two middle ledges that
+# see both of the map's routes.
+#
+# Why: Sunset Gulch Magic Only had no build; general magic builds lost it
+# three times (tools/medal_coverage.py, 2026-12-13).
+#
+# Sources:
+#   * bloonswiki, Strategy:Magic Monkeys Only
+#     (https://www.bloonswiki.com/Strategy:Magic_Monkeys_Only): Obyn (magic
+#     pierce buff) is the hero for the mode; Berserker Brew alchemists;
+#     round 40's lone MOAB is the mode's first wall.
+#   * strategies/maps/ravine_magic_only.yaml, the bot's own magic-only win
+#     (Ravine, 2026-11-12): camo ninjas 2-0-1 first, Necromancer wizards
+#     0-2-4 for lead, Sticky Bomb ninjas 2-0-4 for round 40, alchemist
+#     4-2-0, Sun Avatar supers 3-0-2 late.
+#   * strategies/maps/sunsetgulch_chimps_guide.yaml: the middle-left and
+#     middle-right ledges (0.2 and 0.66-0.74, 0.45) are the guide's ninja
+#     and druid ground.
+#
+# Spots (legal in plan order on the geometry, never refused live; units of
+# route in reach [PathSpecial, PathStandard]): the two middle ledges reach
+# both routes - ninja n1 (0.2, 0.453) [84, 122], wizard w1 (0.665, 0.453)
+# [111, 145], ninja n2 (0.74, 0.462); the alchemist and Obyn stand left of
+# n1; supers s1/s2 on the top ledges (0.16 and 0.655, 0.249: both routes);
+# wizard w2 (0.751, 0.794) and super s3 (0.163, 0.709) on the standard
+# route's bottom ground.
+#
+# Evidence (2026-12-13, executor-faithful replay simulate_threats.simulate,
+# learned map, Fast Track start R22, Double Cash, each round's start board
+# rated by the live forecast): no gaps, every tower on its pin, plan
+# complete by round 62. Worst R60 0.49, R40 0.67, R68 0.78, R65 0.80, R72
+# 0.86; 14 rounds under 1.0, all 0.49 or more. A third wizard on the
+# middle-left ledge (pinned away to 0.206, 0.649) rated worse (R80 0.43).
+# The Ravine magic build won live with every round at 0.13 or more on the
+# same model, so this one is left playable; round 40's MOAB (two Sticky
+# Bombs by then) and round 60's BFB are the rounds to watch.
+# Test: tests/test_magic_only_builds_offline.py.
+#
+# Status: written 2026-12-13, not played yet.
+id: sunsetgulch_magic_only
+map: Sunset Gulch
+hero: obyn
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys before it is done
+modes: [magic_only]
+planner:
+  towers: {ninja: [2, 0, 4], wizard: [0, 2, 4], alchemist: [4, 2, 0], super: [3, 0, 2]}
+  base_success: {magic_only: 0.5}
+  maps: [Sunset Gulch]
+plan:
+  - {do: place, id: n1, kind: ninja, role: dps, at: [0.2, 0.453]}       # middle-left ledge: both routes, camo
+  - {do: upgrade, id: n1, to: 2-0-1}
+  - {do: place, id: w1, kind: wizard, role: dps, at: [0.665, 0.453]}      # middle-right ledge: both routes, lead
+  - {do: upgrade, id: w1, to: 0-2-2}
+  - {do: place, id: a1, kind: alchemist, role: support, at: [0.115, 0.513]}  # middle-left, by Obyn: acid for lead
+  - {do: upgrade, id: a1, to: 2-0-0}
+  - {do: place, id: n2, kind: ninja, role: dps, at: [0.74, 0.462]}        # middle-right ledge: both routes
+  - {do: upgrade, id: n2, to: 2-0-1}
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.094, 0.462]}       # Obyn, middle-left
+  - {do: upgrade, id: n1, to: 2-0-4}                                       # Sticky Bomb: round 40's MOAB
+  - {do: upgrade, id: n2, to: 2-0-4}
+  - {do: place, id: w2, kind: wizard, role: dps, at: [0.751, 0.794]}      # bottom right: the standard route
+  - {do: upgrade, id: w2, to: 0-2-2}
+  - {do: upgrade, id: w1, to: 0-2-4}                                       # Necromancer
+  - {do: upgrade, id: w2, to: 0-2-4}
+  - {do: upgrade, id: a1, to: 4-2-0}                                       # Berserker Brew
+  - {do: place, id: s1, kind: super, role: dps, at: [0.163, 0.249]}       # top-left: both routes
+  - {do: upgrade, id: s1, to: 2-0-2}
+  - {do: place, id: s2, kind: super, role: dps, at: [0.655, 0.249]}       # top-right: both routes
+  - {do: upgrade, id: s2, to: 2-0-2}
+  - {do: upgrade, id: s1, to: 3-0-2}                                       # Sun Avatar
+  - {do: upgrade, id: s2, to: 3-0-2}
+  - {do: place, id: s3, kind: super, role: dps, at: [0.163, 0.709]}       # bottom-left: the standard route
+  - {do: upgrade, id: s3, to: 3-0-2}
+answers:
+  moab: [{do: upgrade, id: n1, to: 2-0-4}]
+  ceramic: [{do: upgrade, id: n1, to: 2-0-4}]

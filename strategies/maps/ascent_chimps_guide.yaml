@@ -40,7 +40,14 @@
 #     inside its radius; the guide's own placements are not written;
 #   * no income tier and no locked tier is used (the village stops at 2-3-0,
 #     the alchemists at 4-2-0);
-#   * answers for every threat name the guide's own towers.
+#   * answers for every threat name the guide's own towers;
+#   * the dart's Crossbow (0-2-3, guide R15) comes before the sub's 2-0-0
+#     (guide R12). Loss 2026-12-13 (case 20261213_015149_Ascent_chimps):
+#     in the guide's order the bot bought sub 2-0-0 on round 11, then sat
+#     on $501 waiting for the Crossbow while round 14 (rated 0.67 live)
+#     leaked a green on the one life. Replay (live sight): round 13
+#     0.92 -> 1.72, round 14 0.70 -> 1.56, round 12 0.85 -> 0.81, the rest
+#     of rounds 6-40 unchanged or higher.
 #
 # Patch: written for v56.0 (2026-08-05); the game is v58.0 (2026-12-04).
 # Changes since: 57.0 Rosalia's sub-tower now starts on its pad (not at
@@ -93,8 +100,8 @@ plan:
   - {do: upgrade, id: d1, to: 0-1-2}
   - {do: upgrade, id: d1, to: 0-2-2}
   - {do: upgrade, id: sb1, to: 1-0-0}
+  - {do: upgrade, id: d1, to: 0-2-3}    # Crossbow before the sub's 2-0-0: see "Loss 2026-12-13" above
   - {do: upgrade, id: sb1, to: 2-0-0}
-  - {do: upgrade, id: d1, to: 0-2-3}
   - {do: place, id: hero, kind: hero, role: dps, at: [0.548, 0.624]}
   - {do: place, id: x1, kind: desperado, role: dps, at: [0.419, 0.453]}
   - {do: upgrade, id: d1, to: 0-2-4}
