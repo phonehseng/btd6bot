@@ -1,0 +1,72 @@
+# Tricky Tracks, Apopalypse: a Heli Pilot first (3-2-0: Pursuit, camo, lead),
+# map-wide snipers on the top edge, then an Apache Dartship and Maim MOAB /
+# Full Auto snipers.
+#
+# Why: the Apopalypse medal was open with no map build; the general builds
+# lost it twice (2026-11-08 and 11-09, logs/bloonwatch TrickyTracks_
+# apopalypse, rounds 24 and 39) and were kept off. Tricky Tracks runs six
+# short lanes at once on three diagonal tracks (trickytracks_primary_only.yaml
+# has the map facts), so the build leans on towers that reach every lane:
+# the heli flies after the bloons, the snipers are map-wide.
+#
+# Sources:
+#   * bloonswiki Strategy:Apopalypse_(BTD6): a 3-2-0 heli with camo support
+#     and military damage carries the mode
+#     (https://www.bloonswiki.com/Strategy:Apopalypse_(BTD6));
+#   * trickytracks_military_only.yaml (won live on this account): the sniper
+#     spots on the top edge (s1-s6), the heli pad (the map's only heli cell,
+#     optimize_builds.MapSetup.ranked_spots) and the hero spot.
+#
+# Evidence: tools/apopalypse_check.py 2026-12-13 (learned map from the live
+# checkout, Fast Track R15, Double Cash, poor-game income, constructed worst
+# windows, --samples 0 --no-drift):
+#   apopalypse_apache_spikes (general)   worst 0.44 (R35)
+#   military plan + MOAB tiers           worst 0.31 (R59; 48/56 steps by R60)
+#   heli + 4 snipers                     worst 0.58 (R41)
+#   + two 1-2-0 snipers before the Apache (this build) worst 0.63 (R41)
+# This build: R15-32 0.86-1.46, R33-42 0.63-0.91 (fortified ceramics),
+# R43-49 0.63-1.07, R50-60 1.06-1.48; plan 25/25 by round 60. Under 1.0 on
+# rounds 15-17, 21-22, 29 and 33-49: the best measured, not a safe build (the
+# other Apopalypse map builds measure 0.4-0.97 the same way; the check leaves
+# out the hero and abilities). Test:
+# tests/test_apopalypse_military_base_builds_offline.py.
+#
+# Status: written 2026-12-13, not played yet.
+id: trickytracks_apopalypse
+map: Tricky Tracks
+hero: etienne
+plan_first: true
+modes: [apopalypse]
+planner:
+  towers: {heli: [4, 2, 0], sniper: [4, 2, 4]}
+  base_success: {apopalypse: 0.6}
+  maps: [Tricky Tracks]
+plan:
+  - {do: place, id: h1, kind: heli, role: dps, at: [0.783, 0.504]}
+  - {do: upgrade, id: h1, to: 3-2-0}
+  - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.345, 0.129]}
+  - {do: upgrade, id: s1, to: 0-2-2}
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.227, 0.589]}
+  - {do: place, id: s2, kind: sniper, role: dps, target: strong, at: [0.387, 0.129]}
+  - {do: upgrade, id: s2, to: 0-2-2}
+  - {do: place, id: s3, kind: sniper, role: dps, target: strong, at: [0.569, 0.129]}
+  - {do: upgrade, id: s3, to: 1-2-0}
+  - {do: place, id: s4, kind: sniper, role: dps, target: strong, at: [0.612, 0.129]}
+  - {do: upgrade, id: s4, to: 1-2-0}
+  - {do: upgrade, id: s1, to: 0-2-3}
+  - {do: upgrade, id: s2, to: 0-2-3}
+  - {do: place, id: s5, kind: sniper, role: dps, target: strong, at: [0.313, 0.164]}
+  - {do: upgrade, id: s5, to: 1-2-0}
+  - {do: place, id: s6, kind: sniper, role: dps, target: strong, at: [0.355, 0.181]}
+  - {do: upgrade, id: s6, to: 1-2-0}
+  - {do: upgrade, id: h1, to: 4-2-0}
+  - {do: upgrade, id: s3, to: 4-2-0}
+  - {do: upgrade, id: s1, to: 0-2-4}
+  - {do: upgrade, id: s4, to: 4-2-0}
+  - {do: upgrade, id: s2, to: 0-2-4}
+  - {do: upgrade, id: s5, to: 3-2-0}
+  - {do: upgrade, id: s6, to: 3-2-0}
+answers:
+  lead: [{do: upgrade, id: h1, to: 3-2-0}]
+  camo: [{do: upgrade, id: h1, to: 3-2-0}]
+  moab: [{do: upgrade, id: h1, to: 4-2-0}]
