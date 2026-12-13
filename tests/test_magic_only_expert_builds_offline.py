@@ -60,6 +60,7 @@ WORST = {
     "bloodypuddles_magic_only": 0.06,
     "floodedvalley_magic_only": 0.06,
     "glacialtrail_magic_only": 0.06,
+    "darkdungeons_magic_only": 0.16,
 }
 # builds written but kept off auto-play (their header says why)
 NOT_READY = {"bloodypuddles_magic_only", "floodedvalley_magic_only", "glacialtrail_magic_only"}
