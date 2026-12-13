@@ -87,13 +87,21 @@
 # rounds rated 0.13-0.39. s4's Elite Sniper ($14,400) now comes before it. Replayed: 90 0.51 -> 0.69,
 # 94 0.70 -> 0.76, 95 0.21 -> 0.28, 96 0.64 -> 0.81; 87 1.13 -> 1.07 and 93 1.34 -> 1.18 dip.
 # UNTESTED live. tests/test_bp_r87_zomg_offline.py holds it.
+# Round 94, 2026-12-13 (case 20261213_114817, one life): the Elite Sniper order held to round 93.
+# The executor bought s11 / s12 and dr4 / dr5's Jungle upgrades ($11,760, rounds 89-91) "meanwhile",
+# so the $38,400 Cripple MOAB was still unpaid at round 94 (124,800 blimp HP, blimp check 0.2x).
+# The replay rates dr4 / dr5 1-4-0 at nothing against blimps (98 0.60 -> 0.58 without them), so they
+# are gone. The heli reinforce bought in round 93 (0-2-4, lifting it 0.71 -> 0.92 in the model) is now
+# plan step h2, before the Elite Sniper. Replayed: 87 1.07 -> 1.13, 90 0.69 -> 0.74, 91 1.18 -> 1.41,
+# 92 0.73 -> 0.87, 93 1.18 -> 1.53, 96 0.81 -> 0.85, 98 0.60 -> 0.71, 100 0.78 -> 0.88; 89 2.11 -> 1.79
+# and 94 0.76 -> 0.73 dip; 95 and 99 stay at 0.28-0.29. UNTESTED live.
 id: bloodypuddles_impoppable
 map: Bloody Puddles
 hero: obyn
 plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
 modes: [impoppable]
 planner:
-  towers: {sub: [2, 0, 2], dart: [0, 0, 2], sniper: [5, 5, 5], druid: [2, 3, 1], heli: [4, 0, 2]}
+  towers: {sub: [2, 0, 2], dart: [0, 0, 2], sniper: [5, 5, 5], druid: [2, 3, 1], heli: [4, 2, 4]}
   base_success: {impoppable: 0.5}
   maps: [Bloody Puddles]
 optimizer:
@@ -183,6 +191,11 @@ plan:
   # Round 92's 50 fortified MOABs and 4 ZOMGs (case 20261212_153548): with s9-s12 all first, the
   # $38,400 Cripple MOAB was still unpaid at round 92 and reinforce spent the waiting cash on three
   # 3-2-0 helis. The Cripple MOAB now comes after s9 / s10 and before s11 / s12.
+  # Round 94, 2026-12-13 (case 20261213_114817, see the note above): a second heli, Comanche
+  # Defense with IFR (0-2-4, about $17,900), at the spot the game accepted for reinforce's heli in
+  # that game, before the Elite Sniper.
+  - {do: place, id: h2, kind: heli, role: dps, at: [0.671, 0.334]}
+  - {do: upgrade, id: h2, to: 0-2-4}
   # Rounds 87-95 (cases 20261212_173729 / _192948 / _210747): $15-26k sat idle for eight rounds
   # while the plan waited on the $38,400 Cripple MOAB, which was never paid. Elite Sniper ($14,400:
   # every sniper shoots faster, and more supply drops) now comes first.
@@ -192,10 +205,7 @@ plan:
   - {do: upgrade, id: s11, to: 4-2-0}
   - {do: place, id: s12, kind: sniper, role: dps, at: [0.729, 0.198]}
   - {do: upgrade, id: s12, to: 4-2-0}
-  # dr4 / dr5's Jungle upgrades, after the heli (2026-12-12 12:07): the model rated them for bramble
-  # pierce the game does not have.
-  - {do: upgrade, id: dr4, to: 1-4-0}
-  - {do: upgrade, id: dr5, to: 1-4-0}
+  # dr4 / dr5's Jungle upgrades (1-4-0) are no longer in the plan (2026-12-13, see the note above).
 fill: []
 panic:
   - {do: place, kind: sniper, role: dps}

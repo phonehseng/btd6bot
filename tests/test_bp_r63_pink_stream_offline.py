@@ -116,7 +116,8 @@ def test_the_brambles_no_longer_carry_the_board():
 def test_the_build_buys_the_apache_before_the_jungle_upgrades_and_replays_round_63_held():
     steps = [(s["do"], s["id"], s.get("to")) for s in _plan()]
     assert steps.index(("upgrade", "h1", "4-0-2")) < steps.index(("upgrade", "dr7", "0-4-1"))
-    assert steps.index(("upgrade", "dr4", "1-4-0")) > steps.index(("upgrade", "s10", "4-2-0"))
+    # dr4's Jungle upgrade came last; since case 20261213_114817 it is not bought at all.
+    assert ("upgrade", "dr4", "1-4-0") not in steps[:steps.index(("upgrade", "s10", "4-2-0"))]
     strat = yaml.safe_load(BUILD.read_text(encoding="utf-8"))
     import impoppable_builds as IB                     # replays as the executor buys, Double Cash
     margins = IB.rate(strat, {63, 64})
