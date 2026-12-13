@@ -59,8 +59,11 @@ FLOORS = {
     "trickytracks_impoppable_guide": {24: 4.0, 28: 1.2, 37: 1.4, 40: 0.45, 60: 1.2, 80: 1.0},
     # 5.13, 1.35, 1.61, 0.49, 1.33, 1.07; the CHIMPS copy: 2.51, 0.23, 0.07, 0.16, 0.10, 0.15
 }
-# Rounds 40-100 under 1.0 when written.
-MAX_UNDER = {"lastresort_impoppable": 9, "trickytracks_impoppable_guide": 14}
+# Rounds 40-100 under 1.0 when written. Tricky Tracks: 14 when written; 15
+# since fa1692f5 (2026-12-12, bramble pierce shared per crossing, a model
+# correction): round 98 dropped under 1.0 with the build unchanged (bisected
+# 2026-12-13), so the bar follows the model.
+MAX_UNDER = {"lastresort_impoppable": 9, "trickytracks_impoppable_guide": 15}
 
 
 @lru_cache(maxsize=None)
