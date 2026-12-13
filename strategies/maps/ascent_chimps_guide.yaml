@@ -48,22 +48,29 @@
 #     leaked a green on the one life. Replay (live sight): round 13
 #     0.92 -> 1.72, round 14 0.70 -> 1.56, round 12 0.85 -> 0.81, the rest
 #     of rounds 6-40 unchanged or higher.
-#   * Loss 2026-12-13 04:19 (journal 20261213_041557_Ascent_chimps, round
-#     15, after the fix above): with only the dart 0-2-3 and the sub on the
-#     board, the bot paid $540 for sub 2-0-0 at the end of round 14 and had
-#     $140 for round 15 (rated 0.72 live and in replay). 20 red, 15 blue,
-#     12 green, 10 yellow and 5 pink leaked on Path2 at the right edge
-#     ([0.813, 0.412]), past both towers. A plain druid (dr1, top-left
-#     ground, legal and never refused for a druid) now comes between the
-#     Crossbow and the sub's 2-0-0, and the ace's 2-0-4 / 2-0-5 come before
-#     the village's 0-2-0 / 2-2-0 so they still land on rounds 53 and 93.
-#     Replay (live sight): round 15 0.72 -> 1.13, rounds 16-20 higher, none
-#     of rounds 6-100 lower except 14 (1.56, unchanged) and a few 0.1-0.4
-#     dips in rounds 55-92 from the village 2-2-0 coming later. Per lane
-#     (each round sent whole down one path): no round 6-20 lower on either
-#     path, Path2 round 15 0.81 -> 1.10. Rounds 6-12 on one lane alone
+#   * Loss 2026-12-13 04:19 (case 20261213_041915_Ascent_chimps, journal
+#     20261213_041557_Ascent_chimps, round 15, after the fix above): with
+#     only the dart 0-2-3 and the sub, both at the top right, the bot paid
+#     $540 for sub 2-0-0 at the end of round 14 and had $140 for round 15
+#     (rated 0.72 live and in replay). The journal's leak (inferred) is 20
+#     red, 15 blue, 12 green, 10 yellow and 5 pink on Path2, last seen at
+#     the right edge ([0.813, 0.412]); the end screen (end_028.jpg) shows
+#     the reds running out on the lower-left stretch nothing reached.
+#   * First fix (1573af87, another session): a plain dart d2 on the
+#     lower-left island [0.174, 0.777] after the Crossbow: round 15
+#     0.72 -> 0.88, still under 1.0.
+#   * Replaced by a plain druid (dr1, top-left ground [0.281, 0.232], legal
+#     and never refused for a druid) in the same slot, picked by a search
+#     over every legal druid/tack/dart/ninja cell: round 15 0.72 -> 1.13,
+#     every round 13-20 at least 1.0. The ace's 2-0-4 / 2-0-5 now come
+#     before the village's 0-2-0 / 2-2-0 so they still land on rounds 53
+#     and 93 after the druid's cost. Cost: rounds 55-92 about 15% lower
+#     (84, 87, 89, 91 now just under 1.0); 17 rounds of 6-100 under 1.0,
+#     as before. Per lane (Ascent's two paths rated apart, each round sent
+#     whole down one: harsher than the game): rounds 13-20 hold on both,
+#     Path2 round 15 0.81 -> 1.10. Rounds 6-12 on one lane alone
 #     (0.67-0.9) are the $650 round-6 board; no single added tower lifts
-#     them (searched, tools grid of druid/tack/dart/ninja); they held live.
+#     them, and they held live.
 #
 # Patch: written for v56.0 (2026-08-05); the game is v58.0 (2026-12-04).
 # Changes since: 57.0 Rosalia's sub-tower now starts on its pad (not at
@@ -117,7 +124,7 @@ plan:
   - {do: upgrade, id: d1, to: 0-2-2}
   - {do: upgrade, id: sb1, to: 1-0-0}
   - {do: upgrade, id: d1, to: 0-2-3}    # Crossbow before the sub's 2-0-0: see "Loss 2026-12-13" above
-  - {do: place, id: dr1, kind: druid, role: dps, at: [0.281, 0.232]}   # added: a second damage tower before the sub's 2-0-0, see "Loss 2026-12-13 04:19"
+  - {do: place, id: dr1, kind: druid, role: dps, at: [0.281, 0.232]}   # second damage tower before the sub's 2-0-0: see "Loss 2026-12-13 04:19" above
   - {do: upgrade, id: sb1, to: 2-0-0}
   - {do: place, id: hero, kind: hero, role: dps, at: [0.548, 0.624]}
   - {do: place, id: x1, kind: desperado, role: dps, at: [0.419, 0.453]}

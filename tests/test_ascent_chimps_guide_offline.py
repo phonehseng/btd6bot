@@ -13,7 +13,10 @@ over 1.0 in the damage model.
 What is tested
 --------------
   * the Crossbow step comes before the sub's 2-0-0 in the plan;
-  * the replay (live sight) rates rounds 13 and 14 at least 1.0.
+  * the replay (live sight) rates rounds 13 and 14 at least 1.0;
+Round 15 (loss 2026-12-13 04:19, case 20261213_041915_Ascent_chimps) is
+tested in tests/test_ascent_chimps_guide_r15_offline.py: the druid dr1
+replaced the lower-left dart d2 (round 15 rated 1.13 against its 0.88).
 
 Run: python tests/test_ascent_chimps_guide_offline.py (no game).
 """

@@ -35,7 +35,11 @@
 # leaves out the hero and abilities). Test:
 # tests/test_apopalypse_military_base_builds_offline.py.
 #
-# Status: written 2026-12-13, not played yet.
+# Status: written 2026-12-13; the first game lost round 47 to a rainbow and
+# zebra rush (case 20261213_035648): the Pursuit heli and Full Auto now come
+# before the fourth ace and the late snipers.
+# Re-measured with --click-budget 3.5 (a live round's clicks): worst 0.56 (R35) before,
+# 0.68 (R34) after.
 id: geared_apopalypse
 map: Geared
 hero: ezili
@@ -68,10 +72,18 @@ plan:
   - {do: place, id: ac3, kind: ace, role: dps, at: [0.655, 0.555]}            # R32: big gear; sees 8% of the lane
   - {do: upgrade, id: ac3, to: 0-3-0}                                         # R32: Bomber Ace
   - {do: upgrade, id: ac3, to: 2-3-0}                                         # R35: Bomber Ace
+  # Rush answers before the late snipers: the first live game (2026-12-13
+  # 03:49, loss case 20261213_035648) lost all 150 lives within 6 s of round
+  # 47 to rainbows and zebras (-94/-45/-23) that the 1-2-0 snipers let
+  # through, with $9-17k in hand that went on $322 snipers one click at a
+  # time. The Pursuit heli flies after the bloons wherever the gears turn,
+  # and Full Auto is the strongest single buy against a dense rush.
+  - {do: place, id: h1, kind: heli, role: dps, at: [0.59, 0.334]}             # heli pad of geared_impoppable.yaml (flies, gears do not carry it off)
+  - {do: upgrade, id: h1, to: 3-2-0}                                          # Pursuit: follows the rush
+  - {do: upgrade, id: s3, to: 0-2-4}                                          # Full Auto Rifle
   - {do: place, id: ac4, kind: ace, role: dps, at: [0.206, 0.555]}            # R35: big gear; sees 6% of the lane
   - {do: upgrade, id: ac4, to: 1-3-0}                                         # R35: Bomber Ace
   - {do: upgrade, id: ac4, to: 2-3-0}                                         # R41: Bomber Ace
-  - {do: upgrade, id: s3, to: 0-2-3}                                          # R41: Semi-Automatic
   - {do: upgrade, id: ac1, to: 2-3-0}                                         # R41: Bomber Ace
   - {do: place, id: s6, kind: sniper, role: dps, target: strong, at: [0.313, 0.249]} # R41: big gear; map-wide (line of sight)
   - {do: upgrade, id: s6, to: 1-2-0}                                          # R41: Shrapnel Shot
@@ -79,7 +91,6 @@ plan:
   - {do: upgrade, id: s7, to: 1-2-0}                                          # R41: Shrapnel Shot
   - {do: place, id: s8, kind: sniper, role: dps, target: strong, at: [0.419, 0.257]} # R41: big gear; map-wide (line of sight)
   - {do: upgrade, id: s8, to: 0-2-0}                                          # R41: Shrapnel Shot
-  - {do: upgrade, id: s3, to: 0-2-4}                                          # R46: Full Auto Rifle
   - {do: upgrade, id: s2, to: 3-2-0}                                          # R46: Deadly Precision
   - {do: upgrade, id: s1, to: 3-2-0}                                          # R46: Deadly Precision
   - {do: upgrade, id: s5, to: 3-2-0}                                          # R46: Deadly Precision
@@ -87,8 +98,6 @@ plan:
   - {do: upgrade, id: s6, to: 1-3-0}                                          # R46: Bouncing Bullet
   - {do: upgrade, id: s8, to: 0-2-4}                                          # R52: Full Auto Rifle
   - {do: upgrade, id: s1, to: 4-2-0}                                          # Apopalypse: Maim MOAB for the R43-60 MOAB windows
-  - {do: place, id: h1, kind: heli, role: dps, at: [0.59, 0.334]}             # Apopalypse: heli pad of geared_impoppable.yaml (flies, gears do not carry it off)
-  - {do: upgrade, id: h1, to: 3-2-0}
   - {do: upgrade, id: s2, to: 4-2-0}
   - {do: upgrade, id: h1, to: 4-2-0}                                          # Apache Dartship
 panic:

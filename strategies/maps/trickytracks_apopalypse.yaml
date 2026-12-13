@@ -31,7 +31,11 @@
 # out the hero and abilities). Test:
 # tests/test_apopalypse_military_base_builds_offline.py.
 #
-# Status: written 2026-12-13, not played yet.
+# Status: written 2026-12-13; the first game lost round 47 to one MOAB (case
+# 20261213_041334): the Maim MOAB snipers and Full Auto now come before the
+# Apache Dartship.
+# Re-measured with --click-budget 3.5 (a live round's clicks): worst 0.63 (R41) before,
+# 0.71 (R49) after.
 id: trickytracks_apopalypse
 map: Tricky Tracks
 hero: etienne
@@ -59,14 +63,18 @@ plan:
   - {do: upgrade, id: s5, to: 1-2-0}
   - {do: place, id: s6, kind: sniper, role: dps, target: strong, at: [0.355, 0.181]}
   - {do: upgrade, id: s6, to: 1-2-0}
-  - {do: upgrade, id: h1, to: 4-2-0}
+  # MOAB damage in small steps before the Apache: the first live game
+  # (2026-12-13 04:07, loss case 20261213_041334) saved for h1 4-2-0 from
+  # round 33 to 40 with up to $19.9k in hand, bought s3's Maim MOAB only at
+  # round 45, and one whole MOAB (-616 lives) ended it at round 47.
   - {do: upgrade, id: s3, to: 4-2-0}
-  - {do: upgrade, id: s1, to: 0-2-4}
   - {do: upgrade, id: s4, to: 4-2-0}
+  - {do: upgrade, id: s1, to: 0-2-4}
+  - {do: upgrade, id: h1, to: 4-2-0}
   - {do: upgrade, id: s2, to: 0-2-4}
   - {do: upgrade, id: s5, to: 3-2-0}
   - {do: upgrade, id: s6, to: 3-2-0}
 answers:
   lead: [{do: upgrade, id: h1, to: 3-2-0}]
   camo: [{do: upgrade, id: h1, to: 3-2-0}]
-  moab: [{do: upgrade, id: h1, to: 4-2-0}]
+  moab: [{do: upgrade, id: s3, to: 4-2-0}]
