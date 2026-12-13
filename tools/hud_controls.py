@@ -38,6 +38,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 HOLD = ROOT / "HOLD"                # the same file btd6bot.inputs.HOLD_FILE waits on
+# The bot touches this file when it must click where the button panel lies
+# (btd6bot.inputs.HUD_DUCK_FILE): the panel hides while the file is fresh.
+DUCK = ROOT / "logs" / "hud_duck.txt"
+DUCK_S = 6                          # seconds the panel stays hidden after the bot's last touch
 GAME_TITLE = "BloonsTD6"            # btd6bot.screen.WINDOW_TITLE
 
 GWL_EXSTYLE = -20
@@ -47,6 +51,7 @@ CLICK_THROUGH = WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_TOOLWINDOW | WS_EX_NOA
 NO_FOCUS = WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_TOPMOST
 WDA_EXCLUDEFROMCAPTURE = 0x11       # Windows 10 2004+: the window is left out of captures
 SW_RESTORE = 9
+SW_HIDE, SW_SHOWNOACTIVATE = 0, 4   # hide / show again without taking focus
 FOCUS_BACK_MS = 300                 # Tk shows its first window activated: focus goes back after this
 
 BG = "#101010"
@@ -167,7 +172,15 @@ def stop():
 class ButtonPanel:
     """STOP / GO / OFF in a small window of their own at (x, 0), `height`
     tall: it takes clicks but never focus. refresh() shows the pressed
-    state and keeps the panel on top."""
+    state and keeps the panel on top - or keeps it hidden while the bot
+    asks for the spot underneath (the DUCK file).
+
+    Why it ducks: it is the one HUD window that is not click-through, so a
+    bot click under it would press STOP / GO / OFF instead of the game, and
+    the bot pauses while it covers the click point. Until 2026-12-13 that
+    pause had no end: on Underground CHIMPS the panel lay over the
+    RemovableRight obstacle at the top edge of the map, and the bot sat
+    paused for 30 minutes mid-game until the caretaker closed the HUD."""
 
     def __init__(self, master, x, height):
         panel = self.win = tk.Toplevel(master)
@@ -185,13 +198,30 @@ class ButtonPanel:
         self.stop_btn.pack(side="left", fill="y", padx=(4, 2), pady=4)
         self.go_btn.pack(side="left", fill="y", padx=2, pady=4)
         self.off_btn.pack(side="left", fill="y", padx=(2, 4), pady=4)
-        set_ex_style(panel, NO_FOCUS)
+        self.hwnd = set_ex_style(panel, NO_FOCUS)
+        self.ducked = False
 
     def refresh(self):
         held = HOLD.exists()
         self.stop_btn.config(bg="#c62828" if held else "#7a1e1e")
         self.go_btn.config(bg="#1e6b34" if held else "#2e7d32")
-        self.win.attributes("-topmost", True)
+        # Hidden and shown with ShowWindow rather than Tk's withdraw /
+        # deiconify: SW_SHOWNOACTIVATE brings it back without taking focus
+        # from the game (focus moving would pause the bot).
+        wanted = duck_wanted()
+        if wanted != self.ducked:
+            user32.ShowWindow(self.hwnd, SW_HIDE if wanted else SW_SHOWNOACTIVATE)
+            self.ducked = wanted
+        if not self.ducked:
+            self.win.attributes("-topmost", True)
+
+
+def duck_wanted():
+    """Has the bot asked for the spot under the buttons in the last DUCK_S seconds?"""
+    try:
+        return time.time() - DUCK.stat().st_mtime < DUCK_S
+    except OSError:
+        return False
 
 
 def take_single_instance():

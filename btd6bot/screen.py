@@ -121,6 +121,24 @@ class Screen:
             return False
         return h == self.hwnd or win32process.GetWindowThreadProcessId(h)[1] == self._pid()
 
+    def own_hud_at(self, fx, fy):
+        """True when the window on top at (fx, fy) is one of the bot's own
+        HUD windows (a window titled like the HUD, or a python process) -
+        in practice the STOP / GO / OFF panel, the one HUD window that takes
+        clicks. It can be asked to step aside (Input.guard_point); another
+        program's window cannot."""
+        try:
+            h = win32gui.WindowFromPoint(self.to_px(fx, fy))
+            if not h:
+                return False
+            root = win32gui.GetAncestor(h, 2)                 # GA_ROOT
+            if win32gui.GetWindowText(root).startswith(OWN_HUD_TITLE):
+                return True
+            pid = win32process.GetWindowThreadProcessId(root)[1]
+            return pid != self._pid() and _is_python(pid)
+        except Exception:
+            return False
+
     # -- capture ----------------------------------------------------------
     def grab(self, region=None):
         """BGR image of the client area, or of region=(fx0, fy0, fx1, fy1).
