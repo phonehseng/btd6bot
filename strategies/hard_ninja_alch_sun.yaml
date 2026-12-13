@@ -95,8 +95,18 @@ planner:
   # round-22 Fast Track start runs while the opening is bought, and 84 lives
   # went before round 23 while the $1,620 heli was placed; with 9 lives left
   # the round-40 MOAB was rated 0.37-0.47 and ended it. obyn_druid_poplust
-  # lost the same round there an hour earlier; solo_ace stays the candidate.
-  excluded_by_mode: {half_cash: ["#Ouch", Ravine, Sunset Gulch], double_hp: [Ravine]}
+  # lost the same round there an hour earlier.
+  # Back on Sunset Gulch Half Cash (2026-12-13): that loss was the Fast Track
+  # start, not the board (backlog 121: the opening is bought while round 22
+  # already runs). Replayed on the learned map from round 22 ($4,850, Double
+  # Cash, live forecast) the build rates round 40 at 0.88 and round 80 at
+  # 0.52; solo_ace, the only other candidate, rates round 40 at 0.12 and
+  # every round from 22 to 80 under 1.0, and lost there on round 63 at 09:32.
+  # A map build on the left-ledge spots of the Magic Only and Double HP wins
+  # (sunsetgulch_half_cash, not kept) lifted rounds 34-40 to 0.61-1.0 but fell
+  # to 0.29 on round 80 with the left ledge full, so it did not beat this one.
+  # Until backlog 121 lands, the round-22 opening is this map's risk.
+  excluded_by_mode: {half_cash: ["#Ouch", Ravine], double_hp: [Ravine]}
   # not Bazaar: data/map_fit.json gives the heli 0.0 from both ends there (no
   # legal heliport cell reaches the track), so both helis are given up and
   # the old Flash-Bomb-only order plays - the one that lost Bazaar Half Cash
