@@ -108,8 +108,7 @@ plan:
   - {do: upgrade, id: n1, to: 3-0-2}
   - {do: upgrade, id: n1, to: 4-0-2}
   - {do: upgrade, id: bonus_dart, to: 1-0-1}
-  - {do: clear, obstacle: RemovableRight}   # n4's pin is under the right painting
-  - {do: place, id: n4, kind: ninja, role: dps, at: [0.692, 0.138]}
+  - {do: place, id: n4, kind: ninja, role: dps, at: [0.489, 0.785]}   # 2026-12-13: the old pin under the right painting [0.692, 0.138] reached 60 track cells, under the live floor of 86, and no cell near it meets it; here the game took a glue and a sniper (proven_spots). The painting is no longer bought for it
   - {do: upgrade, id: bonus_dart, to: 1-0-2}
   - {do: upgrade, id: bonus_dart, to: 1-0-3}
   - {do: upgrade, id: bonus_dart, to: 1-0-4}

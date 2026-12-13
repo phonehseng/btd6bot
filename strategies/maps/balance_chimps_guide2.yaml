@@ -60,7 +60,7 @@ planner:
   base_success: {chimps: 0.5}
 plan:
   - {do: place, id: hero, kind: hero, role: dps, at: [0.355, 0.504]}       # R6 the left XL plot by the island
-  - {do: place, id: t1, kind: tack, role: dps, at: [0.43, 0.521]}          # the central island: every route circles it
+  - {do: place, id: t1, kind: tack, role: dps, at: [0.43, 0.342]}          # was the central island (0.43, 0.521): since the v9 geometry it holds only the two XL plots; this cell reaches as much track (2026-12-13)
   - {do: upgrade, id: t1, to: 1-0-0}
   - {do: upgrade, id: t1, to: 2-0-0}
   - {do: upgrade, id: t1, to: 3-0-0}

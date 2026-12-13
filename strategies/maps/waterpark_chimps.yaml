@@ -306,7 +306,7 @@ plan:
   - {do: upgrade, id: d1, to: 0-0-1}                                              # R8 Long Range Darts: the slide lane 9% -> 14%, its exit 30% -> 37%
   - {do: place, id: sk4, kind: skywarden, role: dps, at: [0.548, 0.436]}          # R8 on the slide beside the dart
   - {do: upgrade, id: sk4, to: 1-0-0}                                             # R9
-  - {do: place, id: gl1, kind: glue, role: dps, at: [0.345, 0.862]}               # opening search 2026-11-12
+  - {do: place, id: gl1, kind: glue, role: dps, at: [0.345, 0.845]}               # opening search 2026-11-12; [0.345, 0.862] refused live (2026-12-13)
   - {do: place, id: hero, kind: hero, role: dps, at: [0.729, 0.283]}              # Rosalia, right of the slide
   - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.334, 0.129]}  # R16 on Strong, left of the slide's bottom circle (moved from 0.794, 0.112: hardening)
   - {do: upgrade, id: s1, to: 0-0-1}                                            # R18
@@ -319,7 +319,7 @@ plan:
   - {do: upgrade, id: gl1, to: 0-2-0}                                             # opening search 2026-11-12
   - {do: place, id: v1, kind: village, role: support, near: [hero], at: [0.826, 0.385]}  # R30
   - {do: upgrade, id: v1, to: 2-0-0}                                            # R30-41 Jungle Drums (see above)
-  - {do: place, id: ac1, kind: ace, role: dps, near: [v1], at: [0.815, 0.538]}  # R32 next to Rosalia
+  - {do: place, id: ac1, kind: ace, role: dps, near: [v1], at: [0.82, 0.555]}  # R32 next to Rosalia; [0.815, 0.538] refused live (2026-12-13)
   - {do: upgrade, id: ac1, to: 0-0-2}                                           # R33
   - {do: upgrade, id: ac1, to: 0-0-3}                                           # R35 Neva-Miss Targeting
   - {do: upgrade, id: ac1, to: 1-0-3}                                           # R36

@@ -252,7 +252,7 @@ plan:
   - {do: upgrade, id: eng515, to: 4-2-0}
   - {do: upgrade, id: sni512, to: 3-0-2}
   - {do: upgrade, id: sni529, to: 2-2-0}
-  - {do: place, id: des546, kind: desperado, role: support, at: [0.248, 0.283]}
+  - {do: place, id: des546, kind: desperado, role: support, at: [0.238, 0.334]}  # was [0.248, 0.283], under the live reach floor (2026-12-13)
   - {do: upgrade, id: mer545, to: 0-1-0}
   - {do: upgrade, id: mer545, to: 0-2-0}
   - {do: upgrade, id: sky510, to: 1-0-1}

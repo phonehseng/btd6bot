@@ -145,7 +145,7 @@ plan:
   - {do: upgrade, id: buc33, to: 0-3-1}   # R40: $240, secures round 40; cash left $1,475
   - {do: place, id: buc34, kind: buccaneer, role: dps, segment: [0.45, 0.89], at: [0.430, 0.675]}   # R40: $1,380, secures round 40; cash left $95
   - {do: upgrade, id: buc34, to: 0-1-1}
-  - {do: place, id: hero, kind: hero, role: dps, at: [0.826, 0.300]}   # R42: $1,440; hero: rated at its estimated level
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.836, 0.300]}   # [0.826, 0.300] refused live (2026-12-13); R42: $1,440; hero: rated at its estimated level
   - {do: place, id: spi35, kind: spike, role: dps, segment: [0.35, 0.53], at: [0.334, 0.317]}   # R42: $1,200, answers ceramic (strategy.coverage); cash left $2,859
   - {do: place, id: dar501, kind: dart, role: dps, at: [0.259, 0.215]}
   - {do: place, id: bom502, kind: bomb, role: dps, at: [0.697, 0.777]}

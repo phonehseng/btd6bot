@@ -65,7 +65,9 @@ def test_maim_moab_comes_before_sticky_bomb_and_alchemist():
 def test_paintings_are_bought_right_before_the_towers_under_them():
     plan = _build()["plan"]
     assert _clear_index(plan, "RemovableLeft") == _index(plan, "sn1") - 1
-    assert _clear_index(plan, "RemovableRight") == _index(plan, "n4") - 1
+    # n4 left the right painting on 2026-12-13 (its pin there was under the
+    # live reach floor), so the right painting is no longer bought for it
+    assert not any(st["do"] == "clear" and st.get("obstacle") == "RemovableRight" for st in plan)
 
 
 def test_round_40_replays_over_its_floors():

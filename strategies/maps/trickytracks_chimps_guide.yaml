@@ -88,7 +88,7 @@ plan:
   - {do: place, id: m4, kind: mermonkey, role: dps, at: [0.227, 0.334]}
   - {do: place, id: hero, kind: hero, role: dps}
   - {do: place, id: r1, kind: boomerang, role: dps, at: [0.655, 0.368]}
-  - {do: place, id: m5, kind: mermonkey, role: dps, at: [0.131, 0.453]}
+  - {do: place, id: m5, kind: mermonkey, role: dps, at: [0.131, 0.445]}  # [0.131, 0.453] refused live (2026-12-13)
   - {do: place, id: m6, kind: mermonkey, role: dps, at: [0.569, 0.146]}
   - {do: upgrade, id: r1, to: 0-0-1}
   - {do: upgrade, id: r1, to: 0-0-2}

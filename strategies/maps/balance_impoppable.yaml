@@ -134,7 +134,7 @@ plan:
   - {do: upgrade, id: bl_blimps_ace, to: 0-1-0}
   - {do: upgrade, id: n1, to: 4-0-2}
   - {do: place, id: s1, kind: super, role: dps, at: [0.756, 0.692]}
-  - {do: place, id: ninja6, kind: ninja, role: dps, at: [0.04, 0.641]}
+  - {do: place, id: ninja6, kind: ninja, role: dps, at: [0.131, 0.76]}   # was [0.04, 0.641], under the live reach floor; nearest cell over it (2026-12-13)
   - {do: upgrade, id: ninja6, to: 0-0-1}
   - {do: upgrade, id: ninja6, to: 0-0-2}
   - {do: upgrade, id: ninja4, to: 0-0-2}
@@ -145,7 +145,7 @@ plan:
   - {do: upgrade, id: s1, to: 2-0-2}
   - {do: upgrade, id: v1, to: 2-0-3}
   - {do: place, id: v2, kind: village, role: support, at: [0.826, 0.709]}
-  - {do: place, id: dart5, kind: dart, role: dps, at: [0.115, 0.359]}
+  - {do: place, id: dart5, kind: dart, role: dps, at: [0.27, 0.274]}   # was [0.115, 0.359], under the live reach floor; nearest cell over it (2026-12-13)
   - {do: upgrade, id: dart5, to: 0-1-0}
   - {do: upgrade, id: dart5, to: 1-1-0}
   - {do: upgrade, id: dart5, to: 1-2-0}
@@ -158,7 +158,7 @@ plan:
   - {do: upgrade, id: bl_blimps_sniper, to: 1-0-2}
   - {do: upgrade, id: bl_blimps_sniper, to: 2-0-2}
   - {do: upgrade, id: bl_blimps_sniper, to: 2-0-3}
-  - {do: place, id: dart6, kind: dart, role: dps, at: [0.12, 0.709]}
+  - {do: place, id: dart6, kind: dart, role: dps, at: [0.318, 0.666]}   # was [0.12, 0.709], under the live reach floor; nearest cell over it (2026-12-13)
   - {do: upgrade, id: dart6, to: 0-0-1}
   - {do: upgrade, id: dart6, to: 0-1-1}
   - {do: upgrade, id: dart6, to: 0-2-1}
