@@ -2733,3 +2733,10 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Since 13:45: 0 wins, 3 defeats (Erosion Impoppable r40, Last Resort Impoppable r76, Dark Dungeons Impoppable r40).
 - Dark Dungeons Impoppable (135439): a concurrent session fixed the misplaced MOAB Press (fd387474) while this run reached the same fix. This run adds e2970b46: d4's $2460 0-2-4 (no MOAB lane in reach) moves after the round-40 MOAB answers (round 40 opened with $135), noted in the case's diagnosis.md. check.py --quick ALL OK.
 - Still open (status new): Last Resort Impoppable r76 (134220), Erosion Impoppable r40 (132129, another session's 14:25 entry is on it), Bloody Puddles Impoppable r63 (131005), #Ouch Half Cash (124920), Mesa / Sunken Columns / Ascent CHIMPS, Ravine Half Cash, Party Parade Impoppable.
+
+## 2026-12-13 15:25
+- Bot running (task Running, bot.py since 14:39, recorder up, BTD6 up since 12/4); opening Dark Dungeons at 15:22. Safe mode ON (4 trips). No STOP, PAUSE or dev_active file; no tracebacks; Auto Start not flagged.
+- Since 14:40: 2 wins (Logs Medium x2, achievement), 2 defeats (Erosion Impoppable r56, Last Resort Impoppable r76).
+- Erosion Impoppable r56 (143920, handled): sni23's ice melted and the any-legal-cell fallback placed it again on sni503's pin. The refused hero pin then walked into the column of sniper pins, sni506/sni514/sni515 were given up, and round 56 leaked a pink with $21,745 unspent. 3049219b: `_any_legal_spot` keeps off later steps' pins; fd387474 already covered the hero's walk. check.py --quick ALL OK.
+- Next run first: Last Resort Impoppable has lost round 76 twice (13:42 case 134220, and 15:21, not filed yet). The live model rates 76 at 0.57-0.59 from round 68, but the build's replay rated it over 1.0. Compare the live board with the replay. Round 40 now holds on this build.
+- Still open (status new): Last Resort Impoppable x2, Erosion Impoppable r40 (132129, addressed by 93884c7c, no diagnosis yet), Bloody Puddles Impoppable r63, #Ouch Half Cash, Mesa / Sunken Columns / Ascent CHIMPS, Ravine Half Cash, Party Parade Impoppable.
