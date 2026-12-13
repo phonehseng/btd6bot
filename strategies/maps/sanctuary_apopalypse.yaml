@@ -1,0 +1,77 @@
+# Sanctuary, Apopalypse: the won Military Only plan (sanctuary_military_only.yaml:
+# snipers on Strong, two Bomber Aces), retargeted to Apopalypse.
+#
+# Why: the Apopalypse medal was open with no map build; the general builds
+# lost it three times (Nov 2026, Sanctuary_apopalypse rounds 16-18 in
+# logs/bloonwatch) and were kept off. Military Only on Sanctuary is won on
+# this account (it unlocks Apopalypse); its map-wide snipers need no lane
+# ground, which Sanctuary has little of.
+#
+# Sources:
+#   * the plan of sanctuary_military_only.yaml (won live) and its sources;
+#   * bloonswiki Strategy:Apopalypse_(BTD6): military damage (snipers,
+#     Destroyer heli) carries the mode
+#     (https://www.bloonswiki.com/Strategy:Apopalypse_(BTD6)).
+#
+# Evidence: tools/apopalypse_check.py 2026-12-13 (learned map from the live
+# checkout, Fast Track R15, Double Cash, poor-game income, constructed worst
+# windows, --samples 0 --no-drift): worst 0.44 (R16: 35 pinks and 10 regrow
+# purples on two 1-2-0 snipers); R15-22 0.44-0.72, R33-36 0.50-0.58,
+# R44-49 0.58-0.67, R50-54 1.01-1.09. Under 1.0 on most rounds: the best
+# measured, not a safe build (the other Apopalypse map builds measure
+# 0.4-0.97 the same way; the check leaves out the hero and abilities).
+# Test: tests/test_apopalypse_military_base_builds_offline.py.
+#
+# Status: written 2026-12-13, not played yet.
+id: sanctuary_apopalypse
+map: Sanctuary
+hero: obyn
+modes: [apopalypse]
+planner:
+  towers: {sniper: [3, 5, 4], ace: [2, 3, 0]}
+  base_success: {apopalypse: 0.6}
+  maps: [Sanctuary]
+plan:
+  - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.334, 0.198]}   # map-wide
+  - {do: upgrade, id: s1, to: 1-2-0}
+  - {do: place, id: s2, kind: sniper, role: dps, target: strong, at: [0.377, 0.198]}   # map-wide
+  - {do: upgrade, id: s2, to: 1-2-0}
+  - {do: place, id: s3, kind: sniper, role: dps, target: strong, at: [0.302, 0.215]}   # map-wide
+  - {do: place, id: s4, kind: sniper, role: dps, target: strong, at: [0.409, 0.215]}   # map-wide
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.419, 0.896]}             # obyn
+  - {do: upgrade, id: s3, to: 0-2-0}
+  - {do: place, id: s5, kind: sniper, role: dps, target: strong, at: [0.345, 0.249]}   # map-wide
+  - {do: place, id: s6, kind: sniper, role: dps, target: strong, at: [0.548, 0.436]}   # map-wide
+  - {do: place, id: s7, kind: sniper, role: dps, target: strong, at: [0.558, 0.487]}   # map-wide
+  - {do: upgrade, id: s5, to: 0-2-2}
+  - {do: upgrade, id: s6, to: 0-2-0}
+  - {do: upgrade, id: s3, to: 0-2-2}
+  - {do: upgrade, id: s6, to: 0-2-1}
+  - {do: place, id: s8, kind: sniper, role: dps, target: strong, at: [0.59, 0.521]}   # map-wide
+  - {do: upgrade, id: s8, to: 1-2-0}
+  - {do: upgrade, id: s6, to: 0-2-2}
+  - {do: upgrade, id: s7, to: 0-2-2}
+  - {do: place, id: ac1, kind: ace, role: dps, at: [0.238, 0.794]}               # reaches route 3
+  - {do: upgrade, id: ac1, to: 0-1-0}
+  - {do: upgrade, id: s4, to: 1-2-0}
+  - {do: upgrade, id: ac1, to: 1-3-0}
+  - {do: upgrade, id: s6, to: 0-2-3}
+  - {do: upgrade, id: ac1, to: 2-3-0}
+  - {do: upgrade, id: s7, to: 0-2-3}
+  - {do: upgrade, id: s3, to: 0-2-3}
+  - {do: place, id: ac2, kind: ace, role: dps, at: [0.623, 0.794]}               # reaches route 2
+  - {do: upgrade, id: ac2, to: 0-1-0}
+  - {do: upgrade, id: s5, to: 0-2-3}
+  - {do: upgrade, id: ac2, to: 1-3-0}
+  - {do: upgrade, id: s5, to: 0-2-4}
+  - {do: upgrade, id: ac2, to: 2-3-0}
+  - {do: upgrade, id: s7, to: 0-2-4}
+  - {do: upgrade, id: s4, to: 2-2-0}
+  - {do: upgrade, id: s8, to: 1-3-0}
+  - {do: upgrade, id: s3, to: 0-2-4}
+  - {do: upgrade, id: s6, to: 0-2-4}
+  - {do: upgrade, id: s1, to: 3-2-0}
+  - {do: upgrade, id: s4, to: 2-3-0}
+  - {do: upgrade, id: s8, to: 1-5-0}
+answers:
+  bfb: [{do: upgrade, id: s1, to: 4-2-0}]

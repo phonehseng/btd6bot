@@ -1,0 +1,97 @@
+# Geared, Apopalypse: the won Military Only plan (geared_military_only.yaml:
+# snipers on Strong and Bomber Aces), then Maim MOAB snipers and an Apache
+# Dartship heli for the MOAB rounds.
+#
+# Why: the Apopalypse medal was open with no map build; the general builds
+# were kept off Geared after a 0-1 record (Nov 2026). Military Only on Geared
+# is won on this account (it unlocks Apopalypse), and its towers are global
+# (snipers, aces), which matters here: the two gears turn after every round
+# and carry finite-range towers away from the lane (map file; see
+# geared_military_only.yaml).
+#
+# Sources:
+#   * the plan of geared_military_only.yaml (won live) and its sources:
+#     bloonswiki Geared (https://www.bloonswiki.com/Geared), fandom Geared
+#     strategies (four snipers on Strong + heli,
+#     https://bloons.fandom.com/wiki/Geared/Strategies), G-Horizon Geared CHIMPS
+#     sniper spam (https://www.youtube.com/watch?v=6QOiPh3CY1w);
+#   * bloonswiki Strategy:Apopalypse_(BTD6): military damage (Destroyer heli,
+#     snipers) carries the mode; MOABs from round 41
+#     (https://www.bloonswiki.com/Strategy:Apopalypse_(BTD6)).
+#
+# Added for Apopalypse (after the military plan): s1 and s2 to Maim MOAB
+# (4-2-0), heli h1 on the pad geared_impoppable.yaml uses, 3-2-0 then Apache
+# Dartship. The heli flies, so the gears do not carry it off the lane.
+# The hero is unpinned: the current geometry has no legal hero cell on Geared
+# (pin_spots.Pinner); the executor picks its spot.
+#
+# Evidence: tools/apopalypse_check.py 2026-12-13 (learned map from the live
+# checkout, Fast Track R15, Double Cash, poor-game income, constructed worst
+# windows, --samples 0 --no-drift):
+#   military plan as is   worst 0.53 (R59; R43-60 0.53-0.91, MOAB windows)
+#   this build            worst 0.57 (R35, ceramics); R59 lifted
+# Under 1.0 on most rounds from 23: the best measured, not a safe build
+# (the other Apopalypse map builds measure 0.4-0.97 the same way; the check
+# leaves out the hero and abilities). Test:
+# tests/test_apopalypse_military_base_builds_offline.py.
+#
+# Status: written 2026-12-13, not played yet.
+id: geared_apopalypse
+map: Geared
+hero: ezili
+modes: [apopalypse]
+planner:
+  towers: {sniper: [3, 3, 4], ace: [2, 3, 0]}
+  base_success: {apopalypse: 0.6}
+  maps: [Geared]
+plan:
+  - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.398, 0.215]} # R15: big gear; map-wide (line of sight)
+  - {do: upgrade, id: s1, to: 1-2-0}                                          # R15: Shrapnel Shot
+  - {do: place, id: s2, kind: sniper, role: dps, target: strong, at: [0.43, 0.198]} # R15: big gear; map-wide (line of sight)
+  - {do: upgrade, id: s2, to: 1-2-0}                                          # R15: Shrapnel Shot
+  - {do: place, id: s3, kind: sniper, role: dps, target: strong, at: [0.355, 0.215]} # R15: big gear; map-wide (line of sight)
+  - {do: upgrade, id: s3, to: 0-2-0}                                          # R15: Shrapnel Shot
+  - {do: place, id: s4, kind: sniper, role: dps, target: strong, at: [0.468, 0.215]} # R15: big gear; map-wide (line of sight)
+  - {do: place, id: hero, kind: hero, role: dps}                              # R15: Ezili, unpinned: the current geometry has no legal hero cell on Geared (pin_spots.Pinner), the executor picks its spot
+  - {do: upgrade, id: s3, to: 0-2-2}                                          # R15: Shrapnel Shot
+  - {do: upgrade, id: s4, to: 0-2-0}                                          # R17: Shrapnel Shot
+  - {do: place, id: ac1, kind: ace, role: dps, at: [0.612, 0.47]}             # R19: big gear; sees 10% of the lane
+  - {do: upgrade, id: ac1, to: 0-1-0}                                         # R19: Exploding Pineapple
+  - {do: upgrade, id: ac1, to: 0-3-0}                                         # R20: Bomber Ace
+  - {do: place, id: s5, kind: sniper, role: dps, target: strong, at: [0.505, 0.232]} # R26: big gear; map-wide (line of sight)
+  - {do: upgrade, id: s4, to: 1-2-0}                                          # R27: Shrapnel Shot
+  - {do: upgrade, id: s5, to: 0-2-0}                                          # R29: Shrapnel Shot
+  - {do: upgrade, id: ac1, to: 1-3-0}                                         # R30: Bomber Ace
+  - {do: upgrade, id: s5, to: 1-2-0}                                          # R30: Shrapnel Shot
+  - {do: place, id: ac2, kind: ace, role: dps, at: [0.248, 0.47]}             # R31: big gear; sees 10% of the lane
+  - {do: upgrade, id: ac2, to: 2-3-0}                                         # R31: Bomber Ace
+  - {do: place, id: ac3, kind: ace, role: dps, at: [0.655, 0.555]}            # R32: big gear; sees 8% of the lane
+  - {do: upgrade, id: ac3, to: 0-3-0}                                         # R32: Bomber Ace
+  - {do: upgrade, id: ac3, to: 2-3-0}                                         # R35: Bomber Ace
+  - {do: place, id: ac4, kind: ace, role: dps, at: [0.206, 0.555]}            # R35: big gear; sees 6% of the lane
+  - {do: upgrade, id: ac4, to: 1-3-0}                                         # R35: Bomber Ace
+  - {do: upgrade, id: ac4, to: 2-3-0}                                         # R41: Bomber Ace
+  - {do: upgrade, id: s3, to: 0-2-3}                                          # R41: Semi-Automatic
+  - {do: upgrade, id: ac1, to: 2-3-0}                                         # R41: Bomber Ace
+  - {do: place, id: s6, kind: sniper, role: dps, target: strong, at: [0.313, 0.249]} # R41: big gear; map-wide (line of sight)
+  - {do: upgrade, id: s6, to: 1-2-0}                                          # R41: Shrapnel Shot
+  - {do: place, id: s7, kind: sniper, role: dps, target: strong, at: [0.377, 0.257]} # R41: big gear; map-wide (line of sight)
+  - {do: upgrade, id: s7, to: 1-2-0}                                          # R41: Shrapnel Shot
+  - {do: place, id: s8, kind: sniper, role: dps, target: strong, at: [0.419, 0.257]} # R41: big gear; map-wide (line of sight)
+  - {do: upgrade, id: s8, to: 0-2-0}                                          # R41: Shrapnel Shot
+  - {do: upgrade, id: s3, to: 0-2-4}                                          # R46: Full Auto Rifle
+  - {do: upgrade, id: s2, to: 3-2-0}                                          # R46: Deadly Precision
+  - {do: upgrade, id: s1, to: 3-2-0}                                          # R46: Deadly Precision
+  - {do: upgrade, id: s5, to: 3-2-0}                                          # R46: Deadly Precision
+  - {do: upgrade, id: s8, to: 0-2-3}                                          # R46: Semi-Automatic
+  - {do: upgrade, id: s6, to: 1-3-0}                                          # R46: Bouncing Bullet
+  - {do: upgrade, id: s8, to: 0-2-4}                                          # R52: Full Auto Rifle
+  - {do: upgrade, id: s1, to: 4-2-0}                                          # Apopalypse: Maim MOAB for the R43-60 MOAB windows
+  - {do: place, id: h1, kind: heli, role: dps, at: [0.59, 0.334]}             # Apopalypse: heli pad of geared_impoppable.yaml (flies, gears do not carry it off)
+  - {do: upgrade, id: h1, to: 3-2-0}
+  - {do: upgrade, id: s2, to: 4-2-0}
+  - {do: upgrade, id: h1, to: 4-2-0}                                          # Apache Dartship
+panic:
+  - {do: place, kind: sniper, role: dps}
+answers:
+  bfb: [{do: upgrade, id: s1, to: 4-2-0}]
