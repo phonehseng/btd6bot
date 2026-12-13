@@ -22,8 +22,20 @@
 # 0.4-0.97 the same way; the check leaves out the hero and abilities).
 # Test: tests/test_apopalypse_military_base_builds_offline.py.
 #
-# Status: written 2026-12-13, not played yet.
+# Status: written 2026-12-13, lost both games that day.
+# bot_ready false (2026-12-13): 05:22 lost all 150 lives in a 110 s opening
+# of refused platform spots (case 20261213_052418; the opening cap of
+# a5256985 came after it), and 06:53 lost again on the capped opening (case
+# 20261213_065509): s1/s2 pins refused on the moving platform, the round-15
+# start left $5,569 unspent ("nothing more could be bought"), and round 17
+# took 128 lives at once from two 1-2-0 snipers and two bare ones in the
+# top basket - the same R16 board this file's check rates 0.44. The game
+# showed 55 lives at round 16 while the bot logged 150 ("read 22" set
+# aside), so nothing reacted to the leak in time. Not played again until a
+# board for the round-15 start rates round 16-22 near 1.0 (backlog 120).
 id: sanctuary_apopalypse
+bot_ready: false
+bot_ready_reason: "lost 2 of 2 on 2026-12-13 (R16 board rated 0.44; round 17 took 128 lives); platform pins refused, $5.5k unspent at the round-15 start"
 map: Sanctuary
 hero: obyn
 modes: [apopalypse]

@@ -49,6 +49,14 @@ def test_builds_are_valid_map_scoped_and_apopalypse_only():
         assert all(step.get("at") for step in st["plan"] if step["do"] == "place" and step["id"] not in UNPINNED.get(sid, ())), sid
 
 
+def test_sanctuary_is_benched_after_two_losses():
+    """Sanctuary lost both games on 2026-12-13 (cases 052418, 065509): its
+    round-16 board rates 0.44 and round 17 took 128 lives. It stays off
+    the planner (bot_ready false, with the reason) until a stronger board."""
+    st = S.load_all()["sanctuary_apopalypse"]
+    assert st["bot_ready"] is False and st.get("bot_ready_reason"), st.get("bot_ready")
+
+
 def test_pins_are_legal_and_never_refused():
     for sid in BUILDS:
         G.pins_are_legal_and_never_refused(sid, unpinned=UNPINNED.get(sid, ()))
