@@ -1,4 +1,4 @@
-﻿# Caretaker log
+# Caretaker log
 
 ## 2026-10-21 18:25
 - Found no supervisor or bot running: bot.log stopped at 16:46 ("first visit to Logs: scanning placement") and supervisor.log logged no exit, so the whole process tree was killed from outside (no crash event, no traceback). BTD6 was still running.
@@ -2654,9 +2654,10 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Fix (7cfcbf64): one Master Bomber before round 40, Obyn and a Necromancer before the second (Workshop: both exit-pocket Master Bombers before round 40, druid/alchemist after). Water Park and Sunset Gulch replay floors still hold; check.py --quick (worktree): ALL OK. Main checkout fast-forwarded so the bot reloads the builds.
 - Still open (status new): Ravine Half Cash r40 (014027, notes.md), Spillway Impoppable r98 (013044, 185015, 105617), Quiet Street CHIMPS r40 (141529), Erosion Impoppable (111507), Bloody Puddles Impoppable (104325). Next: why Sunset Gulch's w1 (0.665, 0.453) popped nothing for 17 rounds.
 
-## 2026-12-13 04:45
+## 2026-12-13 04:32
 - Bot running (task Running, recorder running, BTD6 up), playing Another Brick CHIMPS (CHIMPS_WATCH, build changed). Safe mode ON (4 trips). No STOP, PAUSE or dev_active file, no tracebacks. Auto Start not flagged.
 - Since 03:28: 4 wins (Logs Medium achievement x2, Erosion Apopalypse r60, Candy Falls Easy achievement), 4 defeats: Geared Apopalypse r47, Tricky Tracks Apopalypse r47 (both first games of builds written today), Ascent CHIMPS r15, Off The Coast CHIMPS r35 (both CHIMPS_WATCH learning games).
 - Tricky Tracks (041334, handled): plan_first saved ~$20k for the Apache Dartship from r33-40, so the first Maim MOAB came at r45; one whole MOAB (-616) at r47. Geared (035648, handled): a rainbow/zebra rush took all 150 lives in ~6 s at r47 past 1-2-0 snipers, $9-17k in hand going on $322 snipers. Fix (44a2b08f): TT Maim MOAB x2 + Full Auto before the Apache; Geared Pursuit heli + Full Auto before the 4th ace and late snipers. apopalypse_check (--click-budget 3.5): TT 0.63 -> 0.71, Geared 0.56 -> 0.68.
 - Ascent CHIMPS (041915, handled): round 15's reds leaked on the lower-left stretch neither top-right tower reaches. Fix (1573af87): a dart on the lower-left island after the Crossbow; replay r15 0.72 -> 0.88, r14-27 higher; test extended. check.py --quick (worktree): ALL OK.
-- Open: Off The Coast CHIMPS r35 (case not filed yet at 04:45), the damage model rating Geared's lethal rush 2.33 against single-target snipers, and the earlier status-new cases (Ravine Half Cash, Spillway Impoppable x2, Quiet Street CHIMPS, Erosion Impoppable).
+- Open: Off The Coast CHIMPS r35 (case 20261213_042657 filed, not yet diagnosed), the damage model rating Geared's lethal rush 2.33 against single-target snipers, and the earlier status-new cases (Ravine Half Cash, Spillway Impoppable x2, Quiet Street CHIMPS, Erosion Impoppable).
+- Then: Another Brick CHIMPS was refused 3 games running (04:27-04:30, 'no defence could be placed'): its guide build opens with Quincy alone ($585 of $650) but lacked hero_opens, so defended() never counted him; the runner went into its error back-off. Fix (ce10c990): a build whose first step is the hero under starter: none counts the hero (Executor._hero_opens_implied; 10 guide builds affected), new test; check.py --quick ALL OK.
