@@ -57,7 +57,10 @@ MIN_TOWERS_PER_ROUTE = 2
 WORST = {
     "muddypuddles_magic_only": 0.15,
     "workshop_magic_only": 0.11,
+    "bloodypuddles_magic_only": 0.06,
 }
+# builds written but kept off auto-play (their header says why)
+NOT_READY = {"bloodypuddles_magic_only"}
 
 
 def _load(sid):
@@ -72,7 +75,7 @@ def _tiers(plan, tid):
 def test_only_magic_towers():
     builds = S.load_all()
     for sid in WORST:
-        assert builds[sid]["bot_ready"], (sid, builds[sid].get("bot_ready_reasons"))
+        assert builds[sid]["bot_ready"] is (sid not in NOT_READY), (sid, builds[sid].get("bot_ready_reasons"))
         kinds = {st["kind"] for st in _load(sid)["plan"] if st["do"] == "place"}
         assert kinds <= MAGIC, (sid, kinds - MAGIC)
 
