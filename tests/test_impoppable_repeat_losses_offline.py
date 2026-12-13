@@ -51,7 +51,9 @@ BUILDS = {"workshop_impoppable": "Workshop", "coveredgarden_impoppable": "Covere
 FLOORS = {
     "workshop_impoppable": {1.5: {63: 0.75}},                          # 0.83 -> 0.92; 0.79 with the bramble pierce shared (2026-12-12): it lost round 63 three times
     "coveredgarden_impoppable": {2.0: {40: 0.75}, 1.5: {40: 0.55}},  # 2026-12-12 MOAB-stun fix: 0.78 / 0.57    # see test_coveredgarden_r40_maulers_offline
-    "partyparade_impoppable": {2.0: {80: 0.45, 87: 0.9, 92: 0.75}},  # 2026-12-12 MOAB-stun fix (dps_model._moab_stunnable): 0.48, 0.94, 0.81;  # Double Cash is 2.00x (eab56f17); 2x: 0.77 -> 0.80, 1.68, 1.23 (case 055259)
+    # 2026-12-13 (case 20261213_001443): the Cripple MOAB before the Phoenix the live games never paid;
+    # floors at 1.5x, near the live cash: r87 0.46 -> 0.72, r91 0.56 -> 0.79, r92 0.35 -> 0.43, r93 0.36 -> 0.45
+    "partyparade_impoppable": {2.0: {80: 0.45}, 1.5: {87: 0.65, 91: 0.7, 92: 0.4, 93: 0.42}},
 }
 
 

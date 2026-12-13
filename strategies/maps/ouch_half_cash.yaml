@@ -132,11 +132,19 @@ plan:
   - {do: place, id: v1, kind: village, role: support, at: [0.601, 0.487]}                   # east of the pond: Jungle Drums for the boats
   - {do: upgrade, id: v1, to: 1-0-0}
   - {do: upgrade, id: v1, to: 2-0-0}
+  # 2026-12-13 (loss case 20261212_234028, round 63, 100 lives in four seconds to the
+  # ceramic rush, 122 ceramics and 75 leads): from round 57 the plan waited for b7's
+  # Pirate Lord (0-5-2) with $2.6-7.8k in hand, and nothing was bought for round 63.
+  # b1's Monkey Pirates (2-4-0) and g1's second glue tier, which the bank pays by
+  # round 62, now come first. Replayed on the test's Fast Track Half Cash economy
+  # (test_half_cash_ravine_ouch_offline): r63 1.15 -> 1.70, r64 1.15 -> 1.24, r66
+  # 1.27 -> 1.46, r76 1.11 -> 1.68; lower r60 2.54 -> 2.40, r71 1.76 -> 1.30 and
+  # r78 0.68 -> 0.45 (Pirate Lord later). No game of this build has passed round 63.
+  - {do: upgrade, id: b1, to: 2-4-0}
+  - {do: upgrade, id: g1, to: 0-2-0}
   - {do: upgrade, id: b7, to: 0-5-2}
   - {do: place, id: w1, kind: wizard, role: dps, at: [0.281, 0.402]}                        # west square
-  - {do: upgrade, id: g1, to: 0-2-0}
   - {do: place, id: b2, kind: buccaneer, role: dps, at: [0.377, 0.436]}                     # pond: lanes 1, 2, 4
-  - {do: upgrade, id: b1, to: 2-4-0}
 answers:
   lead: [{do: upgrade, id: b3, to: 0-2-2}]
   camo: [{do: upgrade, id: b4, to: 2-0-2}]

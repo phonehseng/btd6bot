@@ -221,9 +221,18 @@ plan:
   # wiz1 0-5-2 (Wizard Lord Phoenix) after stk2's Sticky Bomb: losses 20261211_180319
   # (round 90) and _233838 (round 87, 4 ZOMGs) waited on it with $27-51k idle.
   # Replayed, rounds 80 and 87 rise (0.72->0.77, 0.58->0.68 at 1.5x income).
-  - {do: upgrade, id: wiz1, to: 0-5-2}
-  - {do: place, id: pe1, kind: village, role: support, at: [0.0882, 0.4531]}  # 2026-12-12: 0.088,0.436 refused by the regenerated map file
-  - {do: upgrade, id: pe1, to: 5-2-0}
+  #
+  # 2026-12-13 (loss case 20261213_001443, round 93, 10 fortified BFBs, $17,887 in
+  # hand): the third game in a row (r87, r92, r93) that never paid the $60k Phoenix.
+  # Live cash ran $18-43k from round 80, and the blimp ramp took each round's cash
+  # for off-plan aces and supers, because the step was always out of reach. The
+  # snpc Cripple MOAB sniper (5-2-0, about $45k in tiers the bank pays one at a time,
+  # stuns BFBs) now comes before the Phoenix. Replayed at 1.5x income, which is near
+  # the live game's cash, where the Phoenix is never bought: r84 0.70->0.87, r87
+  # 0.46->0.72, r88 0.50->0.71, r90 0.62->0.78, r91 0.56->0.79, r92 0.35->0.43, r93
+  # 0.36->0.45, r94 0.29->0.39; lower r96 0.54->0.35, r98-100. At Double Cash: r92
+  # 0.81->0.43, r93 0.86->0.78, but that replay pays the Phoenix by round 84, which
+  # the live games never did.
   - {do: place, id: snpc, kind: sniper, role: dps, at: [0.537, 0.402]}
   - {do: upgrade, id: snpc, to: 1-0-0}
   - {do: upgrade, id: snpc, to: 2-0-0}
@@ -232,6 +241,9 @@ plan:
   - {do: upgrade, id: snpc, to: 4-1-0}
   - {do: upgrade, id: snpc, to: 4-2-0}
   - {do: upgrade, id: snpc, to: 5-2-0}
+  - {do: upgrade, id: wiz1, to: 0-5-2}
+  - {do: place, id: pe1, kind: village, role: support, at: [0.0882, 0.4531]}  # 2026-12-12: 0.088,0.436 refused by the regenerated map file
+  - {do: upgrade, id: pe1, to: 5-2-0}
   - {do: place, id: bb1, kind: bomb, role: dps, at: [0.099, 0.555]}
   - {do: upgrade, id: bb1, to: 4-0-2}
   - {do: upgrade, id: bl_blimps_boomerang, to: 5-0-0}

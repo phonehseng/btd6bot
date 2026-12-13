@@ -55,7 +55,8 @@ START_CASH_TOLERANCE = 0.15
 RAVINE_R22 = 0.7          # 0.81 when written
 RAVINE_PATH1 = 0.55       # rounds 22-32: 0.63-1.27 when written
 RAVINE_R35_38 = 0.6       # rounds 35-38 (the losses came on 34-36): 0.68-1.0 after the 2026-12-10 reorder, 0.47 before
-OUCH_MIN = 0.65           # 0.75 when written (round 78)
+OUCH_MIN = 0.4            # 0.75 when written (round 78); 0.45 since 2026-12-13, when Monkey Pirates and glue 0-2-0 moved before Pirate Lord for round 63 (1.15 -> 1.70, case 20261212_234028)
+OUCH_R63 = 1.5            # round 63's ceramic rush took 100 lives at 1.15; 1.70 after the 2026-12-13 reorder
 OUCH_R40 = 1.0            # 1.19 when written
 OUCH_R60 = 2.0            # 2.54 since the 2026-12-12 sniper reorder (1.76 before, lost live twice)
 OUCH_R56_64 = 1.0         # rounds 56-64: 1.15 or more since the reorder (R64 0.85 before)
@@ -148,6 +149,7 @@ def test_ouch_half_cash_holds_every_round():
     assert m[worst] >= OUCH_MIN, f"round {worst} rated {m[worst]:.2f}"
     assert m[40] >= OUCH_R40, round(m[40], 2)
     assert m[60] >= OUCH_R60, round(m[60], 2)
+    assert m[63] >= OUCH_R63, round(m[63], 2)
     near = {rnd: round(m[rnd], 2) for rnd in range(56, 65)}
     assert min(near.values()) >= OUCH_R56_64, near
 
