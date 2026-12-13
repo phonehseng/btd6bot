@@ -73,6 +73,13 @@
 # legal cell. tests/test_moab_lane_answers_1212_offline.py.
 # The two boomerangs' cost pushed h1's 5-2-0 past round 85 (0.68); it now comes before
 # the village v9: r80 0.82, r85 1.56.
+# 2026-12-13 (loss 20261213_135439, round 40): d5, bought early "meanwhile", had its pin
+# refused and the game stood it on rgM's pin (0.302,0.615), so rgM went by role to the
+# left lane and the middle MOAB lane had no MOAB Press; the MOAB popped into ceramics by
+# the centre exit (frames/end_030.jpg). Fixed in the executor by fd387474 (a pinned step's fallback
+# cells keep off later steps' pins, tests/test_at_fallback_keeps_later_pins_offline.py).
+# d4's 0-2-4 ($2460, right lane, no MOAB lane in reach) now comes after rgT's 0-2-3, so
+# the cash goes to the round-40 answers first.
 id: darkdungeons_impoppable
 map: Dark Dungeons
 hero: sauda
@@ -127,13 +134,13 @@ plan:
   - {do: upgrade, id: n3, to: 0-0-1}
   - {do: upgrade, id: d4, to: 0-1-3}
   - {do: upgrade, id: d4, to: 0-2-3}
-  - {do: upgrade, id: d4, to: 0-2-4}
   - {do: upgrade, id: bm1, to: 0-2-2}
   - {do: upgrade, id: bm1, to: 0-3-2}
   - {do: place, id: rgM, kind: boomerang, role: dps, at: [0.302, 0.626]}
   - {do: upgrade, id: rgM, to: 0-2-3}
   - {do: place, id: rgT, kind: boomerang, role: dps, at: [0.4622, 0.3169]}
   - {do: upgrade, id: rgT, to: 0-2-3}
+  - {do: upgrade, id: d4, to: 0-2-4}
   - {do: upgrade, id: n3, to: 2-0-1}
   - {do: place, id: d5, kind: dart, role: dps, at: [0.308, 0.486]}
   - {do: upgrade, id: d5, to: 0-0-3}
