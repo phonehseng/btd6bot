@@ -23,6 +23,8 @@
 # (0.5264,0.6065) reached no lane, so the guide's BFB/DDT spike did nothing; p3 now stands
 # at 0.334,0.4531 (46 units of PathMiddle, 43 of PathMiddleMoab) and a3 beside it. The
 # replay still rates rounds 6, 24, 28, 30 at 0.06: this port stays the weaker candidate.
+# 2026-12-13 (loss 20261213_152753, round 22, a red out of the right lane): d4 targets
+# first and takes 2-0-0 before the spike factories.
 id: darkdungeons_impoppable_guide
 map: Dark Dungeons
 hero: silas
@@ -40,7 +42,9 @@ plan:
   - {do: place, id: d1, kind: dart, role: dps, at: [0.088, 0.862]}
   - {do: place, id: d2, kind: dart, role: dps, at: [0.398, 0.862]}
   - {do: place, id: d3, kind: dart, role: dps, at: [0.558, 0.845]}
-  - {do: place, id: d4, kind: dart, role: dps, target: strong, at: [0.729, 0.419]}
+  # d4 is the right lane's only guard until a2/i1: it targets first (on "strong" it let a
+  # red slip past to the exit at round 22, loss 20261213_152753)
+  - {do: place, id: d4, kind: dart, role: dps, at: [0.729, 0.419]}
   - {do: upgrade, id: d1, to: 0-1-0}
   - {do: place, id: d5, kind: dart, role: dps, at: [0.163, 0.232]}
   - {do: upgrade, id: d1, to: 0-2-0}
@@ -60,6 +64,9 @@ plan:
   - {do: upgrade, id: g2, to: 1-0-0}
   - {do: upgrade, id: g2, to: 2-0-0}
   - {do: upgrade, id: g1, to: 2-1-0}
+  # 2-0-0 on the right lane before the $1,050-1,200 spike factories: rounds 20-22 sat on
+  # $500-900 waiting for them while d4 was still 0-0-0 (loss 20261213_152753)
+  - {do: upgrade, id: d4, to: 2-0-0}
   - {do: place, id: p1, kind: spike, role: dps, at: [0.045, 0.913]}
   - {do: place, id: p2, kind: spike, role: dps, at: [0.815, 0.913]}
   - {do: place, id: d7, kind: dart, role: dps, at: [0.0828, 0.2487]}  # 0.088,0.249 refused by the 2026-12 map file
