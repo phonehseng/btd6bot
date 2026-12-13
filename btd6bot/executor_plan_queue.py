@@ -298,12 +298,24 @@ class PlanQueueMixin:
           * works on a tower that stands (an upgrade), or places one that
             does not stand yet while the tower cap has room,
           * does not wait behind a placement set aside
-            (_waits_for_set_aside_place), and
+            (_waits_for_set_aside_place),
+          * is not a placement behind a `do: clear` step that has not run
+            yet (_pending_clear_before) - that clear is bought in its place,
+            since a build clears an obstacle exactly for the ground of the
+            towers after it - and
           * costs at most `cash` now (_first_step_cost: the placement, or
             the upgrade's next tier).
         The plan keeps its order otherwise: the stalled step stays the
         current one and is bought as soon as it can be, and the plan reaches
-        the step bought here later as "done" (or goes on with its tiers)."""
+        the step bought here later as "done" (or goes on with its tiers).
+
+        Midnight Mansion Impoppable (2026-12-13, case 20261213_100140, lost
+        round 91 one tower short): at round 16 the plan waited on n2's Sticky
+        Bomb, and this bought "meanwhile" the cheap placements of sn1 and n4,
+        whose pins lie under the two paintings the plan clears right before
+        them. Neither pin was legal yet, so sn1 went "by role anywhere" onto
+        the cell kept for sn6, and n4 (the Bloon Sabotage ninja) was given up
+        for the game."""
         if not (getattr(self, "rules", None) or {}).get("one_life"):
             return False
         stalled = self.plan_step_out_of_reach(cash, rnd)
@@ -322,10 +334,15 @@ class PlanQueueMixin:
             standing = st.get("id") in self.g.towers
             if (st["do"] == "upgrade") != standing or (st["do"] == "place" and self.at_tower_cap()):
                 continue
-            try:
-                price = self._first_step_cost(st)
-            except Exception:       # a step the executor cannot price is left to the plan
-                continue
+            pending = self._pending_clear_before(j) if st["do"] == "place" else None
+            if pending is not None:
+                # the obstacle over this placement's ground comes first
+                j, st, price = pending
+            else:
+                try:
+                    price = self._first_step_cost(st)
+                except Exception:       # a step the executor cannot price is left to the plan
+                    continue
             if price is None or price > cash:
                 continue
             with self.why("plan", f"plan step {j} while step {self.idx} is out of reach",
@@ -340,6 +357,25 @@ class PlanQueueMixin:
             if tries >= self.BEHIND_TRIES:
                 break
         return False
+
+    def _pending_clear_before(self, j):
+        """(index, step, price) of the first `do: clear` step between the
+        plan's current step and step j whose obstacle still stands and may
+        still be bought (_try_clear would neither call it done nor skip it);
+        None when there is none. Clear steps whose obstacle the map does not
+        have, or that failed their tries, are passed over as _try_clear
+        passes them."""
+        for k in range(self.idx, j):
+            st = self.plan[k]
+            if st.get("do") != "clear":
+                continue
+            r = self._named_obstacle(st.get("obstacle"))
+            if r is None or not r.get("frac") or r["id"] in self.removed:
+                continue
+            if self.removal_fails.get(r["id"], 0) >= self._removal_tries(r):
+                continue
+            return k, st, r["cost"]
+        return None
 
     def plan_exhausted(self):
         """True once the last tick found nothing left in the plan or fill."""

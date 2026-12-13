@@ -119,6 +119,29 @@ def test_the_first_affordable_step_behind_is_bought():
     assert sum(1 for p in g.towers.values() if p.kind == "bomb") == 1
 
 
+PAINTING = {"id": "painting", "name": "RemovableLeft", "frac": (0.2, 0.2), "cost": 250}
+
+
+def test_a_placement_behind_a_clear_step_buys_the_clear_first():
+    """Midnight Mansion Impoppable (case 20261213_100140): the plan clears a
+    painting right before the sniper pinned under it. Bought "meanwhile",
+    the sniper must not go down before the painting is gone - the clear is
+    bought in its place, and the sniper on the next look."""
+    g, ex = executor("impoppable", bomb_cash())
+    ex.plan = [dict(PLAN[0]), {"do": "clear", "obstacle": "RemovableLeft"}, dict(PLAN[4])]
+    ex._obstacle_list = [dict(PAINTING)]       # the map's removable obstacles
+    assert ex.buy_plan_step_behind(g.cash, ROUND)
+    assert ex.removed == ["painting"] and "m1" not in g.towers
+    assert ex.idx == 0                                        # the stalled step keeps its turn
+    # the painting is gone: the placement behind it is bought now
+    assert ex.buy_plan_step_behind(g.cash, ROUND) and "m1" in g.towers
+    # a clear the map has no obstacle for holds nothing back
+    g, ex = executor("impoppable", bomb_cash())
+    ex.plan = [dict(PLAN[0]), {"do": "clear", "obstacle": "NoSuchThing"}, dict(PLAN[4])]
+    ex._obstacle_list = [dict(PAINTING)]
+    assert ex.buy_plan_step_behind(g.cash, ROUND) and "m1" in g.towers and ex.removed == []
+
+
 def test_only_with_one_life_and_a_step_out_of_reach():
     # a mode with lives keeps its spending as it was
     g, ex = executor("hard", bomb_cash("hard"))
