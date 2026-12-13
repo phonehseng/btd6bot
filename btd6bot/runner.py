@@ -23,7 +23,7 @@ from .menus import Menus
 from .scanner import scan_placement, scan_water
 from .screen import GameNotFound, Screen
 from .strategy import PRICE_FAMILY, Executor, coverage, hero_for, invested_cash, load_all, usable
-from .pick_policy import RetryJudge, SnapshotStore, choose_fallback, choose_stuck_xp, top_lines
+from .pick_policy import RetryJudge, SnapshotStore, choose_fallback, choose_soonest_rested, choose_stuck_xp, top_lines
 from .retry import STREAK_LIMIT, DeathRoundCheck, StaleCheck, loss_streak, version_birth
 from .vision import norm
 
@@ -2644,6 +2644,17 @@ class Bot:
         since = r.get("since") or (benches[key] - LOSS_BENCH_HOURS * 3600)
         return time.time() - since >= BENCH_RETRY_AFTER_H * 3600
 
+    def _rest_left(self, c):
+        """Seconds until candidate `c`'s loss bench is over the retry wait
+        (the moment _playable_now turns True); 0 when it is not benched."""
+        key = f"{c.map}|{c.mode}"
+        benches = self._benches()
+        if key not in benches:
+            return 0.0
+        r = self._bench_reasons().get(key) or {}
+        since = r.get("since") or (benches[key] - LOSS_BENCH_HOURS * 3600)
+        return max(0.0, since + BENCH_RETRY_AFTER_H * 3600 - time.time())
+
     def _best_xp_stale(self, stale):
         """The fallback when no fresh game can be played: among the stale
         candidates playable now (_playable_now), the one with the most
@@ -2923,6 +2934,17 @@ class Bot:
             c = stuck.cand
             log.warning("nothing in the normal order is playable - fallback: %s (%s)", stuck.kind, stuck.reason)
             c.notes.append(f"fallback ({stuck.kind}): {stuck.reason}")
+            _show_choice(c, "XP", ())
+            return self._plan_for(c, "XP", reasons, check)
+        # Still nothing: every open medal lost within the last retry wait.
+        # The one whose rest ends soonest goes now rather than a nap
+        # (pick_policy.choose_soonest_rested; 52 min napped on 2026-12-13).
+        soon = choose_soonest_rested(pool, startable=lambda c: not unstartable(c) and (c.map, c.mode) not in self.bad,
+                                     rest_left=self._rest_left)
+        if soon is not None:
+            c = soon.cand
+            log.warning("nothing in the normal order is playable - fallback: %s (%s)", soon.kind, soon.reason)
+            c.notes.append(f"fallback ({soon.kind}): {soon.reason}")
             _show_choice(c, "XP", ())
             return self._plan_for(c, "XP", reasons, check)
         # Nothing to play. The idle work (XP, Monkey Knowledge) is done by

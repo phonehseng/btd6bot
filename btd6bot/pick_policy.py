@@ -767,6 +767,30 @@ def choose_fallback(pool: Sequence[Any], *, unstartable: Callable[[Any], bool],
     return FallbackChoice("idle-work", reason="nothing allowed to play: tower XP and Monkey Knowledge while waiting")
 
 
+def choose_soonest_rested(pool: Sequence[Any], *, startable: Callable[[Any], bool],
+                          rest_left: Callable[[Any], float]) -> FallbackChoice | None:
+    """The very last step before a nap: the open medal whose loss bench
+    ends soonest, played now, or None when no medal is open at all.
+
+    pool: the candidates choose_fallback saw. startable(c): not benched for
+    anything but a loss and not failed to start this session. rest_left(c):
+    seconds until its loss bench is over the retry wait (0 when it is).
+    CHIMPS stays out (played only through CHIMPS_WATCH), and so do replays.
+
+    Why: on 2026-12-13 the bot napped 27 min at 13:54 and 52 min from 15:29
+    because all ten open Impoppable / Half Cash builds had lost within the
+    hour and none had rested. The owner's rule is that the bot never idles
+    while a medal is open; taking the least recently lost one first makes
+    the open medals take turns instead of the same map coming straight back."""
+    waiting = [c for c in pool if c.mode != "chimps" and getattr(c, "first", False) and startable(c)]
+    if not waiting:
+        return None
+    c = min(waiting, key=lambda c: (rest_left(c), -getattr(c, "mph", 0.0)))
+    return FallbackChoice("xp-retry", c, reason=f"every open medal lost within its retry wait: {c.map}/{c.mode} "
+                          f"with {c.s.id}, whose rest ends soonest ({rest_left(c) / 60:.0f} min left), "
+                          "for XP rather than napping")
+
+
 # ---------------------------------------------------------------------------
 # Round-stuck builds, played for XP when the alternative is a nap
 # ---------------------------------------------------------------------------
