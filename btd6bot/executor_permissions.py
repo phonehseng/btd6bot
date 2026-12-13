@@ -32,7 +32,11 @@ class PermissionsMixin:
     def _with_opener(self, plan):
         """Rounds 1-5 leak when a plan opens with one slow/expensive tower (seen:
         lone base Ninja on Medium). Prepend a $200 Dart near the entrance unless
-        the plan already opens cheap or the mode/constraints forbid darts."""
+        the plan already opens cheap or the mode/constraints forbid darts.
+
+        A plan that opens with its hero under `starter: none` first has the
+        first tower moved ahead of the hero (_tower_before_hero)."""
+        plan = self._tower_before_hero(plan)
         if self.rules.get("start_round", 1) > 5 or self.rules.get("buy_all_upfront"):
             return plan  # no early rounds to hold (Deflation starts at 31 on fixed cash)
         first = next((st for st in plan if st.get("do") == "place"), None)
@@ -45,6 +49,31 @@ class PermissionsMixin:
             return plan
         return [{"do": "place", "id": "opener", "kind": "dart", "role": "dps",
                  "segment": [0.05, 0.45]}] + plan
+
+    def _tower_before_hero(self, plan):
+        """Move the plan's first tower ahead of a leading hero step, for a
+        build that writes `starter: none` and not `hero_opens: true`.
+
+        defended() does not count a lone hero unless the build says
+        hero_opens, and `starter: none` leaves nothing else to put down. A
+        hero-first CHIMPS plan spends $585-650 of its $650 on the hero, so
+        its first tower never fits: the round was refused (Another Brick,
+        2026-12-13 04:27-04:30), and while ce10c990 counted the hero anyway
+        Another Brick, Cargo and Enchanted Glade started round 6 with the
+        hero alone and lost it (04:55-05:12). With the tower first the round
+        opens defended and the hero follows on the next cash."""
+        strat = getattr(self, "strat", None) or {}
+        if strat.get("starter") != "none" or strat.get("hero_opens"):
+            return plan
+        places = [i for i, st in enumerate(plan) if st.get("do") == "place"]
+        if not places or plan[places[0]].get("kind") != "hero":
+            return plan
+        tower = next((i for i in places[1:] if plan[i].get("kind") != "hero"), None)
+        if tower is None:
+            return plan
+        # the tower step moves up, so steps that act on the hero stay behind it
+        hero = places[0]
+        return plan[:hero] + [plan[tower]] + plan[hero:tower] + plan[tower + 1:]
 
     def kind_allowed(self, kind):
         """May a tower of this kind be placed at all in this game?"""
@@ -189,33 +218,8 @@ class PermissionsMixin:
         A build whose opening is its hero (`hero_opens: true` in the file)
         counts the placed hero: the Cracked CHIMPS strategy opens with Quincy
         alone on $650 (2026-11-07), and the bot refused round 6 with the hero
-        standing as the plan wanted.
-
-        The same holds without the flag for a build whose plan starts with
-        the hero and that writes `starter: none` (_hero_opens_implied)."""
+        standing as the plan wanted."""
         strat = getattr(self, "strat", None)
-        hero_opens = isinstance(strat, dict) and (bool(strat.get("hero_opens"))
-                                                  or self._hero_opens_implied(strat))
+        hero_opens = isinstance(strat, dict) and bool(strat.get("hero_opens"))
         return any((p.kind != "hero" or hero_opens) and getattr(p, "verified", True)
                    for p in self.g.towers.values())
-
-    @staticmethod
-    def _hero_opens_implied(strat):
-        """True when a build opens with its hero by construction: its first
-        plan step places the hero and it has opted out of the starter tower
-        (`starter: none`).
-
-        Such a build has said that nothing but its plan goes down before
-        round 6, and its plan buys the hero first. When the next tower does
-        not fit in what is left, the hero is the whole opening, and refusing
-        the round is the only other outcome. Another Brick CHIMPS
-        (2026-12-13 04:27-04:30, anotherbrick_chimps_guide: BlueCliff's
-        "R6 Quincy; R7 Dart") was refused three times in a row with Quincy
-        down for $585 and $65 left for a $215 dart; the runner then waited
-        out its error back-off. Ten guide builds open this way, most written
-        before hero_opens existed."""
-        if strat.get("starter") != "none":
-            return False
-        plan = strat.get("plan") or []
-        first = plan[0] if plan and isinstance(plan[0], dict) else {}
-        return first.get("do") == "place" and first.get("kind") == "hero"
