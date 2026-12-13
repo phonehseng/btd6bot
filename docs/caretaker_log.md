@@ -2701,3 +2701,9 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Sunset Gulch Half Cash (cases 093244, 101423): solo_ace found no ground for its aces and idled on b1 0-2-4 with $3-7k; d716b072 (10:04:49, two seconds after the second game began on the old code) already keeps solo_ace off the map.
 - Midnight Mansion Impoppable (100140): at round 16 the "buy a later step meanwhile" path placed sn1 and n4 before the plan's painting clears, so sn1 took sn6's cell by role and the Sabotage ninja n4 never stood; round 91's BFBs leaked with the board full. 496e3c3b buys a pending do: clear in place of a placement behind it.
 - Still open (status new, from earlier runs): Off The Coast CHIMPS (074151), Encrypted CHIMPS, #Ouch Half Cash, Tricky Tracks Apopalypse 062334, Sunset Gulch CHIMPS.
+
+## 2026-12-13 11:25
+- Bot running (task Running, bot.py since 10:55, recorder up, BTD6 up since 12/4); playing Bloody Puddles Impoppable round 39. Safe mode ON (4 trips). No STOP, PAUSE or dev_active file. No tracebacks; Auto Start not flagged.
+- Since 10:22: 1 win (Sunset Gulch Half Cash, hard_ninja_alch_sun, 84 lives lost), 1 defeat (Spillway Impoppable r98).
+- Spillway Impoppable round 98 (cases 185015, 013044, 105501, grouped): the plan finished all but the $31,200 MOAB Eliminator by round 96 and held the cash for it, so round 98 began with $13.6k / $5.1k unspent. ae0f2325 adds a third Maim MOAB sniper (sniper5 4-0-0) before the Eliminator; replay at the live games' pace r98 0.87 -> 0.98. Still 0 for ~20 on that map; the planner's ceiling cap keeps it last.
+- Still open (status new): Off The Coast CHIMPS (074151, 042657), Encrypted CHIMPS (065000), #Ouch Half Cash (063512), Tricky Tracks Apopalypse (062334), Sunset Gulch CHIMPS (052138), Ascent CHIMPS (045258), Ravine Half Cash.
