@@ -13,7 +13,11 @@ Checked here:
   * replayed as the executor buys (optimize_builds.replay_plan, Double
     Cash from the build's optimizer scenario), round 87 rates at least
     R87_FLOOR (0.81 on the oldest order, 1.13 on this one) and round 92 at
-    least R92_FLOOR (0.63 with all four Maim snipers first, 0.73 now).
+    least R92_FLOOR (0.63 with all four Maim snipers first, 0.73 now);
+  * s4's Elite Sniper (2-5-0, $14,400) comes before the Cripple MOAB:
+    cases 20261212_173729 / _192948 / _210747 waited on the $38,400 Cripple
+    MOAB from round 82 and never paid it; round 96 rates at least R96_FLOOR
+    (0.64 with the Cripple MOAB first, 0.81 now).
 
 Run: python tests/test_bp_r87_zomg_offline.py (no game)."""
 import sys
@@ -32,6 +36,7 @@ MAIM_BEFORE = ("s9", "s10")   # map-wide Maim MOAB snipers bought before the Cri
 MAIM_AFTER = ("s11", "s12")   # ... and the two bought after it
 R87_FLOOR = 0.95                           # oldest order 0.81, this order 1.13 (2026-12-12)
 R92_FLOOR = 0.70                           # all four Maim first 0.63, this order 0.73 (2026-12-12)
+R96_FLOOR = 0.75                           # Cripple MOAB before Elite Sniper 0.64, this order 0.81
 
 
 def _build():
@@ -52,10 +57,16 @@ def test_cripple_moab_sits_between_the_maim_moab_snipers():
         assert _upgrade_index(plan, sid, "4-2-0") > cripple, sid
 
 
-def test_rounds_87_and_92_replay_held():
-    margins = O.replay_plan(_build(), rounds=[87, 92])
+def test_elite_sniper_comes_before_the_cripple_moab():
+    plan = _build()["plan"]
+    assert _upgrade_index(plan, "s4", "2-5-0") < _upgrade_index(plan, "s1", "5-2-0")
+
+
+def test_rounds_87_92_and_96_replay_held():
+    margins = O.replay_plan(_build(), rounds=[87, 92, 96])
     assert margins[87] >= R87_FLOOR, margins
     assert margins[92] >= R92_FLOOR, margins
+    assert margins[96] >= R96_FLOOR, margins
 
 
 if __name__ == "__main__":

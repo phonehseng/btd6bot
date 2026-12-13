@@ -82,6 +82,11 @@
 # MOABs, 4 ZOMGs, Path4's top exit) with the Cripple MOAB still unpaid and $11-15k a round going to
 # reinforce helis. The Cripple MOAB now sits between s10 and s11: 87 1.00 -> 1.13, 92 0.63 -> 0.73,
 # 93 0.90 -> 1.34, 94 0.52 -> 0.70; 88 1.14 -> 1.08 and 90 0.63 -> 0.51 dip.
+# Rounds 87 / 95 / 95, 2026-12-12 (cases 20261212_173729, _192948, _210747): all three games waited on
+# that $38,400 Cripple MOAB from about round 82 and never paid it, with $15-26k idle and the late
+# rounds rated 0.13-0.39. s4's Elite Sniper ($14,400) now comes before it. Replayed: 90 0.51 -> 0.69,
+# 94 0.70 -> 0.76, 95 0.21 -> 0.28, 96 0.64 -> 0.81; 87 1.13 -> 1.07 and 93 1.34 -> 1.18 dip.
+# UNTESTED live. tests/test_bp_r87_zomg_offline.py holds it.
 id: bloodypuddles_impoppable
 map: Bloody Puddles
 hero: obyn
@@ -178,12 +183,15 @@ plan:
   # Round 92's 50 fortified MOABs and 4 ZOMGs (case 20261212_153548): with s9-s12 all first, the
   # $38,400 Cripple MOAB was still unpaid at round 92 and reinforce spent the waiting cash on three
   # 3-2-0 helis. The Cripple MOAB now comes after s9 / s10 and before s11 / s12.
+  # Rounds 87-95 (cases 20261212_173729 / _192948 / _210747): $15-26k sat idle for eight rounds
+  # while the plan waited on the $38,400 Cripple MOAB, which was never paid. Elite Sniper ($14,400:
+  # every sniper shoots faster, and more supply drops) now comes first.
+  - {do: upgrade, id: s4, to: 2-5-0}                                              # Elite Sniper, before the Cripple MOAB
   - {do: upgrade, id: s1, to: 5-2-0}                                              # Cripple MOAB, after two Maim snipers
   - {do: place, id: s11, kind: sniper, role: dps, at: [0.724, 0.138]}
   - {do: upgrade, id: s11, to: 4-2-0}
   - {do: place, id: s12, kind: sniper, role: dps, at: [0.729, 0.198]}
   - {do: upgrade, id: s12, to: 4-2-0}
-  - {do: upgrade, id: s4, to: 2-5-0}
   # dr4 / dr5's Jungle upgrades, after the heli (2026-12-12 12:07): the model rated them for bramble
   # pierce the game does not have.
   - {do: upgrade, id: dr4, to: 1-4-0}
