@@ -58,9 +58,10 @@ WORST = {
     "muddypuddles_magic_only": 0.15,
     "workshop_magic_only": 0.11,
     "bloodypuddles_magic_only": 0.06,
+    "floodedvalley_magic_only": 0.06,
 }
 # builds written but kept off auto-play (their header says why)
-NOT_READY = {"bloodypuddles_magic_only"}
+NOT_READY = {"bloodypuddles_magic_only", "floodedvalley_magic_only"}
 
 
 def _load(sid):
