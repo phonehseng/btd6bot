@@ -39,6 +39,15 @@
 # bloodypuddles_impoppable has them).
 #
 # Status: UNTESTED live, rebuilt 2026-12-09 after the round-63 losses. base_success 0.5.
+#
+# Round 63 again, 2026-12-13 12:49 (case 20261213_131005): the ratings above are stale - the current model
+# rates this plan's round 63 at 0.55 (rounds 52-55, 60, 63, 65 under 1.0). The game spent everything, but s1's
+# $38,400 Cripple MOAB stood at plan step 45 from round ~55: it could not be paid before round 63, so the bot
+# bought later steps around it and round 63 started with s2/s3 at 3-2-0, dr1 at 0-3-1 and the top-edge
+# snipers s10-s12 bare (leak_at: Path5, 0.681, 0.178, beside s10-s12). Now the Cripple MOAB comes after
+# s2's 4-2-0, and s10-s12 take 3-2-0 (Deadly Precision, +ceramic damage) where it stood. Replay
+# (tools/impoppable_builds.py rate): round 63 0.55 -> 0.71, rounds 52-55/60/65 lifted over 1.0; 63 is the
+# only round of 50-70 still under 1.0.
 id: bloodypuddles_impoppable_guide
 map: Bloody Puddles
 hero: striker_jones
@@ -98,7 +107,9 @@ plan:
   - {do: upgrade, id: s8, to: 4-2-0}
   - {do: place, id: dr6, kind: druid, role: dps, at: [0.248, 0.419]}
   - {do: upgrade, id: dr6, to: 2-3-0}
-  - {do: upgrade, id: s1, to: 5-2-0}
+  - {do: upgrade, id: s12, to: 3-2-0}   # round 63's ceramics (2026-12-13, see the header)
+  - {do: upgrade, id: s11, to: 3-2-0}
+  - {do: upgrade, id: s10, to: 3-2-0}
   - {do: place, id: dr7, kind: druid, role: dps, at: [0.248, 0.351]}
   - {do: upgrade, id: dr3, to: 0-4-1}
   - {do: upgrade, id: dr7, to: 0-3-1}
@@ -112,6 +123,7 @@ plan:
   - {do: upgrade, id: dr5, to: 1-4-0}
   - {do: upgrade, id: dr1, to: 0-4-1}
   - {do: upgrade, id: s2, to: 4-2-0}
+  - {do: upgrade, id: s1, to: 5-2-0}   # moved after the cheaper steps (2026-12-13, see the header)
   - {do: upgrade, id: s6, to: 0-2-2}
   - {do: place, id: s7, kind: sniper, role: dps, target: strong, at: [0.43, 0.129]}
   - {do: upgrade, id: s7, to: 0-2-2}
