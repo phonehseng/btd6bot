@@ -52,13 +52,22 @@ plan:
   - {do: place, id: w1, kind: wizard, role: dps, at: [0.473, 0.453]}
   - {do: upgrade, id: w1, to: 0-2-2}
   - {do: place, id: d1, kind: druid, role: dps, at: [0.323, 0.453]}
-  - {do: upgrade, id: d1, to: 1-3-0}
   # The exit pocket: the only ground that reaches the chute's stretch, where
   # every MOAB-class bloon rides from round 40.
+  #
+  # Two Master Bombers there before round 40. The first live game (loss case
+  # 20261213_030726) had one (nE, from round 36) with the Berserker Brew
+  # alchemist beside it from round 38, and round 40's MOAB rode the chute's
+  # ~106 units through them whole: -616 on the defeat screen. The rounds
+  # above the belt rated 1.5-6.9 with the druid's 1-3-0 and the alchemist
+  # bought, so those wait until the second Master Bomber is in.
   - {do: place, id: nE, kind: ninja, role: dps, at: [0.836, 0.606]}
   - {do: place, id: sE, kind: super, role: dps, at: [0.788, 0.624]}
   - {do: upgrade, id: sE, to: 2-0-0}
   - {do: upgrade, id: nE, to: 2-0-4}
+  - {do: place, id: nE2, kind: ninja, role: dps, at: [0.724, 0.692]}
+  - {do: upgrade, id: nE2, to: 2-0-4}
+  - {do: upgrade, id: d1, to: 1-3-0}
   - {do: place, id: aE, kind: alchemist, role: support, at: [0.639, 0.368]}
   - {do: upgrade, id: aE, to: 3-2-0}
   - {do: upgrade, id: sE, to: 2-2-0}
@@ -66,8 +75,6 @@ plan:
   - {do: upgrade, id: n1, to: 4-0-1}
   - {do: upgrade, id: aE, to: 4-2-0}
   - {do: upgrade, id: sE, to: 3-2-0}
-  - {do: place, id: nE2, kind: ninja, role: dps, at: [0.724, 0.692]}
-  - {do: upgrade, id: nE2, to: 2-0-4}
   - {do: place, id: aE2, kind: alchemist, role: support, at: [0.794, 0.368]}
   - {do: upgrade, id: aE2, to: 4-0-0}
 answers:

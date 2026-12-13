@@ -57,12 +57,17 @@ plan:
   - {do: place, id: n2, kind: ninja, role: dps, at: [0.74, 0.462]}        # middle-right ledge: both routes
   - {do: upgrade, id: n2, to: 2-0-1}
   - {do: place, id: hero, kind: hero, role: dps, at: [0.094, 0.462]}       # Obyn, middle-left
-  - {do: upgrade, id: n1, to: 2-0-4}                                       # Sticky Bomb: round 40's MOAB
-  - {do: upgrade, id: n2, to: 2-0-4}
+  # One Master Bomber, then the bottom-right wizard's Necromancer, then the
+  # second Master Bomber: the first live game (loss case 20261213_025843)
+  # bought both 2-0-4s by round 37 and w2 only then; round 40's MOAB popped
+  # but its ceramics ran on down the standard route and leaked (blue -14,
+  # green -36, ceramic -104 on the defeat screen). w2 sits on that route.
+  - {do: upgrade, id: n1, to: 2-0-4}                                       # Master Bomber: round 40's MOAB
   - {do: place, id: w2, kind: wizard, role: dps, at: [0.751, 0.794]}      # bottom right: the standard route
   - {do: upgrade, id: w2, to: 0-2-2}
-  - {do: upgrade, id: w1, to: 0-2-4}                                       # Necromancer
-  - {do: upgrade, id: w2, to: 0-2-4}
+  - {do: upgrade, id: w2, to: 0-2-4}                                       # Necromancer on the route the MOAB's ceramics take
+  - {do: upgrade, id: n2, to: 2-0-4}
+  - {do: upgrade, id: w1, to: 0-2-4}
   - {do: upgrade, id: a1, to: 4-2-0}                                       # Berserker Brew
   - {do: place, id: s1, kind: super, role: dps, at: [0.163, 0.249]}       # top-left: both routes
   - {do: upgrade, id: s1, to: 2-0-2}

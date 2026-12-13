@@ -52,13 +52,18 @@ plan:
   - {do: upgrade, id: wR, to: 0-2-2}
   - {do: place, id: wL, kind: wizard, role: dps, at: [0.077, 0.479]}
   - {do: upgrade, id: wL, to: 0-2-2}
-  - {do: upgrade, id: nM, to: 2-0-4}
-  - {do: upgrade, id: nR, to: 2-0-4}
+  # Obyn before the Master Bombers and the middle Necromancer between them:
+  # the first live game (loss case 20261213_031324) bought nM and nR 2-0-4
+  # first, placed Obyn only at round 38, and round 38's whites, leads,
+  # zebras and ceramics cost 52 lives (rated 0.40); round 43's rainbows and
+  # ceramics took the rest. nL's Master Bomber waits for the super.
   - {do: place, id: hero, kind: hero, role: dps, at: [0.393, 0.317]}
-  - {do: upgrade, id: nL, to: 2-0-4}
+  - {do: upgrade, id: nM, to: 2-0-4}                                       # Master Bomber: the middle MOAB path
+  - {do: upgrade, id: wM, to: 0-2-4}                                       # Necromancer
+  - {do: upgrade, id: nR, to: 2-0-4}                                       # Master Bomber: the top MOAB path
   - {do: place, id: sM, kind: super, role: dps, at: [0.446, 0.606]}
   - {do: upgrade, id: sM, to: 2-0-2}
-  - {do: upgrade, id: wM, to: 0-2-4}
+  - {do: upgrade, id: nL, to: 2-0-4}
   - {do: upgrade, id: wR, to: 0-2-4}
   - {do: upgrade, id: wL, to: 0-2-4}
   - {do: place, id: aM, kind: alchemist, role: support, at: [0.398, 0.845]}

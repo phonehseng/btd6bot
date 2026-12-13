@@ -56,14 +56,19 @@ plan:
   - {do: upgrade, id: wL, to: 0-2-2}
   - {do: place, id: wR, kind: wizard, role: dps, at: [0.548, 0.572]}
   - {do: upgrade, id: wR, to: 0-2-2}
-  - {do: upgrade, id: nB, to: 2-0-4}
-  - {do: upgrade, id: nR, to: 2-0-4}
+  # The third wizard and wR's Necromancer before the first Master Bomber: the
+  # first live game (loss case 20261213_030305) saved for nB 2-0-4 ($5,400)
+  # from about round 28 to 35 with only two 0-2-2 wizards for the pink
+  # rounds, the model rating round 35 at 0.80 and 36 at 0.67, and round 36's
+  # 140 pinks cost 28 lives before the camo regrow greens ended it.
   - {do: place, id: wB, kind: wizard, role: dps, at: [0.569, 0.181]}
   - {do: upgrade, id: wB, to: 0-2-2}
+  - {do: upgrade, id: wR, to: 0-2-4}
+  - {do: upgrade, id: nB, to: 2-0-4}                                       # Master Bomber: round 40's MOAB (Path4)
+  - {do: upgrade, id: nR, to: 2-0-4}
   - {do: upgrade, id: nT, to: 2-0-4}
   - {do: place, id: aR, kind: alchemist, role: support, at: [0.58, 0.69]}
   - {do: upgrade, id: aR, to: 3-2-0}
-  - {do: upgrade, id: wR, to: 0-2-4}
   - {do: upgrade, id: wB, to: 0-2-4}
   - {do: upgrade, id: wL, to: 0-2-4}
   # Supers: sT reaches Path2 and Path3, the two lanes with two rounds in six.

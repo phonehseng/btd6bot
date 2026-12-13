@@ -59,12 +59,17 @@ plan:
   - {do: upgrade, id: n2, to: 2-0-1}
   - {do: place, id: a1, kind: alchemist, role: support, at: [0.494, 0.436]}  # above the island: acid for lead, later Berserker Brew
   - {do: upgrade, id: a1, to: 2-0-0}
-  - {do: upgrade, id: n1, to: 2-0-4}                                       # Sticky Bomb: round 40's MOAB
-  - {do: upgrade, id: n2, to: 2-0-4}
+  # Obyn and the second wizard come before any Master Bomber: the first live
+  # game (loss case 20261213_025418) bought both 2-0-4s first, never placed
+  # Obyn, and lost 100 lives to round 35's pinks, whites, blacks and rainbows
+  # with $3.5k held for n2's Master Bomber. One Master Bomber is enough for
+  # round 40's single MOAB; the second waits until the Necromancer is in.
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.729, 0.283]}     # Obyn right of the slide (Rosalia's CHIMPS spot), out of the group's cells
   - {do: place, id: w2, kind: wizard, role: dps, at: [0.558, 0.436]}      # above the island: both lanes
   - {do: upgrade, id: w2, to: 0-2-2}
-  - {do: place, id: hero, kind: hero, role: dps, at: [0.729, 0.283]}     # Obyn right of the slide (Rosalia's CHIMPS spot), out of the group's cells
+  - {do: upgrade, id: n1, to: 2-0-4}                                       # Master Bomber: round 40's MOAB
   - {do: upgrade, id: w1, to: 0-2-4}                                       # Necromancer
+  - {do: upgrade, id: n2, to: 2-0-4}
   - {do: upgrade, id: w2, to: 0-2-4}
   - {do: upgrade, id: a1, to: 4-2-0}                                       # Berserker Brew
   - {do: place, id: d1, kind: druid, role: dps, at: [0.195, 0.743]}       # left pool bank: Path2
