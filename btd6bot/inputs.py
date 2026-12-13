@@ -36,6 +36,20 @@ _STOP_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "STOP"
 HOLD_FILE = _STOP_FILE.with_name("HOLD")
 
 
+# Touched while the HUD's button panel covers a point the bot must click: the
+# panel hides while the file is fresh (tools/hud_controls.py, DUCK).
+HUD_DUCK_FILE = _STOP_FILE.parent / "logs" / "hud_duck.txt"
+
+
+def ask_hud_to_duck():
+    """Ask the HUD's button panel to hide for a few seconds."""
+    try:
+        HUD_DUCK_FILE.parent.mkdir(exist_ok=True)
+        HUD_DUCK_FILE.write_text(time.strftime("%Y-%m-%d %H:%M:%S\n"), encoding="utf-8")
+    except OSError:
+        pass                     # the ordinary pause still waits, as before
+
+
 def held():
     """Has the owner pressed STOP in the HUD (and not GO yet)?"""
     return HOLD_FILE.exists()
@@ -58,6 +72,9 @@ class Input:
     # While paused for the game, say so this often in the log and status, so
     # the supervisor's watchdog sees a live bot rather than a hung one.
     PAUSE_NOTE_S = 120
+    # How long the HUD's button panel gets to hide (it looks several times a
+    # second) before the bot falls back to its ordinary pause.
+    HUD_DUCK_WAIT_S = 3
 
     def _wait_for(self, ready, why):
         """Pause until ready() is true - for as long as it takes.
@@ -121,15 +138,41 @@ class Input:
 
     def guard_point(self, fx, fy):
         """Never click through another window (a notification, an overlay):
-        pause while one covers the game at (fx, fy)."""
+        pause while one covers the game at (fx, fy).
+
+        When the cover is the bot's own HUD (its STOP / GO / OFF panel at
+        the top of the screen), the HUD is asked to step aside first, and
+        keeps being asked while the bot waits: on Underground CHIMPS
+        (2026-12-13 16:49) the panel lay over the RemovableRight obstacle
+        and the bot waited 30 minutes mid-game for a window that never
+        moves by itself.
+
+        Returns True when the point was covered at first: the cursor's
+        hover then went to the other window, so the caller moves it again
+        before pressing (Unity only registers a cursor that travels)."""
         self.guard()
-        if not self.screen.owns_point(fx, fy):
-            self._wait_for(lambda: self.screen.is_foreground() and self.screen.owns_point(fx, fy),
-                           f"another window covers the game at ({fx:.3f}, {fy:.3f})")
+        if self.screen.owns_point(fx, fy):
+            return False
+        if self.screen.own_hud_at(fx, fy):
+            ask_hud_to_duck()
+            deadline = time.time() + self.HUD_DUCK_WAIT_S
+            while time.time() < deadline and not self.screen.owns_point(fx, fy):
+                time.sleep(0.2)
+            if self.screen.owns_point(fx, fy):
+                log.info("the HUD's buttons stepped aside for a click at (%.3f, %.3f)", fx, fy)
+                return True
+
+        def ready():
+            if self.screen.own_hud_at(fx, fy):
+                ask_hud_to_duck()          # an older HUD that does not duck still pauses
+            return self.screen.is_foreground() and self.screen.owns_point(fx, fy)
+        self._wait_for(ready, f"another window covers the game at ({fx:.3f}, {fy:.3f})")
+        return True
 
     def click(self, fx, fy, hold=0.07):
         self.move(fx, fy)
-        self.guard_point(fx, fy)
+        if self.guard_point(fx, fy):
+            self.move(fx, fy)            # the hover went to the window that was in the way
         win32api.mouse_event(win32con.MOUSEEVENTF_LEFTDOWN, 0, 0, 0, 0)
         time.sleep(hold)
         win32api.mouse_event(win32con.MOUSEEVENTF_LEFTUP, 0, 0, 0, 0)
@@ -137,8 +180,9 @@ class Input:
 
     def drag(self, fx0, fy0, fx1, fy1, steps=15):
         self.move(fx0, fy0)
-        self.guard_point(fx0, fy0)
-        self.guard_point(fx1, fy1)
+        covered = self.guard_point(fx0, fy0)
+        if self.guard_point(fx1, fy1) or covered:
+            self.move(fx0, fy0)
         win32api.mouse_event(win32con.MOUSEEVENTF_LEFTDOWN, 0, 0, 0, 0)
         try:
             for i in range(1, steps + 1):
@@ -162,7 +206,8 @@ class Input:
     # -- keyboard --------------------------------------------------------
     def right_click(self, fx, fy):
         self.move(fx, fy)
-        self.guard_point(fx, fy)
+        if self.guard_point(fx, fy):
+            self.move(fx, fy)
         win32api.mouse_event(win32con.MOUSEEVENTF_RIGHTDOWN, 0, 0, 0, 0)
         time.sleep(0.05)
         win32api.mouse_event(win32con.MOUSEEVENTF_RIGHTUP, 0, 0, 0, 0)
