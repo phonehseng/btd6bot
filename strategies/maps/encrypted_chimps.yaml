@@ -164,7 +164,6 @@ plan:
   - {do: upgrade, id: d1, to: 1-3-0}                                            # R25 Druid of the Jungle
   - {do: place, id: gl2, kind: glue, role: dps, at: [0.12, 0.93]}
   - {do: upgrade, id: sk2, to: 2-0-0}                                            # the left's second tier, after the druid (the left exit never leaked)
-<<<<<<< Updated upstream
   # R28-29 both exits before the heli: round 36's pink rush left by the left exit (2026-12-12 14:27) and by the right (2026-12-13 00:25)
   - {do: upgrade, id: sk4, to: 1-0-0}
   - {do: upgrade, id: sk4, to: 2-0-0}                                            # camo by the right exit (rounds 33 and 37)
@@ -172,18 +171,6 @@ plan:
   - {do: upgrade, id: x1, to: 0-0-2}                                            # the right exit's dart
   - {do: upgrade, id: sk2, to: 2-0-1}                                            # the left exit
   - {do: place, id: h1, kind: heli, role: dps, at: [0.216, 0.129]}              # R33 the guide's heli (Pursuit from 2-x-x)
-=======
-  - {do: place, id: t1, kind: tack, role: dps, at: [0.216, 0.555]}
-  # 2026-12-13 (cases 20261212_142710, 20261213_002535): round 36 lost twice to its
-  # 140 pinks with regrow camo greens, the bloons of rounds 35-36 at 95-98% of the
-  # route, the model rating round 36 1.45; the cash from round 26 went to the heli for
-  # round 40's MOAB (bought by round 35) and the tack stood bare. Its two attack-speed
-  # tiers ($480) now come right after it, before the heli. Replay: r34 1.61 -> 1.65,
-  # r35 1.68 -> 1.76, round 40 and every other round unchanged.
-  - {do: upgrade, id: t1, to: 1-0-0}
-  - {do: upgrade, id: t1, to: 2-0-0}
-  - {do: place, id: h1, kind: heli, role: dps, at: [0.216, 0.129]}              # R32 the guide's heli (Pursuit from 2-x-x)
->>>>>>> Stashed changes
   - {do: upgrade, id: h1, to: 2-0-0}
   - {do: upgrade, id: h1, to: 3-0-0}                                            # R37 Razor Rotors: round 40's MOAB
   - {do: place, id: t1, kind: tack, role: dps, at: [0.216, 0.555]}              # after the heli (was R28): its cash went to the exits
@@ -191,6 +178,7 @@ plan:
   - {do: upgrade, id: sk1, to: 4-0-1}
   - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.751, 0.93]}
   - {do: upgrade, id: s1, to: 0-1-0}                                            # Night Vision
+  - {do: upgrade, id: t1, to: 1-0-0}
   - {do: upgrade, id: t1, to: 3-0-0}
   - {do: upgrade, id: gl2, to: 0-1-0}
   - {do: upgrade, id: t1, to: 3-2-0}

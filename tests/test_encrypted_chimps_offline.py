@@ -152,7 +152,6 @@ def test_the_left_exit_is_built_before_round_15():
     assert bought[idx[("sk1", "2-0-0")]] < 24     # camo (round 24) still in time
 
 
-<<<<<<< Updated upstream
 
 def test_both_exits_are_built_before_the_heli_and_hold_round_36():
     d = build()
@@ -167,21 +166,6 @@ def test_both_exits_are_built_before_the_heli_and_hold_round_36():
     assert min(m[0][36], m[1][36]) >= 1.0, (m[0][36], m[1][36])
     assert m[1][33] >= 0.95 and m[1][37] >= 0.4, (m[1][33], m[1][37])
     assert all(m[r][k] >= 0.9 for r in (0, 1) for k in (30, 31, 32, 34, 35, 36, 38, 39, 40)), m
-=======
-def test_the_tack_is_sped_up_before_round_36():
-    """t1's 2-0-0 comes right after it is placed and before the heli, and is
-    bought before round 36: round 36's 140 pinks ended two games on
-    2026-12-12/13 (cases 20261212_142710, 20261213_002535) while every
-    purchase from round 29 on went to the heli and the tack stood at 0-0-0.
-    Round 40's MOAB answer (h1 3-0-0) must still come before round 40."""
-    d = build()
-    bought = pin_spots.buy_rounds(d["plan"], "chimps", d.get("hero"))
-    idx = {(st["id"], st.get("to", "place")): i for i, st in enumerate(d["plan"])}
-    tack = idx[("t1", "2-0-0")]
-    assert idx[("t1", "place")] < tack < idx[("h1", "place")]
-    assert bought[tack] < 36, bought[tack]
-    assert bought[idx[("h1", "3-0-0")]] < 40, bought[idx[("h1", "3-0-0")]]
->>>>>>> Stashed changes
 
 
 if __name__ == "__main__":
