@@ -48,6 +48,22 @@
 #     leaked a green on the one life. Replay (live sight): round 13
 #     0.92 -> 1.72, round 14 0.70 -> 1.56, round 12 0.85 -> 0.81, the rest
 #     of rounds 6-40 unchanged or higher.
+#   * Loss 2026-12-13 04:19 (journal 20261213_041557_Ascent_chimps, round
+#     15, after the fix above): with only the dart 0-2-3 and the sub on the
+#     board, the bot paid $540 for sub 2-0-0 at the end of round 14 and had
+#     $140 for round 15 (rated 0.72 live and in replay). 20 red, 15 blue,
+#     12 green, 10 yellow and 5 pink leaked on Path2 at the right edge
+#     ([0.813, 0.412]), past both towers. A plain druid (dr1, top-left
+#     ground, legal and never refused for a druid) now comes between the
+#     Crossbow and the sub's 2-0-0, and the ace's 2-0-4 / 2-0-5 come before
+#     the village's 0-2-0 / 2-2-0 so they still land on rounds 53 and 93.
+#     Replay (live sight): round 15 0.72 -> 1.13, rounds 16-20 higher, none
+#     of rounds 6-100 lower except 14 (1.56, unchanged) and a few 0.1-0.4
+#     dips in rounds 55-92 from the village 2-2-0 coming later. Per lane
+#     (each round sent whole down one path): no round 6-20 lower on either
+#     path, Path2 round 15 0.81 -> 1.10. Rounds 6-12 on one lane alone
+#     (0.67-0.9) are the $650 round-6 board; no single added tower lifts
+#     them (searched, tools grid of druid/tack/dart/ninja); they held live.
 #
 # Patch: written for v56.0 (2026-08-05); the game is v58.0 (2026-12-04).
 # Changes since: 57.0 Rosalia's sub-tower now starts on its pad (not at
@@ -89,7 +105,7 @@ plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus bu
 starter: none         # the opening is the plan's first purchases: dart, sub, dart 0-0-2, 0-2-2, sub 1-0-0
 modes: [chimps]
 planner:
-  towers: {dart: [0, 2, 4], sub: [2, 0, 0], desperado: [0, 0, 0], ace: [2, 0, 5], village: [2, 3, 0], alchemist: [4, 2, 0]}
+  towers: {dart: [0, 2, 4], sub: [2, 0, 0], druid: [0, 0, 0], desperado: [0, 0, 0], ace: [2, 0, 5], village: [2, 3, 0], alchemist: [4, 2, 0]}
   revised: "2026-12-07T12:00"
   maps: [Ascent]
   base_success: {chimps: 0.5}   # ascent_chimps lost both its games (R14, R8): untested guide build
@@ -101,6 +117,7 @@ plan:
   - {do: upgrade, id: d1, to: 0-2-2}
   - {do: upgrade, id: sb1, to: 1-0-0}
   - {do: upgrade, id: d1, to: 0-2-3}    # Crossbow before the sub's 2-0-0: see "Loss 2026-12-13" above
+  - {do: place, id: dr1, kind: druid, role: dps, at: [0.281, 0.232]}   # added: a second damage tower before the sub's 2-0-0, see "Loss 2026-12-13 04:19"
   - {do: upgrade, id: sb1, to: 2-0-0}
   - {do: place, id: hero, kind: hero, role: dps, at: [0.548, 0.624]}
   - {do: place, id: x1, kind: desperado, role: dps, at: [0.419, 0.453]}
@@ -111,11 +128,11 @@ plan:
   - {do: upgrade, id: ac1, to: 2-0-3}
   - {do: place, id: v1, kind: village, role: support, near: [d1, ac1], at: [0.462, 0.504]}
   - {do: upgrade, id: v1, to: 0-1-0}
+  - {do: upgrade, id: ac1, to: 2-0-4}   # before the village's 0-2-0: still bought by round 53 after paying for the druid
   - {do: upgrade, id: v1, to: 0-2-0}
-  - {do: upgrade, id: ac1, to: 2-0-4}
   - {do: upgrade, id: v1, to: 1-2-0}
+  - {do: upgrade, id: ac1, to: 2-0-5}   # before the village's 2-2-0: still bought by round 93
   - {do: upgrade, id: v1, to: 2-2-0}
-  - {do: upgrade, id: ac1, to: 2-0-5}
   - {do: upgrade, id: v1, to: 2-3-0}
   - {do: place, id: a1, kind: alchemist, role: support, near: [d1, ac1], at: [0.419, 0.538]}
   - {do: upgrade, id: a1, to: 4-2-0}
