@@ -1631,13 +1631,37 @@ def _timing_factor(src, st, stay=None):
 # {kind: factor} for the rounds up to EARLY_LAST; kinds are the model's
 # ("dart", "hero:sauda"). EARLY_ROUND_CREDIT: {round: factor on every
 # station} (the discreteness of the first rounds' few bloons).
-EARLY_KIND_CREDIT = {}
-EARLY_ROUND_CREDIT = {}
+#
+# Set 2026-12-13 from tools/leak_calibration.py (every journal, 37,572 rounds
+# re-rated): of the rounds rated 1.0 or more, 1.26% leaked, and nearly all of
+# those leaks were rounds 21-40 of CHIMPS, Half Cash and ABR games (3.5% and
+# 2.7% of the safe-rated rounds 31-40 and 21-30 leaked, 0.1-0.3% from 41 to
+# 90). A logistic fit of leaked on log(margin) and each kind's share of the
+# board's spend over those modes' rounds 6-40 (5,001 rounds, 738 leaks) put
+# these kinds above what they deliver: tack 0.21, heli 0.34, buccaneer 0.39,
+# spike 0.47, wizard 0.48, ace 0.74, alchemist 0.79 (credit = exp(coef / b)).
+# The credits below are those fits floored at 0.3, plus glue and skywarden
+# (fitted 0.96 and 0.90 on all games, 0.81 for skywarden without #Ouch), and
+# only ever below 1: a kind the fit says is under-credited (sniper, sub,
+# ninja) keeps its modelled strength. #Ouch Half Cash (buccaneers; 226 of the
+# 373 safe-rated leaks) weighs most in the fit; without it heli, spike,
+# wizard, alchemist, tack and ace still come out under 0.8. Credits shrunk
+# halfway to 1 were tried first and moved the safe-rated leak rate only from
+# 1.26% to 1.16%.
+# Rounds: 6-9 are the first rounds' few bloons, where one through is a leak
+# (docs/early_round_model.md fitted 0.29-0.39 on CHIMPS; 0.5 here); 10-39
+# 0.8 (that fit's 0.79): the leaks of rounds 21-40 are spread over every
+# kind, not only the credited ones.
+EARLY_KIND_CREDIT = {"tack": 0.3, "heli": 0.35, "buccaneer": 0.4, "spike": 0.5, "wizard": 0.5,
+                     "ace": 0.75, "alchemist": 0.8, "glue": 0.8, "skywarden": 0.9}
+EARLY_ROUND_CREDIT = {rnd: (0.5 if rnd <= 9 else 0.8) for rnd in range(1, 40)}
 EARLY_LAST = 39
-# Only the modes played without Monkey Knowledge are fitted (a CHIMPS game
-# has none; an Impoppable game has the account's, which the model leaves
-# out, and holds early rounds the model rates under 1).
-EARLY_CREDIT_MODES = ("chimps",)
+# The modes whose safe-rated early rounds leak: CHIMPS (no Monkey Knowledge),
+# Half Cash and Alternate Bloons Rounds (1.7%, 15.9% and 9.2% of their rounds
+# rated 1.0 or more leaked). Impoppable is left out: 0.14% of its safe-rated
+# rounds leaked, and the account's Monkey Knowledge, which the model leaves
+# out, holds early rounds the model rates under 1.
+EARLY_CREDIT_MODES = ("chimps", "half_cash", "abr")
 
 
 def _credit_of(kind, rnd, mode=None):
