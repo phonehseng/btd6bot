@@ -123,6 +123,14 @@
     0.4191
    ]
   ],
+  "erosion": [
+   [
+    "sub",
+    null,
+    0.3928,
+    0.4531
+   ]
+  ],
   "glacialtrail": [
    [
     "ice",
@@ -137,6 +145,20 @@
     null,
     0.6867,
     0.0783
+   ]
+  ],
+  "midnightmansion": [
+   [
+    "glue",
+    null,
+    0.489,
+    0.7854
+   ],
+   [
+    "sniper",
+    null,
+    0.489,
+    0.7854
    ]
   ],
   "mushroomgrotto": [
@@ -203,6 +225,32 @@
     null,
     0.3767,
     0.7428
+   ]
+  ],
+  "sanctuary": [
+   [
+    "sniper",
+    null,
+    0.4195,
+    0.2657
+   ],
+   [
+    "sniper",
+    null,
+    0.4409,
+    0.1891
+   ],
+   [
+    "sniper",
+    null,
+    0.5157,
+    0.1465
+   ],
+   [
+    "sniper",
+    null,
+    0.6439,
+    0.4446
    ]
   ]
  }
