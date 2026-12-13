@@ -84,7 +84,7 @@ plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus bu
 constraints: {no_default_panic: true}
 modes: [half_cash]
 planner:
-  towers: {buccaneer: [2, 5, 2], glue: [0, 2, 0], sniper: [4, 0, 0], village: [2, 0, 0], wizard: [0, 0, 0], bomb: [0, 0, 0]}
+  towers: {buccaneer: [3, 5, 2], glue: [0, 2, 0], sniper: [4, 0, 0], village: [2, 0, 0], wizard: [0, 0, 0], bomb: [2, 0, 3]}
   base_success: {half_cash: 0.5}
   maps: ["#Ouch"]
 plan:
@@ -142,6 +142,17 @@ plan:
   # r78 0.68 -> 0.45 (Pirate Lord later). No game of this build has passed round 63.
   - {do: upgrade, id: b1, to: 2-4-0}
   - {do: upgrade, id: g1, to: 0-2-0}
+  # 2026-12-13 (loss case 20261213_005510): the reorder above did not hold round 63.
+  # With Monkey Pirates and glue 0-2-0 bought on round 58, the live model rated round 63
+  # 1.13 (0.93 before), the bloons of rounds 61-62 already reached 91-97% of the route,
+  # and the ceramic rush took 100 lives in five seconds with $5,930 waiting for Pirate
+  # Lord. The leaks (defeat screen) were the ceramics' children past the pond boats.
+  # b4's Destroyer (3-0-2, ~$3.7k, paid by round 62) is the boats' fast-firing tier the
+  # 12-04 update strengthened (not in the model yet, header), and bm1's Cluster Bombs
+  # (2-0-3) on the exit stretch splash the children. Replay: r63 1.70 -> 1.78, r64
+  # 1.24 -> 1.33, r78 0.45 -> 0.49, r80 1.26 -> 1.49, no round lower.
+  - {do: upgrade, id: b4, to: 3-0-2}
+  - {do: upgrade, id: bm1, to: 2-0-3}
   - {do: upgrade, id: b7, to: 0-5-2}
   - {do: place, id: w1, kind: wizard, role: dps, at: [0.281, 0.402]}                        # west square
   - {do: place, id: b2, kind: buccaneer, role: dps, at: [0.377, 0.436]}                     # pond: lanes 1, 2, 4

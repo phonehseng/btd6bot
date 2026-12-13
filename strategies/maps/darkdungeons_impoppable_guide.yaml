@@ -98,7 +98,7 @@ plan:
   - {do: place, id: t2, kind: tack, role: dps, at: [0.473, 0.521]}
   - {do: upgrade, id: t2, to: 2-0-2}
   - {do: upgrade, id: t2, to: 2-0-4}
-  - {do: place, id: i2, kind: ice, role: dps, at: [0.505, 0.504]}
+  - {do: place, id: i2, kind: ice, role: dps, at: [0.371, 0.589]}  # 2026-12-13: [0.505, 0.504] reached 0 track cells (tools/pin_reach.py); best-reach legal cell nearby
   - {do: upgrade, id: i2, to: 4-1-0}
   - {do: upgrade, id: v1, to: 3-0-2}
   - {do: place, id: a4, kind: alchemist, role: support, near: [i2], at: [0.419, 0.317]}

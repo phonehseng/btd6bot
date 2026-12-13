@@ -56,7 +56,7 @@ RAVINE_R22 = 0.7          # 0.81 when written
 RAVINE_PATH1 = 0.55       # rounds 22-32: 0.63-1.27 when written
 RAVINE_R35_38 = 0.5       # rounds 35-38 (the losses came on 34-36): 0.68-1.0 after the 2026-12-10 reorder, 0.47 before; 0.58-0.78 since the 2026-12-13 early kind credits (dps_model.EARLY_KIND_CREDIT)
 OUCH_MIN = 0.4            # 0.75 when written (round 78); 0.45 since 2026-12-13, when Monkey Pirates and glue 0-2-0 moved before Pirate Lord for round 63 (1.15 -> 1.70, case 20261212_234028)
-OUCH_R63 = 1.5            # round 63's ceramic rush took 100 lives at 1.15; 1.70 after the 2026-12-13 reorder
+OUCH_R63 = 1.5            # round 63's ceramic rush took 100 lives at 1.15; 1.70 after the 2026-12-13 reorder, 1.78 with the Destroyer and Cluster Bombs (lost live again at 1.70: the model overrates this round)
 OUCH_R40 = 1.0            # 1.19 when written
 OUCH_R60 = 2.0            # 2.54 since the 2026-12-12 sniper reorder (1.76 before, lost live twice)
 OUCH_R56_64 = 1.0         # rounds 56-64: 1.15 or more since the reorder (R64 0.85 before)
@@ -211,6 +211,19 @@ def test_ouch_covers_the_exit_stretch_before_monkey_pirates():
     bomb = index("bm1")
     assert plan[bomb]["do"] == "place"
     assert moab_answer < bomb < index("bm1", "1-0-0") < index("b7", "0-4-2"), (moab_answer, bomb)
+
+
+def test_ouch_buys_ceramic_damage_before_pirate_lord():
+    """b4's Destroyer (3-0-2) and bm1's Cluster Bombs (2-0-3) come after
+    Monkey Pirates and glue 0-2-0 and before b7's Pirate Lord (0-5-2,
+    $31,320, out of the Half Cash bank's reach before round 63). Case
+    20261213_005510: round 63's ceramic rush took 100 lives in five seconds
+    with $5,930 waiting for Pirate Lord, the second loss on that round."""
+    plan = S.load_all()["ouch_half_cash"]["plan"]
+    order = [(st.get("id"), st.get("to", "place")) for st in plan]
+    pirate_lord = order.index(("b7", "0-5-2"))
+    assert order.index(("g1", "0-2-0")) < order.index(("b4", "3-0-2")) < pirate_lord
+    assert order.index(("b4", "3-0-2")) < order.index(("bm1", "2-0-3")) < pirate_lord
 
 
 if __name__ == "__main__":

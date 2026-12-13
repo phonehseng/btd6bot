@@ -87,9 +87,9 @@ plan:
   - {do: upgrade, id: d4, to: 0-1-1}
   - {do: place, id: d5, kind: druid, role: dps, at: [0.436, 0.675]}  # 2026-12-12: [0.441, 0.692] reached 41 track cells, under the live floor 99
   - {do: upgrade, id: d5, to: 0-1-1}
-  - {do: place, id: d6, kind: druid, role: dps, at: [0.484, 0.709]}
+  - {do: place, id: d6, kind: druid, role: dps, at: [0.361, 0.675]}  # 2026-12-13: [0.484, 0.709] reached 0 track cells (tools/pin_reach.py); best-reach legal cell nearby
   - {do: upgrade, id: d6, to: 0-1-1}
-  - {do: place, id: d7, kind: druid, role: dps, at: [0.516, 0.76]}
+  - {do: place, id: d7, kind: druid, role: dps, at: [0.361, 0.743]}  # 2026-12-13: [0.516, 0.76] reached 0 track cells (tools/pin_reach.py); best-reach legal cell nearby
   - {do: upgrade, id: d7, to: 0-1-1}
   - {do: place, id: a1, kind: alchemist, role: support, near: [d1, d2], at: [0.494, 0.811]}
   - {do: upgrade, id: a1, to: 3-0-1}

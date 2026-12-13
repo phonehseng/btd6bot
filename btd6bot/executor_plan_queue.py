@@ -187,20 +187,88 @@ class PlanQueueMixin:
         is the one being played) from `cash` and the income until then
         (reinforce.payable_by False). None otherwise - also when the income
         or the rating is unknown, as in reinforce.plan_keeps_claim, whose
-        "it holds no cash" is this same test."""
+        "it holds no cash" is this same test.
+
+        A one-life step that has waited LONG_WAIT_ROUNDS rounds is also out
+        of reach when it cannot be paid before the first look-ahead round
+        rated under 1 (_lost_round_before_step); that round is then the one
+        returned."""
         if cash is None or rnd is None:
             return None
         wait = RF.waiting_plan_step(self, cash)
         if wait is None:
             return None
-        worst = self.lookahead_worst(rnd)
-        if worst is None or worst[1] is None:
-            return None
-        due = max(worst[1], rnd + 1)      # the round being played: no income reaches it
         step, cost = wait
+        worst = self.lookahead_worst(rnd)
+        if worst is not None and worst[1] is not None:
+            due = max(worst[1], rnd + 1)      # the round being played: no income reaches it
+            if RF.payable_by(self, cost, cash, due, rnd) is False:
+                return step, cost, due
+        lost = self._lost_round_before_step(cost, cash, rnd)
+        if lost is not None:
+            return step, cost, lost
+        return None
+
+    # A one-life plan step that has waited for cash this many rounds is
+    # measured against the first look-ahead round that would end the game,
+    # not only the weakest one (_lost_round_before_step)
+    LONG_WAIT_ROUNDS = 3
+
+    def _lost_round_before_step(self, cost, cash, rnd):
+        """The round (rnd + 1 at the earliest) by which a one-life plan step
+        that has waited LONG_WAIT_ROUNDS rounds for cash (plan_step_waited_rounds)
+        cannot be paid, because the damage model rates a look-ahead round
+        before it under 1 (first_lost_round) - or None.
+
+        The weakest round alone let a tier 5 hold the bank through every
+        game-ending round before it. The 2026-12-13 audit of the one-life
+        journals (rounds 60 on) found 342 rounds in 70 games where the
+        waiting step was payable before the weakest round but not before an
+        earlier round rated under 1: Party Parade Impoppable (case
+        20261212_234138) waited on wiz1 0-5-2 ($60,000) from round 75 to the
+        round-93 loss with $18-33k in hand; Workshop Impoppable waited on
+        sp3 5-0-2 ($150,000) from round 75 to round 96 and died with
+        $127,154; Midnight Mansion and Bloody Puddles did the same for their
+        $38,400 Cripple MOABs. A step that has just come up keeps the old
+        test: the cap counts rounds of waiting, so a fresh tier 5 is still
+        saved for."""
+        if not (getattr(self, "rules", None) or {}).get("one_life"):
+            return None
+        if self.plan_step_waited_rounds(rnd) < self.LONG_WAIT_ROUNDS:
+            return None
+        first = getattr(self, "first_lost_round", None)
+        lost = first(rnd) if callable(first) else None
+        if lost is None or lost[1] is None:
+            return None
+        due = max(lost[1], rnd + 1)
         if RF.payable_by(self, cost, cash, due, rnd) is not False:
             return None
-        return step, cost, due
+        return due
+
+    def note_cash_wait(self, st, cash, rnd):
+        """Book-keeping for plan_step_waited_rounds after the plan's current
+        step `st` answered "wait" with `cash` offered: the round it first
+        waited for cash (it costs more than `cash`), kept while the same
+        step goes on doing so and cleared otherwise."""
+        try:
+            cost = self._first_step_cost(st)
+        except Exception:        # a step that cannot be priced is not waiting for cash
+            cost = None
+        key = (getattr(self, "idx", None), st.get("do"), st.get("id"), st.get("to"))
+        held = getattr(self, "cash_wait_since", None)
+        if rnd is not None and cost is not None and cost != float("inf") and cost > (cash or 0):
+            if not held or held[0] != key:
+                self.cash_wait_since = (key, rnd)
+        else:
+            self.cash_wait_since = None
+
+    def plan_step_waited_rounds(self, rnd):
+        """Rounds the plan's current step has waited for cash (note_cash_wait),
+        0 when it is not waiting or the round is unknown."""
+        held = getattr(self, "cash_wait_since", None)
+        if not held or rnd is None or held[0][0] != getattr(self, "idx", None):
+            return 0
+        return max(0, rnd - held[1])
 
     def buy_plan_step_behind(self, cash, rnd):
         """With one life, buy the first later plan step the cash pays for

@@ -62,7 +62,10 @@ OPENING_FLOOR = 0.85
 # replay has 14 rounds under 1.0 (37 .53, 40 .95, 42 .75, 50 .8, 51 .75, 52 .59, 53 .49, 54 .55, 88 .92,
 # 90 .71, 93 .89, 95 .49, 99 .57, 100 .62); MAX_WEAK was 12 and round 40 (first MOAB) held at 1.0 or more.
 # A downgrade: the bot will not pick this build on the model's word, the pinned numbers follow the model.
-MAX_WEAK = 14                # rounds of 6-100 under 1.0 in the replay (see the header)
+# was 14: rounds of 6-100 under 1.0 in the replay (see the header)
+# 2026-12-13: 15 (55 at 0.75 joins the list) - the right exit's upgrades of rounds 28-29
+# delay the heli line by about a round; rounds 33, 36 and 37 gain on the right exit.
+MAX_WEAK = 15
 HELD_FLOORS = {40: 0.9, 60: 1.0}   # the first MOAB and BFB rounds (40 was 1.0 before 2026-12-07)
 
 
@@ -78,6 +81,27 @@ def margins():
         return O.replay_plan(build(), range(6, 101), live_sight=True)
     finally:
         D.STATUS_RATING = saved
+
+
+@lru_cache(maxsize=None)
+def exit_margins(rounds=tuple(range(30, 41))):
+    """{route index: {round: margin}} with every bloon of each round sent down
+    that one route (Track.routes_for patched), on the board the replay buys.
+    Route 0 enters down the right side and leaves by the LEFT exit, route 1
+    the mirror image (RIGHT exit). Each route carries the whole round here,
+    twice what it gets in a game, so a margin of 1.0 is a lane with room to
+    spare and 0.5 about even."""
+    saved_status, D.STATUS_RATING = D.STATUS_RATING, True
+    saved_routes = D.Track.routes_for
+    out = {}
+    try:
+        for route in (0, 1):
+            D.Track.routes_for = lambda self, scenario, moab, route=route: [route]
+            out[route] = O.replay_plan(build(), rounds, live_sight=True)
+    finally:
+        D.Track.routes_for = saved_routes
+        D.STATUS_RATING = saved_status
+    return out
 
 
 def _opening_places():
@@ -126,6 +150,22 @@ def test_the_left_exit_is_built_before_round_15():
     assert all(i < idx[("hero", "place")] for i in left), left
     assert all(bought[i] <= 14 for i in left), [bought[i] for i in left]
     assert bought[idx[("sk1", "2-0-0")]] < 24     # camo (round 24) still in time
+
+
+
+def test_both_exits_are_built_before_the_heli_and_hold_round_36():
+    d = build()
+    bought = pin_spots.buy_rounds(d["plan"], "chimps", d.get("hero"))
+    idx = {(st["id"], st.get("to", "place")): i for i, st in enumerate(d["plan"])}
+    exits = [idx[("sk4", "2-0-0")], idx[("x1", "0-0-2")], idx[("sk2", "2-0-1")]]
+    assert all(i < idx[("h1", "place")] for i in exits), exits
+    assert all(bought[i] <= 31 for i in exits), [bought[i] for i in exits]
+    assert bought[idx[("h1", "3-0-0")]] <= 38            # Razor Rotors still before round 40's MOAB
+    m = exit_margins()
+    # before this fix (main 2026-12-13): left 2.48, right 0.71 at round 36; right 0.66 at 33, 0.27 at 37
+    assert min(m[0][36], m[1][36]) >= 1.0, (m[0][36], m[1][36])
+    assert m[1][33] >= 0.95 and m[1][37] >= 0.4, (m[1][33], m[1][37])
+    assert all(m[r][k] >= 0.9 for r in (0, 1) for k in (30, 31, 32, 34, 35, 36, 38, 39, 40)), m
 
 
 if __name__ == "__main__":
