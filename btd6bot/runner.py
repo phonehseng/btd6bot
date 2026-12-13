@@ -23,7 +23,7 @@ from .menus import Menus
 from .scanner import scan_placement, scan_water
 from .screen import GameNotFound, Screen
 from .strategy import PRICE_FAMILY, Executor, coverage, hero_for, invested_cash, load_all, usable
-from .pick_policy import RetryJudge, SnapshotStore, choose_fallback, top_lines
+from .pick_policy import RetryJudge, SnapshotStore, choose_fallback, choose_stuck_xp, top_lines
 from .retry import STREAK_LIMIT, DeathRoundCheck, StaleCheck, loss_streak, version_birth
 from .vision import norm
 
@@ -2914,6 +2914,17 @@ class Bot:
             phase = {"easy": "FALLBACK", "achievement": "ACH", "one-life": "FALLBACK", "xp-retry": "FALLBACK"}[choice.kind]
             _show_choice(c, phase, (o for o in pool if o is not c))
             return self._plan_for(c, phase, reasons, check)
+        # Before napping: a round-stuck build that rested, for its XP
+        # (pick_policy.choose_stuck_xp; 2026-12-12 23:03 napped with all
+        # twelve open medals round-stuck)
+        stuck = choose_stuck_xp(getattr(check, "stuck_cands", ()), check.rows,
+                                startable=lambda c: not unstartable(c) and self._playable_now(c))
+        if stuck is not None:
+            c = stuck.cand
+            log.warning("nothing in the normal order is playable - fallback: %s (%s)", stuck.kind, stuck.reason)
+            c.notes.append(f"fallback ({stuck.kind}): {stuck.reason}")
+            _show_choice(c, "XP", ())
+            return self._plan_for(c, "XP", reasons, check)
         # Nothing to play. The idle work (XP, Monkey Knowledge) is done by
         # run() when the bot really idles, not here: the Sandbox lab asks
         # next_plan() every couple of minutes while an experiment runs, and

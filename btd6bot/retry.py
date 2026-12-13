@@ -476,6 +476,9 @@ class StaleCheck:
         self._versions: dict[str, str] = {}
         self._grouped: dict[tuple[str, str, str], list[Mapping]] | None = None
         self.stuck: dict[tuple[str, str, str], list[int]] = {}
+        # the planner candidates behind self.stuck, in the order split() met
+        # them: the idle fallback's last option (pick_policy.choose_stuck_xp)
+        self.stuck_cands: list = []
         # why a long same-round record keeps a build out (record_blocks)
         self.record_why: dict[tuple[str, str, str], str] = {}
         # the runner's DeathRoundCheck, set after both exist; it replays an
@@ -538,6 +541,7 @@ class StaleCheck:
                 kept.append(c)
             elif key not in self.stuck:
                 self.stuck[key] = rounds
+                self.stuck_cands.append(c)
                 if key in self.record_why:
                     log.info("benched: %s/%s/%s %s", *key, self.record_why[key])
                 else:

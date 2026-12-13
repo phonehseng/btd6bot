@@ -674,7 +674,7 @@ def top_lines(cands: Sequence[Any], n: int = 5) -> list[str]:
 @dataclass
 class FallbackChoice:
     """What to play (or do) when the normal order has nothing."""
-    kind: str                  # "easy", "achievement", "one-life", "xp-retry", "idle-work"
+    kind: str                  # "easy", "achievement", "one-life", "xp-retry", "stuck-xp", "idle-work"
     cand: Any = None           # the planner candidate (easy / achievement / one-life)
     reason: str = ""
 
@@ -732,3 +732,74 @@ def choose_fallback(pool: Sequence[Any], *, unstartable: Callable[[Any], bool],
         return FallbackChoice("xp-retry", c, reason=f"every build was lost on its current version: playing the best "
                               f"open medal, {c.map}/{c.mode} with {c.s.id}, for XP rather than napping")
     return FallbackChoice("idle-work", reason="nothing allowed to play: tower XP and Monkey Knowledge while waiting")
+
+
+# ---------------------------------------------------------------------------
+# Round-stuck builds, played for XP when the alternative is a nap
+# ---------------------------------------------------------------------------
+#
+# retry.StaleCheck.split leaves a round-stuck build (the same death round on
+# an unchanged build, or a long same-round record the replay does not call
+# fixed) out of every list, choose_fallback's last step included. At 23:03
+# on 2026-12-12 all twelve open non-CHIMPS medals with a build were round-
+# stuck and the bot napped in 30-minute steps: an idle half hour earns
+# nothing, a lost Impoppable or Half Cash game still earns its rounds' XP.
+# Owner rules: never idle while a medal is open (2026-11-03, 2026-12-06);
+# losses are fine while a fix is in progress (2026-11-12). So, only when
+# nothing else is allowed, a round-stuck build is played for XP - each at
+# most once per STUCK_XP_REST_H, so the same wall is not hit over and over
+# while its fix is being written (the CHIMPS_WATCH cooldown is 6 h too).
+
+STUCK_XP_REST_H = 6.0
+STUCK_XP_LOSSES = 3        # its last this-many losses price its XP per minute
+
+
+def loss_xp_per_minute(rows: Iterable[Mapping], mode: str, losses: int = STUCK_XP_LOSSES) -> float | None:
+    """Base XP per minute of one build's last `losses` counted losses in
+    `rows` (oldest first, all of one map/mode/strategy): the XP of rounds
+    start..death round over the game's minutes. None without such a loss."""
+    from .account import MODES, rounds_xp
+    start = MODES[mode].start_round
+    rates = []
+    for r in reversed(list(rows)):
+        if r.get("outcome") not in retry.LOSS_OUTCOMES or not retry.counts(r):
+            continue
+        try:
+            rnd, minutes = int(r.get("round") or 0), float(r.get("minutes") or 0)
+        except (TypeError, ValueError):
+            continue
+        if rnd >= start and minutes > 0:
+            rates.append(rounds_xp(start, rnd) / minutes)
+        if len(rates) == losses:
+            break
+    return sum(rates) / len(rates) if rates else None
+
+
+def choose_stuck_xp(cands: Sequence[Any], rows: Iterable[Mapping], *, startable: Callable[[Any], bool],
+                    now: float | None = None, rest_h: float = STUCK_XP_REST_H) -> FallbackChoice | None:
+    """The round-stuck build to play for XP instead of napping, or None.
+
+    cands: the stuck planner candidates (StaleCheck.stuck_cands). rows: the
+    results rows (oldest first). startable(c): no non-loss bench, did not
+    fail to start, loss bench past its retry wait (runner._playable_now).
+    CHIMPS is left out (played only through CHIMPS_WATCH), and so is a
+    build that played within `rest_h` hours. The best XP per minute of its
+    own recent losses (loss_xp_per_minute) goes first."""
+    now = time.time() if now is None else now
+    rows = list(rows)
+    best, best_rate = None, 0.0
+    for c in cands:
+        if c.mode == "chimps" or not getattr(c, "first", True) or not startable(c):
+            continue
+        mine = [r for r in rows if (r.get("map"), r.get("mode"), r.get("strategy")) == (c.map, c.mode, c.s.id)]
+        last_t = max((float(r.get("t") or 0) for r in mine), default=0.0)
+        if now - last_t < rest_h * 3600:
+            continue
+        rate = loss_xp_per_minute(mine, c.mode)
+        if rate is not None and rate > best_rate:
+            best, best_rate = c, rate
+    if best is None:
+        return None
+    return FallbackChoice("stuck-xp", best, reason=f"every open medal is round-stuck or resting: {best.map}/"
+                          f"{best.mode} with {best.s.id} for XP ({best_rate:,.0f} base XP/min on its losses, "
+                          f"rested {rest_h:g} h) rather than napping")
