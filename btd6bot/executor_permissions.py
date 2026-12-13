@@ -189,8 +189,33 @@ class PermissionsMixin:
         A build whose opening is its hero (`hero_opens: true` in the file)
         counts the placed hero: the Cracked CHIMPS strategy opens with Quincy
         alone on $650 (2026-11-07), and the bot refused round 6 with the hero
-        standing as the plan wanted."""
+        standing as the plan wanted.
+
+        The same holds without the flag for a build whose plan starts with
+        the hero and that writes `starter: none` (_hero_opens_implied)."""
         strat = getattr(self, "strat", None)
-        hero_opens = isinstance(strat, dict) and bool(strat.get("hero_opens"))
+        hero_opens = isinstance(strat, dict) and (bool(strat.get("hero_opens"))
+                                                  or self._hero_opens_implied(strat))
         return any((p.kind != "hero" or hero_opens) and getattr(p, "verified", True)
                    for p in self.g.towers.values())
+
+    @staticmethod
+    def _hero_opens_implied(strat):
+        """True when a build opens with its hero by construction: its first
+        plan step places the hero and it has opted out of the starter tower
+        (`starter: none`).
+
+        Such a build has said that nothing but its plan goes down before
+        round 6, and its plan buys the hero first. When the next tower does
+        not fit in what is left, the hero is the whole opening, and refusing
+        the round is the only other outcome. Another Brick CHIMPS
+        (2026-12-13 04:27-04:30, anotherbrick_chimps_guide: BlueCliff's
+        "R6 Quincy; R7 Dart") was refused three times in a row with Quincy
+        down for $585 and $65 left for a $215 dart; the runner then waited
+        out its error back-off. Ten guide builds open this way, most written
+        before hero_opens existed."""
+        if strat.get("starter") != "none":
+            return False
+        plan = strat.get("plan") or []
+        first = plan[0] if plan and isinstance(plan[0], dict) else {}
+        return first.get("do") == "place" and first.get("kind") == "hero"
