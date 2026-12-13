@@ -1,6 +1,5 @@
 """Locating the BTD6 window and capturing its client area."""
 import ctypes
-import functools
 import time
 
 import mss
@@ -65,7 +64,9 @@ class Screen:
         window over the right third of the game - is_foreground() was True.
 
         Windows of python processes are not counted: the bot's own HUD
-        windows lie over the game on purpose (click-through overlays)."""
+        windows lie over the game on purpose (click-through overlays). A
+        window titled like the HUD (OWN_HUD_TITLE) is not counted either,
+        even when its process could not be looked up."""
         try:
             own = self._pid()
             covered = []
@@ -77,6 +78,8 @@ class Screen:
                     root = win32gui.GetAncestor(hwnd, 2)        # GA_ROOT
                     pid = win32process.GetWindowThreadProcessId(root)[1]
                     if pid == own or _is_python(pid):
+                        continue
+                    if win32gui.GetWindowText(root).startswith(OWN_HUD_TITLE):
                         continue
                     covered.append(root)
             if len(covered) < self.OBSCURED_MIN_POINTS:
@@ -195,16 +198,38 @@ class Screen:
         return np.asarray(self._sct.grab(mon))[:, :, :3]
 
 
-@functools.lru_cache(maxsize=256)
+# The title every HUD overlay window starts with (tools/glass_hud.py names
+# them "BTD6 bot HUD - <name>"): such a window never counts as lying over
+# the game (Screen.obscured_by).
+OWN_HUD_TITLE = "BTD6 bot HUD"
+
+# pid -> is it a Python interpreter? Only answers that were actually read
+# are kept (see _is_python).
+_PYTHON_PIDS = {}
+
+
 def _is_python(pid):
     """Is process `pid` a Python interpreter (the bot, its HUD, its tools)?
-    Cached: Input.guard asks before every input."""
+    Cached: Input.guard asks before every input.
+
+    A lookup that fails is answered False but NOT cached. Until 2026-12-13
+    this was an lru_cache, which also kept the False of one failed
+    OpenProcess call: from then on the HUD overlay's own windows counted as
+    "another program" over the game, and the bot paused whenever one showed
+    (Ravine Half Cash, case 20261213_014027: 'paused: a window (BTD6 bot
+    HUD - field) lies over the game' twice during the hold before round 40,
+    five times in 30 minutes)."""
+    if pid in _PYTHON_PIDS:
+        return _PYTHON_PIDS[pid]
     try:
         h = win32api.OpenProcess(0x1000, False, pid)     # PROCESS_QUERY_LIMITED_INFORMATION
         try:
             name = win32process.GetModuleFileNameEx(h, 0)
         finally:
             win32api.CloseHandle(h)
-        return name.lower().endswith(("python.exe", "pythonw.exe"))
     except Exception:
-        return False
+        return False                 # not cached: the next look asks again
+    if len(_PYTHON_PIDS) > 256:      # pids are reused; keep the cache small
+        _PYTHON_PIDS.clear()
+    _PYTHON_PIDS[pid] = name.lower().endswith(("python.exe", "pythonw.exe"))
+    return _PYTHON_PIDS[pid]
