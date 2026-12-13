@@ -107,6 +107,22 @@ def test_the_pool_dart_is_off_the_refused_rim():
     assert abs(d2["at"][0] - 0.178) < 0.01 and d2["at"][1] <= 0.735, d2["at"]
 
 
+def test_the_pool_dart_gets_its_range_by_round_7():
+    """Case 20261212_185337 (lost round 7 with every planned tower standing):
+    the bare pool-exit dart reached 4-7% of the pool lane. Long Range Darts
+    ($95) on it is the cheapest lift of the pool lane's round 7, so it comes
+    right after the dart, before anything else. buy_rounds counts cash at
+    round starts only, so it shows round 8; live, the bot buys mid-round and
+    round 7's pops pay for it during round 7."""
+    d = build()
+    bought = pin_spots.buy_rounds(d["plan"], "chimps", d.get("hero"))
+    ids = [(st.get("id"), st.get("to")) for st in d["plan"]]
+    place = ids.index(("d2", None))
+    assert ids[place + 1] == ("d2", "0-0-1"), ids[place:place + 3]
+    assert bought[place + 1] <= 8, bought[place + 1]
+    assert S.T.upgrade_cost("dart", 3, 1, "hard") < 163, "round 7's pops must pay for it"
+
+
 def test_round_6_starts_with_two_damage_towers():
     d = build()
     bought = pin_spots.buy_rounds(d["plan"], "chimps", d.get("hero"))

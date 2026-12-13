@@ -260,6 +260,22 @@
 # 1.61 1.66 1.63 1.48). The pool dart moves to (0.178, 0.73), the floaty's
 # middle column, off the rim the game refused (36% of the exit stretch).
 # Druid and Druidic Reach are gone. UNPROVEN: a learning game.
+#
+# Opening, 2026-12-12, fourth change (case 20261212_185337_WaterPark_chimps,
+# lost round 7 to two blues, the fourteenth round-6/7 loss). The engineer +
+# slide dart held round 6 (99% along the route; engineer 43 pops, dart 14) and
+# d2 was bought during round 6, so this time every planned tower stood for
+# round 7. It was still too little on the pool lane: the model's zones
+# (tests/test_early_exits_offline machinery, live sight) give the engineer
+# 24% of the pool route, the slide dart 13%, and d2 only 4%, because the first
+# click at its pin was not confirmed ("cash 105 -> 218") and it went to the
+# floaty's top (0.179, 0.709): 19% of the exit stretch instead of 35%. No
+# legal cell other than the pink floaty reaches the pool exit at all, and
+# round 7's $3 left after d2 buys no fourth tower. The cheapest lift is range:
+# Long Range Darts ($95) on d2 gives 19% of the pool route and 49% of its exit
+# (its pin) - more than the dart itself - and is paid for by round 7's pops.
+# d1 gets the same for the slide lane's round 8 (route 9% -> 14%, exit 30% ->
+# 37%). Both come before the skywarden. UNPROVEN: a learning game.
 id: waterpark_chimps
 map: Water Park
 hero: rosalia
@@ -269,7 +285,7 @@ plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus bu
 modes: [chimps]
 planner:
   towers: {engineer: [0, 0, 0], dart: [0, 0, 0], skywarden: [1, 0, 0], boomerang: [3, 2, 2], sniper: [0, 2, 2], village: [2, 2, 0], ace: [2, 0, 5], alchemist: [3, 2, 0], spike: [2, 0, 5]}
-  revised: "2026-12-12T19:00"   # engineer + slide dart at round 6, pool-exit dart by round 7 (see "third change")
+  revised: "2026-12-12T19:45"   # Long Range Darts on both darts by round 8 (see "fourth change")
   maps: [Water Park]
   # an untested guide build: the map builds' lowest rate, as the Beginner CHIMPS
   # guide builds had before their first games (tools/pin_spots.UNTESTED_SUCCESS)
@@ -286,6 +302,8 @@ plan:
   - {do: place, id: e1, kind: engineer, role: dps, at: [0.494, 0.589]}           # R6 the centre floaty: both lanes loop round it (2026-12-12 18:05, see "third change")
   - {do: place, id: d1, kind: dart, role: dps, at: [0.628, 0.462]}                # R6 on the slide: the slide lane's exit stretch (30%), the cell the game took at 11:44
   - {do: place, id: d2, kind: dart, role: dps, at: [0.178, 0.73]}                 # R6-7 ($218 when round 7 starts) the pink floaty at the pool's bottom left: the pool lane's exit (36%)
+  - {do: upgrade, id: d2, to: 0-0-1}                                              # R7 Long Range Darts ($95): the pool lane 7% -> 19%, its exit 35% -> 49% (see "fourth change")
+  - {do: upgrade, id: d1, to: 0-0-1}                                              # R8 Long Range Darts: the slide lane 9% -> 14%, its exit 30% -> 37%
   - {do: place, id: sk4, kind: skywarden, role: dps, at: [0.548, 0.436]}          # R8 on the slide beside the dart
   - {do: upgrade, id: sk4, to: 1-0-0}                                             # R9
   - {do: place, id: gl1, kind: glue, role: dps, at: [0.345, 0.862]}               # opening search 2026-11-12
