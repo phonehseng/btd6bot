@@ -18,7 +18,10 @@ planner:
   # logs/results.jsonl (#Ouch and Bazaar mostly round 40, Ravine round 26). Each map has its
   # own Half Cash build, which stays the candidate; Medium and Hard keep this build.
   # tests/test_zero_win_generals_excluded_offline.py.
-  excluded_by_mode: {half_cash: ["#Ouch", Bazaar, Ravine]}
+  # not Sunset Gulch Half Cash (2026-12-13, case 20261213_073240): lost round 40
+  # with $1.4k waiting on d1 2-0-4 and two bare snipers as the blimp answer, the
+  # damage model rating round 40 at 0.33; this build is 2-100 in Half Cash.
+  excluded_by_mode: {half_cash: ["#Ouch", Bazaar, Ravine, Sunset Gulch]}
 plan:
   - {do: place, id: d1, kind: druid, role: dps, segment: [0.0, 0.5]}
   - {do: place, id: hero, kind: hero, role: support, near: [d1], near_radius: 7}
