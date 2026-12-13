@@ -56,6 +56,7 @@ MIN_TOWERS_PER_ROUTE = 2
 # replays at 0.12-0.21)
 WORST = {
     "muddypuddles_magic_only": 0.15,
+    "workshop_magic_only": 0.11,
 }
 
 
