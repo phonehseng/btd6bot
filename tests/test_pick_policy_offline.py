@@ -412,28 +412,16 @@ def _fallback(pool, **kw):
 
 def test_the_fallback_prefers_easier_medals_then_achievements_then_changed_one_life_games():
     pool = [cand("A", "impoppable", "a", 0.3, 2.0), cand("B", "half_cash", "b", 0.2, 0.5),
-            cand("C", "medium", "c", 0.5, 1.0, tier="ACH", first=False, ach="x"),
-            cand("D", "chimps", "d", 0.9, 9.0)]
-    got = _fallback(pool)
-    assert got.kind == "easy" and got.cand.map == "B", "multi-life first, even at fewer medals/h"
-    got = _fallback([pool[0], pool[2], pool[3]])
-    assert got.kind == "achievement" and got.cand.map == "C"
-    got = _fallback([pool[0], pool[3]])
-    assert got.kind == "one-life" and got.cand.map == "A"
-    # CHIMPS is never a fallback
-    got = _fallback([pool[3]])
-    assert got.kind == "idle-work"
-
-
-def test_the_fallback_respects_benches_losses_and_the_judge():
-    pool = [cand("A", "impoppable", "a", 0.3, 2.0), cand("B", "half_cash", "b", 0.2, 0.5)]
-    assert _fallback(pool, unstartable=lambda c: c.map == "B").cand.map == "A"
-    assert _fallback(pool, fresh_since_loss=lambda c: False).kind in ("one-life", "idle-work")
-    stop = lambda c: PP.Verdict(False, "unchanged", "still the lost build")        # noqa: E731
-    got = _fallback(pool, fresh_since_loss=lambda c: False, one_life_ok=stop)
-    assert got.kind == "xp-retry" and got.cand.map == "A", "never idle while a medal is open"
-    assert _fallback(pool, unstartable=lambda c: True).kind == "idle-work"
-
+            cand("C", "chimps", "c", 0.9, 9.0), cand("D", "medium", "d", 0.9, 9.0, tier="LAST", first=False)]
+    left = {"A": 1800.0, "B": 300.0, "C": 0.0, "D": 0.0}
+    got = PP.choose_soonest_rested(pool, rest_left=lambda c: left[c.map])
+    assert got.kind == "soonest-rested" and got.cand.map == "B", "soonest rest first; never CHIMPS or a replay"
+    got = PP.choose_soonest_rested(pool, rest_left=lambda c: None if c.map == "B" else left[c.map])
+    assert got.cand.map == "A"
+    assert PP.choose_soonest_rested(pool, rest_left=lambda c: None) is None
+    # an achievement plan on a beaten map/mode is allowed (owner rule)
+    ach = cand("E", "medium", "e", 0.9, 1.0, tier="ACH", first=False)
+    assert PP.choose_soonest_rested([pool[0], ach], rest_left=lambda c: 0.0).cand is ach
 
 if __name__ == "__main__":
     for name, fn in list(globals().items()):

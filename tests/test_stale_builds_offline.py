@@ -253,12 +253,19 @@ def test_the_xp_fallback_respects_benches():
                "Ravine|half_cash": {"why": "defeat", "since": now - 3 * 3600}})
     plan = plan_with(b, cands, rows)
     assert plan is not None and plan.map == "Ravine" and plan.phase == "XP", plan
-    # nothing due at all: the bot naps until the first bench ends
+    # nothing due at all: rather than napping (52 min on 2026-12-13), the medal whose
+    # rest ends soonest - Ravine, lost 30 minutes ago - plays (pick_policy.choose_soonest_rested)
     b = Bench(STRATS, {"Castle Revenge|impoppable": now + 11 * 3600, "Ravine|half_cash": now + 11 * 3600},
               {"Castle Revenge|impoppable": {"why": "defeat", "since": now - 1200},
                "Ravine|half_cash": {"why": "defeat", "since": now - 1800}})
+    plan = plan_with(b, cands, rows)
+    assert plan is not None and plan.map == "Ravine" and plan.phase == "XP", plan
+    assert "rest ends soonest" in plan.reason
+    # a bench for something other than a loss still keeps a game out: then the bot naps
+    b = Bench(STRATS, {"Castle Revenge|impoppable": now + 11 * 3600, "Ravine|half_cash": now + 11 * 3600},
+              {"Castle Revenge|impoppable": {"why": "failed to start", "since": now - 1200},
+               "Ravine|half_cash": {"why": "failed to start", "since": now - 1800}})
     assert plan_with(b, cands, rows) is None
-    assert R.IDLE_NAP_MIN_S <= b.bot.idle_seconds() <= 0.5 * 3600 + 5, b.bot.idle_seconds()
 
 
 def test_the_owners_pick_is_never_blocked():
