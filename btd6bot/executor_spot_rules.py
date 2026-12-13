@@ -5,6 +5,7 @@ import numpy as np
 
 from . import threats as TH
 from . import towers as T
+from .strategy_tables import RESERVED_CELLS
 from .strategy_tables import THREATS
 from .strategy_tables import log
 
@@ -107,13 +108,33 @@ class SpotRulesMixin:
         if named and scored and scored[0][0] < 1:
             log.info("%s: no spot buffs %s - placed where it buffs the most towers",
                      kind, step.get("near"))
-        for _, n, x, y in scored:
-            if n < 1:
-                break
-            if any((x - ox) ** 2 + (y - oy) ** 2 < 9 for ox, oy, _ in out):
-                continue
-            out.append((x, y, float(n)))
-            if len(out) >= self.SPOTS_PER_HOLD:
+        # A buffer chosen by where it buffs must leave the build's later exact
+        # spots free, like any tower placed by role (_reserved_cells, used by
+        # _pick_spots_ranked). Midnight Mansion Impoppable (2026-12-12, loss
+        # case 20261212_195417): at round 33 reinforce bought "another
+        # alchemist" with no `near`; it came straight here, to cell (112, 14)
+        # beside the starter sniper - 2 cells from sn5's pin [0.59, 0.164],
+        # inside the 6.2 cells the two footprints need. sn5 (the Supply Drop /
+        # Elite Sniper of the late plan) was refused at round 70 and given up,
+        # and round 81's 17 BFBs leaked with the blimp check at 1.1x.
+        # As in _pick_spots_ranked, the whole footprint gap first, then the
+        # flat RESERVED_CELLS distance; a reserved spot is never taken.
+        reserved = self._reserved_cells(step or {}, kind)
+        flat = [(rx, ry, RESERVED_CELLS) for rx, ry, _ in reserved]
+        researched = list(out)
+        for spots in (reserved, flat):
+            out = list(researched)
+            for _, n, x, y in scored:
+                if n < 1:
+                    break
+                if any((x - rx) ** 2 + (y - ry) ** 2 < gap ** 2 for rx, ry, gap in spots):
+                    continue    # a later step of the build places a tower right here
+                if any((x - ox) ** 2 + (y - oy) ** 2 < 9 for ox, oy, _ in out):
+                    continue
+                out.append((x, y, float(n)))
+                if len(out) >= self.SPOTS_PER_HOLD:
+                    break
+            if len(out) > len(researched) or not reserved:
                 break
         return out
 
