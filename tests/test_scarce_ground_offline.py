@@ -107,6 +107,33 @@ def test_the_any_legal_cell_fallback_skips_scarce_ground_too():
     assert spots and all(cx > 9 for cx, _, _ in spots), spots
 
 
+def test_the_any_legal_cell_fallback_keeps_off_a_later_pin():
+    # Erosion Impoppable (2026-12-13, case 20261213_143920): a sniper placed
+    # again by this fallback took the first legal cell from the top - a
+    # later sniper's pin - and three later snipers were given up
+    # the pin is in the top-left corner, where the walk starts
+    later = {"do": "place", "id": "s2", "kind": "sniper", "role": "dps", "at": [0.02, 0.02]}
+    pin = F.FakeModel().frac_to_cell(*later["at"])
+
+    def run():
+        ex = executor(band(50, 99), steps=[SNIPER, later])
+        return ex._any_legal_spot("sniper", SNIPER), ex._reserved_cells(SNIPER, "sniper")
+    spots, reserved = _with_fakes(run)
+    assert spots, "the sniper still gets a spot"
+    for cx, cy, _ in spots:
+        assert all((cx - rx) ** 2 + (cy - ry) ** 2 >= gap ** 2 for rx, ry, gap in reserved), (spots, pin)
+
+
+def test_a_later_pin_is_used_when_nothing_else_is_legal():
+    later = {"do": "place", "id": "s2", "kind": "sniper", "role": "dps", "at": [0.95, 0.5]}
+
+    def run():
+        PL.valid_spots = lambda *a, **k: band(94, 96) > 0     # only round the later pin
+        return executor(band(50, 99), steps=[SNIPER, later])._any_legal_spot("sniper", SNIPER)
+    spots = _with_fakes(run)
+    assert spots, "a tower placed now beats none at all"
+
+
 def test_scarce_ground_is_given_when_nothing_else_is_legal():
     def run():
         PL.valid_spots = lambda *a, **k: band(90, 99) > 0     # only the band is legal

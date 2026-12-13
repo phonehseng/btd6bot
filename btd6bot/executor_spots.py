@@ -785,7 +785,7 @@ class SpotsMixin:
             if spots:
                 log.info("%s: placed where it buffs the most towers", label)
             return spots
-        spots = self._any_legal_spot(kind)
+        spots = self._any_legal_spot(kind, step)
         if spots:
             log.info("%s: no spot reaches the track - global range, any legal spot", label)
         return spots
@@ -799,10 +799,20 @@ class SpotsMixin:
                    and self._step_key(st) not in self.dead_steps
                    for st in list(self.plan) + list(self.fill))
 
-    def _any_legal_spot(self, kind):
+    def _any_legal_spot(self, kind, step=None):
         """For a tower with global range (range None: sniper, mortar, heli,
         ace, dartling), any legal cell will do. [] for other towers, and logs
-        how much legal ground there was (the diagnosis of a dead end)."""
+        how much legal ground there was (the diagnosis of a dead end).
+
+        With the plan `step` given, the cells a later place step has pinned
+        (_reserved_cells) are kept free, as pick_spots keeps them; they are
+        used only when no other legal cell is left. Erosion Impoppable
+        (2026-12-13, loss case 20261213_143920): sni23's ice melted, it was
+        placed again here, and the walk from the top row took the first
+        legal cell - sni503's pin (0.804, 0.112). sni503 went by role to
+        (0.831, 0.308), the column of sniper pins at x 0.83 filled up, and
+        sni506, sni514 and sni515 (the later Cripple MOAB) were given up
+        with "no legal spot left"; round 56 leaked with $21,745 unspent."""
         valid = self._legal_cells(kind)
         if valid is None:
             return []
@@ -821,15 +831,30 @@ class SpotsMixin:
         # scarce ground near the top of the map (Cargo's pier corner)
         block = self._keep_in_aim_reach(kind, valid, self._keep_off_scarce(kind, valid, self._blocked_for(kind)))
         ys, xs = np.nonzero(valid)
-        out = []
-        for cx, cy in zip(xs.tolist(), ys.tolist()):
-            if (kind, cx, cy) in self.failed_spots or block[cy, cx]:
-                continue
-            if any((cx - ox) ** 2 + (cy - oy) ** 2 < 9 for ox, oy, _ in out):
-                continue
-            out.append((cx, cy, 1.0))
-            if len(out) >= self.SPOTS_PER_HOLD:
-                break
+        reserved = self._reserved_cells(step, kind) if step else []
+
+        def walk(keep_reserved):
+            """The first SPOTS_PER_HOLD usable cells, top row first, 3 cells
+            apart; off the later steps' pins when keep_reserved."""
+            out = []
+            for cx, cy in zip(xs.tolist(), ys.tolist()):
+                if (kind, cx, cy) in self.failed_spots or block[cy, cx]:
+                    continue
+                if any((cx - ox) ** 2 + (cy - oy) ** 2 < 9 for ox, oy, _ in out):
+                    continue
+                if keep_reserved and any((cx - rx) ** 2 + (cy - ry) ** 2 < gap ** 2
+                                         for rx, ry, gap in reserved):
+                    continue
+                out.append((cx, cy, 1.0))
+                if len(out) >= self.SPOTS_PER_HOLD:
+                    break
+            return out
+
+        out = walk(keep_reserved=True)
+        if not out and reserved:
+            out = walk(keep_reserved=False)
+            if out:
+                log.info("%s: only later steps' pins are legal - using one", kind)
         if not out:
             log.info("%s: no legal spot left (%d legal cells, all tried)", kind, legal)
         return out
