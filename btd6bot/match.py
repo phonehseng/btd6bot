@@ -107,6 +107,7 @@ class Match(MatchSetupMixin, MatchRoundsMixin, MatchHoldsMixin, MatchFollowMixin
         self._ground_lead = self._default_ground_lead()
         self.ex.melt_check = self._melt_check
         self._t_round_change = time.time()   # when the tracked round last changed
+        self._t_round_read = self._t_round_change   # when the round reader last returned a round
         self._live_from = None               # when Play last went live (_note_round_live)
         self._last_buy = time.time()
         self._last_wait_log = 0.0
@@ -338,6 +339,7 @@ class Match(MatchSetupMixin, MatchRoundsMixin, MatchHoldsMixin, MatchFollowMixin
                 self._mark("HUD read")
                 cash = self.g.hud.cash(f)
                 rnd = self.g.hud.round(f)
+                self._note_round_read(rnd, now)
                 lives = self.g.hud.lives(f)
                 if (cash is None or lives is None) and self.g.close_panels():
                     continue
@@ -359,6 +361,7 @@ class Match(MatchSetupMixin, MatchRoundsMixin, MatchHoldsMixin, MatchFollowMixin
                         self._abilities(last_round, dropped=True)
                 self._prev_lives_read = lives
                 self._report_stuck_round(f, rnd, last_round, now)
+                rnd = self._infer_round(rnd, last_round, now)
                 # rounds only move forward, one or two at a time
                 if rnd is not None and last_round is not None and last_round < rnd <= last_round + 2:
                     self.tracer.end_round()
@@ -509,6 +512,7 @@ class Match(MatchSetupMixin, MatchRoundsMixin, MatchHoldsMixin, MatchFollowMixin
                 reading = (st == "play_idle" and not bought
                            and self._read_stale_pops(now, last_round, cash))
                 if st in ("play_idle", "play_run", "play_fast"):
+                    self._note_round_end(self._in_round, st, now)
                     self._in_round = st != "play_idle"
                     self._idle_seen = self._idle_seen or st == "play_idle"
                 if st == "play_run":

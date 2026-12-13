@@ -41,6 +41,59 @@ class MatchRoundsMixin:
         except Exception:
             log.exception("saving the stuck round's crops failed")
 
+    # the round reader returns nothing for this long: the bot moves the round
+    # on by itself when a round ends (_infer_round)
+    ROUND_UNREAD_S = 8.0
+    # ... or, with no round end seen (Auto Start chains the rounds), when this
+    # many measured round lengths (or ROUND_INFER_DEFAULT_S) have gone by
+    ROUND_INFER_LENGTHS = 2.0
+    ROUND_INFER_DEFAULT_S = 60.0
+    ROUND_MIN_RUN_S = 2.0
+
+    def _note_round_read(self, rnd, now):
+        """Remember when the round reader last returned a round."""
+        if rnd is not None:
+            self._t_round_read = now
+
+    def _note_round_end(self, was_in_round, button, now):
+        """Remember when a running round ended: Play went from running to lit,
+        the round having run ROUND_MIN_RUN_S (not a flicker right after Play)."""
+        live_from = getattr(self, "_live_from", None)
+        if (was_in_round and button == "play_idle" and live_from is not None
+                and now - live_from >= self.ROUND_MIN_RUN_S):
+            self._t_round_end = now
+
+    def _infer_round(self, rnd, last_round, now):
+        """The round to track when the reader has gone blind, else `rnd`.
+
+        Erosion Impoppable (2026-12-13 13:19, loss case 20261213_132129): the
+        counter read '35/1001' (Hud._total_before_phantom) and the tracked
+        round stayed 32 for 67 s while the game played rounds 33-36. Steps
+        waiting for round-35 ground came late, the bot spent ~$11k in one
+        burst at the reset to 37 and lost round 40 to the MOAB. A blind
+        reader no longer freezes the round: after ROUND_UNREAD_S without a
+        read, a round that ends (Play lit again) counts as one round on; with
+        no such end (Auto Start), ROUND_INFER_LENGTHS round lengths do. The
+        inferred round goes through the usual one-step change, and a real
+        read corrects it (one or two on, or RoundVotes for anything else)."""
+        if rnd is not None or last_round is None:
+            return rnd
+        since_read = now - getattr(self, "_t_round_read", now)
+        if since_read < self.ROUND_UNREAD_S:
+            return rnd
+        changed = self._t_round_change
+        if getattr(self, "_t_round_end", float("-inf")) > changed:
+            log.warning("round reader blind for %.0f s (raw texts %s): a round ended - round %d inferred",
+                        since_read, getattr(self.g.hud, "last_round_texts", None), last_round + 1)
+            return last_round + 1
+        length = getattr(self.ex, "round_seconds", None) or self.ROUND_INFER_DEFAULT_S
+        if self._in_round and now - changed > self.ROUND_INFER_LENGTHS * length:
+            log.warning("round reader blind for %.0f s (raw texts %s): %.0f s since round %d - round %d inferred",
+                        since_read, getattr(self.g.hud, "last_round_texts", None),
+                        now - changed, last_round, last_round + 1)
+            return last_round + 1
+        return rnd
+
     # rounds longer than this are not the game's pace (a pause, a popup,
     # a round the bot held back) and are left out of the measured length
     ROUND_LENGTH_MAX_S = 30.0

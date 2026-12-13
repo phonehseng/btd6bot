@@ -154,6 +154,10 @@ def trim_to_digits(img):
 # a phantom digit - the misread this guards against - multiplies it by ten.
 _NO_SEPARATOR_GROWTH = 2
 
+# The game's usual last rounds, for round counters read imperfectly
+# (Hud._parse_round, Hud._total_before_phantom).
+_USUAL_TOTALS = (40, 60, 80, 100)
+
 
 class Hud:
     def __init__(self, layout):
@@ -289,16 +293,38 @@ class Hud:
         if m and self._plausible_total(int(m.group(2))):
             self.total_rounds = int(m.group(2))
             return int(m.group(1))
+        if m:
+            total = self._total_before_phantom(m.group(2))
+            if total is not None:
+                self.total_rounds = total
+                return int(m.group(1))
         digits = re.sub(r"[^0-9]", "", text)
         # The slash is often read as a digit ('1/40' -> '1740'): strip the
         # known total plus one separator character from the end.
-        for total in ([self.total_rounds] if self.total_rounds else []) + [40, 60, 80, 100]:
+        for total in ([self.total_rounds] if self.total_rounds else []) + list(_USUAL_TOTALS):
             ts = str(total)
             if digits.endswith(ts) and len(digits) >= len(ts) + 2:
                 head = digits[: -len(ts) - 1]
                 if head and int(head) <= 200:
                     self.total_rounds = total
                     return int(head)
+        return None
+
+    def _total_before_phantom(self, denominator):
+        """The total from a counter read with scenery glued on its end, or None.
+
+        Erosion Impoppable (2026-12-13 13:19, loss case 20261213_132129): after
+        the round-32 melt a white-edged blue panel stands right of the counter,
+        OCR read the clean '35/100' as '35/1001', the total 1001 is no total,
+        and the round stayed 32 until 37 - the steps waiting for round-35
+        ground came late and the bot lost round 40. The total is taken when
+        the denominator is a known total (the one read before, else a usual
+        one) followed by exactly one stray character."""
+        candidates = ([self.total_rounds] if self.total_rounds else []) + list(_USUAL_TOTALS)
+        for total in candidates:
+            ts = str(total)
+            if len(denominator) == len(ts) + 1 and denominator.startswith(ts):
+                return total
         return None
 
     @staticmethod
