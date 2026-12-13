@@ -131,6 +131,27 @@ class EconomyMixin:
         rounds = RF.lookahead_rounds(rnd, end)
         return self._rated("ahead", rnd, lambda fc, towers: fc.worst(towers, rounds))
 
+    def first_lost_round(self, rnd):
+        """(margin, round) for the first round of reinforce.py's look-ahead
+        (rnd and the rounds after it) that the damage model rates under 1 -
+        a round that leaks at full strength, and with one life the round
+        the game ends in - or None when none is, or it cannot be rated.
+
+        lookahead_worst names the weakest round, which can come after
+        others that already end the game: Workshop Impoppable (2026-12-10,
+        case 20261210_232732) waited on sp3 5-0-2 ($150,000) from round 75
+        because income could pay it before the weakest round, round 96,
+        while rounds 84, 85, 87 and 92 were each rated under 1 on the way.
+        Plan_step_out_of_reach asks this for a step that has waited long."""
+        end = (getattr(self, "rules", None) or {}).get("end_round", 80)
+        rounds = RF.lookahead_rounds(rnd, end)
+
+        def first(fc, towers):
+            margins = fc.margins(towers, rounds) or {}
+            return next(((margins[r], r) for r in sorted(margins)
+                         if margins[r] is not None and margins[r] < 1.0), None)
+        return self._rated("first_lost", rnd, first)
+
     def near_worst(self, rnd, horizon):
         """(margin, round) for the weakest of rounds rnd..rnd+horizon of
         reinforce.py's look-ahead, or None.

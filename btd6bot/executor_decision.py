@@ -280,6 +280,9 @@ class DecisionMixin:
                 break
             self.waiting = self._waiting_line(st, r, cash, seen, 0 if lives_dropped else hold)
             self._note_stuck(st, r, cash)
+            self.note_cash_wait(st, cash, rnd)
+            if r == "wait" and self._long_wait_buys_behind(cash, rnd):
+                return True
             return r == "progress"  # waiting for cash / round, or mid-upgrade
         else:
             ability_wait = None
@@ -298,6 +301,27 @@ class DecisionMixin:
             return True
         self.waiting = ability_wait or PLAN_EXHAUSTED
         return False
+
+    def _long_wait_buys_behind(self, cash, rnd):
+        """In a plan_first build, buy a later plan step (buy_plan_step_behind)
+        while the current one has waited LONG_WAIT_ROUNDS rounds for cash it
+        cannot have before a round that ends the game. True when one was
+        bought.
+
+        Elsewhere reinforce asks buy_plan_step_behind when its own look lifts
+        nothing; a plan_first build lets reinforce in only for a near crisis
+        round (plan_first_yields), so the plan's cheaper later steps waited
+        behind the tier 5 with the bank - the waits the 2026-12-13 spending
+        audit found before Party Parade, Workshop, Midnight Mansion and
+        Bloody Puddles Impoppable losses (_lost_round_before_step). A step
+        that came up lately keeps the whole bank, as plan_first means."""
+        if not self.plan_first() or self.plan_step_waited_rounds(rnd) < self.LONG_WAIT_ROUNDS:
+            return False
+        try:
+            return bool(self.buy_plan_step_behind(cash, rnd))
+        except Exception:     # a later step must never cost the plan its own turn
+            log.exception("buying a later plan step failed - the plan waits as before")
+            return False
 
     def _waiting_line(self, st, r, offered, seen, hold):
         """Match's idle line for a waiting plan step: "plan step N {step}
