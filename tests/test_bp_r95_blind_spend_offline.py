@@ -13,6 +13,8 @@ Checked here (reinforce.best with the toy model of test_reinforce_offline):
     model sees no use for is not spent on the dearest upgrade;
   * a step further off than that still lets the bank go (an idle bank never
     helps: Infernal Double HP, 2026-11-03);
+  * a plan_first build holds the bank for BLIND_SAVE_ROUNDS_PLAN_FIRST
+    rounds (Midnight Mansion Impoppable round 75, case 20261212_230321);
   * with no plan step waiting, the blind spend is unchanged.
 
 Run: python tests/test_bp_r95_blind_spend_offline.py (no game)."""
@@ -73,6 +75,37 @@ def test_a_step_out_of_reach_does_not_hold_the_bank():
     assert not R.plan_saving_soon(ex, R.waiting_plan_step(ex, CASH), CASH, 90)
     status, found = R.best(ex, Blind(), CASH, 90, 90, lives=100)
     assert status == "buy" and found[0].cost == 2000, (status, found)
+
+
+class PlanFirstSaving(Saving):
+    """Midnight Mansion Impoppable round 75 (case 20261212_230321): a
+    plan_first build, $27,592 in hand, the starter's Cripple MOAB next, and
+    a cautious income estimate of $3,500 a round."""
+
+    def plan_first(self):
+        return True
+
+    def income_until(self, due_round, rnd):
+        return 3_500 * max(0, due_round - rnd)
+
+
+class PlainSaving(PlanFirstSaving):
+    """The same bank and income in a build that is not plan_first."""
+
+    def plan_first(self):
+        return False
+
+
+def test_a_plan_first_build_holds_its_bank_longer():
+    cash = 27_592
+    # three rounds of the estimate do not reach the Cripple MOAB, six do
+    assert cash + 3_500 * R.BLIND_SAVE_ROUNDS < CRIPPLE <= cash + 3_500 * R.BLIND_SAVE_ROUNDS_PLAN_FIRST
+    ex = PlanFirstSaving(CRIPPLE)
+    assert R.plan_saving_soon(ex, R.waiting_plan_step(ex, cash), cash, 75)
+    status, found = R.best(ex, Blind(), cash, 75, 75, lives=1)
+    assert status != "buy", (status, found)
+    plain = PlainSaving(CRIPPLE)
+    assert not R.plan_saving_soon(plain, R.waiting_plan_step(plain, cash), cash, 75)
 
 
 def test_without_a_waiting_step_the_blind_spend_is_unchanged():

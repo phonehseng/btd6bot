@@ -73,6 +73,7 @@ SAVE_REACH = 3.0       # ... and it may cost at most this many times the cash in
 CONTINUOUS_SAVE_ROUNDS = 2   # under continuous sends: payable from the income of this many rounds
 BLIND_SPEND_CASH = 10_000   # cash idle in a crisis the model sees no use for: spent anyway
 BLIND_SAVE_ROUNDS = 3       # ... unless the waiting plan step is payable within this many rounds
+BLIND_SAVE_ROUNDS_PLAN_FIRST = 6   # ... or this many, when the build is plan_first (it owns the bank)
 ENDING_LOOKAHEAD = 3   # rounds after the one being played searched for a game-ending round
 MAX_PURCHASE_FAILS = 3   # a purchase that fails this often in a row is set aside (skip_failed)
 MAX_ROUND_SKIPS = 2      # ... for the rest of its round; the second time it is set aside for the game
@@ -1055,10 +1056,24 @@ def plan_saving_soon(ex, plan_wait, cash, rnd):
     Then the bank is not idle and the blind fallbacks of best() (a new tower
     kind, the dearest upgrade) leave it alone. A step further off - or one
     the executor cannot price income for - does not hold the bank: an idle
-    bank never helps (Infernal Double HP, 2026-11-03, $77,100 unspent)."""
+    bank never helps (Infernal Double HP, 2026-11-03, $77,100 unspent).
+
+    A plan_first build (Executor.plan_first) says the plan owns the bank, so
+    there the horizon is BLIND_SAVE_ROUNDS_PLAN_FIRST. Midnight Mansion
+    Impoppable, 2026-12-12 23:03 (case 20261212_230321): at round 75 the
+    bank was $27,592 and the starter's $38,400 Cripple MOAB was the next
+    step, about two rounds of real income away - but the cautious income
+    estimate (Double Cash left out) put it just past three rounds, so the
+    blind fallback spent $26,400 on an off-plan Grand Saboteur the model
+    rated "0.21 -> 0.21". Every tier 5 after it came about four rounds late
+    and round 94 was lost with n2's Master Bomber never bought."""
     if plan_wait is None or rnd is None:
         return False
-    return payable_by(ex, plan_wait[1], cash, rnd + BLIND_SAVE_ROUNDS, rnd) is True
+    rounds = BLIND_SAVE_ROUNDS
+    plan_first = getattr(ex, "plan_first", None)
+    if callable(plan_first) and plan_first():
+        rounds = BLIND_SAVE_ROUNDS_PLAN_FIRST
+    return payable_by(ex, plan_wait[1], cash, rnd + rounds, rnd) is True
 
 
 def plan_keeps_claim(forecast, ex, step, cost, cash, rnd, worst, crisis, pick, moved):
