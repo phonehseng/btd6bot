@@ -1,0 +1,76 @@
+# Erosion, Apopalypse: Heli Pilots first (3-2-0: Pursuit, camo, lead), snipers
+# on the permanent glacier, then Maim MOAB snipers and Apache Dartships.
+#
+# Why: the Apopalypse medal was open with no map build; the general builds
+# lost it three times (Nov 2026, logs/bloonwatch Erosion_apopalypse) and were
+# kept off. The won Military Only plan (erosion_military_only.yaml: subs in
+# the bottom-left water, then snipers) rates 0.06 from round 15 to 21 in
+# Apopalypse (tools/apopalypse_check.py: its two opening subs see only lane 1
+# while 25 blacks and 40 pinks come down the others), so it was not reused.
+# Erosion's ice melts in phases and the game destroys towers standing on it
+# (mapgeom.phase_end); only the top-right glacier and the bottom-left water
+# last. Helis fly and follow the bloons (Pursuit) to every lane, and the
+# glacier snipers are map-wide.
+#
+# Sources:
+#   * bloonswiki Strategy:Apopalypse_(BTD6): a 3-2-0 heli with camo support
+#     and military damage carries the mode on most maps
+#     (https://www.bloonswiki.com/Strategy:Apopalypse_(BTD6));
+#   * erosion_military_only.yaml (won live): the glacier sniper spots and their
+#     sources (BlueCliff Erosion Hard: sub, snipers, glacier);
+#   * glacialtrail_apopalypse.yaml / darkdungeons_apopalypse.yaml: the heli-
+#     first order of this repo's Apopalypse builds.
+#
+# Spots: helis on the lasting ground pin_spots.Pinner finds (h1 0.43,0.16
+# near the glacier's left edge; h2, h3 on the right ice spine, legal through
+# round 60); snipers s1-s4 where erosion_military_only's glacier snipers stood;
+# the hero where it stood there.
+#
+# Evidence: tools/apopalypse_check.py 2026-12-13 (learned map from the live
+# checkout, Fast Track R15, Double Cash, poor-game income, constructed worst
+# windows, --samples 0 --no-drift):
+#   military plan as is             worst 0.06 (R15-21 0.06-0.18)
+#   helis + 2 snipers, Apaches      worst 0.40 (R54, a BFB)
+#   + Maim MOAB snipers s2-s4       worst 0.46 (R42, three MOABs)
+# This build: R15-32 0.78-2.77 (1.0+ but R16-17), R33-41 0.66-0.90, R42-51
+# 0.46-0.75, R52-60 0.71-1.13. Plan 18/23 by round 60. Under 1.0 from
+# round 33: the best measured, not a safe build (the other Apopalypse map
+# builds measure 0.4-0.97 the same way; the check leaves out the hero and
+# abilities). Test: tests/test_apopalypse_military_base_builds_offline.py.
+#
+# Status: written 2026-12-13, not played yet.
+id: erosion_apopalypse
+map: Erosion
+hero: psi
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys (Executor.plan_first)
+modes: [apopalypse]
+planner:
+  towers: {heli: [5, 2, 0], sniper: [1, 2, 4]}
+  base_success: {apopalypse: 0.6}
+  maps: [Erosion]
+plan:
+  - {do: place, id: h1, kind: heli, role: dps, at: [0.43, 0.16]}
+  - {do: upgrade, id: h1, to: 3-2-0}
+  - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.628, 0.155]}
+  - {do: upgrade, id: s1, to: 0-2-2}
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.676, 0.462]}
+  - {do: place, id: h2, kind: heli, role: dps, at: [0.713, 0.538]}
+  - {do: upgrade, id: h2, to: 3-2-0}
+  - {do: place, id: s2, kind: sniper, role: dps, target: strong, at: [0.82, 0.172]}
+  - {do: upgrade, id: s2, to: 1-2-0}
+  - {do: place, id: h3, kind: heli, role: dps, at: [0.61, 0.44]}
+  - {do: upgrade, id: h3, to: 3-2-0}
+  - {do: upgrade, id: s1, to: 0-2-4}
+  - {do: upgrade, id: h1, to: 4-2-0}
+  - {do: upgrade, id: s2, to: 4-2-0}
+  - {do: place, id: s3, kind: sniper, role: dps, target: strong, at: [0.836, 0.223]}
+  - {do: upgrade, id: s3, to: 4-2-0}
+  - {do: upgrade, id: h2, to: 4-2-0}
+  - {do: place, id: s4, kind: sniper, role: dps, target: strong, at: [0.831, 0.283]}
+  - {do: upgrade, id: s4, to: 4-2-0}
+  - {do: upgrade, id: h3, to: 4-2-0}
+  - {do: upgrade, id: h1, to: 5-2-0}
+answers:
+  lead: [{do: upgrade, id: h1, to: 3-2-0}]
+  camo: [{do: upgrade, id: h1, to: 3-2-0}]
+  moab: [{do: upgrade, id: h1, to: 4-2-0}]
