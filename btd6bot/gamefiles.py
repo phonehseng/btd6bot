@@ -70,7 +70,9 @@ MECHANICS_FILE = ROOT / "data" / "map_mechanics.json"   # summary of every map's
 #   7: area ids/state flags, removables, map events, hidden track (PathPointInfo)
 #   8: a polyline's child that carries a CurvedLineNodes spline is sampled as
 #      that spline, not as one Bezier curve (Spring Spring's island loops)
-GEOMETRY_VERSION = 8
+#   9: a CurvedLineNodes node that groups nodes is read as those nodes
+#      (Balance's circles round the central island, _flatten_nodes)
+GEOMETRY_VERSION = 9
 
 # The game's AreaType enum (Assets.Scripts.Models.Map.AreaType in GameAssembly)
 AREA_TYPES = {0: "track", 1: "water", 2: "land", 3: "unplaceable", 4: "ice",
@@ -335,6 +337,32 @@ def _ranges(flags):
     return out
 
 
+def _flatten_nodes(scene, children, flags_of):
+    """(transforms, flags) of a CurvedLineNodes spline's nodes, a node that
+    groups nodes of its own replaced, in order, by those nodes (recursively).
+
+    Balance's eight sub-paths each hold one such group ("Circles", 23-28
+    LineNodes) that takes the bloons two to three times round the central
+    island. Read as a single node at the group's own position (the island's
+    centre), the spline cut a hairpin through the island instead: about 200
+    units of every route were missing from the loop and drawn across the
+    central plot, so the bot refused that plot and rated the guides' spots
+    in the loop far below the entrances. A grouped node's flags are its own
+    or-ed with the group's (as for curve points)."""
+    nodes, flags = [], []
+    for c in children:
+        own = flags_of(c)
+        kids = [k["m_PathID"] for k in scene.transforms[c]["m_Children"]]
+        if not kids:
+            nodes.append(c)
+            flags.append(own)
+            continue
+        sub, sub_flags = _flatten_nodes(scene, kids, flags_of)
+        nodes += sub
+        flags += [{k: own[k] or f[k] for k in own} for f in sub_flags]
+    return nodes, flags
+
+
 def _read_paths(scene):
     sources = {}   # game object id -> (point source kind, its fields)
     for kind in ("PolyLineNodes", "BezierLineNodes", "CurvedLineNodes"):
@@ -369,6 +397,7 @@ def _read_paths(scene):
                 span = either(node_flags[i], node_flags[i + 3])
                 flags += [span] * (BEZIER_DIVISION - 1)
         elif kind == "CurvedLineNodes":
+            children, node_flags = _flatten_nodes(scene, children, flags_of)
             nodes = [scene.world(c) for c in children]
             points = _curved(nodes, fields.get("samplesPer100Units", 100))
             # samples are spread by distance along the nodes: find each one's node pair
