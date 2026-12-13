@@ -1,0 +1,84 @@
+# Water Park, Magic Monkeys Only (Hard rules, rounds to 80): Obyn with a
+# ninja / wizard / alchemist core on the island inside the pool loop, the
+# only ground that sees both lanes, then Sun Avatars.
+#
+# Why: Water Park Magic Only had no build; general magic builds lost it three
+# times (tools/medal_coverage.py, 2026-12-13). The two lanes take the rounds
+# in turn and the slide blocks sight (waterpark_chimps.yaml, case
+# 20261112_202347_WaterPark_chimps): a tower beside one lane sees nothing on
+# the other lane's rounds.
+#
+# Sources:
+#   * bloonswiki, Strategy:Magic Monkeys Only
+#     (https://www.bloonswiki.com/Strategy:Magic_Monkeys_Only): Obyn (magic
+#     pierce buff, Wall of Trees) is the hero for the mode; Berserker Brew
+#     alchemists; round 40's lone MOAB is the mode's first wall.
+#   * strategies/maps/ravine_magic_only.yaml, the bot's own magic-only win
+#     (Ravine, 2026-11-12): camo ninjas 2-0-1 first, Necromancer wizards
+#     0-2-4 for lead, Sticky Bomb ninjas 2-0-4 for round 40, alchemist
+#     4-2-0, Sun Avatar supers 3-0-2 late. The same core is used here.
+#
+# Spots (optimize_builds.MapSetup.ranked_spots on the learned map; every pin
+# legal in plan order on the geometry and never refused live, track units
+# in reach [Path2, Path1] at the tower's final tiers): the island cells
+# reach both lanes - ninja n1 (0.51, 0.589) [133, 272], wizard w1 (0.612,
+# 0.47) [129, 208], ninja n2 (0.494, 0.641); wizard w2 (0.558, 0.436)
+# [93, 235] and the alchemist above the island; super s1 and wizard w3 left
+# of it (0.28-0.32, 0.45-0.48, both lanes); druid d1 (0.195, 0.743) and
+# super s2 (0.345, 0.862) by the bottom-left pool (Path2), super s3
+# (0.206, 0.215) top-left (Path1). The island's lower cells (0.537-0.542,
+# 0.632) are taken in the replay but illegal on the geometry, so not
+# pinned. Obyn stands right of the slide (0.729, 0.283), off the cells the
+# group needs (the damage model does not rate heroes).
+#
+# Evidence (2026-12-13, executor-faithful replay simulate_threats.simulate on
+# the learned map, Fast Track start R22, Double Cash, each round's start
+# board rated by the live forecast): no gaps, every tower on its pin, plan
+# complete by round 73. Worst rounds R80 0.77, R75 0.85, R77 0.89, R60 0.90,
+# every other round 1.01 or more. Under 1.0 only on four late rounds - for
+# comparison the Ravine magic build won live with rounds rated 0.13-0.4 -
+# so it is bot_ready; the late gap is the Sun Avatars arriving from round
+# 60 on Double Cash. Test: tests/test_magic_only_builds_offline.py.
+#
+# Status: written 2026-12-13, not played yet.
+id: waterpark_magic_only
+map: Water Park
+hero: obyn
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys before it is done
+modes: [magic_only]
+planner:
+  towers: {ninja: [2, 0, 4], wizard: [0, 2, 4], alchemist: [4, 2, 0], super: [3, 0, 2], druid: [0, 3, 1]}
+  base_success: {magic_only: 0.5}
+  maps: [Water Park]
+plan:
+  - {do: place, id: n1, kind: ninja, role: dps, at: [0.51, 0.589]}       # island: both lanes, camo
+  - {do: upgrade, id: n1, to: 2-0-1}
+  - {do: place, id: w1, kind: wizard, role: dps, at: [0.612, 0.47]}       # island top-right: both lanes, lead
+  - {do: upgrade, id: w1, to: 0-2-2}
+  - {do: place, id: n2, kind: ninja, role: dps, at: [0.494, 0.641]}       # island bottom: both lanes
+  - {do: upgrade, id: n2, to: 2-0-1}
+  - {do: place, id: a1, kind: alchemist, role: support, at: [0.494, 0.436]}  # above the island: acid for lead, later Berserker Brew
+  - {do: upgrade, id: a1, to: 2-0-0}
+  - {do: upgrade, id: n1, to: 2-0-4}                                       # Sticky Bomb: round 40's MOAB
+  - {do: upgrade, id: n2, to: 2-0-4}
+  - {do: place, id: w2, kind: wizard, role: dps, at: [0.558, 0.436]}      # above the island: both lanes
+  - {do: upgrade, id: w2, to: 0-2-2}
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.729, 0.283]}     # Obyn right of the slide (Rosalia's CHIMPS spot), out of the group's cells
+  - {do: upgrade, id: w1, to: 0-2-4}                                       # Necromancer
+  - {do: upgrade, id: w2, to: 0-2-4}
+  - {do: upgrade, id: a1, to: 4-2-0}                                       # Berserker Brew
+  - {do: place, id: d1, kind: druid, role: dps, at: [0.195, 0.743]}       # left pool bank: Path2
+  - {do: upgrade, id: d1, to: 0-3-1}
+  - {do: place, id: s1, kind: super, role: dps, at: [0.323, 0.453]}       # left of the island: both lanes
+  - {do: upgrade, id: s1, to: 2-0-2}
+  - {do: place, id: s2, kind: super, role: dps, at: [0.345, 0.862]}       # bottom-left pool corner: Path2
+  - {do: upgrade, id: s2, to: 2-0-2}
+  - {do: upgrade, id: s1, to: 3-0-2}                                       # Sun Avatar
+  - {do: upgrade, id: s2, to: 3-0-2}
+  - {do: place, id: s3, kind: super, role: dps, at: [0.206, 0.215]}       # top-left: Path1 (rounds 78 and 80)
+  - {do: upgrade, id: s3, to: 3-0-2}
+  - {do: place, id: w3, kind: wizard, role: dps, at: [0.275, 0.479]}      # left: both lanes (rounds 77 and 80)
+  - {do: upgrade, id: w3, to: 0-2-4}
+answers:
+  moab: [{do: upgrade, id: n1, to: 2-0-4}]
+  ceramic: [{do: upgrade, id: n1, to: 2-0-4}]
