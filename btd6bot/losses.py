@@ -175,7 +175,19 @@ def file_loss(ffmpeg, game):
         for t, text in game["lines"]:
             f.write(datetime.fromtimestamp(t).strftime("%H:%M:%S ") + text + "\n")
     kept = _copy_journal(folder, game)
-    saved = _cut(ffmpeg, folder, game) if ffmpeg else []
+    # Windows may refuse to start ffmpeg: Smart App Control blocked it from
+    # 2026-12-12 19:53 ("An Application Control policy has blocked this
+    # file", WinError 4551), and every case from then on was left without a
+    # report.md, so no caretaker saw it as new. The log and the journal are
+    # the main evidence: the case is filed with them and says why the
+    # recording is missing.
+    no_media = None
+    try:
+        saved = _cut(ffmpeg, folder, game) if ffmpeg else []
+    except OSError as e:
+        log.warning("cutting the recording of %s failed (%s) - filing the case without it",
+                    game.get("map"), e)
+        saved, no_media = [], f"- no video or stills: ffmpeg could not be started ({e})"
     started = datetime.fromtimestamp(game["start"]).strftime("%Y-%m-%d %H:%M")
     lines = [
         f"# Lost: {game['map']} {game['mode']}, round {game.get('round')}",
@@ -186,7 +198,7 @@ def file_loss(ffmpeg, game):
         f"- strategy: {res.get('strategy', '?')}; lives lost: {res.get('lives_lost', '?')}",
         "- game.log: the bot's log for the game (placements, upgrades, threats, leaks, the model's ratings)",
         *[f"- {s}" for s in kept + saved],
-        *([] if saved else ["- no recording: the game is older than the recorder's buffer"]),
+        *([] if saved else [no_media or "- no recording: the game is older than the recorder's buffer"]),
         "",
         "For the caretaker: find the root cause (game.log first, then the stills),",
         "fix it in code or strategies with an offline test, write diagnosis.md here",
