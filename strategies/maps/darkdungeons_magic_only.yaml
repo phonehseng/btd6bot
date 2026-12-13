@@ -25,7 +25,14 @@
 # The model rates Magic Only harshly (ravine_magic_only won live from a
 # 0.25 worst round). Untested live: base_success 0.5.
 # Test: tests/test_magic_only_expert_builds_offline.py.
+# bot_ready false (2026-12-13): lost twice (r43, r46, case
+# 20261213_060334). Round 40 held (0 lives) but the live forecast rated it
+# 0.29 and rounds 43-46 at 0.5-0.7; the rainbows, ceramics and fortified
+# ceramics leaked on PathRight both times, where nR's Master Bomber came
+# only at round 42. Five lanes split the Master Bombers too thin.
 id: darkdungeons_magic_only
+bot_ready: false
+bot_ready_reason: "live forecast round 40 at 0.29, rounds 43-46 at 0.5-0.7; PathRight leaked in both losses"
 map: Dark Dungeons
 hero: obyn
 plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys before it is done

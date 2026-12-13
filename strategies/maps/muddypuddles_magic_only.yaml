@@ -31,7 +31,14 @@
 # Only harshly: the optimizer's own best plan for this map replays at
 # 0.12-0.21, and ravine_magic_only won live from a 0.25 worst round. Untested
 # live: base_success 0.5. Test: tests/test_magic_only_expert_builds_offline.py.
+# bot_ready false (2026-12-13): lost twice (round 36 in its first game, round 40 at 05:58,
+# case 20261213_055349). Four lanes: by round 36 the plan had no Master
+# Bomber yet (nB 2-0-3 at round 40), round 36's pinks took 67 lives and the
+# live forecast rated round 40 at 0.20 (0.25 offline). Two Master Bombers
+# for four lanes are not affordable by round 40 in Magic Only.
 id: muddypuddles_magic_only
+bot_ready: false
+bot_ready_reason: "four lanes, live forecast round 40 at 0.20, no Master Bomber affordable on each MOAB lane by round 40"
 map: Muddy Puddles
 hero: obyn
 plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys before it is done

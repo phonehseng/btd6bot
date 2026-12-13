@@ -63,7 +63,9 @@ WORST = {
     "darkdungeons_magic_only": 0.16,
 }
 # builds written but kept off auto-play (their header says why)
-NOT_READY = {"bloodypuddles_magic_only", "floodedvalley_magic_only", "glacialtrail_magic_only"}
+NOT_READY = {"bloodypuddles_magic_only", "floodedvalley_magic_only", "glacialtrail_magic_only",
+             # lost round 40-46 twice on 2026-12-13 (tests/test_magic_only_r40_board_offline.py)
+             "muddypuddles_magic_only", "workshop_magic_only", "darkdungeons_magic_only"}
 
 
 def _load(sid):

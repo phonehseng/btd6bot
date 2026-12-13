@@ -32,7 +32,15 @@
 # place of the super rated R40 0.29 and R80 0.06. The model rates Magic Only
 # harshly (ravine_magic_only won live from a 0.25 worst round). Untested
 # live: base_success 0.5. Test: tests/test_magic_only_expert_builds_offline.py.
+# bot_ready false (2026-12-13): lost round 40 twice (cases 20261213_030726,
+# 20261213_055912), the MOAB whole both times. The exit pocket towers read
+# 26, 22 and 0 pops live; the live forecast rated round 40 at 0.17. n1's
+# Master Bomber above the belt now replaces the pocket's second one
+# (round-40 board 0.29 -> 0.51), but no affordable board found reaches
+# 0.65 (Water Park won from 1.09 live, 1.41 on this forecast).
 id: workshop_magic_only
+bot_ready: false
+bot_ready_reason: "live forecast rated round 40 at 0.17-0.51 on every affordable board; lost r40 twice"
 map: Workshop
 hero: obyn
 plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys before it is done
@@ -65,14 +73,12 @@ plan:
   - {do: place, id: sE, kind: super, role: dps, at: [0.788, 0.624]}
   - {do: upgrade, id: sE, to: 2-0-0}
   - {do: upgrade, id: nE, to: 2-0-4}
-  - {do: place, id: nE2, kind: ninja, role: dps, at: [0.724, 0.692]}
-  - {do: upgrade, id: nE2, to: 2-0-4}
+  - {do: upgrade, id: n1, to: 2-0-4}                                       # second Master Bomber on n1 (popped live); nE2's pocket cell read 0 pops
   - {do: upgrade, id: d1, to: 1-3-0}
   - {do: place, id: aE, kind: alchemist, role: support, at: [0.639, 0.368]}
   - {do: upgrade, id: aE, to: 3-2-0}
   - {do: upgrade, id: sE, to: 2-2-0}
   - {do: upgrade, id: w1, to: 0-2-4}
-  - {do: upgrade, id: n1, to: 4-0-1}
   - {do: upgrade, id: aE, to: 4-2-0}
   - {do: upgrade, id: sE, to: 3-2-0}
   - {do: place, id: aE2, kind: alchemist, role: support, at: [0.794, 0.368]}

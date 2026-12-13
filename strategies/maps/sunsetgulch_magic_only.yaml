@@ -37,7 +37,8 @@
 # Bombs by then) and round 60's BFB are the rounds to watch.
 # Test: tests/test_magic_only_builds_offline.py.
 #
-# Status: written 2026-12-13, not played yet.
+# Status: written 2026-12-13; lost round 40 twice on the right-ledge spots
+# (03:0x, 05:53); w1, n2 and s2 moved off the dead right ledge the same day (see the plan).
 id: sunsetgulch_magic_only
 map: Sunset Gulch
 hero: obyn
@@ -50,28 +51,33 @@ planner:
 plan:
   - {do: place, id: n1, kind: ninja, role: dps, at: [0.2, 0.453]}       # middle-left ledge: both routes, camo
   - {do: upgrade, id: n1, to: 2-0-1}
-  - {do: place, id: w1, kind: wizard, role: dps, at: [0.665, 0.453]}      # middle-right ledge: both routes, lead
+  # w1 and n2 stand on the left ledge: in both live games (cases
+  # 20261213_025843 and 20261213_054905) every tower on the middle-right
+  # ledge (0.665-0.772, 0.45-0.5) and w2 at the bottom right read 0 pops for
+  # 18 rounds, and the live forecast, which counts only towers that pop,
+  # rated round 40 at 0.36 with two Master Bombers. Round 40's MOAB leaked on
+  # PathSpecial past n1 alone. The model's reach for those cells is not what
+  # the game does; the left ledge pops in every Sunset Gulch game.
+  - {do: place, id: w1, kind: wizard, role: dps, at: [0.093, 0.206]}      # top-left: PathSpecial 82, PathStandard 50 (an Impoppable wizard there popped 22k)
   - {do: upgrade, id: w1, to: 0-2-2}
   - {do: place, id: a1, kind: alchemist, role: support, at: [0.115, 0.513]}  # middle-left, by Obyn: acid for lead
   - {do: upgrade, id: a1, to: 2-0-0}
-  - {do: place, id: n2, kind: ninja, role: dps, at: [0.74, 0.462]}        # middle-right ledge: both routes
+  - {do: place, id: n2, kind: ninja, role: dps, at: [0.094, 0.462]}       # middle-left (Obyn's old cell): both routes [74, 97]
   - {do: upgrade, id: n2, to: 2-0-1}
-  - {do: place, id: hero, kind: hero, role: dps, at: [0.094, 0.462]}       # Obyn, middle-left
-  # One Master Bomber, then the bottom-right wizard's Necromancer, then the
-  # second Master Bomber: the first live game (loss case 20261213_025843)
-  # bought both 2-0-4s by round 37 and w2 only then; round 40's MOAB popped
-  # but its ceramics ran on down the standard route and leaked (blue -14,
-  # green -36, ceramic -104 on the defeat screen). w2 sits on that route.
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.2, 0.62]}          # Obyn below n1, off the left ledge cells the ninjas need
+  # Water Park's order (its 05:44 win): one Master Bomber, the Necromancer,
+  # then the second Master Bomber, all three on ground that pops. Round 40's
+  # board n1 + n2 2-0-4, w1 0-2-4, a1 rates 0.90 on the forecast (the live
+  # board of 05:53 rated 0.66 offline and 0.36 live).
   - {do: upgrade, id: n1, to: 2-0-4}                                       # Master Bomber: round 40's MOAB
-  - {do: place, id: w2, kind: wizard, role: dps, at: [0.751, 0.794]}      # bottom right: the standard route
-  - {do: upgrade, id: w2, to: 0-2-2}
-  - {do: upgrade, id: w2, to: 0-2-4}                                       # Necromancer on the route the MOAB's ceramics take
+  - {do: upgrade, id: w1, to: 0-2-4}                                       # Necromancer
   - {do: upgrade, id: n2, to: 2-0-4}
-  - {do: upgrade, id: w1, to: 0-2-4}
+  - {do: place, id: w2, kind: wizard, role: dps, at: [0.751, 0.794]}      # bottom right: the standard route (0 pops by round 40 live; late only)
+  - {do: upgrade, id: w2, to: 0-2-4}
   - {do: upgrade, id: a1, to: 4-2-0}                                       # Berserker Brew
   - {do: place, id: s1, kind: super, role: dps, at: [0.163, 0.249]}       # top-left: both routes
   - {do: upgrade, id: s1, to: 2-0-2}
-  - {do: place, id: s2, kind: super, role: dps, at: [0.655, 0.249]}       # top-right: both routes
+  - {do: place, id: s2, kind: super, role: dps, at: [0.68, 0.72]}         # bottom right: the standard route (a druid at 0.644, 0.828 popped 39k live; the top-right ledge read 2-19 pops)
   - {do: upgrade, id: s2, to: 2-0-2}
   - {do: upgrade, id: s1, to: 3-0-2}                                       # Sun Avatar
   - {do: upgrade, id: s2, to: 3-0-2}
