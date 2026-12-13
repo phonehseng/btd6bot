@@ -57,6 +57,7 @@ MIN_REACH = 40          # units of a lane a tower must reach to count as coverin
 FLOOR = {
     "waterpark_magic_only": 0.7,     # measured R80 0.77
     "lastresort_magic_only": 0.12,   # measured R72 0.15 (bot_ready false, see its header)
+    "sunsetgulch_magic_only": 0.42,  # measured R60 0.49
 }
 
 
