@@ -1,0 +1,53 @@
+# Glacial Trail, Magic Monkeys Only (Hard rules, rounds to 80): two
+# freeze-immune Skywardens on the only ground beside the track. NOT
+# bot_ready: the replay rates it far below what a win needs; kept as the
+# record of what the map allows.
+#
+# Why: no Magic Only build existed for this map (docs/medal_coverage.md,
+# 2026-12-13: "no-build", 2 games 0 wins).
+#
+# Map facts (glacialtrail_impoppable.yaml, MapSetup.ranked_spots with live
+# sight, 2026-12-13): beside the track only Floor2 and Floor4 (a small tower
+# or two each) see the route; no Super Monkey cell reaches it; every tower
+# freezes two rounds in ten counted from its placement round
+# (dps_model.frozen_in), except Skywardens x-x-3+ and Mermonkeys x-3+-x
+# (v58.0). A lone Skywarden 2-0-4 rated 1.41 on round 33 from Floor4, more
+# than any other magic tower there (probe, 2026-12-13); the other
+# Skywarden spots the list offered were moved off by legality and then
+# under the executor's reach floor (tools/pin_reach.py).
+#
+# Sources:
+#   * bloonswiki Strategy:Magic_Monkeys_Only
+#     (https://www.bloonswiki.com/Strategy:Magic_Monkeys_Only)
+#   * strategies/maps/glacialtrail_chimps_guide.yaml / _impoppable.yaml (the
+#     map's ground and freeze facts). No written Magic Only guide was found.
+#
+# Replay (2026-12-13, optimize_builds.replay_plan, live sight, Fast Track
+# R22 $8,930, Double Cash): rounds 24-49 0.2-1.5; from round 40 every tenth
+# round and most of 60-80 at the 0.06 floor. tools/optimize_builds.py's own
+# search (wizards, druid, skywarden) replays at 0.06 on rounds 33, 42, 53.
+# Test: tests/test_magic_only_expert_builds_offline.py.
+id: glacialtrail_magic_only
+map: Glacial Trail
+hero: obyn
+bot_ready: false
+bot_ready_reason: "replay: rounds 40-80 mostly at the model floor; two magic tower spots reach the track"
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys before it is done
+modes: [magic_only]
+planner:
+  towers: {skywarden: [2, 0, 5]}
+  base_success: {magic_only: 0.5}
+  maps: [Glacial Trail]
+optimizer:
+  scenario: {start_round: 22, start_cash: 8930, income_multiplier: 2}
+plan:
+  # Skywardens at x-x-3 and up do not freeze (v58.0); one on Floor4 by the
+  # exit, one on Floor2 by the first loop.
+  - {do: place, id: s1, kind: skywarden, role: dps, at: [0.729, 0.692]}
+  - {do: upgrade, id: s1, to: 2-0-3}
+  - {do: place, id: s2, kind: skywarden, role: dps, at: [0.126, 0.521]}
+  - {do: upgrade, id: s2, to: 2-0-3}
+  - {do: upgrade, id: s1, to: 2-0-4}
+  - {do: upgrade, id: s2, to: 2-0-4}
+  - {do: upgrade, id: s1, to: 2-0-5}
+  - {do: upgrade, id: s2, to: 2-0-5}

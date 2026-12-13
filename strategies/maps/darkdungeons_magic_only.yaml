@@ -1,0 +1,74 @@
+# Dark Dungeons, Magic Monkeys Only (Hard rules, rounds to 80): three groups
+# of camo ninjas (Sticky Bomb), Necromancer wizards and Sun Avatars, one
+# beside each of the three lanes and the two MOAB paths, Obyn at the top.
+#
+# Why: no Magic Only build existed for this map (docs/medal_coverage.md,
+# 2026-12-13: "no-build", 2 games 0 wins). magic_obyn_ninja_wizard excludes
+# it after losing round 40 (tests/test_magic_only_r40_offline.py).
+#
+# Sources:
+#   * bloonswiki Strategy:Magic_Monkeys_Only: Obyn as hero, ninjas for camo,
+#     Sun Avatars late (https://www.bloonswiki.com/Strategy:Magic_Monkeys_Only)
+#   * strategies/maps/ravine_magic_only.yaml: the same tower set, won live.
+#   No written Magic Only guide for this map was found.
+#
+# Map facts (dps_model.Track): five routes run every round, PathMiddle,
+# PathRight, PathLeft and two MOAB-only paths (PathMiddleMoab beside the
+# middle lane, PathTopMoab reached from the right and left groups). Spots:
+# MapSetup.ranked_spots per route with live sight, then moved to the
+# nearest legal, never-refused cell in plan order (tools/pin_spots).
+#
+# Replay (2026-12-13, optimize_builds.replay_plan, live sight, Fast Track
+# R22 $8,930, Double Cash): whole plan bought by round 76; worst R60 0.19,
+# R80 0.24, R68 0.32, R63 0.39, R38 0.40; R40 0.52; rounds 22-37 0.55-4.8.
+# tools/optimize_builds.py's own search on this map replays at 0.06-0.59.
+# The model rates Magic Only harshly (ravine_magic_only won live from a
+# 0.25 worst round). Untested live: base_success 0.5.
+# Test: tests/test_magic_only_expert_builds_offline.py.
+id: darkdungeons_magic_only
+map: Dark Dungeons
+hero: obyn
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys before it is done
+modes: [magic_only]
+planner:
+  towers: {ninja: [4, 0, 4], wizard: [0, 2, 4], alchemist: [4, 2, 0], super: [3, 0, 2]}
+  base_success: {magic_only: 0.5}
+  maps: [Dark Dungeons]
+optimizer:
+  scenario: {start_round: 22, start_cash: 8930, income_multiplier: 2}
+plan:
+  # Three groups: middle (PathMiddle + its MOAB path), right (PathRight +
+  # the top MOAB path), left (PathLeft + the top MOAB path); camo ninja and
+  # wizard each, Sticky Bombs before round 40.
+  - {do: place, id: nM, kind: ninja, role: dps, at: [0.393, 0.905]}
+  - {do: upgrade, id: nM, to: 2-0-1}
+  - {do: place, id: nR, kind: ninja, role: dps, at: [0.729, 0.308]}
+  - {do: upgrade, id: nR, to: 2-0-1}
+  - {do: place, id: nL, kind: ninja, role: dps, at: [0.163, 0.368]}
+  - {do: upgrade, id: nL, to: 2-0-1}
+  - {do: place, id: wM, kind: wizard, role: dps, at: [0.377, 0.624]}
+  - {do: upgrade, id: wM, to: 0-2-2}
+  - {do: place, id: wR, kind: wizard, role: dps, at: [0.719, 0.479]}
+  - {do: upgrade, id: wR, to: 0-2-2}
+  - {do: place, id: wL, kind: wizard, role: dps, at: [0.077, 0.479]}
+  - {do: upgrade, id: wL, to: 0-2-2}
+  - {do: upgrade, id: nM, to: 2-0-4}
+  - {do: upgrade, id: nR, to: 2-0-4}
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.393, 0.317]}
+  - {do: upgrade, id: nL, to: 2-0-4}
+  - {do: place, id: sM, kind: super, role: dps, at: [0.446, 0.606]}
+  - {do: upgrade, id: sM, to: 2-0-2}
+  - {do: upgrade, id: wM, to: 0-2-4}
+  - {do: upgrade, id: wR, to: 0-2-4}
+  - {do: upgrade, id: wL, to: 0-2-4}
+  - {do: place, id: aM, kind: alchemist, role: support, at: [0.398, 0.845]}
+  - {do: upgrade, id: aM, to: 4-2-0}
+  - {do: place, id: sR, kind: super, role: dps, at: [0.815, 0.291]}
+  - {do: upgrade, id: sR, to: 2-0-2}
+  - {do: place, id: sL, kind: super, role: dps, at: [0.077, 0.879]}
+  - {do: upgrade, id: sL, to: 2-0-2}
+  - {do: upgrade, id: sM, to: 3-0-2}
+  - {do: upgrade, id: sR, to: 3-0-2}
+  - {do: upgrade, id: sL, to: 3-0-2}
+answers:
+  moab: [{do: upgrade, id: nM, to: 2-0-4}]
