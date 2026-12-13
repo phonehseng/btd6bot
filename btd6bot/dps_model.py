@@ -1656,12 +1656,18 @@ EARLY_KIND_CREDIT = {"tack": 0.3, "heli": 0.35, "buccaneer": 0.4, "spike": 0.5, 
                      "ace": 0.75, "alchemist": 0.8, "glue": 0.8, "skywarden": 0.9}
 EARLY_ROUND_CREDIT = {rnd: (0.5 if rnd <= 9 else 0.8) for rnd in range(1, 40)}
 EARLY_LAST = 39
-# The modes whose safe-rated early rounds leak: CHIMPS (no Monkey Knowledge),
-# Half Cash and Alternate Bloons Rounds (1.7%, 15.9% and 9.2% of their rounds
-# rated 1.0 or more leaked). Impoppable is left out: 0.14% of its safe-rated
-# rounds leaked, and the account's Monkey Knowledge, which the model leaves
-# out, holds early rounds the model rates under 1.
-EARLY_CREDIT_MODES = ("chimps", "half_cash", "abr")
+# The modes whose safe-rated early rounds leak most: Half Cash and Alternate
+# Bloons Rounds (15.9% and 9.2% of their rounds rated 1.0 or more leaked).
+# Impoppable is left out: 0.14% of its safe-rated rounds leaked, and the
+# account's Monkey Knowledge, which the model leaves out, holds early rounds
+# the model rates under 1. CHIMPS is left out too (1.7%, 52 of 3,100): with
+# the credits the proven CHIMPS map builds, which won, rated 0.4-0.9 on
+# rounds they held (tests/test_*chimps*_offline.py), and those builds are
+# already rated under what they deliver. Over all journals the safe-rated
+# leak rate is 0.64% without CHIMPS, 0.56% with it (estimated).
+EARLY_CREDIT_MODES = ("half_cash", "abr")
+# The per-round credit applies only in these modes (a subset of the above).
+EARLY_ROUND_CREDIT_MODES = ("half_cash", "abr")
 
 
 def _credit_of(kind, rnd, mode=None):
@@ -1670,7 +1676,8 @@ def _credit_of(kind, rnd, mode=None):
     after EARLY_LAST, or for a round that is not known."""
     if rnd is None or rnd > EARLY_LAST or mode not in EARLY_CREDIT_MODES:
         return 1.0
-    return EARLY_KIND_CREDIT.get(kind, 1.0) * EARLY_ROUND_CREDIT.get(rnd, 1.0)
+    per_round = EARLY_ROUND_CREDIT.get(rnd, 1.0) if mode in EARLY_ROUND_CREDIT_MODES else 1.0
+    return EARLY_KIND_CREDIT.get(kind, 1.0) * per_round
 
 
 def _set_windows(stations, lots_by_scenario, mode=None, rnd=None):

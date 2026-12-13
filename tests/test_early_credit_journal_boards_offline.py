@@ -59,7 +59,7 @@ def test_credit_applies_only_in_early_rounds_of_the_fitted_modes():
     assert D._credit_of("buccaneer", 26, "half_cash") == D.EARLY_KIND_CREDIT["buccaneer"] * D.EARLY_ROUND_CREDIT[26]
     assert D._credit_of("buccaneer", 26, "impoppable") == 1.0
     assert D._credit_of("buccaneer", D.EARLY_LAST + 1, "half_cash") == 1.0
-    assert D._credit_of("sniper", 26, "chimps") == D.EARLY_ROUND_CREDIT[26]
+    assert D._credit_of("sniper", 26, "chimps") == 1.0
     assert all(0.3 <= c <= 1.0 for c in D.EARLY_KIND_CREDIT.values())     # credits only ever lower
 
 
@@ -85,4 +85,5 @@ if __name__ == "__main__":
         if name.startswith("test_"):
             fn()
             print("ok", name)
+
 
