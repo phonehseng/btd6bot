@@ -8,6 +8,39 @@ from .strategy_tables import _more_kinds
 from .strategy_tables import parse_cross
 
 
+
+def tower_before_hero(strat, plan):
+    """Move the plan's first tower ahead of a leading hero step, for a
+    build that writes `starter: none` and not `hero_opens: true`.
+
+    defended() does not count a lone hero unless the build says
+    hero_opens, and `starter: none` leaves nothing else to put down. A
+    hero-first CHIMPS plan spends $585-650 of its $650 on the hero, so
+    its first tower never fits: the round was refused (Another Brick,
+    2026-12-13 04:27-04:30), and while ce10c990 counted the hero anyway
+    Another Brick, Cargo and Enchanted Glade started round 6 with the
+    hero alone and lost it (04:55-05:12). With the tower first the round
+    opens defended and the hero follows on the next cash.
+
+    The death-round replay (retry.rate_round) rates the plan in this order
+    too. It used to rate the hero-first order, so Cargo, Cornfield and
+    Enchanted Glade CHIMPS rated round 6 at 1.35, 0.88 and 1.26 while the
+    bot played one tower and could not afford the hero; all three lost
+    round 6 on 2026-12-13 12:33-12:37. The played order rates 0.81, 0.43
+    and 0.79."""
+    if strat.get("starter") != "none" or strat.get("hero_opens"):
+        return plan
+    places = [i for i, st in enumerate(plan) if st.get("do") == "place"]
+    if not places or plan[places[0]].get("kind") != "hero":
+        return plan
+    tower = next((i for i in places[1:] if plan[i].get("kind") != "hero"), None)
+    if tower is None:
+        return plan
+    # the tower step moves up, so steps that act on the hero stay behind it
+    hero = places[0]
+    return plan[:hero] + [plan[tower]] + plan[hero:tower] + plan[tower + 1:]
+
+
 class PermissionsMixin:
     # -- constraints --------------------------------------------------------------
     def _hero_placeable(self):
@@ -51,29 +84,8 @@ class PermissionsMixin:
                  "segment": [0.05, 0.45]}] + plan
 
     def _tower_before_hero(self, plan):
-        """Move the plan's first tower ahead of a leading hero step, for a
-        build that writes `starter: none` and not `hero_opens: true`.
-
-        defended() does not count a lone hero unless the build says
-        hero_opens, and `starter: none` leaves nothing else to put down. A
-        hero-first CHIMPS plan spends $585-650 of its $650 on the hero, so
-        its first tower never fits: the round was refused (Another Brick,
-        2026-12-13 04:27-04:30), and while ce10c990 counted the hero anyway
-        Another Brick, Cargo and Enchanted Glade started round 6 with the
-        hero alone and lost it (04:55-05:12). With the tower first the round
-        opens defended and the hero follows on the next cash."""
-        strat = getattr(self, "strat", None) or {}
-        if strat.get("starter") != "none" or strat.get("hero_opens"):
-            return plan
-        places = [i for i, st in enumerate(plan) if st.get("do") == "place"]
-        if not places or plan[places[0]].get("kind") != "hero":
-            return plan
-        tower = next((i for i in places[1:] if plan[i].get("kind") != "hero"), None)
-        if tower is None:
-            return plan
-        # the tower step moves up, so steps that act on the hero stay behind it
-        hero = places[0]
-        return plan[:hero] + [plan[tower]] + plan[hero:tower] + plan[tower + 1:]
+        """The plan in the order it is played: tower_before_hero()."""
+        return tower_before_hero(getattr(self, "strat", None) or {}, plan)
 
     def kind_allowed(self, kind):
         """May a tower of this kind be placed at all in this game?"""

@@ -661,7 +661,14 @@ def rate_round(strat: Mapping, map_name: str, mode: str, rnd: int, account=None,
     from . import dps_model as D
     boosts = dict(getattr(account, "boosts", None) or {}) if account is not None else {}
     econ = OB.economy(mode, boosts)
+    from .executor_permissions import tower_before_hero
     plan = dict(strat)
+    # Rate the order the executor plays, not the order the file writes.
+    # `bought` keeps the file's step indices (the build diff reads them).
+    raw = list((strat or {}).get("plan") or [])
+    played = tower_before_hero(strat, raw) if len(steps) == len(raw) else raw
+    plan["plan"] = played
+    played_bought: dict | None = {} if bought is not None else None
     plan["map"], plan["modes"] = map_name, [mode]
     plan["optimizer"] = {"scenario": {"start_round": econ.start_round, "start_cash": econ.start_cash,
                                       "income_multiplier": econ.cash_mult}}
@@ -671,8 +678,13 @@ def rate_round(strat: Mapping, map_name: str, mode: str, rnd: int, account=None,
     try:
         if mode == "chimps":
             D.STATUS_RATING = True
-        return OB.replay_plan(plan, rounds={rnd}, account=account, live_sight=True,
-                              bought=bought).get(rnd)
+        margin = OB.replay_plan(plan, rounds={rnd}, account=account, live_sight=True,
+                                bought=played_bought).get(rnd)
+        if bought is not None:
+            where = {id(st): i for i, st in enumerate(raw)}
+            bought.update({where[id(played[i])]: r for i, r in played_bought.items()
+                           if isinstance(i, int) and 0 <= i < len(played)})
+        return margin
     except Exception:          # a build the replay cannot read must not stop the pick
         log.exception("death-round rating of %s on %s %s failed", strat.get("id"), map_name, mode)
         return None

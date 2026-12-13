@@ -495,7 +495,28 @@ class RetryJudge:
         line_changed: the watch line itself was edited (a "# rev N" note).
         allow_unchanged_once: the planner's own rule (retry.STREAK_LIMIT)
         lets a build that lost once play a second time unchanged; the watch
-        does not."""
+        does not.
+
+        A retry the rules below allow must still pass the opening check of a
+        first attempt (first_attempt): rating only the round it died in let
+        five CHIMPS guide builds back on 2026-12-13 12:32-12:37 (Sunken
+        Columns, Cargo, Cornfield, Mesa, Enchanted Glade, line edits rated
+        1.01-1.66 at their death round), and all five lost round 6 within
+        seconds. Their opening rounds rated 0.43-0.96 at the weakest."""
+        v = self._judge_retry(map_name, mode, sid, line_changed=line_changed,
+                              allow_unchanged_once=allow_unchanged_once)
+        if not v.allow or v.code == "first-try" or mode not in FIRST_ATTEMPT_MODES:
+            return v
+        opening = self.first_attempt(map_name, mode, sid, v.reason)
+        if opening.allow:
+            return v
+        opening.reason = opening.reason.replace("no game yet", f"a retry ({v.code})")
+        opening.hours_since = v.hours_since
+        return opening
+
+    def _judge_retry(self, map_name: str, mode: str, sid: str, *, line_changed: bool = False,
+                     allow_unchanged_once: bool = False) -> Verdict:
+        """judge() without the opening check."""
         key = (map_name, mode, sid)
         mine = [r for r in self.rows if (r.get("map"), r.get("mode"), r.get("strategy")) == key
                 and retry.counts(r)]

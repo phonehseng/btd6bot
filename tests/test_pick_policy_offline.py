@@ -195,12 +195,65 @@ def test_a_line_edit_does_not_bring_back_a_build_that_lost_twice_unchanged():
         assert not v.allow and v.code == "unchanged-repeat", v
 
 
+def test_a_retry_must_pass_the_opening_check_too():
+    """2026-12-13 12:32-12:37: Sunken Columns, Cargo, Cornfield, Mesa and
+    Enchanted Glade CHIMPS guide builds were let back by a line edit that
+    rated only their death round (1.01-1.66), while their opening rounds
+    rated as low as 0.43-0.96. All five lost round 6 within seconds."""
+    def rate(strat, m, mode, rnd, account):
+        return {6: 1.66, 7: 1.45, 8: 0.96}.get(rnd, 2.0)     # Sunken Columns: died at 6, weak at 8
+    with tempfile.TemporaryDirectory() as tmp:
+        strats = {KEY[2]: build(*OLD["plan"], rating=1.66)}
+        rows = [dict(loss(strats[KEY[2]], 6, 7.6), map=KEY[0])]
+        j = judge_for(strats, rows, tmp, opening_source="guide")
+        j.death.rate = rate
+        v = j.judge(*KEY, line_changed=True)
+        assert not v.allow and v.code == "opening-low" and v.death_round == 8, v
+        assert "retry (line-edit)" in v.reason, v.reason
+        # a live-proven opening still skips the check, and Impoppable has none
+        j = judge_for(strats, rows, tmp, opening_source="proven")
+        j.death.rate = rate
+        assert j.judge(*KEY, line_changed=True).code == "line-edit"
+
+
+def test_the_death_round_replay_rates_the_order_the_executor_plays():
+    """Cargo CHIMPS guide (2026-12-13 12:33): the file opens with Sauda, the
+    executor puts the boomerang first and cannot afford Sauda by round 6.
+    The replay rated the hero-first file order (1.35) instead of the one
+    boomerang the bot played (0.81)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+    import optimize_builds as OB
+    seen = {}
+
+    def fake_replay(plan, rounds, account=None, live_sight=False, bought=None):
+        seen["kinds"] = [st.get("kind") for st in plan["plan"] if st.get("do") == "place"]
+        for i in range(len(plan["plan"]) if bought is not None else 0):
+            bought[i] = 6 + i
+        return {r: 1.0 for r in rounds}
+    cargo = {"id": "cargo_chimps_guide", "hero": "sauda", "starter": "none", "plan_first": True,
+             "plan": [place("hero", "hero", [0.62, 0.37]), place("b1", "boomerang", [0.61, 0.44]),
+                      place("s1", "sniper", [0.72, 0.69])]}
+    real = OB.replay_plan
+    OB.replay_plan = fake_replay
+    try:
+        bought = {}
+        retry.rate_round(cargo, "Cargo", "chimps", 6, bought=bought)
+        assert seen["kinds"] == ["boomerang", "hero", "sniper"], seen
+        # the buy rounds keep the file's step indices: the boomerang (file step 1) first
+        assert bought == {1: 6, 0: 7, 2: 8}, bought
+        retry.rate_round(dict(cargo, hero_opens=True), "Cargo", "chimps", 6)
+        assert seen["kinds"] == ["hero", "boomerang", "sniper"], seen
+    finally:
+        OB.replay_plan = real
+
+
 def test_a_loss_without_a_round_is_judged_on_the_build_alone():
     with tempfile.TemporaryDirectory() as tmp:
-        strats = {KEY[2]: build(*OLD["plan"], rating=0.5)}       # the rating is never asked
+        strats = {KEY[2]: build(*OLD["plan"], rating=0.5)}       # no death round to rate
         row = loss(strats[KEY[2]], 14, 10)
         del row["round"]
-        j = judge_for(strats, [row], tmp)
+        # a proven opening: the opening check (rated 0.5 here) is a separate rule
+        j = judge_for(strats, [row], tmp, opening_source="proven")
         assert j.judge(*KEY, allow_unchanged_once=True).code == "second-try"
         assert j.judge(*KEY).code == "unchanged"
         assert j.judge(*KEY).rating_now is None
