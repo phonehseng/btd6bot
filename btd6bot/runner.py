@@ -23,7 +23,8 @@ from .menus import Menus
 from .scanner import scan_placement, scan_water
 from .screen import GameNotFound, Screen
 from .strategy import PRICE_FAMILY, Executor, coverage, hero_for, invested_cash, load_all, usable
-from .pick_policy import RetryJudge, SnapshotStore, choose_fallback, choose_stuck_xp, top_lines
+from .pick_policy import (STUCK_XP_REST_H, RetryJudge, SnapshotStore, choose_fallback, choose_soonest_rested,
+                          choose_stuck_xp, top_lines)
 from .retry import STREAK_LIMIT, DeathRoundCheck, StaleCheck, loss_streak, version_birth
 from .vision import norm
 
@@ -2644,6 +2645,40 @@ class Bot:
         since = r.get("since") or (benches[key] - LOSS_BENCH_HOURS * 3600)
         return time.time() - since >= BENCH_RETRY_AFTER_H * 3600
 
+    @staticmethod
+    def _dedupe(cands):
+        """`cands` without repeated (map, mode, strategy), first kept."""
+        seen, out = set(), []
+        for c in cands:
+            if (c.map, c.mode, c.s.id) not in seen:
+                seen.add((c.map, c.mode, c.s.id))
+                out.append(c)
+        return out
+
+    def _rest_left(self, c, check, unstartable):
+        """Seconds until candidate `c` may be played by the earlier idle
+        fallbacks (0 when it may now), or None when it may not be played at
+        all (unstartable(c): a non-loss bench or failed to start). Its loss
+        bench must be BENCH_RETRY_AFTER_H old; a round-stuck build
+        (check.stuck_cands) must also not have played within
+        STUCK_XP_REST_H (pick_policy.choose_stuck_xp)."""
+        if (c.map, c.mode) in self.bad or unstartable(c):
+            return None
+        now = time.time()
+        left = 0.0
+        key = f"{c.map}|{c.mode}"
+        benches = self._benches()
+        if key in benches:
+            r = self._bench_reasons().get(key) or {}
+            since = r.get("since") or (benches[key] - LOSS_BENCH_HOURS * 3600)
+            left = max(left, since + BENCH_RETRY_AFTER_H * 3600 - now)
+        if any(s is c for s in getattr(check, "stuck_cands", ())):
+            last = max((float(r.get("t") or 0) for r in check.rows
+                        if (r.get("map"), r.get("mode"), r.get("strategy")) == (c.map, c.mode, c.s.id)),
+                       default=0.0)
+            left = max(left, last + STUCK_XP_REST_H * 3600 - now)
+        return max(0.0, left)
+
     def _best_xp_stale(self, stale):
         """The fallback when no fresh game can be played: among the stale
         candidates playable now (_playable_now), the one with the most
@@ -2923,6 +2958,18 @@ class Bot:
             c = stuck.cand
             log.warning("nothing in the normal order is playable - fallback: %s (%s)", stuck.kind, stuck.reason)
             c.notes.append(f"fallback ({stuck.kind}): {stuck.reason}")
+            _show_choice(c, "XP", ())
+            return self._plan_for(c, "XP", reasons, check)
+        # Still nothing: every legal game is resting (a loss within the retry
+        # wait, a round-stuck build played within STUCK_XP_REST_H). The one
+        # whose rest ends soonest goes now rather than a nap
+        # (pick_policy.choose_soonest_rested; 52 min napped on 2026-12-13).
+        soon = choose_soonest_rested(self._dedupe(list(pool) + list(getattr(check, "stuck_cands", ()))),
+                                     rest_left=lambda c: self._rest_left(c, check, unstartable))
+        if soon is not None:
+            c = soon.cand
+            log.warning("nothing in the normal order is playable - fallback: %s (%s)", soon.kind, soon.reason)
+            c.notes.append(f"fallback ({soon.kind}): {soon.reason}")
             _show_choice(c, "XP", ())
             return self._plan_for(c, "XP", reasons, check)
         # Nothing to play. The idle work (XP, Monkey Knowledge) is done by

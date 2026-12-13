@@ -101,9 +101,66 @@ def test_the_runner_plays_a_rested_stuck_build_instead_of_napping():
         plan = bot._idle_fallback([], [], None, [], judge, check, ["r"])
         assert plan is not None and plan.map == "Party Parade" and plan.phase == "XP", plan
         assert "stuck-xp" in " ".join(stuck.notes)
-        # the same build lost 2 h ago: it rests, and the bot naps
+        # the same build lost 2 h ago: its stuck rest is not over, but it is
+        # the only legal game, so it is played rather than a nap (soonest-rested)
+        stuck.notes.clear()
         check.rows = [_loss(stuck, 90, 31.3, 2)]
+        plan = bot._idle_fallback([], [], None, [], judge, check, ["r"])
+        assert plan is not None and plan.map == "Party Parade", plan
+        assert "soonest-rested" in " ".join(stuck.notes)
+        # a non-loss bench (failed to start) is never played: the bot naps
+        bot._bench_reasons = lambda: {"Party Parade|impoppable": {"why": "failed to start", "since": NOW - HOUR}}
         assert bot._idle_fallback([], [], None, [], judge, check, ["r"]) is None
+
+
+def _bot_today():
+    """2026-12-13 15:59: Last Resort Impoppable lost 38 min ago, Dark Dungeons
+    Impoppable 32 min ago (both under the 1 h retry wait), Erosion round-stuck
+    and played 80 min ago, Midnight Mansion round-stuck and played 5.97 h ago,
+    a beaten map (first=False) and a CHIMPS line in the pool too."""
+    lr = _cand("Last Resort", "impoppable", "lastresort_impoppable")
+    dd = _cand("Dark Dungeons", "impoppable", "darkdungeons_impoppable_guide")
+    ero = _cand("Erosion", "impoppable", "erosion_impoppable")
+    mm = _cand("Midnight Mansion", "impoppable", "midnightmansion_impoppable")
+    beaten = _cand("Logs", "medium", "logs_medium")
+    beaten.first = False
+    chimps = _cand("X Factor", "chimps", "xfactor_chimps_guide")
+    since = [(lr, 38 / 60), (dd, 32 / 60), (ero, 80 / 60), (mm, 5.97)]
+    bot = R.Bot.__new__(R.Bot)
+    bot.account = F.full_account()
+    bot.strats = {}
+    bot.bad = set()
+    bot._benches = lambda: {f"{c.map}|{c.mode}": NOW + 11 * HOUR for c, _ in since}
+    bot._bench_reasons = lambda: {f"{c.map}|{c.mode}": {"why": "defeat", "since": NOW - h * HOUR}
+                                  for c, h in since}
+    rows = [_loss(c, 60, 20.0, h) for c, h in since]
+    check = SimpleNamespace(rows=rows, version=lambda sid: "v.code",
+                            split=lambda cands: (list(cands), [], {}), stuck_cands=[ero, mm])
+    judge = SimpleNamespace(judge=lambda *a, **k: PP.Verdict(False, "unchanged", "no"),
+                            blocks=lambda *a, **k: True)
+    return bot, check, judge, dict(lr=lr, dd=dd, ero=ero, mm=mm, beaten=beaten, chimps=chimps)
+
+
+def test_today_every_first_time_medal_benched_still_plays_a_game():
+    bot, check, judge, c = _bot_today()
+    pool = [c["lr"], c["dd"], c["beaten"], c["chimps"]]
+    with mock.patch.object(P, "rank_games", lambda *a, **k: ("NONE", ["r"], [])),             mock.patch.object(R, "_show_choice", lambda *a: None),             mock.patch.object(R.time, "time", lambda: NOW),             mock.patch.object(PP.time, "time", lambda: NOW):
+        plan = bot._idle_fallback([], pool, pool, [], judge, check, ["r"])
+    # Midnight Mansion's 6 h stuck rest ends in under 2 min: the soonest
+    assert plan is not None and plan.map == "Midnight Mansion" and plan.phase == "XP", plan
+    print("  today's state picks:", plan.map, plan.mode_key, plan.strategy_id)
+
+
+def test_soonest_rested_never_replays_or_plays_chimps():
+    bot, check, judge, c = _bot_today()
+    got = PP.choose_soonest_rested([c["beaten"], c["chimps"]], rest_left=lambda x: 0.0)
+    assert got is None, got
+    # among loss-benched first-time medals the least recently lost goes first
+    got = PP.choose_soonest_rested([c["dd"], c["lr"]],
+                                   rest_left=lambda x: {"Last Resort": 22 * 60, "Dark Dungeons": 28 * 60}[x.map])
+    assert got.kind == "soonest-rested" and got.cand is c["lr"], got
+    # unstartable (None) is skipped
+    assert PP.choose_soonest_rested([c["lr"]], rest_left=lambda x: None) is None
 
 
 if __name__ == "__main__":

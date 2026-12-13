@@ -435,6 +435,21 @@ def test_the_fallback_respects_benches_losses_and_the_judge():
     assert _fallback(pool, unstartable=lambda c: True).kind == "idle-work"
 
 
+def test_with_nothing_rested_the_medal_whose_rest_ends_soonest_plays():
+    """2026-12-13 15:29: every open medal had lost within the hour and the
+    bot napped 52 min. The least recently lost one goes instead."""
+    pool = [cand("A", "impoppable", "a", 0.3, 2.0), cand("B", "half_cash", "b", 0.2, 0.5),
+            cand("C", "chimps", "c", 0.9, 9.0), cand("D", "medium", "d", 0.9, 9.0, tier="LAST", first=False)]
+    left = {"A": 1800.0, "B": 300.0, "C": 0.0, "D": 0.0}
+    got = PP.choose_soonest_rested(pool, rest_left=lambda c: left[c.map])
+    assert got.kind == "soonest-rested" and got.cand.map == "B", "soonest rest first; never CHIMPS or a replay"
+    got = PP.choose_soonest_rested(pool, rest_left=lambda c: None if c.map == "B" else left[c.map])
+    assert got.cand.map == "A"
+    assert PP.choose_soonest_rested(pool, rest_left=lambda c: None) is None
+    # an achievement plan on a beaten map/mode is allowed (owner rule)
+    ach = cand("E", "medium", "e", 0.9, 1.0, tier="ACH", first=False)
+    assert PP.choose_soonest_rested([pool[0], ach], rest_left=lambda c: 0.0 if c is ach else 60.0).cand is ach
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

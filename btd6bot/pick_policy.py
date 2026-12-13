@@ -707,7 +707,7 @@ def top_lines(cands: Sequence[Any], n: int = 5) -> list[str]:
 @dataclass
 class FallbackChoice:
     """What to play (or do) when the normal order has nothing."""
-    kind: str                  # "easy", "achievement", "one-life", "xp-retry", "stuck-xp", "idle-work"
+    kind: str                  # "easy", "achievement", "one-life", "xp-retry", "stuck-xp", "soonest-rested", "idle-work"
     cand: Any = None           # the planner candidate (easy / achievement / one-life)
     reason: str = ""
 
@@ -765,6 +765,39 @@ def choose_fallback(pool: Sequence[Any], *, unstartable: Callable[[Any], bool],
         return FallbackChoice("xp-retry", c, reason=f"every build was lost on its current version: playing the best "
                               f"open medal, {c.map}/{c.mode} with {c.s.id}, for XP rather than napping")
     return FallbackChoice("idle-work", reason="nothing allowed to play: tower XP and Monkey Knowledge while waiting")
+
+
+def choose_soonest_rested(cands: Sequence[Any], *, rest_left: Callable[[Any], float | None]
+                          ) -> FallbackChoice | None:
+    """The very last step before a nap: the legal game whose rest ends
+    soonest, played now - or None when there is no legal game at all.
+
+    cands: every candidate the fallbacks saw (choose_fallback's pool and the
+    round-stuck StaleCheck.stuck_cands). rest_left(c): seconds until `c`
+    would be allowed by the earlier steps (its loss bench over the retry
+    wait, a round-stuck build's STUCK_XP_REST_H over; 0 when already over),
+    or None when it may not be played at all (a non-loss bench, failed to
+    start). Only first-time medals and achievement plans qualify, so no
+    beaten map/mode is replayed outside achievements; CHIMPS stays with
+    CHIMPS_WATCH. Ties go to the best medals per hour.
+
+    Why: on 2026-12-13 the bot napped 27 min at 13:54 and 52 min from 15:29
+    because every open Impoppable / Half Cash build had lost within its
+    retry wait or was round-stuck and played within 6 h. Owner: never idle
+    while a legal game exists. The least recently lost goes first, so the
+    open medals take turns instead of the same wall coming straight back."""
+    waiting = []
+    for c in cands:
+        if c.mode == "chimps" or not (getattr(c, "first", False) or getattr(c, "tier", None) == "ACH"):
+            continue
+        left = rest_left(c)
+        if left is not None:
+            waiting.append((left, -getattr(c, "mph", 0.0), len(waiting), c))
+    if not waiting:
+        return None
+    left, _, _, c = min(waiting, key=lambda t: t[:3])
+    return FallbackChoice("soonest-rested", c, reason=f"every legal game is resting: {c.map}/{c.mode} with "
+                          f"{c.s.id}, whose rest ends soonest ({left / 60:.0f} min left), for XP rather than napping")
 
 
 # ---------------------------------------------------------------------------
