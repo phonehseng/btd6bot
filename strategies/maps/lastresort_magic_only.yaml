@@ -1,0 +1,89 @@
+# Last Resort, Magic Monkeys Only (Hard rules, rounds to 80): Obyn with camo
+# ninjas, Necromancer wizards and Sun Avatars, one group on the big loop's
+# inner strip and the towers that reach the top straight every route shares.
+#
+# Why: Last Resort Magic Only had no build; general magic builds lost it
+# twice (tools/medal_coverage.py, 2026-12-13). The map runs a 4-round cycle
+# of routes (round mod 4 = 1 big loop, 2 medium loop, 3 small loop, 0
+# straight across, data/map_geometry/lastresort.json) and every route runs
+# along the top straight; the bot's losses here ended on small-loop and
+# straight rounds (lastresort_primary_only.yaml).
+#
+# Sources:
+#   * bloonswiki, Strategy:Magic Monkeys Only
+#     (https://www.bloonswiki.com/Strategy:Magic_Monkeys_Only): Obyn (magic
+#     pierce buff) is the hero for the mode; Berserker Brew alchemists;
+#     round 40's lone MOAB is the mode's first wall.
+#   * strategies/maps/ravine_magic_only.yaml, the bot's own magic-only win
+#     (Ravine, 2026-11-12): camo ninjas 2-0-1 first, Necromancer wizards
+#     0-2-4 for lead, Sticky Bomb ninjas 2-0-4 for round 40, alchemist
+#     4-2-0, Sun Avatar supers 3-0-2 late.
+#   * strategies/maps/lastresort_primary_only.yaml (won 2026-11-12): the
+#     top-left patch is the ground that holds the straight rounds.
+#
+# Spots (legal in plan order on the geometry, never refused live; units of
+# route in reach [Path1 big, Path3 small, Path2 medium, Path4 straight]):
+# only two kinds of ground reach the straight - the top-left patch (wizard
+# w1 0.029, 0.257 [151, 62, 62, 62]; super s3 0.029, 0.342) and the cell
+# above the frozen pool (ninja n1 0.687, 0.078 [192, 214, 192, 94], the
+# only cell that reaches all four routes well). The right column (n2,
+# w4 at 0.78-0.82, 0.44-0.47) reaches three routes; w2, a1, s1 and Obyn
+# stand on the big loop's inner strip, s2 on the left land.
+#
+# Evidence (2026-12-13, executor-faithful replay simulate_threats.simulate,
+# learned map, Fast Track start R22, Double Cash, each round's start board
+# rated by the live forecast): no gaps, every tower on its pin, plan
+# complete by round 51, but 26 rounds under 1.0 from round 28 on: worst
+# R72 0.15, R60 0.17, R68 0.17, R63 0.20, R75 0.22, R40 ~0.36. Tried and
+# worse: Bloonjitsu on n1 with the Sticky Bomb on n2 (R60 0.06), a druid
+# instead of w4 (no change). The straight and small-loop rounds have three
+# cells of ground that reach them, so more money does not buy more cover.
+# The Ravine magic build won live at a similar rating (worst 0.13), but
+# here every bot loss came on those rounds, so the build is NOT bot_ready:
+# it waits for a live hand-check or a better spot (the frozen pool's
+# other cells, 0.676, 0.146 and 0.66, 0.24, were never tried live).
+# Test: tests/test_magic_only_builds_offline.py.
+#
+# Status: written 2026-12-13, not played; bot_ready false.
+id: lastresort_magic_only
+map: Last Resort
+hero: obyn
+bot_ready: false
+bot_ready_reason: "replay rates straight and small-loop rounds 0.15-0.4 from round 28 (header)"
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys before it is done
+modes: [magic_only]
+planner:
+  towers: {ninja: [2, 0, 4], wizard: [0, 2, 4], alchemist: [4, 2, 0], super: [3, 0, 2], druid: [0, 3, 1]}
+  base_success: {magic_only: 0.5}
+  maps: [Last Resort]
+plan:
+  - {do: place, id: w1, kind: wizard, role: dps, at: [0.029, 0.257]}      # top-left patch: the straight every route shares
+  - {do: upgrade, id: w1, to: 0-2-2}
+  - {do: place, id: n1, kind: ninja, role: dps, at: [0.687, 0.078]}       # above the frozen pool: all four routes, camo
+  - {do: upgrade, id: n1, to: 2-0-1}
+  - {do: place, id: w2, kind: wizard, role: dps, at: [0.58, 0.624]}       # big loop inner strip: big and medium loops
+  - {do: upgrade, id: w2, to: 0-2-2}
+  - {do: place, id: a1, kind: alchemist, role: support, at: [0.612, 0.658]}  # by w2: acid for lead
+  - {do: upgrade, id: a1, to: 2-0-0}
+  - {do: place, id: n2, kind: ninja, role: dps, at: [0.783, 0.436]}       # right column: three routes
+  - {do: upgrade, id: n2, to: 2-0-1}
+  - {do: place, id: hero, kind: hero, role: dps, at: [0.542, 0.641]}     # Obyn by the inner-strip group
+  - {do: upgrade, id: n2, to: 2-0-4}                                       # Sticky Bomb: round 40's MOAB
+  - {do: upgrade, id: n1, to: 2-0-4}                                       # Sticky Bomb on the ninja every route passes
+  - {do: place, id: s3, kind: super, role: dps, at: [0.029, 0.342]}       # top-left patch: the straight
+  - {do: upgrade, id: s3, to: 2-0-2}
+  - {do: upgrade, id: w1, to: 0-2-4}                                       # Necromancer
+  - {do: upgrade, id: w2, to: 0-2-4}
+  - {do: upgrade, id: a1, to: 4-2-0}                                       # Berserker Brew
+  - {do: place, id: w4, kind: wizard, role: dps, at: [0.82, 0.47]}        # right column: small and medium loops
+  - {do: upgrade, id: w4, to: 0-2-4}
+  - {do: place, id: s1, kind: super, role: dps, at: [0.478, 0.658]}       # inner strip: big and medium loops
+  - {do: upgrade, id: s1, to: 2-0-2}
+  - {do: place, id: s2, kind: super, role: dps, at: [0.067, 0.555]}       # left land: big loop
+  - {do: upgrade, id: s2, to: 2-0-2}
+  - {do: upgrade, id: s1, to: 3-0-2}                                       # Sun Avatar
+  - {do: upgrade, id: s2, to: 3-0-2}
+  - {do: upgrade, id: s3, to: 3-0-2}
+answers:
+  moab: [{do: upgrade, id: n2, to: 2-0-4}]
+  ceramic: [{do: upgrade, id: n1, to: 2-0-4}]

@@ -7,10 +7,11 @@ Apopalypse builds lost them (Erosion 0-3, Sanctuary 0-3, Tricky Tracks 0-2,
 Geared 0-1, Nov 2026) and were then kept off. Each map's Military Only build
 has won its medal on this account (Apopalypse is unlocked by it), and
 bloonswiki's Strategy:Apopalypse_(BTD6) names the same military towers
-(snipers, aces, helis) as the mode's general answer. Geared, Sanctuary and
-Tricky Tracks reuse that won Military Only plan, plus MOAB damage at the end
+(snipers, aces, helis) as the mode's general answer. Geared and Sanctuary
+reuse that won Military Only plan, plus MOAB damage at the end
 where tools/apopalypse_check.py found the late rounds short; Erosion's
-military plan rated 0.06 there, so it opens with helis instead. Each header
+military plan rated 0.06 there and Tricky Tracks' 0.31, so they open with
+a heli instead. Each header
 gives its check numbers.
 
 This test keeps their shape: valid, map scoped, Apopalypse only, no farms
@@ -30,6 +31,7 @@ BUILDS = {
     "erosion_apopalypse": "Erosion",
     "geared_apopalypse": "Geared",
     "sanctuary_apopalypse": "Sanctuary",
+    "trickytracks_apopalypse": "Tricky Tracks",
 }
 
 # Towers left to the executor's own spot search, with the reason in the build's header.

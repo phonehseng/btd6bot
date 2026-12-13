@@ -1,0 +1,69 @@
+# Flooded Valley, Magic Monkeys Only (Hard rules, rounds to 80): a
+# mermonkey river build. NOT bot_ready: the replay rates it far below what a
+# win needs; kept as the record of what the map allows.
+#
+# Why: no Magic Only build existed for this map (docs/medal_coverage.md,
+# 2026-12-13: "no-build", 1 game 0 wins).
+#
+# Map facts: the dam blocks sight from the whole left land (see
+# floodedvalley_abr.yaml); on the learned map no ninja, wizard, druid or
+# super cell reaches a unit of track (MapSetup.ranked_spots, live sight,
+# 2026-12-13). Only mermonkeys in the river (reach 10-48 units) and
+# alchemists on six cells by the dam (17-35 units) do. The flood ($5,000
+# hidden button: the left land becomes water, map_mechanics.json) would open
+# room for many more mermonkeys, but the bot does not press map buttons.
+#
+# Sources:
+#   * bloonswiki Strategy:Magic_Monkeys_Only
+#     (https://www.bloonswiki.com/Strategy:Magic_Monkeys_Only)
+#   * bloonswiki Flooded_Valley: land towers left of the dam cannot see the
+#     bloons (https://www.bloonswiki.com/Flooded_Valley)
+#   No written Magic Only guide for this map was found.
+#
+# Replay (2026-12-13, optimize_builds.replay_plan, live sight, Fast Track
+# R22 $8,930, Double Cash): rounds 37-80 at the 0.06 floor, 22-36 between
+# 0.06 and 2.5. tools/optimize_builds.py's own search on this map and mode
+# found nothing better (worst 0.11, 45 unsafe rounds). Next step if wanted:
+# a `do: button` for the flood, then mermonkeys on the flooded land.
+# Test: tests/test_magic_only_expert_builds_offline.py.
+id: floodedvalley_magic_only
+map: Flooded Valley
+hero: obyn
+bot_ready: false
+bot_ready_reason: "replay: rounds 37-80 at the model floor; only mermonkeys reach the track without the flood button"
+plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys before it is done
+modes: [magic_only]
+planner:
+  towers: {mermonkey: [2, 4, 2], alchemist: [4, 0, 0]}
+  base_success: {magic_only: 0.5}
+  maps: [Flooded Valley]
+optimizer:
+  scenario: {start_round: 22, start_cash: 8930, income_multiplier: 2}
+plan:
+  # Mermonkeys in the river right of the dam (the only magic tower that
+  # reaches the track there), alchemists on the two land cells that do.
+  - {do: place, id: m1, kind: mermonkey, role: dps, at: [0.532, 0.785]}
+  - {do: upgrade, id: m1, to: 0-3-2}
+  - {do: place, id: m2, kind: mermonkey, role: dps, at: [0.521, 0.198]}
+  - {do: upgrade, id: m2, to: 0-3-2}
+  - {do: place, id: m3, kind: mermonkey, role: dps, at: [0.558, 0.922]}
+  - {do: upgrade, id: m3, to: 0-3-2}
+  - {do: place, id: m4, kind: mermonkey, role: dps, at: [0.548, 0.716]}
+  - {do: upgrade, id: m4, to: 2-3-0}
+  - {do: place, id: m5, kind: mermonkey, role: dps, at: [0.585, 0.513]}
+  - {do: upgrade, id: m5, to: 2-3-0}
+  - {do: place, id: a1, kind: alchemist, role: dps, at: [0.345, 0.37]}
+  - {do: upgrade, id: a1, to: 4-0-0}
+  - {do: place, id: m6, kind: mermonkey, role: dps, at: [0.569, 0.648]}
+  - {do: upgrade, id: m6, to: 2-3-0}
+  - {do: place, id: m7, kind: mermonkey, role: dps, at: [0.569, 0.266]}
+  - {do: upgrade, id: m7, to: 2-3-0}
+  - {do: upgrade, id: m1, to: 0-4-2}
+  - {do: upgrade, id: m2, to: 0-4-2}
+  - {do: place, id: a2, kind: alchemist, role: dps, at: [0.313, 0.234]}
+  - {do: upgrade, id: a2, to: 4-0-0}
+  - {do: upgrade, id: m3, to: 0-4-2}
+  - {do: place, id: m8, kind: mermonkey, role: dps, at: [0.58, 0.426]}
+  - {do: upgrade, id: m8, to: 2-3-0}
+  - {do: upgrade, id: m4, to: 2-4-0}
+  - {do: upgrade, id: m5, to: 2-4-0}
