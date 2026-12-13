@@ -56,6 +56,7 @@ MIN_REACH = 40          # units of a lane a tower must reach to count as coverin
 # build id -> worst round rating the replay may show (measured 2026-12-13, less a little)
 FLOOR = {
     "waterpark_magic_only": 0.7,     # measured R80 0.77
+    "lastresort_magic_only": 0.12,   # measured R72 0.15 (bot_ready false, see its header)
 }
 
 
