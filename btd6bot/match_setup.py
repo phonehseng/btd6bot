@@ -4,6 +4,17 @@ import time
 from . import towers as T
 from .match_support import log
 
+# Seconds the opening build may take under continuous sends (rules
+# `continuous`, Apopalypse). The game runs from the moment it loads - the
+# Play button already shows fast forward and bloons are on the track - so
+# the opening build is not "before Play": every second of it is a second
+# of bloons that the match loop's leak watch, panic buys and round tracking
+# do not see. On 2026-12-13 Geared Apopalypse lost 139 of its 150 lives
+# during an 80-second opening (round 15 to 16), and Sanctuary Apopalypse
+# lost all 150 inside the 110 s it spent there, its platforms followed as
+# if the rounds stood still. The match loop buys the rest of the plan.
+CONTINUOUS_SETUP_SECONDS = 15
+
 
 class MatchSetupMixin:
     def setup(self, max_seconds=60):
@@ -19,6 +30,11 @@ class MatchSetupMixin:
         if late:
             max_seconds = 150
             log.info("game starts at round %d (Fast Track?) - building the full defence first", rnd)
+        continuous = bool(self.ex.rules.get("continuous"))
+        if continuous:
+            max_seconds = min(max_seconds, CONTINUOUS_SETUP_SECONDS)
+            log.info("continuous sends: the game is already running - opening build capped at %d s",
+                     max_seconds)
         if self.ex.rules.get("buy_all_upfront"):
             # no income (Deflation): the round waits for Play and the cash
             # never grows, so the build may take as long as it needs
@@ -35,7 +51,9 @@ class MatchSetupMixin:
             # one life and one tower so far: the plan may not spend the
             # money a second tower needs (_opener_reserve)
             plan_cash = cash if cash is None else max(0, cash - self._opener_reserve())
-            self.ex.play_running = False     # before Play: platforms as in the round before
+            # before Play the platforms stand as in the round before; under
+            # continuous sends there is no "before Play", they move already
+            self.ex.play_running = continuous
             self._follow_platforms(rnd)
             bought = self.ex.tick(plan_cash, rnd)
             if not bought and late and cash is not None and cash > 600 and self._opening_surplus_ok():

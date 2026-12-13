@@ -40,12 +40,23 @@
 # before the fourth ace and the late snipers.
 # Re-measured with --click-budget 3.5 (a live round's clicks): worst 0.56 (R35) before,
 # 0.68 (R34) after.
+# Second game (2026-12-13 06:10, journal 20261213_061058) lost round 44:
+# 139 lives went during the 80 s opening build (the game runs from the
+# start; match_setup.CONTINUOUS_SETUP_SECONDS fixes that), then every click
+# on ac2 opened ac1's panel from round 22 (aces fly over each other on the
+# turning gear) and the plan waited on ac2 until round 41 with $6-23k idle.
+# Now one ace only, the rest snipers (stationary, always selectable), and
+# the Pursuit heli left out for the same reason (flying, see
+# tests/test_apopalypse_geared_offline.py). apopalypse_check --click-budget
+# 3.5: worst 0.68 (R34) -> 0.74 (R59); the check assumes every ace click
+# works, so the old build measured better than it played.
+# Test: tests/test_apopalypse_opening_1213_offline.py.
 id: geared_apopalypse
 map: Geared
 hero: ezili
 modes: [apopalypse]
 planner:
-  towers: {sniper: [3, 3, 4], ace: [2, 3, 0]}
+  towers: {sniper: [4, 3, 5], ace: [2, 3, 0]}
   base_success: {apopalypse: 0.6}
   maps: [Geared]
 plan:
@@ -67,39 +78,26 @@ plan:
   - {do: upgrade, id: s5, to: 0-2-0}                                          # R29: Shrapnel Shot
   - {do: upgrade, id: ac1, to: 1-3-0}                                         # R30: Bomber Ace
   - {do: upgrade, id: s5, to: 1-2-0}                                          # R30: Shrapnel Shot
-  - {do: place, id: ac2, kind: ace, role: dps, at: [0.248, 0.47]}             # R31: big gear; sees 10% of the lane
-  - {do: upgrade, id: ac2, to: 2-3-0}                                         # R31: Bomber Ace
-  - {do: place, id: ac3, kind: ace, role: dps, at: [0.655, 0.555]}            # R32: big gear; sees 8% of the lane
-  - {do: upgrade, id: ac3, to: 0-3-0}                                         # R32: Bomber Ace
-  - {do: upgrade, id: ac3, to: 2-3-0}                                         # R35: Bomber Ace
-  # Rush answers before the late snipers: the first live game (2026-12-13
-  # 03:49, loss case 20261213_035648) lost all 150 lives within 6 s of round
-  # 47 to rainbows and zebras (-94/-45/-23) that the 1-2-0 snipers let
-  # through, with $9-17k in hand that went on $322 snipers one click at a
-  # time. The Pursuit heli flies after the bloons wherever the gears turn,
-  # and Full Auto is the strongest single buy against a dense rush.
-  - {do: place, id: h1, kind: heli, role: dps, at: [0.59, 0.334]}             # heli pad of geared_impoppable.yaml (flies, gears do not carry it off)
-  - {do: upgrade, id: h1, to: 3-2-0}                                          # Pursuit: follows the rush
-  - {do: upgrade, id: s3, to: 0-2-4}                                          # Full Auto Rifle
-  - {do: place, id: ac4, kind: ace, role: dps, at: [0.206, 0.555]}            # R35: big gear; sees 6% of the lane
-  - {do: upgrade, id: ac4, to: 1-3-0}                                         # R35: Bomber Ace
-  - {do: upgrade, id: ac4, to: 2-3-0}                                         # R41: Bomber Ace
-  - {do: upgrade, id: ac1, to: 2-3-0}                                         # R41: Bomber Ace
-  - {do: place, id: s6, kind: sniper, role: dps, target: strong, at: [0.313, 0.249]} # R41: big gear; map-wide (line of sight)
-  - {do: upgrade, id: s6, to: 1-2-0}                                          # R41: Shrapnel Shot
-  - {do: place, id: s7, kind: sniper, role: dps, target: strong, at: [0.377, 0.257]} # R41: big gear; map-wide (line of sight)
-  - {do: upgrade, id: s7, to: 1-2-0}                                          # R41: Shrapnel Shot
-  - {do: place, id: s8, kind: sniper, role: dps, target: strong, at: [0.419, 0.257]} # R41: big gear; map-wide (line of sight)
-  - {do: upgrade, id: s8, to: 0-2-0}                                          # R41: Shrapnel Shot
-  - {do: upgrade, id: s2, to: 3-2-0}                                          # R46: Deadly Precision
-  - {do: upgrade, id: s1, to: 3-2-0}                                          # R46: Deadly Precision
-  - {do: upgrade, id: s5, to: 3-2-0}                                          # R46: Deadly Precision
-  - {do: upgrade, id: s8, to: 0-2-3}                                          # R46: Semi-Automatic
-  - {do: upgrade, id: s6, to: 1-3-0}                                          # R46: Bouncing Bullet
-  - {do: upgrade, id: s8, to: 0-2-4}                                          # R52: Full Auto Rifle
-  - {do: upgrade, id: s1, to: 4-2-0}                                          # Apopalypse: Maim MOAB for the R43-60 MOAB windows
-  - {do: upgrade, id: s2, to: 4-2-0}
-  - {do: upgrade, id: h1, to: 4-2-0}                                          # Apache Dartship
+  # One ace only (2026-12-13 06:10 game, see the header): every later ace
+  # click opened ac1's panel, so the plan stood on "upgrade ac2" from round
+  # 22 to 41 with $6-23k idle. Snipers stand still on the gear and are
+  # selected every time; the money goes there instead.
+  - {do: upgrade, id: s3, to: 0-2-4}                                          # Full Auto Rifle: the rush answer
+  - {do: upgrade, id: s4, to: 3-2-0}                                          # Deadly Precision
+  - {do: upgrade, id: s2, to: 3-2-0}                                          # Deadly Precision (ceramics)
+  - {do: upgrade, id: s1, to: 3-2-0}                                          # Deadly Precision
+  - {do: upgrade, id: ac1, to: 2-3-0}                                         # Bomber Ace
+  - {do: place, id: s6, kind: sniper, role: dps, target: strong, at: [0.313, 0.249]} # big gear; map-wide (line of sight)
+  - {do: upgrade, id: s6, to: 0-2-4}                                          # Full Auto Rifle
+  - {do: upgrade, id: s1, to: 4-2-0}                                          # Maim MOAB for the R41-60 MOAB windows
+  - {do: upgrade, id: s2, to: 4-2-0}                                          # Maim MOAB
+  - {do: place, id: s7, kind: sniper, role: dps, target: strong, at: [0.377, 0.257]} # big gear; map-wide (line of sight)
+  - {do: upgrade, id: s7, to: 0-2-4}                                          # Full Auto Rifle
+  - {do: upgrade, id: s5, to: 3-2-0}                                          # Deadly Precision
+  - {do: place, id: s8, kind: sniper, role: dps, target: strong, at: [0.419, 0.257]} # big gear; map-wide (line of sight)
+  - {do: upgrade, id: s8, to: 0-2-4}                                          # Full Auto Rifle
+  - {do: upgrade, id: s3, to: 0-2-5}                                          # Elite Defender
+  - {do: upgrade, id: s5, to: 4-2-0}                                          # Maim MOAB
 panic:
   - {do: place, kind: sniper, role: dps}
 answers:
