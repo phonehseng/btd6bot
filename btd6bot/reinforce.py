@@ -72,6 +72,7 @@ SAVE_LEAD = 2          # rounds of income needed before saving for a dearer purc
 SAVE_REACH = 3.0       # ... and it may cost at most this many times the cash in hand
 CONTINUOUS_SAVE_ROUNDS = 2   # under continuous sends: payable from the income of this many rounds
 BLIND_SPEND_CASH = 10_000   # cash idle in a crisis the model sees no use for: spent anyway
+BLIND_SAVE_ROUNDS = 3       # ... unless the waiting plan step is payable within this many rounds
 ENDING_LOOKAHEAD = 3   # rounds after the one being played searched for a game-ending round
 MAX_PURCHASE_FAILS = 3   # a purchase that fails this often in a row is set aside (skip_failed)
 MAX_ROUND_SKIPS = 2      # ... for the rest of its round; the second time it is set aside for the game
@@ -893,7 +894,26 @@ def _look(ex, forecast, cash, rnd, end_round, lives, deadline):
     # A pick the waiting plan step has just vetoed does not turn into a
     # blind spend of the step's saving (094f8de kept them for the no-pick
     # case; the step's check runs first here so that it never flags them).
-    if pick is None and crisis and cash >= BLIND_SPEND_CASH:
+    blind = pick is None and crisis and cash >= BLIND_SPEND_CASH
+    if blind and plan_saving_soon(ex, plan_wait, cash, rnd):
+        # the bank is not idle: the plan step it is saved for comes within
+        # BLIND_SAVE_ROUNDS, and a purchase the model rates at no gain is no
+        # better a bet than the build's own next step (Bloody Puddles
+        # Impoppable, 2026-12-12 21:07, case 20261212_210747: $21k went on a
+        # dart 5-0-2 rated "0.34 -> 0.34" at round 90, and $17.6k on three
+        # druid tiers at rounds 93-94, while s1's $38,400 Cripple MOAB waited
+        # from round 82 to the round-95 loss)
+        step, cost = plan_wait
+        noted = getattr(ex, "noted", None)
+        note = ("blind-spend-saves", getattr(ex, "idx", None), rnd)
+        if noted is None or note not in noted:
+            if noted is not None:
+                noted.add(note)
+            log.info("reinforce: the model sees nothing that helps round %d (%.2f) - the $%d stays for "
+                     "plan step %s ($%d), payable within %d rounds", worst, before or 0.0, cash, step,
+                     cost, BLIND_SAVE_ROUNDS)
+        blind = False
+    if blind:
         pick = strongest(forecast, new_kind_options(ex, forecast, cash, worst, deadline=deadline),
                          worst, before, deadline=deadline)
         if deadline.over("rating tower kinds not on the board") and not deadline.settle:
@@ -901,7 +921,7 @@ def _look(ex, forecast, cash, rnd, end_round, lives, deadline):
         if pick:
             log.warning("reinforce: nothing standing can grow to help round %d (%.2f) - trying a "
                         "tower kind not on the board yet, %s", worst, before or 0.0, pick[1].what)
-    if pick is None and crisis and cash >= BLIND_SPEND_CASH:
+    if pick is None and blind:
         pick = dearest_upgrade(tried)
         if pick:
             log.warning("reinforce: the model sees nothing that helps round %d (%.2f) - spending "
@@ -1027,6 +1047,18 @@ def waiting_plan_step(ex, cash):
     if cost is None or cost == float("inf") or cost <= cash:
         return None
     return step, cost
+
+
+def plan_saving_soon(ex, plan_wait, cash, rnd):
+    """Is the bank saved for a plan step that income pays within
+    BLIND_SAVE_ROUNDS rounds? `plan_wait` is waiting_plan_step's answer.
+    Then the bank is not idle and the blind fallbacks of best() (a new tower
+    kind, the dearest upgrade) leave it alone. A step further off - or one
+    the executor cannot price income for - does not hold the bank: an idle
+    bank never helps (Infernal Double HP, 2026-11-03, $77,100 unspent)."""
+    if plan_wait is None or rnd is None:
+        return False
+    return payable_by(ex, plan_wait[1], cash, rnd + BLIND_SAVE_ROUNDS, rnd) is True
 
 
 def plan_keeps_claim(forecast, ex, step, cost, cash, rnd, worst, crisis, pick, moved):
