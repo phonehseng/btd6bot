@@ -118,6 +118,12 @@ def test_geared_apopalypse_one_ace_only():
             assert sum(1 for t in s["to"].split("-") if t != "0") <= 2, s
 
 
+def test_sanctuary_apopalypse_is_benched():
+    """06:55 ran with the 15 s opening and still lost R18: two snipers by R15."""
+    strat = yaml.safe_load((ROOT / "strategies" / "maps" / "sanctuary_apopalypse.yaml").read_text(encoding="utf-8"))
+    assert strat["bot_ready"] is False and strat["bot_ready_reason"]
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

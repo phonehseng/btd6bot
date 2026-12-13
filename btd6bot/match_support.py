@@ -273,12 +273,34 @@ class LivesTracker:
         if read is not None:
             self.reads = (self.reads + [read])[-5:]
         med = self.median()
+        fall = self._agreeing_fall()
+        if fall is not None and (med is None or fall < med):
+            med = fall
         if med is not None and self.confirmed is not None and med < self.confirmed:
             lost, self.confirmed = self.confirmed - med, med
             return lost
         if self.confirmed is None and med is not None:
             self.confirmed = med
         return 0
+
+    def _agreeing_fall(self):
+        """The higher of the last two reads when both sit below the confirmed
+        count and agree within 2, else None.
+
+        The median of 5 waits for three low reads, and the HUD is read only
+        between the match loop's clicks: while it places and upgrades, the
+        window still holds reads from before the leak. Sanctuary Apopalypse
+        (2026-12-13 06:54) showed 22 lives on the HUD at round 16 and 13 at
+        round 17 while the count stayed 150 for 18 s, so no panic buying or
+        ability fired; Tricky Tracks Apopalypse (06:23) counted 124 while
+        the HUD showed 99 and died 9 s later. Two reads in a row that agree
+        are not OCR flicker, and the rise vote still undoes a wrong count."""
+        if self.confirmed is None or len(self.reads) < 2:
+            return None
+        a, b = self.reads[-2:]
+        if a < self.confirmed and b < self.confirmed and abs(a - b) <= 2:
+            return max(a, b)
+        return None
 
     def _drop_phantom_digit(self, read):
         """A read that can only be the true count with a phantom digit on the

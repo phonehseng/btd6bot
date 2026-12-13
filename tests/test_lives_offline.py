@@ -175,6 +175,22 @@ def test_life_gaining_towers_lift_the_caps():
     assert t.confirmed == 400, "past max_lives (325) with a life-gaining defence"
 
 
+def test_two_agreeing_low_reads_are_a_leak():
+    """Sanctuary Apopalypse 2026-12-13 06:54: 150 -> 22 between sparse HUD
+    reads; the median of 5 kept 150 for 18 s and nothing reacted."""
+    t = LivesTracker(150)
+    feed(t, [150, 150, 150, 150, 150])
+    assert feed(t, [22]) == 0, "one low read may be a misread"
+    assert feed(t, [22]) == 128 and t.confirmed == 22
+    assert feed(t, [13, 13]) == 9 and t.confirmed == 13
+
+
+def test_two_disagreeing_low_reads_wait_for_the_median():
+    t = LivesTracker(150)
+    feed(t, [150, 150, 150, 150, 150])
+    assert feed(t, [15, 150, 40]) == 0 and t.confirmed == 150
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
