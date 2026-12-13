@@ -160,7 +160,30 @@ class MatchSetupMixin:
         cons = strat.get("constraints") or {}
         if cons.get("max_towers_purchased") is not None or cons.get("max_towers_on_screen") is not None:
             return True
-        return strat.get("starter") == "none"
+        if strat.get("starter") != "none":
+            return False
+        # `starter: none` on a build whose plan opens with its hero meant "the
+        # hero is the opener". The executor no longer lets that hero open
+        # alone (PermissionsMixin._tower_before_hero moves the first tower
+        # ahead of it), so the hero's price is not spent before round 6 and
+        # the change belongs to a cheap second tower, as for any lone opener.
+        return not self._hero_opening_moved(strat)
+
+    @staticmethod
+    def _hero_opening_moved(strat):
+        """True when the build's own plan opens with its hero and the executor
+        moves the first tower ahead of it (`starter: none`, no `hero_opens`).
+
+        Cargo, Cornfield and Enchanted Glade CHIMPS (2026-12-13 12:33-12:37,
+        loss cases 20261213_1234*): the reorder put a boomerang or a dart down
+        first, the plan then waited for the $585-650 hero, `starter: none`
+        kept the change ($310-435) from buying a second tower, and round 6
+        was lost 8-9 s after Play with that one 0-0-0 tower on the track."""
+        if strat.get("hero_opens"):
+            return False
+        first = next((st for st in strat.get("plan") or []
+                      if isinstance(st, dict) and st.get("do") == "place"), None)
+        return first is not None and first.get("kind") == "hero"
 
     def _opener_reserve(self):
         """Cash the plan must leave untouched before the first Play of a

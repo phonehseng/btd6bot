@@ -155,6 +155,25 @@ def test_build_can_opt_out_of_the_starter():
     assert m._lone_opener()
 
 
+def test_hero_first_build_still_gets_a_second_tower():
+    """Cargo, Cornfield and Enchanted Glade CHIMPS (2026-12-13 12:33-12:37):
+    the plans open with the hero under `starter: none`; the executor moves the
+    first tower ahead of the hero, which then waited for $585-650 while
+    `starter: none` kept $310-435 from a second tower, and round 6 was lost
+    with one 0-0-0 tower. Such a build's lone opener now gets the starter;
+    a build that opens with a tower, or says hero_opens, keeps its opt-out."""
+    hero = {"do": "place", "id": "hero", "kind": "hero"}
+    boomerang = {"do": "place", "id": "b1", "kind": "boomerang"}
+    m = _priced_match("chimps", ["boomerang"])
+    m.ex.strat = {"starter": "none", "plan": [hero, boomerang]}
+    assert m._lone_opener()
+    assert m._opener_reserve() > 0
+    m.ex.strat = {"starter": "none", "plan": [boomerang, hero]}
+    assert not m._lone_opener()
+    m.ex.strat = {"starter": "none", "hero_opens": True, "plan": [hero, boomerang]}
+    assert not m._lone_opener()
+
+
 def test_validate_checks_the_starter_field():
     from btd6bot.strategy import validate
     base = {"id": "x", "modes": ["chimps"], "plan": [{"do": "place", "id": "b1", "kind": "buccaneer"}]}
