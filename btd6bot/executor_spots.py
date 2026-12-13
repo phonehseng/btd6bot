@@ -185,7 +185,7 @@ class SpotsMixin:
                           * (self.EDGE_PENALTY if edge is not None and edge[cy, cx] else 1.0))
                          for cx, cy, sc in cands), key=lambda t: -t[2])
         # the build's researched spot comes first, then its neighbours
-        out = self._at_spots(step, valid, n)
+        out = self._not_on_later_pins(step, kind, self._at_spots(step, valid, n))
         if out and kind not in self.BUFFERS and kind not in ("farm", "spike", "hero"):
             out = self._at_in_reach(kind, step, valid, out)
         exact = out[0] if out else None
@@ -236,7 +236,8 @@ class SpotsMixin:
             # keeps the tower with its group (see AT_WIDE_CELLS)
             reach = self._reach(kind) if floor is not None else None
             gap = self.AT_SPOT_GAP_CELLS ** 2
-            for x, y, sc in self._at_spots(step, valid, n * 3, radius=self.AT_WIDE_CELLS):
+            wide = self._at_spots(step, valid, n * 3, radius=self.AT_WIDE_CELLS)
+            for x, y, sc in self._not_on_later_pins(step, kind, wide):
                 if len(out) >= n:
                     break
                 if any((x - ox) ** 2 + (y - oy) ** 2 < gap for ox, oy, _ in out):
@@ -592,6 +593,28 @@ class SpotsMixin:
             if len(out) >= n:
                 break
         return out
+
+    def _not_on_later_pins(self, step, kind, spots):
+        """`spots` (from _at_spots) without the cells round the step's own
+        spot that lie on a later place step's exact spot (_reserved_cells).
+        The step's own pinned cell is kept: two pins that close are the
+        build's to fix.
+
+        Dark Dungeons Impoppable (2026-12-13, loss case
+        20261213_135439): the game refused d5's dart pin (0.308, 0.486), and
+        the nearest legal cell 15 cells round it was rgM's pin (0.302,
+        0.626), the MOAB Press boomerang for round 40's middle MOAB lane.
+        The dart took it, rgM went "by role anywhere" to the far left, and
+        the MOAB came down the middle lane and took the one life."""
+        if not spots or not step.get("at"):
+            return spots
+        reserved = self._reserved_cells(step, kind)
+        if not reserved:
+            return spots
+        own = tuple(int(round(v)) for v in self.m.frac_to_cell(*self._at_now(step["at"])))
+        return [(x, y, sc) for x, y, sc in spots
+                if (x, y) == own
+                or all((x - rx) ** 2 + (y - ry) ** 2 >= gap ** 2 for rx, ry, gap in reserved)]
 
     def _far_from_at(self, step, shape):
         """bool grid of the cells farther than AT_FALLBACK_CELLS from the
