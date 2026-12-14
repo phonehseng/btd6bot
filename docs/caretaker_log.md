@@ -2860,3 +2860,10 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Dark Dungeons r77 (080742, handled, dca726a0): the blimp ramp's ace (round 54) fell back to the flat RESERVED_CELLS distance and sat 10/7 cells from the h1/h2 heli pins (13.4 needed); heli legal cells went 169 -> 0, both helis given up, round 77's MOABs/BFBs leaked with $21,968 unspent. Answer towers ("ans_...") no longer get that fallback. New test.
 - check --quick: 14 FAIL, none from this change: 10 fail the same on an unmodified HEAD worktree, the other 4 (lane_cover, pin_reach_floor, refused_spots, target_point) pass in a clean tree and fail only on the main checkout's uncommitted data drift (data/map_geometry/*.json, data/maps/*.npz all modified). A developer session should look at that drift and the 10 failing tests.
 - Still open (status new): Erosion 073955; Midnight Mansion 065426, 005410; Last Resort 062516; Spillway 060019, 001808; Party Parade 035513, 222231 (plus an older December backlog).
+
+## 2026-12-14 09:29
+- Bot running (task Running, bot.py + recorder up, BTD6 up), now Erosion Impoppable round 13. Safe mode ON (4 trips). No STOP, PAUSE or dev_active file; no tracebacks or loops; Auto Start not reported.
+- Since 08:35: 0 wins, 2 defeats: Erosion Impoppable r90 (08:07 game), Dark Dungeons Impoppable r89 (08:48 game, case not yet filed/handled - next run).
+- Erosion r78 (073955) and r90 (084804), handled, 666addfc: the global-range sniper sni503 was set aside at round 43 by the pin-under-this-phase's-track rule (_reach caps every kind at a 60-cell disc), then lost its corner - placed on ice that melted, or given up - so its 4-2-0 Deadly Precision never stood; round 90's camo DDTs leaked. Kinds that need no reach now skip that rule. New test.
+- check --quick: the same 14 FAIL as the 08:35 entry (none touch this change: sub legal cells, Balance/Dark Dungeons pins, data drift); still needs a developer session.
+- Still open: late Erosion has ~114 legal land cells and reinforce found no spot reaching rounds 89-90's track; Midnight Mansion 065426, 005410; Last Resort 062516; Spillway 060019, 001808; Party Parade 035513, 222231.
