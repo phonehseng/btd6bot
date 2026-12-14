@@ -120,7 +120,8 @@ class SpotRulesMixin:
         # As in _pick_spots_ranked, the whole footprint gap first, then the
         # flat RESERVED_CELLS distance; a reserved spot is never taken.
         reserved = self._reserved_cells(step or {}, kind)
-        flat = [(rx, ry, RESERVED_CELLS) for rx, ry, _ in reserved]
+        flat = ([(rx, ry, RESERVED_CELLS) for rx, ry, _ in reserved]
+                if self._may_crowd_later_pins(step) else reserved)
         researched = list(out)
         for spots in (reserved, flat):
             out = list(researched)

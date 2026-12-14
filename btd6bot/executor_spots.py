@@ -262,8 +262,10 @@ class SpotsMixin:
         # The later steps' spots are kept free by a whole footprint; only on
         # a board where that leaves this tower no spot at all does the flat
         # RESERVED_CELLS distance of old apply (a one-life opener that is
-        # not placed loses the game at once).
-        flat = [(rx, ry, RESERVED_CELLS) for rx, ry, _ in reserved]
+        # not placed loses the game at once) - but never for an answer tower
+        # (_may_crowd_later_pins).
+        flat = ([(rx, ry, RESERVED_CELLS) for rx, ry, _ in reserved]
+                if self._may_crowd_later_pins(step) else reserved)
         for spots in (reserved, flat):
             for cx, cy, score in ranked:
                 if (kind, cx, cy) in self.failed_spots:
@@ -389,6 +391,28 @@ class SpotsMixin:
                 gap = max(gap, (own + theirs) / upc)
             out.append((*self.m.frac_to_cell(*self._at_now(at)), gap))
         return out
+
+    # Id prefix of the towers the blimp check and the threat answers place
+    # (ExecutorAnswers._answer_copy_ids, the answer place steps).
+    ANSWER_ID_PREFIX = "ans_"
+
+    def _may_crowd_later_pins(self, step):
+        """May this placement fall back to the flat RESERVED_CELLS distance
+        (or onto a later step's pin) when keeping the later steps' whole
+        footprints free leaves it no spot?
+
+        Plan, fill and opener steps may: a one-life opener that is not
+        placed loses the game at once. An answer tower (id "ans_...") may
+        not - it is an extra the build did not ask for, and the plan's own
+        towers come first. Dark Dungeons Impoppable (2026-12-14, loss case
+        20261214_080742): at round 54 the blimp ramp's ace found no spot
+        outside the heli pins' footprints and went to (0.542, 0.564), 10 and
+        7 cells from h1's and h2's pins where 13.4 were needed. The 169
+        cells a heli fits on the empty map were down to 0, both helis (the
+        build's Apache MOAB damage) were "given up after 0 refused spots",
+        and round 77's MOABs and BFBs took the life with $21,968 unspent.
+        Without a spot the ramp buys an upgrade instead."""
+        return not str((step or {}).get("id") or "").startswith(self.ANSWER_ID_PREFIX)
 
     @staticmethod
     def _widened(p, target):
@@ -857,7 +881,7 @@ class SpotsMixin:
             return out
 
         out = walk(keep_reserved=True)
-        if not out and reserved:
+        if not out and reserved and self._may_crowd_later_pins(step):
             out = walk(keep_reserved=False)
             if out:
                 log.info("%s: only later steps' pins are legal - using one", kind)
