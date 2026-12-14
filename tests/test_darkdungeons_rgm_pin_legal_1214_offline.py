@@ -1,4 +1,4 @@
-﻿"""Dark Dungeons Impoppable: rgM's pin must be a cell the live map file lets a boomerang stand on.
+"""Dark Dungeons Impoppable: rgM's pin must be a cell the live map file lets a boomerang stand on.
 
 Loss 20261213_233805 (round 40): the old pin 0.302,0.626 had no legal boomerang cell within 15 cells,
 so rgM was placed by role on the left lane and the middle MOAB lane had no MOAB Press.
@@ -21,12 +21,28 @@ def test_rgm_pin_is_legal_for_a_boomerang_on_the_replayed_board():
     board, _ = M.replayed_board(build, 35)
     towers = [(at[0], at[1], kind, None) for tid, (kind, at, _) in board.items() if tid != "rgM"]
     grid = P.valid_spots(model, "boomerang", None, towers)
-    rows, cols = grid.shape
     pin = next(s["at"] for s in build["plan"] if s["do"] == "place" and s["id"] == "rgM")
-    assert grid[int(pin[1] * rows), int(pin[0] * cols)], f"rgM pin {pin} is not a legal boomerang cell"
+    # the executor's own mapping (the grid covers the playfield, not the screen)
+    cx, cy = (int(round(v)) for v in model.frac_to_cell(*pin))
+    assert grid[cy, cx], f"rgM pin {pin} (cell {cx},{cy}) is not a legal boomerang cell"
+    refused = model.refused.get("land@boomerang")
+    assert refused is None or not refused[max(cy - 2, 0):cy + 3, max(cx - 2, 0):cx + 3].any(), pin
+
+
+MIDDLE_FLOOR = 1.3      # 0.44,0.618 read 1.28; a lost board read 1.09
+
+
+def test_rgm_holds_the_middle_moab_lane_on_round_40():
+    build = M.load_build(ROOT / "strategies" / "maps" / "darkdungeons_impoppable.yaml")
+    s = M.setup("Dark Dungeons")
+    board, hero_round = M.replayed_board(build, 40)
+    lanes = M.lane_margins(s, board, hero_round, build.get("hero", "sauda"), 40)
+    assert lanes["PathMiddleMoab"] >= MIDDLE_FLOOR, lanes
 
 
 if __name__ == "__main__":
     test_rgm_pin_is_legal_for_a_boomerang_on_the_replayed_board()
     print("ok test_rgm_pin_is_legal_for_a_boomerang_on_the_replayed_board")
+    test_rgm_holds_the_middle_moab_lane_on_round_40()
+    print("ok test_rgm_holds_the_middle_moab_lane_on_round_40")
     print("all tests passed")
