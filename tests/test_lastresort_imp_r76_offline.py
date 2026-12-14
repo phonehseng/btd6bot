@@ -91,6 +91,23 @@ def test_round_76_hangs_on_the_top_straight_dart():
     assert m[76] < 1.0, round(m[76], 2)
 
 
+def test_round_63_third_jungle_druid():
+    """Round 63 was lost again at 21:28 (case 20261213_212854) with dar1020
+    and dru1019 bought by round 58: 122 ceramics and 75 leads, a blue leaked
+    at the top-right exit with $1797 in hand; live forecast 0.91. No free
+    cell of a non-global tower reaches the top lanes, so the answer is a
+    third Jungle druid (vines are global) before s5's round-59 steps, paid
+    for by moving dar1010 and dart2's 1-0-3/1-0-4 after round 64.
+    Replay 63 1.08 -> 1.19 (floor 1.15); rounds 60-80 all >= 1.15."""
+    steps = [(s["do"], s["id"], s.get("to")) for s in _build()["plan"]]
+    s5 = steps.index(("upgrade", "s5", "2-2-0"))
+    assert steps.index(("upgrade", "dru1021", "0-3-1")) < s5
+    assert steps.index(("place", "dar1010", None)) > steps.index(("upgrade", "s3", "2-3-0"))
+    m = _rating()
+    low = {r: round(m[r], 2) for r in range(60, 81) if m[r] < 1.15}
+    assert not low, low
+
+
 if __name__ == "__main__":
     logging.disable(logging.WARNING)
     for name, fn in list(globals().items()):
