@@ -250,6 +250,20 @@ plan:
   - {do: upgrade, id: sni514, to: 0-2-2}
   - {do: place, id: sub524, kind: sub, role: dps, at: [0.676, 0.743]}
   - {do: upgrade, id: sub524, to: 2-1-0}
+  # 2026-12-14 (loss cases 20261214_012844, _014925 and _021001: round 63 three times in a
+  # row with this build): round 63's 122 ceramics leaked at one life with $10.5k idle; rounds
+  # 59 and 61 had already run 98-99% along the route. The six subs' Ballistic Missiles
+  # (2-3-0, extra damage to ceramics) stood behind four druids, three engineers and a tack,
+  # so live, buying one step every ~4 s, the bot was still on the druids when round 63 began.
+  # They now come straight after the subs are placed: the replay rates round 63 0.98 -> 1.14
+  # and round 70 0.96 -> 1.04 (tests/test_erosion_imp_r63_ceramics_offline.py).
+  - {do: upgrade, id: sub519, to: 2-2-0}
+  - {do: upgrade, id: sub519, to: 2-3-0}
+  - {do: upgrade, id: sub520, to: 2-3-0}
+  - {do: upgrade, id: sub521, to: 2-3-0}
+  - {do: upgrade, id: sub522, to: 2-3-0}
+  - {do: upgrade, id: sub523, to: 2-3-0}
+  - {do: upgrade, id: sub524, to: 2-3-0}
   - {do: place, id: dru525, kind: druid, role: dps, at: [0.43, 0.198]}
   - {do: upgrade, id: dru525, to: 1-1-0}
   - {do: upgrade, id: dru525, to: 1-3-0}
@@ -275,14 +289,7 @@ plan:
   - {do: upgrade, id: eng530, to: 3-1-0}
   - {do: upgrade, id: eng533, to: 3-0-0}
   - {do: upgrade, id: eng533, to: 3-0-1}
-  - {do: upgrade, id: sub519, to: 2-2-0}
-  - {do: upgrade, id: sub519, to: 2-3-0}
-  - {do: upgrade, id: sub520, to: 2-3-0}
-  - {do: upgrade, id: sub521, to: 2-3-0}
   - {do: upgrade, id: sni514, to: 0-2-3}
-  - {do: upgrade, id: sub522, to: 2-3-0}
-  - {do: upgrade, id: sub523, to: 2-3-0}
-  - {do: upgrade, id: sub524, to: 2-3-0}
   - {do: upgrade, id: eng530, to: 3-2-0}
   - {do: upgrade, id: sni515, to: 2-2-0}
   - {do: upgrade, id: sni23, to: 2-2-0}
