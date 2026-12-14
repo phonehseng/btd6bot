@@ -84,7 +84,7 @@ plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus bu
 constraints: {no_default_panic: true}
 modes: [half_cash]
 planner:
-  towers: {buccaneer: [3, 5, 2], glue: [0, 2, 0], sniper: [4, 0, 0], village: [2, 0, 0], wizard: [0, 0, 0], bomb: [2, 0, 3]}
+  towers: {buccaneer: [3, 5, 2], glue: [0, 2, 0], sniper: [4, 0, 0], wizard: [0, 0, 0], bomb: [2, 0, 3]}
   base_success: {half_cash: 0.5}
   maps: ["#Ouch"]
 plan:
@@ -129,9 +129,6 @@ plan:
   - {do: upgrade, id: s1, to: 4-0-0}                                     # Cripple MOAB: round 60's BFB, round 80's ZOMG
   - {do: upgrade, id: s2, to: 2-0-0}
   - {do: upgrade, id: s2, to: 3-0-0}
-  - {do: place, id: v1, kind: village, role: support, at: [0.601, 0.487]}                   # east of the pond: Jungle Drums for the boats
-  - {do: upgrade, id: v1, to: 1-0-0}
-  - {do: upgrade, id: v1, to: 2-0-0}
   # 2026-12-13 (loss case 20261212_234028, round 63, 100 lives in four seconds to the
   # ceramic rush, 122 ceramics and 75 leads): from round 57 the plan waited for b7's
   # Pirate Lord (0-5-2) with $2.6-7.8k in hand, and nothing was bought for round 63.
@@ -140,6 +137,25 @@ plan:
   # (test_half_cash_ravine_ouch_offline): r63 1.15 -> 1.70, r64 1.15 -> 1.24, r66
   # 1.27 -> 1.46, r76 1.11 -> 1.68; lower r60 2.54 -> 2.40, r71 1.76 -> 1.30 and
   # r78 0.68 -> 0.45 (Pirate Lord later). No game of this build has passed round 63.
+  # 2026-12-13 (loss cases 20261213_063512, _124920 and the 20:19 game, rounds 63 and 67):
+  # round 63's rush leaked yellows and pinks (defeat screen of _124920: -24 yellow, -80
+  # pink), children of ceramics the pond boats popped, running out of the east and south
+  # exits. Of the four exit stretches only Path1's had a tower (bm1). Every dollar was
+  # spent by round 62 ($760-930 left), so the exit bombs take the village's $3.1k
+  # (Jungle Drums): bm3 in the east square reaches both horizontal lanes' east
+  # stretches, bm2 in the south-east square Path2's last stretch and Path4's. Replay:
+  # r60 2.40 -> 2.13, r63 1.78 -> 1.51, r64 1.33 -> 1.16, r80 1.20 -> 1.31; the model
+  # rates the whole route and does not see where the children run out.
+  - {do: place, id: bm3, kind: bomb, role: dps, at: [0.70, 0.50]}                           # east square: Path3 and Path4 exits
+  - {do: upgrade, id: bm3, to: 1-0-0}
+  - {do: upgrade, id: bm3, to: 2-0-0}
+  - {do: upgrade, id: bm3, to: 2-0-1}
+  - {do: upgrade, id: bm3, to: 2-0-2}
+  - {do: place, id: bm2, kind: bomb, role: dps, at: [0.62, 0.76]}                           # south-east square: Path2 and Path4 exits
+  - {do: upgrade, id: bm2, to: 1-0-0}
+  - {do: upgrade, id: bm2, to: 2-0-0}
+  - {do: upgrade, id: bm2, to: 2-0-1}
+  - {do: upgrade, id: bm2, to: 2-0-2}
   - {do: upgrade, id: b1, to: 2-4-0}
   - {do: upgrade, id: g1, to: 0-2-0}
   # 2026-12-13 (loss case 20261213_005510): the reorder above did not hold round 63.

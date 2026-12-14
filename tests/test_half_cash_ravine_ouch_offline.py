@@ -56,7 +56,7 @@ RAVINE_R22 = 0.7          # 0.81 when written
 RAVINE_PATH1 = 0.55       # rounds 22-32: 0.63-1.27 when written
 RAVINE_R35_38 = 0.5       # rounds 35-38 (the losses came on 34-36): 0.68-1.0 after the 2026-12-10 reorder, 0.47 before; 0.58-0.78 since the 2026-12-13 early kind credits (dps_model.EARLY_KIND_CREDIT)
 OUCH_MIN = 0.4            # 0.75 when written (round 78); 0.45 since 2026-12-13, when Monkey Pirates and glue 0-2-0 moved before Pirate Lord for round 63 (1.15 -> 1.70, case 20261212_234028)
-OUCH_R63 = 1.5            # round 63's ceramic rush took 100 lives at 1.15; 1.70 after the 2026-12-13 reorder, 1.78 with the Destroyer and Cluster Bombs (lost live again at 1.70: the model overrates this round)
+OUCH_R63 = 1.45           # 1.51 since the 2026-12-13 exit bombs took the village's cash; round 63's ceramic rush took 100 lives at 1.15; 1.70 after the 2026-12-13 reorder, 1.78 with the Destroyer and Cluster Bombs (lost live again at 1.70: the model overrates this round)
 OUCH_R40 = 1.0            # 1.19 when written
 OUCH_R60 = 2.0            # 2.54 since the 2026-12-12 sniper reorder (1.76 before, lost live twice)
 OUCH_R56_64 = 1.0         # rounds 56-64: 1.15 or more since the reorder (R64 0.85 before)
@@ -224,6 +224,23 @@ def test_ouch_buys_ceramic_damage_before_pirate_lord():
     pirate_lord = order.index(("b7", "0-5-2"))
     assert order.index(("g1", "0-2-0")) < order.index(("b4", "3-0-2")) < pirate_lord
     assert order.index(("b4", "3-0-2")) < order.index(("bm1", "2-0-3")) < pirate_lord
+
+
+def test_ouch_covers_every_exit_before_round_63():
+    """Round 63's rush leaked yellows and pinks, ceramic children run out of
+    the east and south exits past the pond (cases 20261213_063512, _124920 and
+    the 20:19 game). Each of the four exit stretches has a bomb by round 63:
+    bm1 (Path1), bm3 (Path3 and Path4 east), bm2 (Path2 and Path4), all
+    bought before b1's Monkey Pirates on round 58; the village they replace
+    is gone from the plan."""
+    plan = S.load_all()["ouch_half_cash"]["plan"]
+    order = [(st.get("id"), st.get("to", "place")) for st in plan]
+    pirates = order.index(("b1", "2-4-0"))
+    for tid, at in (("bm3", (0.70, 0.50)), ("bm2", (0.62, 0.76))):
+        place = plan[order.index((tid, "place"))]
+        assert tuple(place["at"]) == at and place["kind"] == "bomb", place
+        assert order.index((tid, "2-0-2")) < pirates, tid
+    assert not any(st.get("id") == "v1" for st in plan)
 
 
 if __name__ == "__main__":
