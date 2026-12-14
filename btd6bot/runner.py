@@ -24,7 +24,7 @@ from .scanner import scan_placement, scan_water
 from .screen import GameNotFound, Screen
 from .strategy import PRICE_FAMILY, Executor, coverage, hero_for, invested_cash, load_all, usable
 from .pick_policy import (STUCK_XP_REST_H, RetryJudge, SnapshotStore, choose_fallback, choose_soonest_rested,
-                          choose_stuck_xp, top_lines)
+                          choose_stuck_xp, drop_unfit_fallbacks, top_lines)
 from .retry import STREAK_LIMIT, DeathRoundCheck, StaleCheck, loss_streak, version_birth
 from .retry import counts as retry_counts
 from .vision import norm
@@ -2940,6 +2940,13 @@ class Bot:
             if (c.map, c.mode, c.s.id) not in seen:
                 seen.add((c.map, c.mode, c.s.id))
                 pool.append(c)
+        # No fallback plays a build far below a sibling for the same medal or
+        # one that lost 10+ games on one round without a win
+        # (pick_policy.fallback_unfit; Bloody Puddles guide, 2026-12-14 04:43)
+        pool, dropped = drop_unfit_fallbacks(pool, specs, check.rows)
+        stuck_pool, more = drop_unfit_fallbacks(getattr(check, "stuck_cands", ()), specs, check.rows)
+        for c, why_not in dropped + more:
+            log.info("fallback skips %s/%s/%s: %s", c.map, c.mode, c.s.id, why_not)
         benches, why = self._benches(), self._bench_reasons()
 
         def unstartable(c):
@@ -2966,7 +2973,7 @@ class Bot:
         # Before napping: a round-stuck build that rested, for its XP
         # (pick_policy.choose_stuck_xp; 2026-12-12 23:03 napped with all
         # twelve open medals round-stuck)
-        stuck = choose_stuck_xp(getattr(check, "stuck_cands", ()), check.rows,
+        stuck = choose_stuck_xp(stuck_pool, check.rows,
                                 startable=lambda c: not unstartable(c) and self._playable_now(c))
         if stuck is not None:
             c = stuck.cand
@@ -2978,7 +2985,7 @@ class Bot:
         # wait, a round-stuck build played within STUCK_XP_REST_H). The one
         # whose rest ends soonest goes now rather than a nap
         # (pick_policy.choose_soonest_rested; 52 min napped on 2026-12-13).
-        soon = choose_soonest_rested(self._dedupe(list(pool) + list(getattr(check, "stuck_cands", ()))),
+        soon = choose_soonest_rested(self._dedupe(list(pool) + list(stuck_pool)),
                                      rest_left=lambda c: self._rest_left(c, check, unstartable),
                                      just_lost=lambda c: self._just_lost(c, check))
         if soon is not None:

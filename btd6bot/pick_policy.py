@@ -712,6 +712,63 @@ class FallbackChoice:
     reason: str = ""
 
 
+# A fallback plays a game the normal order refused, so it must at least be a
+# real choice. Bloody Puddles Impoppable (2026-12-13 22:48 stuck-xp,
+# 2026-12-14 04:43 soonest-rested): the guide build at base_success 0.15 was
+# played twice while its sibling at 0.5 was benched, and lost round 63 for
+# the 11th and 12th time in 12 games. Two rules keep such a build out:
+FALLBACK_SIBLING_RATIO = 0.5   # its base_success at most this share of a sibling's ...
+FALLBACK_SIBLING_GAP = 0.2     # ... and at least this far below it
+FALLBACK_WALL_GAMES = 10       # this many counted losses on one round, no win
+
+
+def fallback_unfit(c: Any, specs: Iterable[Any], rows: Iterable[Mapping]) -> str | None:
+    """Why candidate `c` may not be played by any idle fallback, or None.
+
+    specs: the StrategySpecs the planner knows. A sibling is another build
+    whose map allowlist names c.map and that has a base_success for c.mode;
+    `c` is unfit when its own base_success is far below the best sibling's
+    (FALLBACK_SIBLING_RATIO and FALLBACK_SIBLING_GAP both hold). rows: the
+    results rows; `c` is also unfit when its build has no win and at least
+    FALLBACK_WALL_GAMES counted losses on one and the same round. An
+    achievement plan (tier ACH) plays for its achievement, not the medal,
+    so the sibling rule leaves it alone."""
+    from collections import Counter
+    own = float((getattr(c.s, "base_success", None) or {}).get(c.mode, 0.0))
+    for s in (() if getattr(c, "tier", None) == "ACH" else specs):
+        maps, bases = getattr(s, "maps", None), getattr(s, "base_success", None) or {}
+        if s.id == c.s.id or not maps or c.map not in maps or c.mode not in bases:
+            continue
+        other = float(bases[c.mode])
+        if own <= other * FALLBACK_SIBLING_RATIO and other - own >= FALLBACK_SIBLING_GAP:
+            return f"base_success {own:.2f} is far below sibling {s.id}'s {other:.2f}"
+    mine = [r for r in rows if (r.get("map"), r.get("mode"), r.get("strategy")) == (c.map, c.mode, c.s.id)
+            and retry.counts(r)]
+    if any(r.get("outcome") in retry.WIN_OUTCOMES for r in mine):
+        return None
+    deaths = Counter(r.get("round") for r in mine if r.get("outcome") in retry.LOSS_OUTCOMES)
+    if deaths:
+        rnd, n = deaths.most_common(1)[0]
+        if n >= FALLBACK_WALL_GAMES:
+            return f"no win in {len(mine)} games, {n} of them lost on round {rnd}"
+    return None
+
+
+def drop_unfit_fallbacks(cands: Iterable[Any], specs: Iterable[Any],
+                         rows: Iterable[Mapping]) -> tuple[list[Any], list[tuple[Any, str]]]:
+    """`cands` split into those a fallback may play and (candidate, reason)
+    pairs it may not (fallback_unfit)."""
+    specs, rows = list(specs), list(rows)
+    kept, dropped = [], []
+    for c in cands:
+        why = fallback_unfit(c, specs, rows)
+        if why is None:
+            kept.append(c)
+        else:
+            dropped.append((c, why))
+    return kept, dropped
+
+
 def choose_fallback(pool: Sequence[Any], *, unstartable: Callable[[Any], bool],
                     fresh_since_loss: Callable[[Any], bool],
                     one_life_ok: Callable[[Any], Verdict],

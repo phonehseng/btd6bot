@@ -12,7 +12,8 @@ a hill climb on the model (tools/impoppable_builds.py rate) found: round 63 repl
 
 What is tested (offline, no game)
 ---------------------------------
-  * the build loads, is bot-ready, plan_first, answers every threat (strategy.coverage);
+  * the build loads, is NOT bot-ready (benched 2026-12-14: round 63 lost in 12 of 12 games), plan_first,
+    answers every threat (strategy.coverage);
   * the guide's opening is kept step for step, and no bomb, alchemist or village is bought any more;
   * rounds 50-63 replay (Double Cash, status effects on, live sight) at 1.0 or better except round 53, which
     is held over 0.6 (lower floors since the bramble fixes of 2026-12-12: CAPPED_FLOORS); round 63, which
@@ -58,7 +59,9 @@ def _build():
 
 def test_build_loads_and_answers_every_threat():
     d = S.load_all()[SID]
-    assert d["bot_ready"], d.get("bot_ready_reasons")
+    # Benched 2026-12-14 after twelve round-63 losses in twelve games: it must stay off the board until a
+    # plan replays round 63 over 1.0 (then flip this back with the yaml's bot_ready line).
+    assert not d["bot_ready"], "the guide build is benched until round 63 replays over 1.0"
     assert d["plan_first"] and d["modes"] == ["impoppable"] and d["planner"]["maps"] == [MAP]
     ok, missing = S.coverage(_build(), "impoppable")
     assert ok, missing

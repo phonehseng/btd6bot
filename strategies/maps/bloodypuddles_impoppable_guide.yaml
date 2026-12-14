@@ -55,12 +55,20 @@
 # (logs/results.jsonl: 11 of 11), while bloodypuddles_impoppable (base_success 0.5) has reached rounds
 # 87-95 in its last eight games. base_success 0.5 -> 0.15 so the planner picks the searched build; this
 # one stays for reference until a plan replays round 63 over 1.0.
+#
+# Not bot-ready 2026-12-14 (case 20261214_050204): base_success 0.15 did not keep it off the board - with
+# bloodypuddles_impoppable inside its one-hour retry wait after the 02:41 loss, the idle fallback played this
+# build again at 04:43, and it lost round 63 a twelfth time in twelve games (round 63 started with $2,294
+# idle). A build that has never passed round 63 is not a real choice: bot_ready false until a plan replays
+# round 63 over 1.0, so the next Bloody Puddles Impoppable game is always the searched build.
 id: bloodypuddles_impoppable_guide
 map: Bloody Puddles
 hero: striker_jones
 starter: none         # the guide's own towers open (no extra dart)
 plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
 modes: [impoppable]
+bot_ready: false
+bot_ready_reason: "round 63 lost in all 12 games (2026-12-07..14); replays at 0.55-0.71"
 planner:
   towers: {dart: [0, 0, 4], desperado: [5, 0, 0], druid: [2, 4, 1], ninja: [0, 0, 0], sniper: [5, 3, 5], sub: [2, 0, 4]}
   revised: "2026-12-09T05:00"
