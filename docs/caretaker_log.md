@@ -2787,3 +2787,9 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Since 21:30: 0 wins, 1 defeat: Erosion Impoppable r56 (21:48).
 - Erosion r56 (195047 and 214845, handled, 53ce44be): the round-53 melt leaves Path4's exit to the new ice; the camo ninja nin529 (91a47f94) queued behind cheap sub/alchemist/sniper steps, was placed on round 55 and reached 4-0-0 two seconds before round 56's camo rainbows leaked, with about $16k in hand at round 54. It now leads the post-melt steps; test added; check --quick ALL OK in a clean worktree.
 - Still open (status new): Bloody Puddles 205650, Last Resort 212854, Midnight Mansion 191938, Spillway 183730.
+
+## 2026-12-13 23:40
+- Bot running (task Running, bot.py + recorder up, BTD6 up), Erosion Impoppable round 35. Safe mode ON (4 trips). No STOP, PAUSE or dev_active file; no loops; state.txt fresh.
+- Since 22:20: 0 wins, 4 defeats: Ravine Half Cash r40 (22:28), Last Resort Impoppable r63 (22:40), Party Parade Impoppable r92 (22:19), Bloody Puddles Impoppable r63 (23:07).
+- Ravine Half Cash (222830, handled, c20149ef): sixth round-40 loss in 4-5 minutes, never a win with Fast Track on; the map's build now plays with Fast Track off (the plan grows from round 3). An experiment for one map; backlog 121 decides for the mode.
+- Still open (status new): Bloody Puddles 230753 and 205650, Last Resort 224630, Party Parade 222231, Midnight Mansion 191938, Spillway 183730.
