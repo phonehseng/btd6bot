@@ -207,6 +207,18 @@ plan:
   - {do: place, id: eng516, kind: engineer, role: dps, at: [0.751, 0.589]}
   - {do: upgrade, id: eng516, to: 1-1-0}
   - {do: upgrade, id: eng516, to: 3-1-0}
+  # 2026-12-13 (loss cases 20261213_143920 and _195047, both round 56 at one life): the
+  # melt of HUD round 53 took bom502 and dar501, the only towers past Path4's ~350 units,
+  # and refunded about $10k that the cheap steps here left idle ($12.5k and $21.6k when
+  # round 56 began). Rounds 50-55 already ran 93-98% along the route, and round 56's
+  # camo rainbows leaked at the exit 8 s in. Lasting ground reaches Path4 no further
+  # than ~377 units (boats); past that only the new phase's ice does, from round 53.
+  # nin529, a Bloonjitsu ninja (sees camo) on that ice, covers 366-443 (the hittable
+  # end) and is paid from the refund on rounds 53-54. It takes wiz529's pin.
+  - {do: place, id: nin529, kind: ninja, role: dps, at: [0.815, 0.709], round: 53}
+  - {do: upgrade, id: nin529, to: 2-0-0}
+  - {do: upgrade, id: nin529, to: 3-0-0}
+  - {do: upgrade, id: nin529, to: 4-0-0}
   - {do: place, id: boo517, kind: boomerang, role: dps, at: [0.719, 0.47]}
   - {do: upgrade, id: boo517, to: 0-0-1}
   - {do: upgrade, id: boo517, to: 0-3-1}
@@ -235,8 +247,6 @@ plan:
   - {do: upgrade, id: dru527, to: 0-3-1}
   - {do: place, id: eng528, kind: engineer, role: dps, at: [0.398, 0.112]}
   - {do: upgrade, id: eng528, to: 2-1-0}
-  - {do: place, id: wiz529, kind: wizard, role: dps, at: [0.815, 0.709]}
-  - {do: upgrade, id: wiz529, to: 1-2-0}
   - {do: upgrade, id: eng528, to: 3-1-0}
   - {do: place, id: eng530, kind: engineer, role: dps, at: [0.655, 0.266]}
   - {do: upgrade, id: eng530, to: 1-1-0}
