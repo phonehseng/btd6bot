@@ -31,10 +31,35 @@ class AnswersMixin:
         self.cash_seen = 0
         self.targets, self.kind_targets = self._upgrade_targets(self.strat)
         self.track_len = None
-        # income the threat calendar plans with (Double Cash left out; the
-        # board's own income - Benjamin, farms - is added by round_income)
-        self.income_mult = 0.0 if self.rules.get("income") is False else (
-            0.5 if self.rules.get("half_cash") else 1.0)
+        # income the threat calendar plans with (the board's own income -
+        # Benjamin, farms - is added by round_income)
+        self.income_mult = self._pop_income_mult()
+
+    def _pop_income_mult(self):
+        """How many times the round set's own cash the game pays for pops in
+        this game: 0 with no income, 0.5 in Half Cash, and twice that when
+        the account's Double Cash pays in this mode (boosts.double_cash_applies:
+        not in CHIMPS or Deflation). An executor without an account, or an
+        account whose boosts were never read, counts 1x as before.
+
+        Double Cash was left out until 2026-12-14. Dark Dungeons Impoppable
+        (loss case 20261214_070648, round 40): at round 36 the blimp ramp
+        judged nm's $6,000 Sticky Bomb "cannot be paid before round 40"
+        from $5,836 (cash $565 + rounds 36-39 at 1x). The game then paid
+        about $9,070 over rounds 37-39 - 2.07 times the round set's $4,375 -
+        and that money went to an ace and the plan's later steps "meanwhile",
+        so round 40's MOAB met no Sticky Bomb and crossed the middle lane."""
+        if self.rules.get("income") is False:
+            return 0.0
+        mult = 0.5 if self.rules.get("half_cash") else 1.0
+        boosts = getattr(getattr(self, "account", None), "boosts", None) or {}
+        try:
+            from .boosts import double_cash_applies
+            if double_cash_applies(boosts, self.mode):
+                mult *= 2.0
+        except Exception:      # a projection must never cost a game
+            log.exception("could not tell whether Double Cash pays - counting 1x")
+        return mult
 
     @staticmethod
     def _upgrade_targets(strat):
