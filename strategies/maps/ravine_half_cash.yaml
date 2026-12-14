@@ -88,6 +88,15 @@ hero: obyn
 # was moved off Fast Track, boosts.FAST_TRACK_OFF_MODES), and rounds 22-26's
 # two-fork leaks cannot happen before the first towers stand. An experiment
 # for this one map: if it loses early too, backlog 121 decides for the mode.
+# First game without it (2026-12-14 03:57, case 20261214_040542): rounds
+# 16-22 leaked 63 lives, every leak down Path1-split2 with only nM (0-0-0)
+# near (journal leak_at events), because the druid at A came after s1's
+# $1,135 of upgrades and nL; round 40's MOAB then took the last 37 (live
+# 0.15, the same as with Fast Track). dA now comes before Shrapnel (1-2-0):
+# replay from round 3 ($325, Double Cash), rounds 19-22 0.52/0.98/0.51/0.49
+# -> 0.74/1.01/0.58/0.71, round 18 0.90 -> 0.91, round 16 0.46 -> 0.33.
+# Round 40 stays at 0.12 in every order tried (also a trunk-side Mauler
+# at A before wM 2-2-0: 0.16), so the MOAB is still this medal's wall.
 fast_track: false
 plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys before it is done
 # No default panic towers either: they spent $952-1,884 a game of the plan's
@@ -108,10 +117,10 @@ plan:
   - {do: place, id: s1, kind: sniper, role: dps, target: strong, at: [0.077, 0.436]}        # west edge: map-wide, sees Path1's forks
   - {do: upgrade, id: s1, to: 1-0-0}
   - {do: upgrade, id: s1, to: 1-1-0}
+  - {do: place, id: dA, kind: druid, role: dps, at: [0.441, 0.232]}                         # A: Path1-split2, before Shrapnel (2026-12-14: rounds 16-22 leaked 63 lives down this fork)
   - {do: upgrade, id: s1, to: 1-2-0}
   - {do: place, id: nL, kind: ninja, role: dps, at: [0.190, 0.683]}                         # L: Path1-split1 and Path2-split2
   - {do: upgrade, id: nL, to: 2-0-1}
-  - {do: place, id: dA, kind: druid, role: dps, at: [0.441, 0.232]}                         # A: Path1-split2
   - {do: upgrade, id: dA, to: 0-1-0}
   - {do: upgrade, id: nM, to: 0-1-0}
   - {do: upgrade, id: nL, to: 3-0-1}
