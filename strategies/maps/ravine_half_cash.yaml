@@ -80,6 +80,15 @@
 id: ravine_half_cash
 map: Ravine
 hero: obyn
+# Fast Track OFF (2026-12-13 23:30): Ravine Half Cash has never won with it on,
+# and six of its games (12-12 05:20 ... 12-13 22:28) ended on round 40 in 4-5 minutes: the whole
+# opening is one purchase round at round 22, and the income of rounds 22-39
+# cannot also pay round 40's MOAB answer plus wM 3-2-0 ($1,565). Played from
+# round 3 the same plan is bought as the income arrives (the way Impoppable
+# was moved off Fast Track, boosts.FAST_TRACK_OFF_MODES), and rounds 22-26's
+# two-fork leaks cannot happen before the first towers stand. An experiment
+# for this one map: if it loses early too, backlog 121 decides for the mode.
+fast_track: false
 plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys before it is done
 # No default panic towers either: they spent $952-1,884 a game of the plan's
 # cash (cases 20261211_163046, _175428, _183930) before round 40's MOAB,

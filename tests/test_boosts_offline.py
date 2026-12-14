@@ -144,3 +144,12 @@ if __name__ == "__main__":
         if name.startswith("test_"):
             fn()
             print("ok", name)
+
+
+def test_ravine_half_cash_plays_without_fast_track():
+    """Ravine Half Cash lost six Fast Track games on round 40 (2026-12-12 to
+    12-13): its build file asks for the toggle off."""
+    import yaml
+    path = Path(__file__).resolve().parent.parent / "strategies" / "maps" / "ravine_half_cash.yaml"
+    strategy = yaml.safe_load(path.read_text(encoding="utf8"))
+    assert B.fast_track_wanted("half_cash", strategy) is False
