@@ -140,13 +140,19 @@ plan:
   - {do: upgrade, id: d4, to: 0-1-3}
   - {do: upgrade, id: d4, to: 0-2-3}
   - {do: upgrade, id: bm1, to: 0-2-2}
-  - {do: upgrade, id: bm1, to: 0-3-2}
   # 2026-12-14: 0.44,0.618 rated the middle MOAB lane 1.28 at round 40 (a lost board read 1.09).
   # A search of the live map (MapModel.frac_to_cell, legal boomerang cells, no refusals near,
   # 6+ cells from every other pin) puts rgM at 0.419,0.317 (cell 78,32), between nm and rgT:
   # PathMiddleMoab 1.33, PathTopMoab 1.48 (was 0.97).
   - {do: place, id: rgM, kind: boomerang, role: dps, at: [0.419, 0.317]}
+  - {do: upgrade, id: rgM, to: 0-2-2}
+  # 2026-12-14 (loss 20261214_010702): the board above rated 1.33 / 1.49 and the round-40 MOAB
+  # still crossed the whole middle lane unpopped. The Sticky Bomb (450 damage to the MOAB per
+  # bomb, more than its 200 HP) on nm, the cell that sees both MOAB lanes, comes first; the
+  # Kylie tier, bm1's Mauler and rgT follow it.
+  - {do: upgrade, id: nm, to: 2-0-4}
   - {do: upgrade, id: rgM, to: 0-2-3}
+  - {do: upgrade, id: bm1, to: 0-3-2}
   - {do: place, id: rgT, kind: boomerang, role: dps, at: [0.4622, 0.3169]}
   - {do: upgrade, id: rgT, to: 0-2-3}
   - {do: upgrade, id: d4, to: 0-2-4}
@@ -222,7 +228,6 @@ plan:
   - {do: upgrade, id: v9, to: 2-3-0}
   - {do: upgrade, id: h2, to: 0-2-0}
   - {do: upgrade, id: h2, to: 4-2-0}
-  - {do: upgrade, id: nm, to: 2-0-4}
   - {do: place, id: cm1, kind: sniper, role: dps, at: [0.516, 0.249]}
   - {do: upgrade, id: cm1, to: 4-2-0}
   - {do: upgrade, id: cm1, to: 5-2-0}

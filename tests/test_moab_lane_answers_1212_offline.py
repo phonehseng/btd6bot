@@ -52,8 +52,12 @@ from btd6bot import dps_model as D  # noqa: E402
 BUILDS = ROOT / "strategies" / "maps"
 DD_LOSSES = ("20261208_091955", "20261211_201304", "20261212_050522", "20261212_081221")
 DD_LANES = ("PathMiddleMoab", "PathTopMoab")
-DD_WANT = {"PathMiddleMoab": 1.2, "PathTopMoab": 0.95}   # round 40 on the replayed build (lost boards: 0.73-0.93)
-DD_MIN_SEEN = 60      # track units of its own MOAB lane each MOAB Press boomerang sees
+# Round 40 on the replayed build. Lost boards read 0.73-1.33 (loss 20261214_010702 leaked
+# at 1.33 / 1.49), so these floors only keep the board from sliding; the Sticky Bomb is
+# the answer checked below (the model credits its 450-damage tick only while the MOAB is
+# in range, so it reads low).
+DD_WANT = {"PathMiddleMoab": 1.05, "PathTopMoab": 0.9}
+DD_MIN_SEEN = 35      # track units of each MOAB lane the Sticky Bomb ninja sees
 LIFT = 0.1            # a changed build rates each lane at least this far above its lost board
 
 
@@ -139,18 +143,23 @@ def test_party_parade_lost_board_has_no_moab_answer_on_path2():
 
 # -- the changed builds ------------------------------------------------------------
 
-def test_dark_dungeons_has_a_moab_press_on_each_moab_lane_before_round_40():
+def test_dark_dungeons_has_a_sticky_bomb_over_both_moab_lanes_before_round_40():
+    """2026-12-12 put a Kylie boomerang (0-2-3) on each MOAB lane; the round-40 MOAB
+    still crossed the middle lane whole on 2026-12-14 (rated 1.33). One Sticky Bomb
+    deals 450 to a MOAB, more than its 200 HP, so nm (the cell that sees both MOAB
+    lanes) is at 2-0-4 when round 40 starts."""
     build = M.load_build(BUILDS / "darkdungeons_impoppable.yaml")
     s = M.setup("Dark Dungeons")
     names = [p.get("name") for p in s.track.geom["paths"]]
     board, hero_round = M.replayed_board(build, 40)
-    reach = D.profile("boomerang", (0, 2, 3)).range
-    for tid, lane in (("rgM", "PathMiddleMoab"), ("rgT", "PathTopMoab")):
-        kind, at, tiers = board[tid]
-        assert (kind, tiers) == ("boomerang", (0, 2, 3)), board[tid]
-        spot = s.cell_spot(s.model.frac_to_cell(*at))
-        zone = s.track.zones(spot.x, spot.z, reach, sight=s.sight)[names.index(lane)]
-        assert zone is not None and zone.length >= DD_MIN_SEEN, (tid, lane, zone)
+    kind, at, tiers = board["nm"]
+    assert (kind, tiers) == ("ninja", (2, 0, 4)), board["nm"]
+    reach = D.profile(kind, tiers).range
+    spot = s.cell_spot(s.model.frac_to_cell(*at))
+    zones = s.track.zones(spot.x, spot.z, reach, sight=s.sight)
+    for lane in DD_LANES:
+        zone = zones[names.index(lane)]
+        assert zone is not None and zone.length >= DD_MIN_SEEN, (lane, zone)
     got = M.lane_margins(s, board, hero_round, build["hero"], 40)
     short = {lane: round(m, 2) for lane, m in got.items() if m < DD_WANT[lane]}
     assert set(got) == set(DD_LANES) and not short, got

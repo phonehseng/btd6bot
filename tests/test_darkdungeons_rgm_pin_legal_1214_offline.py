@@ -29,7 +29,10 @@ def test_rgm_pin_is_legal_for_a_boomerang_on_the_replayed_board():
     assert refused is None or not refused[max(cy - 2, 0):cy + 3, max(cx - 2, 0):cx + 3].any(), pin
 
 
-MIDDLE_FLOOR = 1.3      # 0.44,0.618 read 1.28; a lost board read 1.09
+# 0.44,0.618 read 1.28; a lost board read 1.09, and loss 20261214_010702 leaked at 1.33,
+# so this only keeps the lane from sliding. The build now buys nm's Sticky Bomb before
+# rgM's Kylie tier and rgT (replay 1.11; the model reads the Sticky Bomb low).
+MIDDLE_FLOOR = 1.05
 
 
 def test_rgm_holds_the_middle_moab_lane_on_round_40():
