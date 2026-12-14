@@ -142,6 +142,17 @@ def test_ravine_half_cash_buys_path1_before_path2_extras():
     assert first(("bT", "0-1-3")) < first(("aM", "place"))
 
 
+def test_ravine_half_cash_covers_path1_split2_before_shrapnel():
+    """Without Fast Track the opening is bought round by round. The first such
+    game (case 20261214_040542) leaked 63 lives over rounds 16-22, every leak
+    down Path1-split2 with only nM near, while the druid at A waited behind
+    s1's upgrades. dA now stands before s1's Shrapnel (1-2-0) and before nL."""
+    plan = S.load_all()["ravine_half_cash"]["plan"]
+    order = [(st["id"], st.get("to", "place")) for st in plan]
+    assert order.index(("dA", "place")) < order.index(("s1", "1-2-0"))
+    assert order.index(("dA", "place")) < order.index(("nL", "place"))
+
+
 def test_both_builds_place_their_hero():
     """Every Half Cash build that has won places its hero; these two named
     one and never placed it (no hero in any of ~85 lost games' journals)."""
