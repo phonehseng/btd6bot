@@ -83,6 +83,14 @@ plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus bu
 # replay that tuned this plan buys no panic towers.
 constraints: {no_default_panic: true}
 modes: [half_cash]
+# Benched 2026-12-14: 48 games, never a win; the last five (the 03:16 game ran
+# 99a3a05c + 610b289d) all fell on rounds 63-67, 56-100 lives draining in
+# seconds on rounds the model rated 0.9-1.5. The plan the Half Cash bank allows
+# waits on b7 0-5-2 ($31k), unpayable before round 71, and the $5-7k it can
+# spend meanwhile does not hold 63-67. Not ready until a new build replays
+# rounds 63-71 at 1.0 or more.
+bot_ready: false
+bot_ready_reason: "rounds 63-67 lost five times in a row; no affordable plan holds them (b7 0-5-2 unpayable before round 71)"
 planner:
   towers: {buccaneer: [3, 5, 2], glue: [0, 2, 0], sniper: [4, 0, 0], wizard: [0, 0, 0], bomb: [2, 0, 3]}
   base_success: {half_cash: 0.5}

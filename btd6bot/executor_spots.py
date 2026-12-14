@@ -736,6 +736,7 @@ class SpotsMixin:
         if spots:
             return spots
         label = step.get("id", kind)
+        pinned = step      # the step as written, its `at` kept for the hero's last resort
         if kind in self.BUFFERS:
             # A buffer whose own spot failed goes where it buffs the most
             # damage towers, before its `near` circle is widened: that circle
@@ -785,6 +786,9 @@ class SpotsMixin:
             if spots:
                 log.info("%s: placed where it buffs the most towers", label)
             return spots
+        if kind == "hero":
+            # nearest its pin (the relaxed step above has lost `at`)
+            return self._any_legal_spot(kind, pinned)
         spots = self._any_legal_spot(kind, step)
         if spots:
             log.info("%s: no spot reaches the track - global range, any legal spot", label)
@@ -817,7 +821,9 @@ class SpotsMixin:
         if valid is None:
             return []
         legal = int(valid.sum())
-        if kind == "hero" or T.TOWERS.get(kind, {}).get("range", 0) is not None:
+        if kind == "hero" and legal:
+            return self._hero_anywhere(valid, step, legal)
+        if T.TOWERS.get(kind, {}).get("range", 0) is not None:
             # pick_spots ranks the best-covering legal cells and then drops the
             # ones in failed_spots (refused, or around a sold or dead tower),
             # under the reach floor (MIN_REACH_SHARE of the best legal reach)
@@ -858,6 +864,52 @@ class SpotsMixin:
         if not out:
             log.info("%s: no legal spot left (%d legal cells, all tried)", kind, legal)
         return out
+
+    def _hero_anywhere(self, valid, step, legal):
+        """The last resort for the hero: legal cells nearest its pinned spot
+        (or top row first without one), even out of reach of the track.
+
+        A hero is worth having wherever it stands: it levels every round,
+        its abilities and Benjamin's Cyber Cash income work map-wide, and
+        the build's replay counts it. Erosion Impoppable (2026-12-13/14,
+        five games, last loss case 20261214_030541): the hero's lasting
+        ground is a thin strip at the right edge; sni23, re-placed by role
+        after its ice melted, took the cells round the hero's pin
+        (0.836, 0.300), the rest of the strip does not reach Path3's or
+        Path4's track, and the reach floor then refused every cell. Benjamin
+        was never placed in any of those games (eight "no spot accepted for
+        the hero" lines each), so the income the plan was paced on never
+        came, and all five ended at rounds 56-63 with the cash spent.
+
+        The cells the build's later steps have pinned stay free when any
+        other cell is left (as in _any_legal_spot's walk)."""
+        ys, xs = np.nonzero(valid)
+        at = step.get("at") if step else None
+        if at and len(at) == 2:
+            px, py = self.m.frac_to_cell(*self._at_now(at))
+            order = np.argsort((xs - px) ** 2 + (ys - py) ** 2, kind="stable")
+            xs, ys = xs[order], ys[order]
+        reserved = self._reserved_cells(step, "hero") if step else []
+        for keep_reserved in (True, False):
+            out = []
+            for cx, cy in zip(xs.tolist(), ys.tolist()):
+                if ("hero", cx, cy) in self.failed_spots:
+                    continue
+                if any((cx - ox) ** 2 + (cy - oy) ** 2 < 9 for ox, oy, _ in out):
+                    continue
+                if keep_reserved and any((cx - rx) ** 2 + (cy - ry) ** 2 < gap ** 2
+                                         for rx, ry, gap in reserved):
+                    continue
+                out.append((cx, cy, 1.0))
+                if len(out) >= self.SPOTS_PER_HOLD:
+                    break
+            if out:
+                log.info("hero: no spot reaches enough track (%d legal cells) - placing it on the "
+                         "legal cell nearest its spot: it levels and its income and abilities work "
+                         "wherever it stands", legal)
+                return out
+        log.info("hero: no spot found (%d legal cells, all refused before)", legal)
+        return []
 
     def _out_of_spots(self, step, key):
         """No spot was accepted for this step: SPOT_LIMIT refusals in a row,
