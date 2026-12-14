@@ -95,7 +95,20 @@
 # plan step h2, before the Elite Sniper. Replayed: 87 1.07 -> 1.13, 90 0.69 -> 0.74, 91 1.18 -> 1.41,
 # 92 0.73 -> 0.87, 93 1.18 -> 1.53, 96 0.81 -> 0.85, 98 0.60 -> 0.71, 100 0.78 -> 0.88; 89 2.11 -> 1.79
 # and 94 0.76 -> 0.73 dip; 95 and 99 stay at 0.28-0.29. UNTESTED live.
-id: bloodypuddles_impoppable
+# Rounds 95 / 95, 2026-12-13 20:56 and 2026-12-14 02:41 (cases 20261213_202104, 20261214_021050,
+# both on this build after 0bbc4c45): round 94 held with h2, round 95's 30 camo DDTs leaked (the
+# model's expected leak: 20-21 DdtCamo). The Apache Dartship h1 (4-0-2, $29,820, the biggest late
+# purchase) cannot see camo - the replay credits it 0 pops on round 95 - and the only radar village
+# (village1, a threat answer) stood at 0.355,0.768, out of its reach. s1's Cripple MOAB ($38,400)
+# was never paid in any of the three games: the cash went to s11 / s12 "while step 76 is out of
+# reach" and reinforce. A Radar Scanner village with Jungle Drums (v1 2-2-0, about $3,300) now stands
+# beside h1 right after its Apache tier, at the spot the game accepted for an ace in both games.
+# Replayed: h1 0 -> 2232 pops on round 95; 59 0.92 -> 5.72, 63 1.31 -> 1.40, 93 1.53 -> 1.63,
+# 96 0.85 -> 0.93, 99 0.29 -> 0.37, 100 0.88 -> 0.91; 88 1.18 -> 1.14 and 90 0.74 -> 0.66 dip; 95
+# 0.29 -> 0.18 only because the replay pays the Cripple MOAB just before 95, which no live game did
+# (in the live order, Cripple last, 95 goes 0.20 -> 0.22). No purchase tried lifts round 95 above
+# 0.37 in the model, even with ten times the income (Apache Prime, MOAB Eliminator, more Maim
+# snipers, Comanche, Tech Terror, Grandmaster ninja): it stays the wall. tests/test_bp_r95_camo_ddt_offline.py.id: bloodypuddles_impoppable
 map: Bloody Puddles
 hero: obyn
 plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
@@ -162,6 +175,9 @@ plan:
   - {do: upgrade, id: h1, to: 3-0-0}
   - {do: upgrade, id: h1, to: 3-0-2}
   - {do: upgrade, id: h1, to: 4-0-2}
+  # Round 95's camo DDTs (2026-12-14, see the note above): radar beside the Apache, which has no camo sight.
+  - {do: place, id: v1, kind: village, role: support, at: [0.5157, 0.368]}
+  - {do: upgrade, id: v1, to: 2-2-0}
   - {do: upgrade, id: dr7, to: 0-4-1}
   - {do: upgrade, id: dr3, to: 0-4-1}
   - {do: upgrade, id: dr2, to: 0-4-1}
