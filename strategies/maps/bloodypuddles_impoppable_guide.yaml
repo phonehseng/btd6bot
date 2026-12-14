@@ -48,6 +48,13 @@
 # s2's 4-2-0, and s10-s12 take 3-2-0 (Deadly Precision, +ceramic damage) where it stood. Replay
 # (tools/impoppable_builds.py rate): round 63 0.55 -> 0.71, rounds 52-55/60/65 lifted over 1.0; 63 is the
 # only round of 50-70 still under 1.0.
+#
+# Demoted 2026-12-13 (cases 20261213_205650 / _230753): with that change in, the game lost round 63 again
+# at 23:07. Round 63 started at the replayed 0.71 with $3,254 in hand (dr5 1-4-0 waiting); round 63's first
+# ceramic blob got 88% along the route four seconds in. Every game of this build has died on round 63
+# (logs/results.jsonl: 11 of 11), while bloodypuddles_impoppable (base_success 0.5) has reached rounds
+# 87-95 in its last eight games. base_success 0.5 -> 0.15 so the planner picks the searched build; this
+# one stays for reference until a plan replays round 63 over 1.0.
 id: bloodypuddles_impoppable_guide
 map: Bloody Puddles
 hero: striker_jones
@@ -58,7 +65,7 @@ planner:
   towers: {dart: [0, 0, 4], desperado: [5, 0, 0], druid: [2, 4, 1], ninja: [0, 0, 0], sniper: [5, 3, 5], sub: [2, 0, 4]}
   revised: "2026-12-09T05:00"
   maps: [Bloody Puddles]
-  base_success: {impoppable: 0.5}
+  base_success: {impoppable: 0.15}   # demoted 2026-12-13: lost round 63 in every game
 optimizer:
   scenario: {income_multiplier: 2.0}   # Double Cash (main account), the mode's own start (round 6, $650)
 plan:

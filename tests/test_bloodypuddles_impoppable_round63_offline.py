@@ -132,6 +132,15 @@ def test_no_pinned_spot_is_illegal_or_refused_in_the_live_map_file():
     assert not bad, bad
 
 
+
+def test_guide_ranks_below_the_searched_build():
+    """Demoted 2026-12-13: the guide lost round 63 in all 11 of its games; the searched build reaches 87-95."""
+    guide = _build()["planner"]["base_success"]["impoppable"]
+    main = yaml.safe_load((ROOT / "strategies" / "maps" / "bloodypuddles_impoppable.yaml")
+                          .read_text(encoding="utf-8"))["planner"]["base_success"]["impoppable"]
+    assert guide < main / 2, (guide, main)
+
+
 if __name__ == "__main__":
     logging.disable(logging.WARNING)
     for name, fn in list(globals().items()):
