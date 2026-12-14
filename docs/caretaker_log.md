@@ -2775,3 +2775,9 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Last Resort r63 (200820, handled): round 63's ceramic rush runs along the top edge, the lane round 76 lost on, and the top-straight dart/druid only came in the round-70s; the live forecast rated 63 at 0.70-0.80 for six rounds. fd4e05ff moves dar1020 (to 2-0-4) and dru1019 (to 0-3-1) before s5's round-59 steps: replay 63 0.96 -> 1.08, 64 0.98 -> 1.15, nothing worse 55-80. Test added; check --quick ALL OK in a clean worktree.
 - Note: check --quick in the live checkout shows 10 FAILs (Balance/Erosion pins, Erosion sub cells, ...) that pass on clean main: the uncommitted runtime map data (data/map_fit.json, data/map_geometry/*) changes them. Run checks in a clean worktree.
 - Still open (status new): Erosion r56 (195047), Midnight Mansion r91 (191938), Spillway r94 (183730), #Ouch Half Cash r67 (not filed yet when checked) and older 12-13 Dec cases.
+
+## 2026-12-13 21:30
+- Bot running (task Running, BTD6 up), now on Last Resort Impoppable round 26. Safe mode ON (4 trips). No STOP, PAUSE or dev_active file; no tracebacks or loops; state.txt fresh.
+- Since 20:35: 0 wins, 2 defeats: Bloody Puddles Impoppable r95 (21:00, not reviewed), #Ouch Half Cash r67 (21:10).
+- #Ouch Half Cash r67 twice (201952, 211017, handled, 610b289d): plan step b7 0-5-2 ($31k) out of reach for six rounds, $7.5-8k idle, model rated rounds 63-66 at 0.88-1.0 with bloons at 86-91%; plan_first_yields only counted rounds under 0.5. Now a lives-mode, non-CHIMPS game with deep bloons yields for rounds rated under 1.0. Test added; check --quick ALL OK in a clean worktree.
+- Still open (status new): Bloody Puddles 205650, Erosion 195047, Midnight Mansion 191938, Spillway 183730 and older cases.
