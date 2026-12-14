@@ -707,7 +707,7 @@ class StepsMixin:
                 return grid is not None and bool(grid[cy, cx])
 
             if ground(now):
-                return None             # the ground is there: anything else is for the spot search
+                return self._wait_for_pinned_track(step, key, kind, geom, now, lead, cx, cy)
             coming = next((r for r in range(now + 1, now + self.PIN_GROUND_LOOKAHEAD + 1)
                            if (last is None or r <= last) and ground(r)), None)
         except Exception:
@@ -716,6 +716,41 @@ class StepsMixin:
             return None
         log.info("%s: its spot %s is ground from round %d (the map changes by phase) - set aside until then",
                  step.get("id"), list(at), coming - lead)
+        return self._defer(step, key, self.PANE_RETRY_S)
+
+    def _wait_for_pinned_track(self, step, key, kind, geom, now, lead, cx, cy):
+        """The pinned ground is there, but the pin reaches under the floor of
+        the track painted now (_pin_floor), and a new path phase begins
+        within PIN_GROUND_LOOKAHEAD rounds: the step is set aside until then,
+        when the track is repainted (track_changed) and the pin is judged on
+        the track it was bought for. None when this is not such a case.
+
+        Erosion Impoppable (2026-12-14 02:43, round 63 lost a fourth time):
+        wiz507 and bom508 are pinned beside Path4, bought for
+        the phase that starts with the melt of HUD round 53, and came up 18 s
+        before round 50's repaint added Path4. Their spots were ground
+        already, but only Path3 was painted, so they "reach 0
+        track cells" and were placed by role in the far corner - on ice the
+        melt of round 53 destroyed. About $3,900 went with them,
+        and the replay's Path4 wizard and bomb (3-2-0, 2-0-3) never stood."""
+        from . import mapgeom as G
+        end = G.phase_end(geom, now)
+        if end is None or end + 1 > now + self.PIN_GROUND_LOOKAHEAD:
+            return None
+        valid = self._legal_cells(kind)
+        reach = self._reach(kind)
+        if reach is None:
+            return None             # global range or no track known
+        # at least one track cell (filter2D leaves float noise where there is none)
+        floor = max(self._pin_floor(kind, valid) or 0.0, 1.0) if valid is not None else 1.0
+        if reach[cy, cx] >= floor:
+            return None
+        said = self.__dict__.setdefault("_pin_track_said", set())
+        if step.get("id") not in said:
+            said.add(step.get("id"))
+            log.info("%s: its spot %s reaches %.0f cells of this phase's track, and the next phase "
+                     "begins in round %d - set aside until then", step.get("id"), list(step.get("at")),
+                     float(reach[cy, cx]), end + 1 - lead)
         return self._defer(step, key, self.PANE_RETRY_S)
 
     def _wait_for_next_pane(self, step, key, kind):
