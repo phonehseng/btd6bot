@@ -732,15 +732,28 @@ class StepsMixin:
         already, but only Path3 was painted, so they "reach 0
         track cells" and were placed by role in the far corner - on ice the
         melt of round 53 destroyed. About $3,900 went with them,
-        and the replay's Path4 wizard and bomb (3-2-0, 2-0-3) never stood."""
+        and the replay's Path4 wizard and bomb (3-2-0, 2-0-3) never stood.
+
+        A tower with global range (sniper, the _needs_no_reach kinds) is
+        never held here: it shoots the next phase's path from wherever it
+        stands. _reach still gives such a kind a finite disc (its range is
+        capped at 60 cells for the grid), so before this check the
+        Erosion Impoppable sniper sni503, pinned in the top-right corner,
+        "reached 0 cells of this phase's track" at round 43 and waited for
+        round 53. By then the ground round it was gone, it was given up (or
+        placed on ice the next melt destroyed), and its Deadly Precision
+        (4-2-0, camo by Night Vision) never stood: round 90's three camo
+        DDTs leaked (loss cases 20261214_073955 and 20261214_084804)."""
         from . import mapgeom as G
+        if self._needs_no_reach(kind):
+            return None             # global range: any phase's track is in reach
         end = G.phase_end(geom, now)
         if end is None or end + 1 > now + self.PIN_GROUND_LOOKAHEAD:
             return None
         valid = self._legal_cells(kind)
         reach = self._reach(kind)
         if reach is None:
-            return None             # global range or no track known
+            return None             # no track known
         # at least one track cell (filter2D leaves float noise where there is none)
         floor = max(self._pin_floor(kind, valid) or 0.0, 1.0) if valid is not None else 1.0
         if reach[cy, cx] >= floor:
