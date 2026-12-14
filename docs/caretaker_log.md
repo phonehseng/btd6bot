@@ -2799,3 +2799,10 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Since 23:40: 0 wins, 1 defeat: Dark Dungeons Impoppable r40 (23:38).
 - Dark Dungeons r40 (233805, handled, 6cb24acd): rgM's pin 0.302,0.626 was refused live (no legal boomerang cell within 15), so the middle MOAB lane lost its MOAB Press again; rgM now stands east of n1 at 0.44,0.618, n4/n7 moved aside (r40 0.97, r60 0.84; floor lowered to 0.8). test added. check --quick: only failures outside this change (Erosion/Last Resort/Firing Range/other pins tests, tree is dirty with bot data).
 - Still open (status new): Bloody Puddles 230753 and 205650, Last Resort 224630, Erosion 232526, Party Parade 222231, Midnight Mansion 191938, Spillway 183730.
+
+## 2026-12-14 01:25
+- Bot running (task Running, bot.py + recorder up, BTD6 up), Erosion Impoppable round 56 (its usual loss round). Safe mode ON (4 trips). No STOP, PAUSE or dev_active file; no loops; state.txt fresh.
+- Since 00:45: 0 wins, 4 defeats, all Impoppable: Spillway r95 (00:18), Dark Dungeons guide r21 (00:24), Midnight Mansion r94 (00:54), Dark Dungeons r40 (01:07, benched 12 h).
+- Dark Dungeons r40 (010702, handled, 11021b8f): the MOAB crossed the middle lane whole on a board the model rated 1.33/1.49 (the blimp check said 0.2x). The lane model overcounts Kylie (0-2-3) hits on a lone MOAB; the build's "MOAB Press" was really Kylie. nm's Sticky Bomb (2-0-4) now comes before round 40; the test floors are lowered with the reason. check --quick ALL OK.
+- Model follow-up (not done): dps_model single_hits for Kylie on lone blimps and the in-range cap on delayed DoT ticks (Sticky Bomb) need a calibration pass across all journals.
+- Still open (status new): Midnight Mansion 005410 and 191938, Dark Dungeons 002418 (guide), Spillway 001808 and 183730, Bloody Puddles 230753 and 205650, Last Resort 224630, Party Parade 222231.
