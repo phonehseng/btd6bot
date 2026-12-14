@@ -2781,3 +2781,9 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Since 20:35: 0 wins, 2 defeats: Bloody Puddles Impoppable r95 (21:00, not reviewed), #Ouch Half Cash r67 (21:10).
 - #Ouch Half Cash r67 twice (201952, 211017, handled, 610b289d): plan step b7 0-5-2 ($31k) out of reach for six rounds, $7.5-8k idle, model rated rounds 63-66 at 0.88-1.0 with bloons at 86-91%; plan_first_yields only counted rounds under 0.5. Now a lives-mode, non-CHIMPS game with deep bloons yields for rounds rated under 1.0. Test added; check --quick ALL OK in a clean worktree.
 - Still open (status new): Bloody Puddles 205650, Erosion 195047, Midnight Mansion 191938, Spillway 183730 and older cases.
+
+## 2026-12-13 22:20
+- Bot running (task Running, bot.py + recorder up, BTD6 up), on Party Parade Impoppable round 82. Safe mode ON (4 trips). No STOP, PAUSE or dev_active file; no tracebacks or loops; state.txt fresh; Auto Start not flagged.
+- Since 21:30: 0 wins, 1 defeat: Erosion Impoppable r56 (21:48).
+- Erosion r56 (195047 and 214845, handled, 53ce44be): the round-53 melt leaves Path4's exit to the new ice; the camo ninja nin529 (91a47f94) queued behind cheap sub/alchemist/sniper steps, was placed on round 55 and reached 4-0-0 two seconds before round 56's camo rainbows leaked, with about $16k in hand at round 54. It now leads the post-melt steps; test added; check --quick ALL OK in a clean worktree.
+- Still open (status new): Bloody Puddles 205650, Last Resort 212854, Midnight Mansion 191938, Spillway 183730.
