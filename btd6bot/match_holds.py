@@ -10,6 +10,7 @@ from .match_support import CRISIS_HOLD_BUSY_S
 from .match_support import CRISIS_HOLD_CASH_RISE
 from .match_support import CRISIS_HOLD_IDLE_S
 from .match_support import CRISIS_HOLD_MIN_CASH
+from .match_support import CRISIS_HOLD_ONE_LIFE_S
 from .match_support import CRISIS_HOLD_REBUILD_S
 from .match_support import CRISIS_HOLD_S
 from .match_support import GAME_HARD_LIMIT_FACTOR
@@ -142,7 +143,17 @@ class MatchHoldsMixin:
             self._rebuild_seen = (rnd, now)
             over_cap = now - since > CRISIS_HOLD_REBUILD_S
         else:
-            over_cap = now - max(since, seen[1] or since) > (CRISIS_HOLD_BUSY_S if choosing else CRISIS_HOLD_S)
+            cap = CRISIS_HOLD_BUSY_S if choosing else CRISIS_HOLD_S
+            if self.ex.rules.get("one_life"):
+                # One life: a leak ends the game, so the hold lasts as long as
+                # the buying does (the idle allowance below still ends it).
+                # Erosion Impoppable (2026-12-14, loss cases 20261214_012844,
+                # _014925, _021001): Play was held before round 63, rated
+                # 0.68, the bot bought a step every 4 s, and the 20 s cap let
+                # Play go with $12,845 unspent; a yellow child of the first
+                # leads leaked at Path4's exit 6 s into the round.
+                cap = max(cap, CRISIS_HOLD_ONE_LIFE_S)
+            over_cap = now - max(since, seen[1] or since) > cap
         if over_cap or now - max(since, self._last_buy, last_rise, busy) > CRISIS_HOLD_IDLE_S:
             log.info("holding Play over after %.0f s ($%d left)", now - since, cash)
             self._crisis_hold[rnd] = False

@@ -188,6 +188,33 @@ def test_a_crisis_round_lets_reinforce_at_the_cash_the_executor_holds():
     assert not bare_match(0.48)._cash_held(dropped=False, crisis=False)   # an executor without the flag
 
 
+def test_a_one_life_game_holds_while_the_buying_goes_on():
+    """Erosion Impoppable (2026-12-14, loss cases 20261214_012844, _014925,
+    _021001): Play was held before round 63 (rated 0.68) with $14,216, the
+    bot bought a step every 4 s, and the 20 s cap let Play go with $12,845
+    unspent; the one life went 6 s into round 63. In a one-life game the
+    hold now lasts while purchases keep coming, up to CRISIS_HOLD_ONE_LIFE_S."""
+    m = bare_match(0.55, rules={"one_life": True})
+    assert m._hold_for_crisis(62, 14_216)
+    m._crisis_hold[62] -= M.CRISIS_HOLD_S + 2
+    m._last_buy = time.time()                          # still buying, past the usual cap
+    assert m._hold_for_crisis(62, 12_845)
+    m._last_buy = time.time() - M.CRISIS_HOLD_IDLE_S - 1
+    assert not m._hold_for_crisis(62, 12_845)          # the buying stopped: Play
+
+    m = bare_match(0.55, rules={"one_life": True})
+    assert m._hold_for_crisis(62, 14_216)
+    m._crisis_hold[62] -= M.CRISIS_HOLD_ONE_LIFE_S + 1
+    m._last_buy = time.time()
+    assert not m._hold_for_crisis(62, 12_845)          # the longer cap is a cap too
+
+    m = bare_match(0.55)                               # lives to spare: the usual cap
+    assert m._hold_for_crisis(62, 14_216)
+    m._crisis_hold[62] -= M.CRISIS_HOLD_S + 1
+    m._last_buy = time.time()
+    assert not m._hold_for_crisis(62, 12_845)
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

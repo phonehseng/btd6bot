@@ -449,6 +449,11 @@ def test_with_nothing_rested_the_medal_whose_rest_ends_soonest_plays():
     # an achievement plan on a beaten map/mode is allowed (owner rule)
     ach = cand("E", "medium", "e", 0.9, 1.0, tier="ACH", first=False)
     assert PP.choose_soonest_rested([pool[0], ach], rest_left=lambda c: 0.0 if c is ach else 60.0).cand is ach
+    # the game just lost on its unchanged build waits out its rest; another medal goes
+    got = PP.choose_soonest_rested(pool, rest_left=lambda c: left[c.map], just_lost=lambda c: c.map == "B")
+    assert got.cand.map == "A"
+    assert PP.choose_soonest_rested([pool[1]], rest_left=lambda c: 300.0, just_lost=lambda c: True) is None
+    assert PP.choose_soonest_rested([pool[1]], rest_left=lambda c: 0.0, just_lost=lambda c: True).cand is pool[1]
 
 if __name__ == "__main__":
     for name, fn in list(globals().items()):

@@ -767,8 +767,8 @@ def choose_fallback(pool: Sequence[Any], *, unstartable: Callable[[Any], bool],
     return FallbackChoice("idle-work", reason="nothing allowed to play: tower XP and Monkey Knowledge while waiting")
 
 
-def choose_soonest_rested(cands: Sequence[Any], *, rest_left: Callable[[Any], float | None]
-                          ) -> FallbackChoice | None:
+def choose_soonest_rested(cands: Sequence[Any], *, rest_left: Callable[[Any], float | None],
+                          just_lost: Callable[[Any], bool] | None = None) -> FallbackChoice | None:
     """The very last step before a nap: the legal game whose rest ends
     soonest, played now - or None when there is no legal game at all.
 
@@ -785,12 +785,22 @@ def choose_soonest_rested(cands: Sequence[Any], *, rest_left: Callable[[Any], fl
     because every open Impoppable / Half Cash build had lost within its
     retry wait or was round-stuck and played within 6 h. Owner: never idle
     while a legal game exists. The least recently lost goes first, so the
-    open medals take turns instead of the same wall coming straight back."""
+    open medals take turns instead of the same wall coming straight back.
+
+    just_lost(c): True when `c` is the game the bot just lost, on the build
+    it still has. Such a game is never played here while its rest runs:
+    another medal goes, or the bot naps until the rest is over and the
+    earlier steps take it. Erosion Impoppable (2026-12-14) lost round 63 at
+    01:28, 01:49 and 02:10 on one unchanged build: it was the only open
+    medal not benched by retry, so each time it was "the rest that ends
+    soonest" (60 min left) and went straight back in."""
     waiting = []
     for c in cands:
         if c.mode == "chimps" or not (getattr(c, "first", False) or getattr(c, "tier", None) == "ACH"):
             continue
         left = rest_left(c)
+        if left is not None and left > 0 and just_lost is not None and just_lost(c):
+            continue
         if left is not None:
             waiting.append((left, -getattr(c, "mph", 0.0), len(waiting), c))
     if not waiting:

@@ -268,6 +268,36 @@ def test_the_xp_fallback_respects_benches():
     assert plan_with(b, cands, rows) is None
 
 
+def test_the_game_just_lost_unchanged_does_not_come_straight_back():
+    """Erosion Impoppable (2026-12-14): round 63 lost at 01:28, 01:49 and
+    02:10 on one unchanged build. It was the only open medal retry had not
+    benched, so the soonest-rested fallback ("60 min left") played it again
+    each time. The game just lost waits out its rest; another medal goes."""
+    now = time.time()
+    ero = cand("Erosion", "impoppable", "farmer", 4300)
+    rav = cand("Ravine", "half_cash", "poplust", 1300)
+    reasons = {"Erosion|impoppable": {"why": "defeat", "since": now - 30},
+               "Ravine|half_cash": {"why": "defeat", "since": now - 1200}}
+    benches = {"Erosion|impoppable": now + 12 * 3600, "Ravine|half_cash": now + 11 * 3600}
+    rows = lost("Ravine", "half_cash", "poplust", 1, t0=now - 1200) + lost("Erosion", "impoppable", "farmer", 1,
+                                                                          t0=now - 30)
+    # alone: no immediate replay - the bot naps until the rest is over
+    assert plan_with(Bench(STRATS, benches, reasons), [ero], rows) is None
+    # with another resting medal, that one goes, though its rest ends later
+    plan = plan_with(Bench(STRATS, benches, reasons), [ero, rav], rows)
+    assert plan is not None and plan.map == "Ravine" and "rest ends soonest" in plan.reason, plan
+    # once its rest is over, the only option is played again
+    reasons["Erosion|impoppable"]["since"] = now - 2 * 3600
+    plan = plan_with(Bench(STRATS, benches, reasons), [ero], rows)
+    assert plan is not None and plan.map == "Erosion", plan
+    # a changed build is not "the same game": it may take the soonest rest
+    reasons["Erosion|impoppable"]["since"] = now - 30
+    b = Bench(STRATS, benches, reasons)
+    b.bot.strats = dict(STRATS, farmer={"id": "farmer", "plan": [3, {"do": "upgrade", "id": "x", "to": "1-0-0"}]})
+    plan = plan_with(b, [ero], rows)
+    assert plan is not None and plan.map == "Erosion" and "rest ends soonest" in plan.reason, plan
+
+
 def test_the_owners_pick_is_never_blocked():
     b = Bench(STRATS)
     owner = P.GamePlan(map="Ravine", difficulty="hard", mode="half_cash", mode_key="half_cash",

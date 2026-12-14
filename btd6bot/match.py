@@ -30,6 +30,7 @@ from .match_support import (  # noqa: F401 - re-exported: other modules import t
     CRISIS_HOLD_CASH_RISE,
     CRISIS_HOLD_IDLE_S,
     CRISIS_HOLD_MIN_CASH,
+    CRISIS_HOLD_ONE_LIFE_S,
     CRISIS_HOLD_REBUILD_S,
     CRISIS_HOLD_S,
     EMPTY_LOOK_GAP,

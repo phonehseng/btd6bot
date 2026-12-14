@@ -26,6 +26,7 @@ from .strategy import PRICE_FAMILY, Executor, coverage, hero_for, invested_cash,
 from .pick_policy import (STUCK_XP_REST_H, RetryJudge, SnapshotStore, choose_fallback, choose_soonest_rested,
                           choose_stuck_xp, top_lines)
 from .retry import STREAK_LIMIT, DeathRoundCheck, StaleCheck, loss_streak, version_birth
+from .retry import counts as retry_counts
 from .vision import norm
 
 log = logging.getLogger("runner")
@@ -2655,6 +2656,19 @@ class Bot:
                 out.append(c)
         return out
 
+    def _just_lost(self, c, check):
+        """Is `c` the bot's last game, lost on the build it still has?
+        (pick_policy.choose_soonest_rested does not bring such a game back
+        while its rest runs.)"""
+        rows = [r for r in check.rows if retry_counts(r)]      # oldest first
+        if not rows:
+            return False
+        last = rows[-1]
+        if (last.get("map"), last.get("mode"), last.get("strategy")) != (c.map, c.mode, c.s.id):
+            return False
+        mine = [r for r in check.rows if (r.get("map"), r.get("mode"), r.get("strategy")) == (c.map, c.mode, c.s.id)]
+        return loss_streak(mine, check.version(c.s.id), version_birth(c.s.id, self.strats)) > 0
+
     def _rest_left(self, c, check, unstartable):
         """Seconds until candidate `c` may be played by the earlier idle
         fallbacks (0 when it may now), or None when it may not be played at
@@ -2965,7 +2979,8 @@ class Bot:
         # whose rest ends soonest goes now rather than a nap
         # (pick_policy.choose_soonest_rested; 52 min napped on 2026-12-13).
         soon = choose_soonest_rested(self._dedupe(list(pool) + list(getattr(check, "stuck_cands", ()))),
-                                     rest_left=lambda c: self._rest_left(c, check, unstartable))
+                                     rest_left=lambda c: self._rest_left(c, check, unstartable),
+                                     just_lost=lambda c: self._just_lost(c, check))
         if soon is not None:
             c = soon.cand
             log.warning("nothing in the normal order is playable - fallback: %s (%s)", soon.kind, soon.reason)

@@ -23,6 +23,11 @@ CRISIS_HOLD_S = 20.0       # longest wait per round
 # (Executor.rebuild_pending): a purchase takes 2-3 s, a dozen towers with
 # their upgrades a few minutes
 CRISIS_HOLD_REBUILD_S = 180.0
+# ... and in a one-life game while purchases keep coming (one leak ends the
+# game, so seconds spent buying are cheap): Erosion Impoppable lost round 63
+# three times on 2026-12-14 after the 20 s cap let Play go with $12.8k in hand
+# and the bot still buying one step every 4 s
+CRISIS_HOLD_ONE_LIFE_S = 120.0
 CRISIS_HOLD_IDLE_S = 4.0   # ... ended early once this long passes without a purchase
 # ... and while reinforce's look is still choosing (it ran out of its time
 # budget and goes on where it stopped), the hold waits for it up to this long
