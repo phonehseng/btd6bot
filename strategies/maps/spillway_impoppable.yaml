@@ -72,6 +72,17 @@
 # live games got): r96 1.15 -> 1.20, r97 1.18 -> 1.24, r98 0.87 -> 0.98, r100 0.83 -> 0.81;
 # at 1.5x and 2.0x nothing changes (the plan does not get there). Moving the Eliminator
 # earlier instead lowered r98 to 0.45. tests/test_spillway_r98_third_maim_offline.py.
+#
+# 2026-12-14 (loss 20261214_052745, round 98 again on ae0f2325, $10,908 in hand): the live
+# game bought the plan as the replay does at 2.0x income, not 2.6x (cm1 4-2-0 at round 96 in
+# both), so sniper5 never came: the plan waited on ac1's $19,200 Ground Zero, and 30 fortified
+# BFBs and 8 ZOMGs leaked at PathTop. Tried at 1.8x, 2.0x and 2.3x: sniper5 or the Eliminator
+# before the Ground Zero (r98 no better); a Sun Temple on s1 ($120k, never paid; r98 lower);
+# b1 on the eight best-reaching legal bomb spots (none reaches more than two of four
+# routes; r98 no better). Dropping the Sun Avatar and sniper3's tiers past 1-2-0 is the best:
+# 2.0x r98 0.71 -> 0.74, r100 0.39 -> 0.81, r90 0.40 -> 0.58, r93 0.56 -> 0.81, but r85
+# 0.79 -> 0.64 and r99 0.68 -> 0.51; 1.8x r90 0.16 -> 0.39, r98 0.60 -> 0.68.
+# tests/test_spillway_r98_no_sun_offline.py.
 id: spillway_impoppable
 map: Spillway
 hero: obyn
@@ -179,7 +190,6 @@ plan:
   - {do: upgrade, id: super2, to: 2-0-0}
   - {do: upgrade, id: super2, to: 2-1-0}
   - {do: upgrade, id: super2, to: 2-2-0}
-  - {do: upgrade, id: sniper3, to: 2-2-0}
   - {do: place, id: super3, kind: super, role: dps, at: [0.248, 0.888]}
   - {do: upgrade, id: super3, to: 0-1-0}
   - {do: place, id: super4, kind: super, role: dps, at: [0.564, 0.112]}
@@ -206,16 +216,14 @@ plan:
   - {do: upgrade, id: sp1, to: 1-0-2}
   - {do: upgrade, id: super3, to: 1-3-0}
   - {do: upgrade, id: super3, to: 2-3-0}
-  - {do: upgrade, id: sniper3, to: 2-3-0}
   - {do: upgrade, id: sp1, to: 2-0-2}
   - {do: upgrade, id: super2, to: 2-3-0}
-  # 2026-12-12 (loss 20261212_150058, round 93): the Sun Avatar was the next step from round 84
-  # on, out of reach for nine rounds, and the blimp ramp spent the cash off-plan meanwhile;
-  # it now comes before super1's and sniper3's tiers, while the blimp rounds are still far
-  - {do: upgrade, id: s1, to: 3-0-2}
+  # 2026-12-14 (loss 20261214_052745, round 98): the Sun Avatar (s1 3-0-2, $24,000) and
+  # sniper3's tiers to 2-4-0 (about $11,000) stood around here. At the income the live games
+  # reach (about 2.0x) they add nothing to round 98 and held the Maim MOABs back; s1 stays a
+  # 2-0-2 Super Monkey and sniper3 a 1-2-0
   - {do: upgrade, id: super1, to: 1-3-0}
   - {do: upgrade, id: super1, to: 2-3-0}
-  - {do: upgrade, id: sniper3, to: 2-4-0}
   - {do: upgrade, id: sp1, to: 2-0-3}
   - {do: upgrade, id: sp1, to: 2-0-4}
   # 2026-12-12 (loss 20261212_171127, round 98): a Shinobi Tactics ninja n4 (0-4-0, $8,535)

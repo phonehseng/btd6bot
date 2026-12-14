@@ -29,7 +29,9 @@ import impoppable_builds as IB  # noqa: E402
 from btd6bot import dps_model as D  # noqa: E402
 
 SID = "spillway_impoppable"
-FLOORS = {2.0: {90: 0.35, 98: 0.65, 99: 0.6}, 1.5: {99: 0.28}}
+# Round 99 at 2.0x: 0.6 until 2026-12-14, when dropping the Sun Avatar (test_spillway_r98_no_sun_offline)
+# took it to 0.51 while rounds 90, 98 and 100 rose.
+FLOORS = {2.0: {90: 0.35, 98: 0.65, 99: 0.48}, 1.5: {99: 0.28}}
 
 
 def _build():

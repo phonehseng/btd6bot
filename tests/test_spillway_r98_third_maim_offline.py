@@ -35,7 +35,9 @@ SID = "spillway_impoppable"
 # step but the Eliminator by round 96), and floors a little under the
 # replayed values with sniper5 (without it: 0.87 at round 98, 1.18 at 97).
 INCOME = 2.6
-FLOORS = {97: 1.2, 98: 0.95}
+# Round 97: 1.2 until 2026-12-14, when dropping the Sun Avatar took it to 1.18
+# (test_spillway_r98_no_sun_offline; the live games reach about 2.0x, not 2.6x).
+FLOORS = {97: 1.15, 98: 0.95}
 
 
 def _plan():
