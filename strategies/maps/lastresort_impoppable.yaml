@@ -158,6 +158,15 @@ plan:
   - {do: upgrade, id: dar1010, to: 0-0-4}
   - {do: upgrade, id: dar1010, to: 0-1-4}   # round 58: ahead of round 62
   - {do: upgrade, id: dar1010, to: 0-2-4}   # round 59: ahead of round 62
+  # Round 63's ceramic rush runs along the top edge too (lost there 2026-12-13
+  # 20:08, case 20261213_200820): the top-straight dart and druid come here,
+  # ahead of round 63, instead of in the round-70s. Replay 63 0.96 -> 1.08.
+  - {do: place, id: dar1020, kind: dart, role: dps, at: [0.061, 0.334]}   # top straight; [0.067, 0.351] refused live (2026-12-13)
+  - {do: upgrade, id: dar1020, to: 0-0-4}
+  - {do: upgrade, id: dar1020, to: 2-0-4}
+  - {do: place, id: dru1019, kind: druid, role: dps, at: [0.804, 0.768]}   # top straight; [0.794, 0.777] refused live (2026-12-13)
+  - {do: upgrade, id: dru1019, to: 0-3-0}
+  - {do: upgrade, id: dru1019, to: 0-3-1}
   - {do: upgrade, id: s5, to: 2-2-0}   # round 59: ahead of round 62
   - {do: upgrade, id: s5, to: 3-2-0}   # round 59: ahead of round 62
   - {do: upgrade, id: s1, to: 2-2-0}   # round 64: secures round 64
@@ -167,13 +176,7 @@ plan:
   - {do: upgrade, id: dru1001, to: 0-4-1}   # round 65: ahead of round 71
   - {do: upgrade, id: dru1009, to: 0-3-2}   # round 69: ahead of round 71
   - {do: upgrade, id: dart2, to: 2-0-4}   # round 70: ahead of round 71
-  - {do: place, id: dar1020, kind: dart, role: dps, at: [0.061, 0.334]}   # top straight, round 76; [0.067, 0.351] refused live (2026-12-13)
-  - {do: upgrade, id: dar1020, to: 0-0-4}
-  - {do: upgrade, id: dar1020, to: 2-0-4}
   - {do: upgrade, id: dar1020, to: 2-0-5}   # Crossbow Master before round 76: the top straight's 60 regrow ceramics
-  - {do: place, id: dru1019, kind: druid, role: dps, at: [0.804, 0.768]}   # top straight, round 76; [0.794, 0.777] refused live (2026-12-13)
-  - {do: upgrade, id: dru1019, to: 0-3-0}
-  - {do: upgrade, id: dru1019, to: 0-3-1}
   - {do: upgrade, id: dru1019, to: 0-4-1}
   - {do: upgrade, id: s1, to: 4-2-0}   # round 72: ahead of round 75
   - {do: upgrade, id: bom502, to: 0-3-2}   # round 73: ahead of round 75

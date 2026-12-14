@@ -53,7 +53,7 @@ def _build():
 def _rating():
     IB.use_live_maps()
     D.STATUS_RATING = True
-    return IB.rate(_build(), rounds=set(range(66, 81)))
+    return IB.rate(_build(), rounds=set(range(60, 81)))
 
 
 def test_rounds_70_to_80_hold():
@@ -66,6 +66,20 @@ def test_rounds_70_to_80_hold():
 def test_top_straight_dart_before_the_maim():
     steps = [(s["do"], s["id"], s.get("to")) for s in _build()["plan"]]
     assert steps.index(("upgrade", "dar1020", "2-0-5")) < steps.index(("upgrade", "s4", "4-2-0"))
+
+
+def test_round_63_top_edge_covered_before_it():
+    """Round 63's ceramic rush also runs along the top edge (lost there
+    2026-12-13 20:08, case 20261213_200820: replay 0.96, live forecast
+    0.70-0.80 for six rounds). The top-straight dart (to 2-0-4) and the
+    druid (to 0-3-1) are bought before s5's round-59 steps, which lifts
+    rounds 63-64 over 1.0 (1.08 / 1.15 when written)."""
+    steps = [(s["do"], s["id"], s.get("to")) for s in _build()["plan"]]
+    s5 = steps.index(("upgrade", "s5", "2-2-0"))
+    assert steps.index(("upgrade", "dar1020", "2-0-4")) < s5
+    assert steps.index(("upgrade", "dru1019", "0-3-1")) < s5
+    m = _rating()
+    assert m[63] >= 1.05 and m[64] >= 1.05, (round(m[63], 2), round(m[64], 2))
 
 
 def test_round_76_hangs_on_the_top_straight_dart():
