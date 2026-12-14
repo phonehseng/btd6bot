@@ -2793,3 +2793,9 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Since 22:20: 0 wins, 4 defeats: Ravine Half Cash r40 (22:28), Last Resort Impoppable r63 (22:40), Party Parade Impoppable r92 (22:19), Bloody Puddles Impoppable r63 (23:07).
 - Ravine Half Cash (222830, handled, c20149ef): sixth round-40 loss in 4-5 minutes, never a win with Fast Track on; the map's build now plays with Fast Track off (the plan grows from round 3). An experiment for one map; backlog 121 decides for the mode.
 - Still open (status new): Bloody Puddles 230753 and 205650, Last Resort 224630, Party Parade 222231, Midnight Mansion 191938, Spillway 183730.
+
+## 2026-12-14 00:45
+- Bot running (task Running, bot.py + recorder up, BTD6 up), Spillway Impoppable round 94. Safe mode ON (4 trips). No STOP, PAUSE or dev_active file; no loops; state.txt fresh.
+- Since 23:40: 0 wins, 1 defeat: Dark Dungeons Impoppable r40 (23:38).
+- Dark Dungeons r40 (233805, handled, 6cb24acd): rgM's pin 0.302,0.626 was refused live (no legal boomerang cell within 15), so the middle MOAB lane lost its MOAB Press again; rgM now stands east of n1 at 0.44,0.618, n4/n7 moved aside (r40 0.97, r60 0.84; floor lowered to 0.8). test added. check --quick: only failures outside this change (Erosion/Last Resort/Firing Range/other pins tests, tree is dirty with bot data).
+- Still open (status new): Bloody Puddles 230753 and 205650, Last Resort 224630, Erosion 232526, Party Parade 222231, Midnight Mansion 191938, Spillway 183730.
