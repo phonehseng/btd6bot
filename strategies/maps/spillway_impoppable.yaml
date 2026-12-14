@@ -83,6 +83,14 @@
 # 2.0x r98 0.71 -> 0.74, r100 0.39 -> 0.81, r90 0.40 -> 0.58, r93 0.56 -> 0.81, but r85
 # 0.79 -> 0.64 and r99 0.68 -> 0.51; 1.8x r90 0.16 -> 0.39, r98 0.60 -> 0.68.
 # tests/test_spillway_r98_no_sun_offline.py.
+#
+# 2026-12-14 (loss 20261214_123819, round 95, $16,139 unspent): the plan was bought to cm1
+# 4-2-0 by round 89, then waited on ac1's $19,200 Ground Zero. At round 93 the executor's
+# "meanwhile" rule (Executor.buy_plan_step_behind) spent $13k on the steps behind it - ac2
+# to 2-3-0 and sniper5 to 4-0-2 - and the blimp ramp $10k on three 3-0-0 answer aces, so
+# the Ground Zero never stood and round 95's fortified ZOMGs leaked at 0.28. The replay
+# keeps strict plan order and rates round 95 0.56 with the Ground Zero, 0.38 without it
+# (2.0x income); the step is now hold_behind. tests/test_spillway_r95_hold_ground_zero_offline.py.
 id: spillway_impoppable
 map: Spillway
 hero: obyn
@@ -261,7 +269,11 @@ plan:
   # was placed but could never be selected, and the bot bought a second one here
   - {do: place, id: cm1, kind: sniper, role: dps, at: [0.307, 0.121]}
   - {do: upgrade, id: cm1, to: 4-2-0}
-  - {do: upgrade, id: ac1, to: 2-4-0}
+  # 2026-12-14 (loss 20261214_123819, round 95): while this $19,200 Ground Zero waited at
+  # round 93, $13k went "meanwhile" to ac2's tiers and sniper5's Maim MOAB behind it, so it
+  # never came; round 95's fortified ZOMGs and BFBs met $16-18k unspent. hold_behind keeps
+  # the cash for it, as the replay (which never buys past a waiting step) rates the plan
+  - {do: upgrade, id: ac1, to: 2-4-0, hold_behind: true}
   - {do: upgrade, id: ac2, to: 0-1-0}
   - {do: upgrade, id: ac2, to: 0-2-0}
   - {do: upgrade, id: ac2, to: 1-2-0}
