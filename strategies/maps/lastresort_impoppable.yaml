@@ -44,6 +44,17 @@
 #     Crossbow Master (2-0-5), then the Jungle druid dru1019, ahead of s4/s5's
 #     Maim MOAB: round 76 0.73 -> 2.28, 78 0.60 -> 1.66, 80 0.54 -> 1.34,
 #     rounds 70-80 all >= 1.23 (tests/test_lastresort_imp_r76_offline.py).
+#   * round 78 (losses 2026-12-13 17:57, 2026-12-14 04:41 and 05:26; case
+#     20261214_044141): 75 ceramics, 72 camo ceramics and 150 rainbows leaked
+#     on the top straight with only dar501 near. The Crossbow Master ($25,800)
+#     sat right behind the round-70 steps, so the replay paid it only at round
+#     75. Live, with less slack, it was judged "cannot be paid before round
+#     76-78" from round 67, and the one-life "meanwhile" buys
+#     (buy_plan_step_behind) spent about $50k on the steps after it, so it was
+#     never bought. It now comes right after s3's 2-3-0, ahead of dart2's and
+#     dar1010's tiers and the druid upgrades: bought at round 71 in the replay,
+#     rounds 76-82 unchanged (2.30 3.67 1.70 1.70 1.26 2.68 2.07), round 71
+#     1.31 -> 2.04 (tests/test_lastresort_imp_r78_offline.py).
 # Replayed as the executor buys (Double Cash, status effects on, after the
 # druid bramble cap and the pin reach floor; tools/impoppable_builds.py rate):
 # rounds 20-100 all over 1.0 but 40 (0.94), 78 (0.60), 80 (0.92), 95 (0.33),
@@ -175,6 +186,7 @@ plan:
   - {do: upgrade, id: s1, to: 3-2-0}   # round 64: secures round 64
   - {do: upgrade, id: s2, to: 3-2-0}   # round 64: secures round 64
   - {do: upgrade, id: s3, to: 2-3-0}   # round 64: secures round 64
+  - {do: upgrade, id: dar1020, to: 2-0-5}   # Crossbow Master by round 71 (was due 75): the top straight's rounds 76/78/80; live it never caught up (r78 lost 2026-12-13 17:57, 12-14 04:41 and 05:26)
   - {do: upgrade, id: dart2, to: 1-0-3}   # deferred past round 64 (2026-12-13 r63 fix)
   - {do: upgrade, id: dart2, to: 1-0-4}   # deferred past round 64 (2026-12-13 r63 fix)
   - {do: place, id: dar1010, kind: dart, role: dps, at: [0.58, 0.675]}   # deferred past round 64 (was round 58, answers bfb)
@@ -184,7 +196,6 @@ plan:
   - {do: upgrade, id: dru1001, to: 0-4-1}   # round 65: ahead of round 71
   - {do: upgrade, id: dru1009, to: 0-3-2}   # round 69: ahead of round 71
   - {do: upgrade, id: dart2, to: 2-0-4}   # round 70: ahead of round 71
-  - {do: upgrade, id: dar1020, to: 2-0-5}   # Crossbow Master before round 76: the top straight's 60 regrow ceramics
   - {do: upgrade, id: dru1019, to: 0-4-1}
   - {do: upgrade, id: s1, to: 4-2-0}   # round 72: ahead of round 75
   - {do: upgrade, id: bom502, to: 0-3-2}   # round 73: ahead of round 75
