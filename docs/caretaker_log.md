@@ -2889,3 +2889,10 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Since 11:40: 0 wins, 2 defeats: Erosion Impoppable r93 (10:53 game), Dark Dungeons Impoppable r91 (11:30 game; h2 now stands, the n7 fix held).
 - Both traced to one cause (cases 113023, 120242, handled, 7cac8e24): the blimp ramp kept offering "new ace" after ans_blimps_ace had been given up for want of a spot; every try skipped without a click and nothing else was bought. Dark Dungeons banked $7k -> $34k over rounds 80-86 at 0.5-0.8x; Erosion opened round 93 with $19,887 unspent. _dps_options now drops options whose placement place_held_back refuses (test_ramp_given_up_placement_offline).
 - Still open (status new): Midnight Mansion 065426, 005410; Last Resort 062516; Spillway 060019, 001808; Party Parade 222231 and older Party Parade cases. Erosion's last phase stays thin (sni503 5-2-0 $38.4k out of reach from round 89) - a lead for a build pass.
+
+## 2026-12-14 13:35
+- Bot OFF by the owner: STOP file written 12:48:14 by bot_off.ps1, supervisor exit code 3, and BTD6 closed (the bot logged "window not found" at 12:48:01). The game in progress was at round 23 with 1 life. Task Ready, no bot.py or recorder running. Left off as the rules require: STOP stays and nothing was restarted. Safe mode ON (4 trips). No PAUSE or dev_active file.
+- Since 12:25: 0 wins, 1 defeat: Spillway Impoppable r95 (12:02 game).
+- Spillway r95 (123819, handled, a126b6f0): the plan waited on ac1's $19,200 Ground Zero from round 89. At round 93 the meanwhile rule spent about $13k behind it (ac2 tiers, sniper5 to 4-0-2) and the blimp ramp spent about $10k on three answer aces, so round 95 began with $16,139 unspent. Replay at 2.0x: r95 0.56 with the Ground Zero, 0.38 without. The step is now hold_behind; new test. check --quick ALL OK. Main checkout fast-forwarded to a126b6f0.
+- Spillway r98 (060019) closed as handled by 96040a74 (same journal, 052745).
+- Lead: the blimp ramp ignores hold_behind at the blimp round itself (executor_blimp._answer_ramp). Still open (status new): Midnight Mansion 065426, 005410; Last Resort 062516; Party Parade 222231 and older Party Parade cases.
