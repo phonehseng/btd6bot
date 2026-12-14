@@ -141,6 +141,14 @@ plan:
   - {do: upgrade, id: sky27, to: 0-0-1}   # R38: $180, ahead of round 40; cash left $83
   - {do: upgrade, id: buc32, to: 0-3-1}   # R39: $1,680, ahead of round 40; cash left $957
   - {do: upgrade, id: buc32, to: 0-3-2}   # R39: $420, ahead of round 40; cash left $537
+  # 2026-12-13 (loss cases 20261213_132129 and _185134, both round 40): round 40's MOAB was
+  # popped mid-track and its children leaked (a yellow, then a pink, 7-8 s into the round).
+  # Path3 is hittable from about 90 to 430 units and nothing stood past ~380: buc32-34 and
+  # the skywardens cover 90-380. buc36 is a Cannon Ship on water that lasts the game (not
+  # ice) at the exit stretch, 298-429, bought before buc33's tiers so it stands for round 40.
+  - {do: place, id: buc36, kind: buccaneer, role: dps, at: [0.537, 0.862]}
+  - {do: upgrade, id: buc36, to: 0-2-1}
+  - {do: upgrade, id: buc36, to: 0-3-1}
   - {do: upgrade, id: buc33, to: 0-3-0}   # R40: $2,340, secures round 40; cash left $1,715
   - {do: upgrade, id: buc33, to: 0-3-1}   # R40: $240, secures round 40; cash left $1,475
   - {do: place, id: buc34, kind: buccaneer, role: dps, segment: [0.45, 0.89], at: [0.430, 0.675]}   # R40: $1,380, secures round 40; cash left $95
