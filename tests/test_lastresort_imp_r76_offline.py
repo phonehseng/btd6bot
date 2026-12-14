@@ -68,6 +68,24 @@ def test_top_straight_dart_before_the_maim():
     assert steps.index(("upgrade", "dar1020", "2-0-5")) < steps.index(("upgrade", "s4", "4-2-0"))
 
 
+def test_steps_behind_the_crossbow_master_wait_for_their_round():
+    """Round 78 was lost twice on 2026-12-14 (04:41 and 05:26): at round 67 the
+    executor judged the $25.8k Crossbow Master unpayable before round 76 and
+    bought every later step "meanwhile" (executor_plan_queue.buy_plan_step_behind,
+    which skips steps whose `round` has not come). The bank never caught up,
+    and round 78's ceramics leaked on the top straight. Every place/upgrade
+    after the Crossbow Master up to round 80's steps must carry a round gate
+    of 72 or later, so the cash is saved for the top-straight answer first.
+    (s1 5-2-0 and the steps after it are left to the plan's own pace.)"""
+    plan = _build()["plan"]
+    steps = [(s["do"], s.get("id"), s.get("to")) for s in plan]
+    xbow = steps.index(("upgrade", "dar1020", "2-0-5"))
+    end = steps.index(("upgrade", "s1", "5-2-0"))
+    ungated = [steps[i] for i in range(xbow + 1, end)
+               if plan[i]["do"] in ("place", "upgrade") and (plan[i].get("round") or 0) < 72]
+    assert not ungated, ungated
+
+
 def test_round_63_top_edge_covered_before_it():
     """Round 63's ceramic rush also runs along the top edge (lost there
     2026-12-13 20:08, case 20261213_200820: replay 0.96, live forecast

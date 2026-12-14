@@ -185,37 +185,44 @@ plan:
   - {do: upgrade, id: dru1009, to: 0-3-2}   # round 69: ahead of round 71
   - {do: upgrade, id: dart2, to: 2-0-4}   # round 70: ahead of round 71
   - {do: upgrade, id: dar1020, to: 2-0-5}   # Crossbow Master before round 76: the top straight's 60 regrow ceramics
-  - {do: upgrade, id: dru1019, to: 0-4-1}
-  - {do: upgrade, id: s1, to: 4-2-0}   # round 72: ahead of round 75
-  - {do: upgrade, id: bom502, to: 0-3-2}   # round 73: ahead of round 75
-  - {do: place, id: wiz1011, kind: wizard, role: dps, at: [0.623, 0.896]}   # round 73: ahead of round 75
-  - {do: upgrade, id: wiz1011, to: 1-2-0}
-  - {do: upgrade, id: wiz1011, to: 1-3-0}   # round 74: ahead of round 75
-  - {do: upgrade, id: wiz1011, to: 1-4-0}   # round 75: secures round 75
-  - {do: upgrade, id: dru1002, to: 0-4-1}   # round 76: secures round 76
-  - {do: upgrade, id: s4, to: 4-2-0}   # after the round-76 top-straight answers
-  - {do: upgrade, id: s5, to: 4-2-0}   # after the round-76 top-straight answers
-  - {do: place, id: des1012, kind: desperado, role: dps, at: [0.441, 0.589]}   # round 76: secures round 76
-  - {do: upgrade, id: s2, to: 4-2-0}   # round 78: secures round 78
-  - {do: upgrade, id: des1012, to: 0-1-0}   # round 78: secures round 78
-  - {do: place, id: wiz1013, kind: wizard, role: dps, at: [0.569, 0.896]}   # round 79: secures round 79
-  - {do: upgrade, id: wiz1013, to: 0-3-0}
-  - {do: upgrade, id: wiz1013, to: 1-3-0}   # round 79: secures round 79
-  - {do: place, id: wiz1014, kind: wizard, role: dps, at: [0.077, 0.76]}   # round 79: secures round 79
-  - {do: upgrade, id: wiz1014, to: 0-2-1}
-  - {do: upgrade, id: wiz1014, to: 0-2-2}   # round 79: secures round 79
-  - {do: upgrade, id: wiz1011, to: 2-4-0}   # round 79: secures round 79
-  - {do: place, id: sky1015, kind: skywarden, role: dps, at: [0.377, 0.93]}   # round 79: secures round 79
-  - {do: upgrade, id: sky1015, to: 1-0-0}
-  - {do: place, id: sky1016, kind: skywarden, role: dps, at: [0.43, 0.93]}   # round 79: secures round 79
-  - {do: upgrade, id: sky1016, to: 1-0-0}
-  - {do: upgrade, id: sky1015, to: 1-0-1}   # round 79: secures round 79
-  - {do: upgrade, id: sky1016, to: 1-0-1}   # round 79: secures round 79
-  - {do: upgrade, id: wiz1013, to: 1-4-0}   # round 80: secures round 80
-  - {do: place, id: bom1017, kind: bomb, role: dps, at: [0.665, 0.913]}   # round 80: secures round 80
-  - {do: upgrade, id: bom1017, to: 0-0-3}
-  - {do: place, id: wiz1018, kind: wizard, role: dps, at: [0.035, 0.624]}   # round 80: secures round 80
-  - {do: upgrade, id: wiz1018, to: 1-2-0}
+  # Round gates on every step after the Crossbow Master (2026-12-14, cases 20261214_044141 and the
+  # 05:26 game, both round 78): the replay buys these steps in the rounds their comments name, but live, at
+  # round 67, the executor judged the $25.8k Crossbow Master "cannot be paid before round 76" and bought
+  # all of them "meanwhile" (executor_plan_queue.buy_plan_step_behind): ~$50k over rounds 67-78, so
+  # the Crossbow Master never came. Round 78's ceramic rush then leaked on the top straight with $5.7k in
+  # hand. wiz1011 ($13.5k), wiz1013, bom1017 and the skywardens popped nothing that game. Each step now
+  # waits for the round the replay buys it in: until then the bank saves for the Crossbow Master.
+  - {do: upgrade, id: dru1019, to: 0-4-1, round: 72}
+  - {do: upgrade, id: s1, to: 4-2-0, round: 72}   # round 72: ahead of round 75
+  - {do: upgrade, id: bom502, to: 0-3-2, round: 73}   # round 73: ahead of round 75
+  - {do: place, id: wiz1011, kind: wizard, role: dps, at: [0.623, 0.896], round: 73}   # round 73: ahead of round 75
+  - {do: upgrade, id: wiz1011, to: 1-2-0, round: 73}
+  - {do: upgrade, id: wiz1011, to: 1-3-0, round: 74}   # round 74: ahead of round 75
+  - {do: upgrade, id: wiz1011, to: 1-4-0, round: 75}   # round 75: secures round 75
+  - {do: upgrade, id: dru1002, to: 0-4-1, round: 76}   # round 76: secures round 76
+  - {do: upgrade, id: s4, to: 4-2-0, round: 76}   # after the round-76 top-straight answers
+  - {do: upgrade, id: s5, to: 4-2-0, round: 76}   # after the round-76 top-straight answers
+  - {do: place, id: des1012, kind: desperado, role: dps, at: [0.441, 0.589], round: 76}   # round 76: secures round 76
+  - {do: upgrade, id: s2, to: 4-2-0, round: 78}   # round 78: secures round 78
+  - {do: upgrade, id: des1012, to: 0-1-0, round: 78}   # round 78: secures round 78
+  - {do: place, id: wiz1013, kind: wizard, role: dps, at: [0.569, 0.896], round: 79}   # round 79: secures round 79
+  - {do: upgrade, id: wiz1013, to: 0-3-0, round: 79}
+  - {do: upgrade, id: wiz1013, to: 1-3-0, round: 79}   # round 79: secures round 79
+  - {do: place, id: wiz1014, kind: wizard, role: dps, at: [0.077, 0.76], round: 79}   # round 79: secures round 79
+  - {do: upgrade, id: wiz1014, to: 0-2-1, round: 79}
+  - {do: upgrade, id: wiz1014, to: 0-2-2, round: 79}   # round 79: secures round 79
+  - {do: upgrade, id: wiz1011, to: 2-4-0, round: 79}   # round 79: secures round 79
+  - {do: place, id: sky1015, kind: skywarden, role: dps, at: [0.377, 0.93], round: 79}   # round 79: secures round 79
+  - {do: upgrade, id: sky1015, to: 1-0-0, round: 79}
+  - {do: place, id: sky1016, kind: skywarden, role: dps, at: [0.43, 0.93], round: 79}   # round 79: secures round 79
+  - {do: upgrade, id: sky1016, to: 1-0-0, round: 79}
+  - {do: upgrade, id: sky1015, to: 1-0-1, round: 79}   # round 79: secures round 79
+  - {do: upgrade, id: sky1016, to: 1-0-1, round: 79}   # round 79: secures round 79
+  - {do: upgrade, id: wiz1013, to: 1-4-0, round: 80}   # round 80: secures round 80
+  - {do: place, id: bom1017, kind: bomb, role: dps, at: [0.665, 0.913], round: 80}   # round 80: secures round 80
+  - {do: upgrade, id: bom1017, to: 0-0-3, round: 80}
+  - {do: place, id: wiz1018, kind: wizard, role: dps, at: [0.035, 0.624], round: 80}   # round 80: secures round 80
+  - {do: upgrade, id: wiz1018, to: 1-2-0, round: 80}
   - {do: upgrade, id: s1, to: 5-2-0}   # round 85: +12.34 log-margin over rounds 83-100, $38,400
   - {do: upgrade, id: sni505, to: 2-5-0}   # round 89: +2.12 log-margin over rounds 90-100, $23,520
   - {do: upgrade, id: n1, to: 2-0-5}   # round 96: +1.79 log-margin over rounds 90-100, $48,000
