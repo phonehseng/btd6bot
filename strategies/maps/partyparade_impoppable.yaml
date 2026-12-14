@@ -241,12 +241,20 @@ plan:
   - {do: upgrade, id: snpc, to: 4-1-0}
   - {do: upgrade, id: snpc, to: 4-2-0}
   - {do: upgrade, id: snpc, to: 5-2-0}
-  - {do: upgrade, id: wiz1, to: 0-5-2}
   - {do: place, id: pe1, kind: village, role: support, at: [0.0882, 0.4531]}  # 2026-12-12: 0.088,0.436 refused by the regenerated map file
   - {do: upgrade, id: pe1, to: 5-2-0}
   - {do: place, id: bb1, kind: bomb, role: dps, at: [0.099, 0.555]}
   - {do: upgrade, id: bb1, to: 4-0-2}
   - {do: upgrade, id: bl_blimps_boomerang, to: 5-0-0}
+  # 2026-12-14 (loss cases 20261214_035513 r95 and _102201 r93): even after the Cripple
+  # MOAB came first, the $60k Phoenix was still never paid; from round 85 the plan sat on
+  # it with $10-37k in hand while rounds 87-93 rated 0.64-0.88. Moved to the very end, so
+  # Primary Expertise, the bomb and Glaive Lord come first. Replayed (status on), rounds
+  # 80-100: at 2.0x income r89 1.35->2.07, r91 0.94->1.20, r92 0.43->1.11, r93 0.78->1.23,
+  # r95 0.69->0.83, lower r97 1.72->1.11 and r98 1.16->0.71; at 1.5x every round to 98 is
+  # unchanged (the Phoenix is never reached there) and r99/r100 rise 0.44->0.61, 0.16->0.46.
+  # Glaive Lord before the village instead was worse at 2.0x (r92 0.68, r94 0.52).
+  - {do: upgrade, id: wiz1, to: 0-5-2}
 fill: []
 panic:
   - {do: place, kind: ninja, role: exit}

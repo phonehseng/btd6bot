@@ -53,7 +53,9 @@ FLOORS = {
     "coveredgarden_impoppable": {2.0: {40: 0.75}, 1.5: {40: 0.55}},  # 2026-12-12 MOAB-stun fix: 0.78 / 0.57    # see test_coveredgarden_r40_maulers_offline
     # 2026-12-13 (case 20261213_001443): the Cripple MOAB before the Phoenix the live games never paid;
     # floors at 1.5x, near the live cash: r87 0.46 -> 0.72, r91 0.56 -> 0.79, r92 0.35 -> 0.43, r93 0.36 -> 0.45
-    "partyparade_impoppable": {2.0: {80: 0.45}, 1.5: {87: 0.65, 91: 0.7, 92: 0.4, 93: 0.42}},
+    # 2026-12-14 (cases 20261214_035513, _102201): the Phoenix last; at 2.0x r92 0.43 -> 1.11, r93 0.78 -> 1.23
+    "partyparade_impoppable": {2.0: {80: 0.45, 92: 1.0, 93: 1.1},
+                               1.5: {87: 0.65, 91: 0.7, 92: 0.4, 93: 0.42, 100: 0.4}},
 }
 
 
@@ -74,6 +76,8 @@ def test_the_steps_stand_where_the_fix_put_them():
     assert _index(pp, "stk2", "2-0-4") < _index(pp, "wiz1", "0-5-2")
     # case 20261212_055259: the Sticky ninja the bank can pay before the $60k Phoenix
     assert _index(pp, "stk3", "2-0-4") < _index(pp, "wiz1", "0-5-2")
+    # cases 20261214_035513 / _102201: the $60k Phoenix no live game paid is the plan's last step
+    assert _index(pp, "wiz1", "0-5-2") == len(pp) - 1
 
 
 def test_the_workshop_guide_is_not_auto_played():
