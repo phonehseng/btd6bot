@@ -2875,3 +2875,11 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Erosion r63, fourth time (094731, handled, 43ca7492): three of six Ballistic Missiles bought when round 63 began; an engineer, boomerang and skywarden ahead of the subs had taken ~$5.5k. Moved after the missiles (replay r63 1.14 -> 1.24); test floor raised.
 - check --quick: 2 FAIL, both pre-existing on clean main (sy spike pin [0.3554, 0.2743] not legal on the map file: test_darkdungeons_impoppable_r40_spikes_1214, test_impoppable_dd_sc_1206c). The 43ca7492 subject line carries a stray BOM character (pushed; left as is).
 - Still open (status new): Midnight Mansion 065426, 005410; Last Resort 062516; Spillway 060019, 001808; Party Parade 035513, 222231.
+
+## 2026-12-14 11:40
+- Bot running (task Running, bot.py + recorder up, BTD6 up), Erosion Impoppable round 77 at 1 life. Safe mode ON (4 trips). No STOP, PAUSE or dev_active file; no tracebacks or loops; Auto Start not reported.
+- Since 10:50: 0 wins, 2 defeats: Party Parade Impoppable r93 (09:47 game), Dark Dungeons Impoppable r88 (10:22 game).
+- Dark Dungeons r88 (105217, handled): same cause as 092315 - n7 took h2's heli ground; the game started one minute before 43ca7492 landed, so no new change.
+- Party Parade r93 and r95 (102201, 035513, handled, f681900f): the $60k Wizard Lord Phoenix was still never paid after the Cripple MOAB moved ahead; the plan sat on it from round 85 with $10-37k. Moved to the plan's end (replay at 2.0x: r92 0.43 -> 1.11, r93 0.78 -> 1.23; 1.5x unchanged to r98). Test pins it last, floors raised. Rounds 92-98 stay under 0.55 at 1.5x income.
+- Lead for the next run, Midnight Mansion r91 (065426, still new): the board was full (4 legal cells, tack/bomb/sniper answers given up) and from round 84 reinforce logged "nothing $24-42k buys helps (1 purchases tried)" - only an ice with no spot was rated; check why ex.upgrade_choices(past_plan=True) offered no upgrades (sn6 2-2-0, dart1 0-4-2, a1 4-2-0 stood below tier 5).
+- Still open (status new): Midnight Mansion 065426, 005410; Last Resort 062516; Spillway 060019, 001808; Party Parade 222231 and 15 older Party Parade cases from 2026-12-07..12-13 (predate 9ff1e3f3/f681900f).
