@@ -26,7 +26,9 @@ import impoppable_builds as I  # noqa: E402
 
 BUILD = ROOT / "strategies" / "maps" / "erosion_impoppable.yaml"
 SUBS = ("sub519", "sub520", "sub521", "sub522", "sub523", "sub524")
-ROUND63_FLOOR = 1.05     # replay after the reorder: 1.14 (was 0.98 with the missiles last)
+ROUND63_FLOOR = 1.15     # replay: 0.98 with the missiles last, 1.14 after them, 1.24 since
+                         # the engineer/boomerang/skywarden wait (loss 20261214_094731)
+LATER = ("eng516", "boo517", "sky518")   # bought only once every missile stands
 
 
 def _build():
@@ -46,6 +48,15 @@ def test_ballistic_missiles_come_before_the_druids():
         assert missile < first_druid, (sub, missile, first_druid)
 
 
+def test_no_engineer_boomerang_or_skywarden_before_the_last_missile():
+    """Live, round 63 of loss 20261214_094731 began with three missiles bought: these
+    three towers had taken the money for the rest in rounds 57-59."""
+    plan = _build()["plan"]
+    last_missile = max(_index(plan, do="upgrade", id=sub, to="2-3-0") for sub in SUBS)
+    for tid in LATER:
+        assert _index(plan, id=tid) > last_missile, tid
+
+
 def test_round_63_is_held_in_the_replay():
     ratings = I.rate(_build(), rounds=[62, 63, 64])
     assert ratings[63] >= ROUND63_FLOOR, ratings
@@ -53,5 +64,6 @@ def test_round_63_is_held_in_the_replay():
 
 if __name__ == "__main__":
     test_ballistic_missiles_come_before_the_druids()
+    test_no_engineer_boomerang_or_skywarden_before_the_last_missile()
     test_round_63_is_held_in_the_replay()
     print("ok")

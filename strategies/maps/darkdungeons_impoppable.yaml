@@ -174,7 +174,10 @@ plan:
   - {do: place, id: sp1, kind: spike, role: exit, at: [0.061, 0.419]}
   - {do: upgrade, id: sp1, to: 1-0-1}
   - {do: upgrade, id: d3, to: 0-0-2}
-  - {do: place, id: n7, kind: ninja, role: dps, at: [0.47, 0.539]}
+  # 2026-12-14 (loss 20261214_092315, round 89): n7, a bare ninja at [0.47, 0.539] that
+  # popped 6 bloons in 18 rounds, stood beside h2's pin [0.51, 0.6]. The game refused the
+  # heli there "beside n7" (the map file alone leaves 3 heli cells with n7, 19 without),
+  # h2 was given up at round 63 and rounds 87-89's fortified MOABs/BFBs met one heli. n7 is gone.
   - {do: place, id: n8, kind: ninja, role: dps, at: [0.302, 0.862]}
   - {do: place, id: n9, kind: ninja, role: dps, at: [0.815, 0.419]}
   - {do: upgrade, id: n9, to: 1-0-1}

@@ -230,13 +230,6 @@ plan:
   - {do: upgrade, id: wiz507, to: 3-2-0}
   - {do: place, id: sni515, kind: sniper, role: dps, at: [0.836, 0.232]}
   - {do: upgrade, id: sni515, to: 1-2-0}
-  - {do: place, id: eng516, kind: engineer, role: dps, at: [0.751, 0.589]}
-  - {do: upgrade, id: eng516, to: 1-1-0}
-  - {do: upgrade, id: eng516, to: 3-1-0}
-  - {do: place, id: boo517, kind: boomerang, role: dps, at: [0.719, 0.47]}
-  - {do: upgrade, id: boo517, to: 0-0-1}
-  - {do: upgrade, id: boo517, to: 0-3-1}
-  - {do: place, id: sky518, kind: skywarden, role: dps, at: [0.687, 0.555]}
   - {do: place, id: sub519, kind: sub, role: dps, at: [0.548, 0.606]}
   - {do: upgrade, id: sub519, to: 2-1-0}
   - {do: place, id: sub520, kind: sub, role: dps, at: [0.484, 0.555]}
@@ -264,6 +257,17 @@ plan:
   - {do: upgrade, id: sub522, to: 2-3-0}
   - {do: upgrade, id: sub523, to: 2-3-0}
   - {do: upgrade, id: sub524, to: 2-3-0}
+  # 2026-12-14 (loss 20261214_094731, round 63 a fourth time): only three of the six
+  # Ballistic Missiles were bought when round 63 began ($42 left); the engineer, boomerang
+  # and skywarden ahead of the subs had taken about $5.5k in rounds 57-59. They now follow
+  # the missiles: replay round 63 1.14 -> 1.24, rounds 60-64 and 70 all still >= 1.04.
+  - {do: place, id: eng516, kind: engineer, role: dps, at: [0.751, 0.589]}
+  - {do: upgrade, id: eng516, to: 1-1-0}
+  - {do: upgrade, id: eng516, to: 3-1-0}
+  - {do: place, id: boo517, kind: boomerang, role: dps, at: [0.719, 0.47]}
+  - {do: upgrade, id: boo517, to: 0-0-1}
+  - {do: upgrade, id: boo517, to: 0-3-1}
+  - {do: place, id: sky518, kind: skywarden, role: dps, at: [0.687, 0.555]}
   - {do: place, id: dru525, kind: druid, role: dps, at: [0.43, 0.198]}
   - {do: upgrade, id: dru525, to: 1-1-0}
   - {do: upgrade, id: dru525, to: 1-3-0}
