@@ -429,11 +429,34 @@ class BlimpMixin:
                         continue
                     opt =self._new_tower_option("blimps", kind, T.total_cost(kind, t, fam), t) \
                         if gain > 0 else None
+                    if opt is not None and self._placement_held_back(opt):
+                        continue      # its placement is skipped without a click
                     if opt is not None:
                         opt["gain"] = gain
                         opts.append(opt)
         opts.sort(key=lambda o: -o["gain"] / max(o["cost"], 1))
         return opts[:8]
+
+    def _placement_held_back(self, opt):
+        """Would a new-tower option's placement be skipped without a click
+        (place_held_back: given up this game for want of a spot, pausing
+        before its next try, or a kind that cannot be picked up)? Such an
+        option can never be bought, so the ramp does not offer it.
+
+        Dark Dungeons Impoppable (2026-12-14 11:30, loss case
+        20261214_120242): ans_blimps_ace had been given up around round 55
+        (no ace spot on the blimp lane), yet from round 80 "new ace" stayed
+        the ramp's pick. Every try came back "skip", the ramp returned with
+        nothing bought, and the bank grew from $7k to $34k over rounds
+        80-86 while the blimp check read 0.5-0.8x of the 2.5x wanted. The
+        buys of rounds 86-87 came too late and round 91's BFBs took the one
+        life. Reinforce already asks the same question (reinforce.options,
+        Water Park ABR 2026-11-04)."""
+        steps = opt.get("steps") or ()
+        if not steps or steps[0].get("do") != "place":
+            return False
+        held = getattr(self, "place_held_back", None)
+        return bool(held and held(steps[0]))
 
     def _tier5_held_elsewhere(self, kind, tiers, tid=None):
         """Does crosspath `tiers` for a `kind` tower (tower `tid`, or a new
