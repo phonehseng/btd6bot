@@ -49,6 +49,29 @@ def test_the_lost_wizard_is_not_upgraded_just_before_the_melt():
     assert not ex._ground_doomed(wiz, melt - ex.DOOMED_WITHIN - 3)
 
 
+def test_a_melt_that_already_came_does_not_doom_the_new_phase():
+    """Erosion Impoppable (2026-12-13, loss case 20261213_185134): the ice
+    goes ground_lead (2) rounds before its trigger round. buc32 stood at
+    (0.248, 0.419), on the water a melt had just made; at HUD round 36 that
+    melt (trigger 37, gone at HUD 35) was still counted as coming, and the
+    boat was never upgraded. With the lead, only melts still ahead count."""
+    m = _model("Erosion")
+    if m is None:
+        return
+    ex = _executor(m, {"do": "upgrade", "id": "buc32", "to": "0-3-1"})
+    boat = _tower("buc32", "buccaneer", 0.248, 0.419)
+    melt = _melt_round(m, boat)
+    assert melt is not None, "the loss case's boat cell is ground a melt changes"
+    ex.ground_lead = 0
+    assert ex._ground_doomed(boat, melt - 1), "without the lead the old reading stands"
+    ex.ground_lead = 2
+    # the melt came at HUD melt - 2: from then on it is behind, not ahead
+    assert not ex._ground_doomed(boat, melt - 2)
+    assert not ex._ground_doomed(boat, melt - 1)
+    # before it came, the tower is still passed over as before
+    assert ex._ground_doomed(boat, melt - 3)
+
+
 def test_ground_that_never_changes_is_never_doomed():
     m = _model("Monkey Meadow")
     if m is None:

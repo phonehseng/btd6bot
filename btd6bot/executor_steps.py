@@ -619,6 +619,17 @@ class StepsMixin:
         rounds of round `rnd`? Such a tower is not upgraded: the game removes
         it with the ground, and the tiers would serve a round or two.
 
+        Melts that already happened are not counted. On a map with path
+        phases the ice goes ground_lead rounds before its trigger round
+        (the match's _ground_lead, 2 on Erosion), so the window starts at
+        the map's round, rnd + ground_lead, and still ends DOOMED_WITHIN
+        HUD rounds ahead. Erosion Impoppable (2026-12-13 18:39, loss case
+        20261213_185134): the round-37 melt came at HUD round 35, and at
+        HUD 36 the new phase's boats buc32 and buc33 - on the water that
+        melt had just made - were "destroyed within 4 rounds" and never
+        upgraded past 0-0-0; round 39's bloons got 81 % along the route and
+        one leaked at the start of round 40.
+
         Erosion Impoppable (2026-12-12 06:44, loss case
         20261212_070129_Erosion_impoppable): wiz507 went 1-2-0 -> 3-2-0
         ($2,280) in rounds 51-52 and the melt of round 53 took it, with
@@ -630,12 +641,14 @@ class StepsMixin:
             return False
         try:
             from . import mapgeom as G
-            key = (getattr(self.m, "name", None), rnd)
+            # melts up to the map's round have already taken their towers
+            now = rnd + max(0, getattr(self, "ground_lead", 0) or 0)
+            key = (getattr(self.m, "name", None), now, rnd)
             cache = self.__dict__.setdefault("_doomed_cache", {})
             if key not in cache:
                 geom = G.load(self.m.name)
                 cache.clear()          # one round's grid is all that is needed
-                cache[key] = G.lost_ground(self.m, geom, rnd, rnd + self.DOOMED_WITHIN) if geom else None
+                cache[key] = G.lost_ground(self.m, geom, now, rnd + self.DOOMED_WITHIN) if geom else None
             lost = cache[key]
             if lost is None:
                 return False
