@@ -2867,3 +2867,11 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Erosion r78 (073955) and r90 (084804), handled, 666addfc: the global-range sniper sni503 was set aside at round 43 by the pin-under-this-phase's-track rule (_reach caps every kind at a 60-cell disc), then lost its corner - placed on ice that melted, or given up - so its 4-2-0 Deadly Precision never stood; round 90's camo DDTs leaked. Kinds that need no reach now skip that rule. New test.
 - check --quick: the same 14 FAIL as the 08:35 entry (none touch this change: sub legal cells, Balance/Dark Dungeons pins, data drift); still needs a developer session.
 - Still open: late Erosion has ~114 legal land cells and reinforce found no spot reaching rounds 89-90's track; Midnight Mansion 065426, 005410; Last Resort 062516; Spillway 060019, 001808; Party Parade 035513, 222231.
+
+## 2026-12-14 10:50
+- Bot running (task Running, bot.py + recorder up, BTD6 up), Party Parade Impoppable round 83+ at 1 life. Safe mode ON (4 trips). No STOP, PAUSE or dev_active file; no tracebacks or loops; Auto Start not reported.
+- Since 09:29: 0 wins, 1 defeat: Erosion Impoppable r63 (09:25 game). Dark Dungeons r89 (08:49 game) also handled now.
+- Dark Dungeons r89 (092315, handled, 43ca7492): the plan's bare ninja n7 (6 pops in 18 rounds) stood beside h2's heli pin; the game refused the heli, it was given up at round 63 and rounds 87-89's fortified blimps met one heli. n7 removed; new test. Also seen: at round 88 reinforce's 6 s look budget rated 0 of 14 purchases three times, then spent $8,640 on an upgrade rated 0.70 -> 0.70 (not changed - a developer session should look).
+- Erosion r63, fourth time (094731, handled, 43ca7492): three of six Ballistic Missiles bought when round 63 began; an engineer, boomerang and skywarden ahead of the subs had taken ~$5.5k. Moved after the missiles (replay r63 1.14 -> 1.24); test floor raised.
+- check --quick: 2 FAIL, both pre-existing on clean main (sy spike pin [0.3554, 0.2743] not legal on the map file: test_darkdungeons_impoppable_r40_spikes_1214, test_impoppable_dd_sc_1206c). The 43ca7492 subject line carries a stray BOM character (pushed; left as is).
+- Still open (status new): Midnight Mansion 065426, 005410; Last Resort 062516; Spillway 060019, 001808; Party Parade 035513, 222231.
