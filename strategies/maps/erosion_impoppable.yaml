@@ -201,6 +201,17 @@ plan:
   - {do: upgrade, id: nin529, to: 2-0-0}
   - {do: upgrade, id: nin529, to: 3-0-0}
   - {do: upgrade, id: nin529, to: 4-0-0}
+  # 2026-12-13 23:25 (case 20261213_232526, round 56 a fourth time): nin529 stood at 4-0-0
+  # from round 53 and still red children of the camo rainbows leaked past it at the exit,
+  # with $16.5k idle. Camo damage past the boats came from it and the snipers alone:
+  # buc34, buc36, buc504, sub510's neighbours, the alchemists and wizard on Path4's
+  # middle (255-430 units) cannot see camo. nin533, a second Bloonjitsu ninja with
+  # Counter-Espionage (x-2-x strips camo on hit) on the new ice at Path4's start
+  # (~158-240 units), takes the camo off before those towers, so they all hit.
+  - {do: place, id: nin533, kind: ninja, role: dps, at: [0.382, 0.206], round: 53}
+  - {do: upgrade, id: nin533, to: 0-2-0}
+  - {do: upgrade, id: nin533, to: 2-2-0}
+  - {do: upgrade, id: nin533, to: 4-2-0}
   - {do: place, id: sub510, kind: sub, role: dps, at: [0.419, 0.419]}
   - {do: upgrade, id: sub510, to: 0-1-2}
   - {do: upgrade, id: sub510, to: 0-1-3}

@@ -59,7 +59,33 @@ def test_the_exit_ninja_waits_for_the_round_53_melt():
     assert place.get("round", 0) >= 53, place
 
 
+STRIP_BEFORE = 255       # Path4 units where buc34, the first boat without camo sight, starts
+
+
+def test_camo_is_stripped_before_the_blind_boats_when_round_56_starts():
+    """One Bloonjitsu ninja at the exit was not enough (case 20261213_232526:
+    red children of the camo rainbows leaked past nin529 at 4-0-0). A
+    Counter-Espionage ninja (x-2-x: its hits strip camo) must stand on Path4
+    before the blind boats, alchemists and wizard of its middle stretch."""
+    opt = O.Optimizer("Erosion", "impoppable", hero="benjamin", boosts=I.BOOSTS, reserve=True)
+    towers, _, _, _ = I.replay_to(opt, _plan(), 56)
+    setup = opt.setup
+    setup.set_round(56)
+    track = setup.track
+    i4 = [p.get("id", p.get("name")) for p in track.paths].index("Path4")
+    strippers = []
+    for t in towers:
+        if t.kind != "ninja" or t.tiers[1] < 2 or t.spot is None:
+            continue
+        prof = D.profile(t.kind, t.tiers)
+        zone = track.zones(t.spot.x, t.spot.z, prof.range, sight=setup.sight_for(t.kind))[i4]
+        if zone and zone.entry < STRIP_BEFORE:
+            strippers.append((t.tid, t.tiers))
+    assert ("nin533", (4, 2, 0)) in strippers, strippers
+
+
 if __name__ == "__main__":
     test_camo_damage_reaches_path4s_exit_when_round_56_starts()
     test_the_exit_ninja_waits_for_the_round_53_melt()
+    test_camo_is_stripped_before_the_blind_boats_when_round_56_starts()
     print("ok")
