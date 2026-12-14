@@ -25,12 +25,24 @@
 # replay still rates rounds 6, 24, 28, 30 at 0.06: this port stays the weaker candidate.
 # 2026-12-13 (loss 20261213_152753, round 22, a red out of the right lane): d4 targets
 # first and takes 2-0-0 before the spike factories.
+#
+# Not bot-ready 2026-12-14 (cases 20261214_002418 and 20261214_060753, both round 21): the
+# soonest-rested fallback played it twice while darkdungeons_impoppable rested, and both
+# games were the same game: from round 16 bloons got 90-100% along the route, d5 popped
+# nothing in 14 rounds, and p1's spike at 0.045,0.913 was "NOT confirmed" in round 19
+# (cash 1314 -> 504) - that spot sits under the bottom-left ability button, so the click
+# never placed the factory and the plan waited on p1 with $876-1034 until the leak. Eight
+# games, never past round 23, while the main build's games go to rounds 30-40; the replay
+# already rates rounds 24 and 28 at 0.06. bot_ready false until p1 has a real spot and a
+# replay clears rounds 16-30 over 1.0 (pick_policy's results rule keeps fallbacks off it too).
 id: darkdungeons_impoppable_guide
 map: Dark Dungeons
 hero: silas
 starter: none      # the guide's own opening is the opener: no extra dart
 plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus buys
 modes: [impoppable]
+bot_ready: false
+bot_ready_reason: "rounds 21-23 lost in all 8 games (2026-12-07..14); p1 at 0.045,0.913 lies under the ability button"
 planner:
   towers: {dart: [4, 0, 2], glue: [2, 1, 0], sub: [0, 0, 0], spike: [1, 0, 5], alchemist: [3, 2, 0], village: [3, 0, 2], ice: [5, 2, 0], tack: [2, 0, 5], mermonkey: [4, 0, 1]}
   revised: "2026-12-07T12:00"

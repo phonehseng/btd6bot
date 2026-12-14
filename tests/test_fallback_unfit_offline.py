@@ -78,6 +78,24 @@ def test_the_0443_pick_now_goes_to_nobody_rather_than_the_guide():
     assert soon is None
 
 
+def test_a_build_far_behind_its_sibling_in_results_is_skipped():
+    """Dark Dungeons Impoppable 2026-12-14 00:18 and 06:01: the guide (same
+    base_success as its sibling) lost rounds 21-23 eight times while the
+    sibling's games went to rounds 30-40; soonest-rested still played it."""
+    guide, main = _spec("dd_guide", 0.5), _spec("dd_main", 0.5)
+    rows = ([_row("dd_guide", "defeat", 21 + i % 3) for i in range(8)]
+            + [_row("dd_main", "defeat", 30 + 10 * (i % 2)) for i in range(6)])
+    why = PP.fallback_unfit(_cand(guide), [guide, main], rows) or ""
+    assert "dd_main" in why and "round 23" in why, why
+    # the sibling that goes further stays playable
+    assert PP.fallback_unfit(_cand(main), [guide, main], rows) is None
+    # four losses are not enough, nor a gap under ten rounds, nor a win
+    assert PP.fallback_unfit(_cand(guide), [guide, main], rows[:4] + rows[8:]) is None
+    close = [_row("dd_main", "defeat", 30) for _ in range(3)]
+    assert PP.fallback_unfit(_cand(guide), [guide, main], rows[:8] + close) is None
+    assert PP.fallback_unfit(_cand(guide), [guide, main], rows + [_row("dd_guide", "victory", 0)]) is None
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

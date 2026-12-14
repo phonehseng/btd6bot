@@ -720,6 +720,18 @@ class FallbackChoice:
 FALLBACK_SIBLING_RATIO = 0.5   # its base_success at most this share of a sibling's ...
 FALLBACK_SIBLING_GAP = 0.2     # ... and at least this far below it
 FALLBACK_WALL_GAMES = 10       # this many counted losses on one round, no win
+# Dark Dungeons Impoppable (2026-12-14 00:18 and 06:01, soonest-rested): the
+# guide build has the same hand-written base_success as its sibling, and its
+# eight losses spread over rounds 21-23, so neither rule above caught it -
+# yet the sibling's games all reach round 30-40. A third rule compares what
+# the builds actually did:
+FALLBACK_BEHIND_GAMES = 5      # at least this many counted losses, no win ...
+FALLBACK_BEHIND_ROUNDS = 10    # ... and its furthest round this far short of a sibling's
+
+
+def _furthest_round(rows: Iterable[Mapping]) -> int:
+    """The highest round any of `rows` (results rows) reached, 0 for none."""
+    return max((int(r.get("round") or 0) for r in rows), default=0)
 
 
 def fallback_unfit(c: Any, specs: Iterable[Any], rows: Iterable[Mapping]) -> str | None:
@@ -730,10 +742,21 @@ def fallback_unfit(c: Any, specs: Iterable[Any], rows: Iterable[Mapping]) -> str
     `c` is unfit when its own base_success is far below the best sibling's
     (FALLBACK_SIBLING_RATIO and FALLBACK_SIBLING_GAP both hold). rows: the
     results rows; `c` is also unfit when its build has no win and at least
-    FALLBACK_WALL_GAMES counted losses on one and the same round. An
-    achievement plan (tier ACH) plays for its achievement, not the medal,
-    so the sibling rule leaves it alone."""
+    FALLBACK_WALL_GAMES counted losses on one and the same round, and when
+    it has no win in at least FALLBACK_BEHIND_GAMES counted losses and never
+    got within FALLBACK_BEHIND_ROUNDS rounds of where a sibling's games went.
+    An achievement plan (tier ACH) plays for its achievement, not the medal,
+    so the sibling rules leave it alone."""
     from collections import Counter
+    rows = list(rows)
+
+    def counted(sid: str) -> list[Mapping]:
+        """The counted results rows of build `sid` on this map and mode."""
+        return [r for r in rows if (r.get("map"), r.get("mode"), r.get("strategy")) == (c.map, c.mode, sid)
+                and retry.counts(r)]
+
+    mine = counted(c.s.id)
+    won = any(r.get("outcome") in retry.WIN_OUTCOMES for r in mine)
     own = float((getattr(c.s, "base_success", None) or {}).get(c.mode, 0.0))
     for s in (() if getattr(c, "tier", None) == "ACH" else specs):
         maps, bases = getattr(s, "maps", None), getattr(s, "base_success", None) or {}
@@ -742,9 +765,14 @@ def fallback_unfit(c: Any, specs: Iterable[Any], rows: Iterable[Mapping]) -> str
         other = float(bases[c.mode])
         if own <= other * FALLBACK_SIBLING_RATIO and other - own >= FALLBACK_SIBLING_GAP:
             return f"base_success {own:.2f} is far below sibling {s.id}'s {other:.2f}"
-    mine = [r for r in rows if (r.get("map"), r.get("mode"), r.get("strategy")) == (c.map, c.mode, c.s.id)
-            and retry.counts(r)]
-    if any(r.get("outcome") in retry.WIN_OUTCOMES for r in mine):
+        # Results: a build that keeps dying well before its sibling's games
+        # end is the weaker choice, whatever the hand-written numbers say.
+        if not won and len(mine) >= FALLBACK_BEHIND_GAMES:
+            theirs = _furthest_round(counted(s.id))
+            if _furthest_round(mine) + FALLBACK_BEHIND_ROUNDS <= theirs:
+                return (f"no win in {len(mine)} games, never past round {_furthest_round(mine)};"
+                        f" sibling {s.id} reached round {theirs}")
+    if won:
         return None
     deaths = Counter(r.get("round") for r in mine if r.get("outcome") in retry.LOSS_OUTCOMES)
     if deaths:
