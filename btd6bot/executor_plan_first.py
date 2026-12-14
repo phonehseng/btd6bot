@@ -163,6 +163,13 @@ class PlanFirstMixin:
     # rounds are ~15 s: look as far as the match's own look-ahead window
     # (10 rounds, "rounds 30-39: the damage model rates round 39 ...")
     CONTINUOUS_YIELD_ROUNDS = 10
+    # In a mode with lives (not CHIMPS) whose bloons got deep, a round the model
+    # rates under this - weak, not yet a crisis - also lets the step yield.
+    # #Ouch Half Cash (2026-12-13, cases 20261213_201952 and _211017): rounds
+    # 61-66 were rated 0.88-1.5 with bloons at 86-91% of the route, plan step
+    # b7 0-5-2 ($31,320) was out of reach, $7.5-8k sat idle and round 67's
+    # four MOABs and 13 camo ceramics took all 100 lives.
+    YIELD_DEEP_MARGIN = 1.0
     YIELD_FLOOR = 0.12                # rated at most this in a mode with lives: no bloon depth needed
 
     def plan_first_yields(self, cash, rnd, deep=True):
@@ -253,7 +260,10 @@ class PlanFirstMixin:
         if worst is None or worst[0] is None or worst[1] is None:
             return False
         margin, weak = worst
-        if margin >= self.YIELD_MARGIN or weak - rnd > horizon:
+        limit = self.YIELD_MARGIN
+        if deep and not rules.get("one_life") and getattr(self, "mode", None) != "chimps":
+            limit = self.YIELD_DEEP_MARGIN     # lives to lose and bloons already deep
+        if margin >= limit or weak - rnd > horizon:
             return False
         credit = 0
         # One life: a round rated at the floor counts without the depth only
