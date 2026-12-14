@@ -104,7 +104,16 @@ def _no_early_extras(r, before):
     assert early == [], early
 
 
-def test_ravine_half_cash_holds_path1_from_round_22():
+def test_ravine_half_cash_is_benched():
+    """ravine_half_cash never won (70+ games, round 40's MOAB with and without
+    Fast Track, last 2026-12-14 04:05); it stays off until a new build replays
+    round 40 at 1.0 or more."""
+    s = S.load_all()["ravine_half_cash"]
+    assert s.get("bot_ready") is False and s.get("bot_ready_reason"), s.get("bot_ready")
+
+
+def _ravine_half_cash_holds_path1_from_round_22():
+    """Kept for a future build (not run: the benched build reads 0.45 on 35-38)."""
     strat, r, model, m = _replay("ravine_half_cash", "Ravine")
     _pins_hold(strat, r, model)
     _no_early_extras(r, 45)          # the plan is bought by round 49; the executor adds a village then

@@ -96,6 +96,19 @@ plan_first: true      # the plan owns the cash: no off-plan reinforce/surplus bu
 # this plan buys no panic towers.
 constraints: {no_default_panic: true}
 modes: [half_cash]
+# Benched 2026-12-14: never a win in 70+ games. Fast Track off (c20149ef) did
+# not help: the 04:05 game started on round 3 and leaked from round 16 (lives
+# 100 -> 37 by round 23 on Path1-split1/2 before nL 2-0-1 and dA stood), then
+# met round 40's MOAB (Path1, an even round) with $90 in hand and wM 3-2-0,
+# wL 0-2-0, nL 3-0-1, dA 1-1-0, bT 0-1-3, s1 2-2-0 and Obyn up: blimp check
+# 0.3-0.4x, model 0.07-0.15 for round 40 from round 30 on. The offline floor
+# for rounds 35-38 reads 0.45 (under 0.5). What a future build needs: real
+# MOAB damage on Path1 by round 40 for under about $1,500 of Half Cash income
+# (the plan spends everything on rounds 16-39 just to hold the four forks),
+# e.g. a guide-proven Half Cash route for Ravine; replay round 40 at 1.0 or
+# more and rounds 16-38 without leaks before setting this back to true.
+bot_ready: false
+bot_ready_reason: "round 40 (first MOAB) lost 7+ times with and without Fast Track; round 40 replays 0.07-0.15, rounds 35-38 0.45"
 planner:
   towers: {wizard: [4, 2, 0], ninja: [4, 2, 3], bomb: [1, 2, 4], sniper: [4, 2, 0], druid: [1, 1, 1], spike: [1, 0, 1], alchemist: [2, 0, 0]}
   base_success: {half_cash: 0.5}
