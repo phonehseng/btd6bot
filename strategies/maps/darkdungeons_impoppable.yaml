@@ -80,6 +80,11 @@
 # cells keep off later steps' pins, tests/test_at_fallback_keeps_later_pins_offline.py).
 # d4's 0-2-4 ($2460, right lane, no MOAB lane in reach) now comes after rgT's 0-2-3, so
 # the cash goes to the round-40 answers first.
+# 2026-12-14 (loss 20261213_233805, round 40): the live map file has no legal boomerang cell near
+# rgM's old pin 0.302,0.626 (log: 'nothing legal within 15 cells'), so rgM went by role to 0.184,0.368
+# on the left lane and the middle MOAB lane again had no MOAB Press. The nearest legal strip is
+# x 0.344-0.35 (placement.valid_spots, boomerang); rgM is pinned east of n1 at 0.44,0.618 (the bare ninjas n4 and n7 moved off it).
+# tests/test_darkdungeons_rgm_pin_legal_1214_offline.py.
 id: darkdungeons_impoppable
 map: Dark Dungeons
 hero: sauda
@@ -136,7 +141,7 @@ plan:
   - {do: upgrade, id: d4, to: 0-2-3}
   - {do: upgrade, id: bm1, to: 0-2-2}
   - {do: upgrade, id: bm1, to: 0-3-2}
-  - {do: place, id: rgM, kind: boomerang, role: dps, at: [0.302, 0.626]}
+  - {do: place, id: rgM, kind: boomerang, role: dps, at: [0.44, 0.618]}
   - {do: upgrade, id: rgM, to: 0-2-3}
   - {do: place, id: rgT, kind: boomerang, role: dps, at: [0.4622, 0.3169]}
   - {do: upgrade, id: rgT, to: 0-2-3}
@@ -146,7 +151,7 @@ plan:
   - {do: upgrade, id: d5, to: 0-0-3}
   - {do: upgrade, id: n3, to: 2-0-2}
   - {do: upgrade, id: d5, to: 1-0-3}
-  - {do: place, id: n4, kind: ninja, role: dps, at: [0.414, 0.615]}
+  - {do: place, id: n4, kind: ninja, role: dps, at: [0.404, 0.591]}
   - {do: place, id: n5, kind: ninja, role: dps, at: [0.393, 0.905]}
   - {do: place, id: dr2, kind: druid, role: dps, at: [0.163, 0.249]}
   - {do: upgrade, id: dr2, to: 1-3-0}
@@ -159,7 +164,7 @@ plan:
   - {do: place, id: sp1, kind: spike, role: exit, at: [0.061, 0.419]}
   - {do: upgrade, id: sp1, to: 1-0-1}
   - {do: upgrade, id: d3, to: 0-0-2}
-  - {do: place, id: n7, kind: ninja, role: dps, at: [0.446, 0.589]}
+  - {do: place, id: n7, kind: ninja, role: dps, at: [0.47, 0.539]}
   - {do: place, id: n8, kind: ninja, role: dps, at: [0.302, 0.862]}
   - {do: place, id: n9, kind: ninja, role: dps, at: [0.815, 0.419]}
   - {do: upgrade, id: n9, to: 1-0-1}

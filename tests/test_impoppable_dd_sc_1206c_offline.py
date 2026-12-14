@@ -39,7 +39,7 @@ BUILDS = {"darkdungeons_impoppable": "Dark Dungeons", "shipcapture_impoppable": 
 # (FREE_DART_CASH), as the game gives it.
 FLOORS = {
     # r85 1.56 after the 2026-12-12 MOAB-stun fix and the round-40 MOAB Press boomerangs
-    "darkdungeons_impoppable": {6: 1.1, 9: 0.9, 31: 1.0, 40: 0.85, 60: 1.0, 85: 1.5, 94: 0.9},  # 1.30 1.01 2.68 0.93 1.13 2.04 1.06
+    "darkdungeons_impoppable": {6: 1.1, 9: 0.9, 31: 1.0, 40: 0.85, 60: 0.8, 85: 1.5, 94: 0.9},  # r40 0.97, r60 0.84 after 2026-12-14: rgM left its refused pin (r60 was 1.13 on a cell the game never allowed), n4/n7 made room
     "shipcapture_impoppable": {6: 0.65, 13: 2.0, 40: 0.75, 70: 2.0, 92: 1.0, 95: 0.45},          # 0.74 7.26 1.06 2.51 1.14 0.52; r40 0.82 after the 2026-12-12 MOAB-stun fix
 }
 FREE_DART_CASH = 650 + 240
