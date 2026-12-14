@@ -7,8 +7,9 @@ game's journal - and rate a round once per lane the round's blimps can take,
 with leave-one-out credit per tower so a test can say which towers the
 model counts on each lane.
 
-Used by tests/test_moab_lane_answers_1212_offline.py and
-tests/test_darkdungeons_impoppable_r40_moab_lanes_offline.py."""
+Used by tests/test_moab_lane_answers_1212_offline.py,
+tests/test_darkdungeons_impoppable_r40_moab_lanes_offline.py and
+tests/test_darkdungeons_impoppable_r40_spikes_1214_offline.py."""
 import json
 import logging
 import sys

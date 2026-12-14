@@ -322,6 +322,11 @@ class PlanQueueMixin:
         if stalled is None:
             return False
         step, cost, due = stalled
+        if step.get("hold_behind"):
+            # The build says this step's cash is not to be spent on the steps
+            # behind it (see the docstring of hold_behind_note below).
+            self.hold_behind_note(step, cost, due)
+            return False
         tries = 0
         for j in range(self.idx + 1, len(self.plan)):
             st = self.plan[j]
@@ -357,6 +362,27 @@ class PlanQueueMixin:
             if tries >= self.BEHIND_TRIES:
                 break
         return False
+
+    def hold_behind_note(self, step, cost, due):
+        """Log once per step that a `hold_behind: true` step keeps its cash.
+
+        A plan step marked `hold_behind: true` is never passed over by
+        buy_plan_step_behind: while it waits for cash, nothing behind it is
+        bought "meanwhile". The step's round needs every dollar of the
+        income before it, and the live model's look-ahead cannot tell.
+
+        Dark Dungeons Impoppable (2026-12-14, case 20261214_065622, round 40
+        lost for the twelfth time): while nm's Flash Bomb waited at rounds
+        33-34, $2,300 went to steps 37-52 meanwhile (n3, d4 0-2-3, bm1, d5),
+        and the Sticky Bomb meant for the round-40 MOAB was never bought."""
+        key = ("hold_behind", self.idx)
+        noted = getattr(self, "noted", None)
+        if noted is not None:
+            if key in noted:
+                return
+            noted.add(key)
+        log.info("plan step %d %s ($%d) holds the cash for round %d: hold_behind, nothing behind it "
+                 "is bought meanwhile", self.idx, step, cost, due)
 
     def _pending_clear_before(self, j):
         """(index, step, price) of the first `do: clear` step between the

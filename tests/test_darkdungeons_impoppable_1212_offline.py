@@ -68,18 +68,11 @@ def _index(build, do, tid, to=None):
 
 def test_each_lead_popper_reaches_its_lane():
     setup, places = _setup(), _places(_build("darkdungeons_impoppable"))
-    want = {"r1": "PathRight", "r2": "PathRight", "bm1": "PathMiddle", "bm2": "PathLeft"}
+    # bm1 left the plan 2026-12-14 (0 pops in five games: walls; tests/test_darkdungeons_impoppable_r40_spikes_1214_offline.py)
+    want = {"r1": "PathRight", "r2": "PathRight", "bm2": "PathLeft"}
     short = {tid: lane for tid, lane in want.items()
              if _reach(setup, places[tid])[LANES[lane]] < MIN_REACH}
     assert not short, short
-
-
-def test_bombs_come_before_the_flash_bomb_ninja_and_maul_before_round_40_buys():
-    b = _build("darkdungeons_impoppable")
-    nm = _index(b, "place", "nm")
-    assert _index(b, "place", "bm1") < nm and _index(b, "place", "bm2") < nm
-    # the MOAB Mauler right after the round-40 game's last buy (d4 0-2-4)
-    assert _index(b, "upgrade", "bm1", "0-3-2") < _index(b, "upgrade", "d5", "1-0-4")
 
 
 def test_guide_spike_and_its_alchemist_reach_a_lane():

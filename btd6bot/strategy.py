@@ -189,6 +189,8 @@ STEP_KEYS = {"do", "id", "kind", "role", "segment", "near", "near_radius", "roun
              "point",      # do: target - [fx, fy] or a name the tower fires at (targetpoint.py)
              "needs_confirmed",  # do: target - the build needs the point: playable only once the
                                  # flow is confirmed live (targetpoint.confirmed)
+             "hold_behind",  # true: while this step waits for cash, no later step is bought
+                             # meanwhile (Executor.buy_plan_step_behind)
              "extra"}      # do: paragon - dollars on the cash slider (default: paragon.extra_target)
 # min_margin: the damage model must rate every round left (the one being
 # played to the mode's last) at least this high on the board without the

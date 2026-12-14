@@ -140,23 +140,6 @@ def test_each_moab_lane_holds_round_40_above_the_lost_board():
     assert not short, short
 
 
-def test_a_sticky_bomb_sees_both_moab_lanes_before_round_40():
-    """bmM, the second Mauler, gave way to two Kylie boomerangs (0-2-3) on
-    2026-12-12, and those to nm's Sticky Bomb on 2026-12-14 (loss
-    20261214_010702: the MOAB crossed the middle lane whole past both
-    Kylies); see tests/test_moab_lane_answers_1212_offline.py."""
-    setup, build = _setup(), _build()
-    board, _ = _replayed_board(build, 40)
-    kind, at, tiers = board["nm"]
-    spot = setup.cell_spot(setup.model.frac_to_cell(*at))
-    zones = setup.track.zones(spot.x, spot.z, D.profile(kind, tiers).range, sight=setup.sight)
-    assert tiers == (2, 0, 4), board["nm"]
-    for lane in MOAB_LANES:
-        z = zones[_lane_index(setup, lane)]
-        assert z is not None and z.length >= MIN_REACH, (lane, z)
-    assert board["rgM"][2] == (0, 2, 3), board["rgM"]
-
-
 def test_the_lost_board_reads_as_the_loss_did():
     """The calibration the thresholds above rest on (skipped without the journal)."""
     path = ROOT / "logs" / "journal" / "20261212_050522_DarkDungeons_impoppable.jsonl"
