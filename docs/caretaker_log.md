@@ -2908,3 +2908,9 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Since 2026-12-24 00:53: no games (0 wins, 0 losses). No new loss cases since Dec 14.
 - Lead from Spillway r95 (123819) closed in code, 095e3172: while the plan's current step is hold_behind, the blimp ramp buys only a purchase that closes the whole shortfall (Executor._ramp_choices); no idle-cash buy, and the last-round buy only below RAMP_PANIC. New test tests/test_ramp_hold_behind_offline.py. check --quick ALL OK.
 - Note: tests/test_ramp_plan_out_of_reach_offline.py fails its lives case (test_with_lives_to_lose_the_plan_keeps_its_turn) on clean main as well, and check --quick does not run it. Left for a developer session.
+
+## 2026-12-24 02:30
+- Bot still OFF by the owner: STOP file from 2026-12-14 12:48 (bot_off.ps1). Task Ready, no bot.py, recorder or BTD6 running; supervisor last exited "STOP file present" at 00:44 today. Left off as the rules require. Safe mode ON (4 trips). No PAUSE or dev_active file.
+- Since 2026-12-24 01:23: no games (0 wins, 0 losses).
+- Last Resort Impoppable r63 (062516) handled, d9e9b7a8: dar1020's top-straight pin [0.061, 0.334] (between s1 and n1) was refused in all five games; three times the dart ended mid-map with 0 pops. Pinned on [0.056, 0.359], the cell the game accepted twice. New pin test; replay 63/64 1.18/1.13.
+- Note: the main checkout has ~410 uncommitted files (data/map_geometry v8 -> v9, map_fit, untracked strategies/optimized/*) that make check --quick fail 14 tests there; on clean main it is ALL OK. Not mine and left alone for a developer session. Still status new: Midnight Mansion 005410, Spillway 001808 and older Dec cases.
