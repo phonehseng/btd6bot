@@ -578,14 +578,13 @@ class BlimpMixin:
         # (tests/test_blimp_answer_copies_offline), and saving for it would
         # have bought nothing at all before the MOAB.
         opts = self._dps_options(load)
-        closing = sorted((o for o in opts if o["gain"] >= short and o["cost"] <= money),
-                         key=lambda o: o["cost"])
-        fits = [o for o in closing if o["cost"] <= money] or             [o for o in opts if o["cost"] <= money and o["gain"] >= self.RAMP_MIN_GAIN_SHARE * short]
-        rest = closing or sorted((o for o in opts if self._worth_ramping(o, money, short)),
-                                 key=lambda o: o["cost"])
+        holding = self._plan_holds_cash()
+        fits, rest = self._ramp_choices(opts, short, money, holding)
+        if holding and not fits:
+            self._ramp_hold_note(R, ratio)
         if not fits and not rest and opts:
             best = max(opts, key=lambda o: o["gain"] / max(o["cost"], 1))
-            if self._idle_cash_buys(best, cash, rnd, R):
+            if not holding and self._idle_cash_buys(best, cash, rnd, R):
                 # The cash has piled up for this one buy and nothing else
                 # uses it: the most blimp damage per dollar beats nothing.
                 # Sunken Columns Impoppable (2026-11-11 21:30, loss case
@@ -595,7 +594,10 @@ class BlimpMixin:
                 # hold dribbled the cash into sub tiers; round 98 took the life
                 # with $35,730 in the bank.
                 fits = [best]
-            else:
+            elif not holding or ratio < self.RAMP_PANIC:
+                # a held step gives way to the last-round buy only when the
+                # defence is far short (RAMP_PANIC), not at the Spillway
+                # 0.6-0.8x readings that were held without the buys
                 last = self._last_round_buy(opts, cash, rnd, R, short)
                 if last is not None:
                     fits = [last]
@@ -616,6 +618,56 @@ class BlimpMixin:
             if r == "wait":
                 return self._wait_total(opt.get("cost"))
         return "none"
+
+    def _ramp_choices(self, opts, short, money, holding=False):
+        """(fits, rest): the ramp's purchases for one blimp round, from the
+        options of _dps_options. `short` is the blimp HP missing in reach and
+        `money` the cash before the round (_money_before).
+
+        fits are bought first: the cheapest options that close the whole
+        shortfall, else every affordable one adding RAMP_MIN_GAIN_SHARE of
+        it. rest is the fallback: the closing options again, else the ones
+        worth starting at their rate (_worth_ramping), cheapest first.
+
+        When `holding` (the plan's current step is marked hold_behind,
+        _plan_holds_cash), only an option that closes the whole shortfall may
+        take that step's cash: a part payment toward the round neither saves
+        it nor leaves the cash for the step the build saves for.
+
+        Spillway Impoppable (2026-12-14 12:02, loss case 20261214_123819):
+        the plan held its cash for ac1's $19,200 Ground Zero from round 89,
+        but the ramp spent about $10k on three 3-0-0 answer aces over rounds
+        91-93 (read at 0.6-0.8x, none closing the gap). Rounds 91-93 were
+        held without them, round 95 began with the Ground Zero unbought, and
+        its fortified ZOMGs and BFBs took the one life."""
+        closing = sorted((o for o in opts if o["gain"] >= short and o["cost"] <= money),
+                         key=lambda o: o["cost"])
+        if holding:
+            return closing, closing
+        fits = closing or [o for o in opts
+                           if o["cost"] <= money and o["gain"] >= self.RAMP_MIN_GAIN_SHARE * short]
+        rest = closing or sorted((o for o in opts if self._worth_ramping(o, money, short)),
+                                 key=lambda o: o["cost"])
+        return fits, rest
+
+    def _plan_holds_cash(self):
+        """Is the plan's current step marked `hold_behind: true`? Such a
+        step keeps its cash from the steps behind it (buy_plan_step_behind)
+        and, here, from the ramp's part payments (_ramp_choices)."""
+        plan = getattr(self, "plan", None) or ()
+        idx = getattr(self, "idx", len(plan))
+        return idx < len(plan) and bool(plan[idx].get("hold_behind"))
+
+    def _ramp_hold_note(self, R, ratio):
+        """Log once per blimp round that the ramp leaves the cash to a
+        hold_behind plan step."""
+        note = ("ramp-hold-behind", R)
+        if note in self._notes():
+            return
+        self.noted.add(note)
+        log.warning("blimp ramp round %d (%.1fx): plan step %d %s holds the cash (hold_behind) - "
+                    "only a purchase that closes the whole shortfall is bought", R, ratio,
+                    self.idx, self.plan[self.idx])
 
     # A buy is "what the cash piled up for" when it takes at least this share
     # of the cash in hand: one decisive purchase, not a drip of small ones
