@@ -2902,3 +2902,9 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Since 2026-12-14 13:35: no games (0 wins, 0 losses).
 - Midnight Mansion Impoppable r91 (065426, now in-progress): eleven plan upgrades were skipped silently, at round 48 (bonus_dart to 2-0-5, n4 to 2-4-0) and round 78 (sn6 to 4-2-0). The plan was done at round 83, and reinforce found 1 purchase per look on the full map while \ sat idle. An offline replay buys the same steps, so the trigger is live state. try_step now logs why an upgrade step is skipped (new test). Lead: the first live "upgrade step ... skipped:" line names the rule to fix.
 - Backlog of status-new cases is large (Dec 2-14), mostly repeats of maps already reworked since. Left for developer sessions.
+
+## 2026-12-24 01:23
+- Bot still OFF by the owner: STOP file from 2026-12-14 12:48 (bot_off.ps1). Task Ready, no bot.py, recorder or BTD6 running; supervisor last exited "STOP file present" at 00:44 today. Left off as the rules require. Safe mode ON (4 trips). No PAUSE or dev_active file.
+- Since 2026-12-24 00:53: no games (0 wins, 0 losses). No new loss cases since Dec 14.
+- Lead from Spillway r95 (123819) closed in code, 095e3172: while the plan's current step is hold_behind, the blimp ramp buys only a purchase that closes the whole shortfall (Executor._ramp_choices); no idle-cash buy, and the last-round buy only below RAMP_PANIC. New test tests/test_ramp_hold_behind_offline.py. check --quick ALL OK.
+- Note: tests/test_ramp_plan_out_of_reach_offline.py fails its lives case (test_with_lives_to_lose_the_plan_keeps_its_turn) on clean main as well, and check --quick does not run it. Left for a developer session.
