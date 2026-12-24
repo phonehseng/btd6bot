@@ -302,7 +302,10 @@ class PlanQueueMixin:
           * is not a placement behind a `do: clear` step that has not run
             yet (_pending_clear_before) - that clear is bought in its place,
             since a build clears an obstacle exactly for the ground of the
-            towers after it - and
+            towers after it -
+          * is not an upgrade of a tower whose earlier upgrade step (from the
+            current step on) is still open (_earlier_upgrade_open): each
+            tower's tiers come in the order the build wrote them, and
           * costs at most `cash` now (_first_step_cost: the placement, or
             the upgrade's next tier).
         The plan keeps its order otherwise: the stalled step stays the
@@ -315,7 +318,17 @@ class PlanQueueMixin:
         whose pins lie under the two paintings the plan clears right before
         them. Neither pin was legal yet, so sn1 went "by role anywhere" onto
         the cell kept for sn6, and n4 (the Bloon Sabotage ninja) was given up
-        for the game."""
+        for the game.
+
+        Midnight Mansion Impoppable (2026-12-14, cases 20261214_005410 and
+        20261214_065426, lost rounds 94 and 91): while n2's Sticky Bomb waited
+        at rounds 14-16, this bought bonus_dart's top tier of step 47
+        (-> 2-0-4) before steps 32-33 (-> 1-0-3, 1-0-4), n4's top tiers of
+        steps 41-42 before its middle path, and sn6's middle tier of step 60
+        before its top path. Later, those very towers' earlier steps came
+        back "skip" and the plan passed them for good: no Crossbow Master in
+        either game, and $25-42k idle at the end. The steps of one tower are
+        no longer bought around each other."""
         if not (getattr(self, "rules", None) or {}).get("one_life"):
             return False
         stalled = self.plan_step_out_of_reach(cash, rnd)
@@ -339,6 +352,8 @@ class PlanQueueMixin:
             standing = st.get("id") in self.g.towers
             if (st["do"] == "upgrade") != standing or (st["do"] == "place" and self.at_tower_cap()):
                 continue
+            if st["do"] == "upgrade" and self._earlier_upgrade_open(j, st.get("id")):
+                continue        # the tower's earlier upgrade steps come first
             pending = self._pending_clear_before(j) if st["do"] == "place" else None
             if pending is not None:
                 # the obstacle over this placement's ground comes first
@@ -383,6 +398,29 @@ class PlanQueueMixin:
             noted.add(key)
         log.info("plan step %d %s ($%d) holds the cash for round %d: hold_behind, nothing behind it "
                  "is bought meanwhile", self.idx, step, cost, due)
+
+    def _earlier_upgrade_open(self, j, tid):
+        """Is there an upgrade step for tower `tid` between the plan's
+        current step and step j (the current step included) that the tower
+        has not reached yet and can still move toward (_next_path)? Then a
+        later step for the same tower is not bought ahead of it.
+
+        A step the tower has already passed, or one it can no longer reach,
+        does not hold the later ones back: only a step the plan will still
+        buy keeps its place in the tower's order."""
+        p = self.g.towers.get(tid) if tid else None
+        if p is None:
+            return False
+        for k in range(self.idx, j):
+            st = self.plan[k]
+            if st.get("do") != "upgrade" or st.get("id") != tid:
+                continue
+            target = parse_cross(st["to"])
+            if all(c >= t for c, t in zip(p.tiers, target)):
+                continue        # already there
+            if self._next_path(p, target) is not None:
+                return True
+        return False
 
     def _pending_clear_before(self, j):
         """(index, step, price) of the first `do: clear` step between the
