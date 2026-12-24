@@ -307,7 +307,9 @@ class PlanQueueMixin:
             current step on) is still open (_earlier_upgrade_open): each
             tower's tiers come in the order the build wrote them, and
           * costs at most `cash` now (_first_step_cost: the placement, or
-            the upgrade's next tier).
+            the upgrade's next tier), and
+          * does not take the cash the stalled step would be paid with in
+            the round after the one it missed (_meanwhile_delays_stalled).
         The plan keeps its order otherwise: the stalled step stays the
         current one and is bought as soon as it can be, and the plan reaches
         the step bought here later as "done" (or goes on with its tiers).
@@ -365,6 +367,8 @@ class PlanQueueMixin:
                     continue
             if price is None or price > cash:
                 continue
+            if self._meanwhile_delays_stalled(cost, cash, price, due, rnd):
+                continue        # it would cost the stalled step the round after its due one
             with self.why("plan", f"plan step {j} while step {self.idx} is out of reach",
                           step_idx=j, step=dict(st)):
                 r = self.try_step(st, cash, rnd)
@@ -377,6 +381,35 @@ class PlanQueueMixin:
             if tries >= self.BEHIND_TRIES:
                 break
         return False
+
+    # A meanwhile purchase may not push the stalled step past this many rounds
+    # after the round it missed (_meanwhile_delays_stalled)
+    MEANWHILE_GRACE_ROUNDS = 1
+
+    def _meanwhile_delays_stalled(self, cost, cash, price, due, rnd):
+        """Would buying a later step for `price` now cost the stalled step
+        (`cost`, out of reach before round `due`) the round after that one?
+        True when `cash` and the income until round due + MEANWHILE_GRACE_ROUNDS
+        pay the stalled step, but `cash - price` and the same income do not.
+        False when the income is unknown (reinforce.payable_by None) or the
+        stalled step is out of reach that round as well: then nothing is lost
+        by buying meanwhile, and the rule stands as before.
+
+        Party Parade Impoppable (2026-12-13, case 20261213_222231, lost round
+        92): the plan waited on snpc's Cripple MOAB (5-2-0, $38,400). During
+        round 88 the bank held $35,147 of it - the step was out of reach only
+        for the round being played - and the meanwhile rule spent $30,000 on
+        pe1's Primary Expertise behind it. The Cripple MOAB was never bought:
+        the blimp ramp took each later round's cash, and round 92's BFBs leaked
+        with $14,949 in hand. A step the bank pays in a round is worth waiting
+        that round for; a cheap step behind it, which does not move it, is
+        still bought."""
+        if due is None or rnd is None:
+            return False
+        later = due + self.MEANWHILE_GRACE_ROUNDS
+        if RF.payable_by(self, cost, cash, later, rnd) is not True:
+            return False
+        return RF.payable_by(self, cost, cash - price, later, rnd) is False
 
     def hold_behind_note(self, step, cost, due):
         """Log once per step that a `hold_behind: true` step keeps its cash.
