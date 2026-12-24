@@ -2946,3 +2946,6 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Since 06:19: no games (0 wins, 0 losses).
 - Looked at Ravine Half Cash r40 (20261213_122556): leaks from round ~35 with $350-850 idle behind 0-2-0 / 0-0-3 plan steps, six wizard spots refused at 12:25 and the moab answer only reaching 2-2-0 by round 40 - an underpowered early economy, not a one-line fix; left status new for a developer session or a fuller caretaker run.
 - Still status new: Ravine Half Cash 122556, Party Parade Impoppable 122010, Off the Coast/Encrypted/Sunset Gulch/Ascent CHIMPS and older Dec 12-13 cases.
+## 2026-12-24 08:18
+- Bot still OFF by the owner: STOP file from 2026-12-14 12:48. Task Ready, no bot.py, recorder or BTD6 running; left off as the rules require. Safe mode ON (4 trips). No PAUSE or dev_active file.
+- Since 07:18: no games (0 wins, 0 losses). The laptop is lent to another project for now, so this run stayed light again (no check runs, no code changes); the open loss cases are unchanged.
