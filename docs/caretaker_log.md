@@ -2934,3 +2934,10 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Since 04:45: no games (0 wins, 0 losses).
 - Midnight Mansion Impoppable r91 (20261213_191938) handled without a new change: the same out-of-order meanwhile buy at round 16 (bonus_dart step 47 ahead of steps 32-33) that left the Crossbow Master skipped, the cause fixed after this game by e530f183.
 - Still status new: Mesa/Sunken Columns/Ascent CHIMPS 20261213_12xxxx, Ravine Half Cash 122556, Party Parade Impoppable 122010 and older Dec 13 cases.
+
+## 2026-12-24 06:19
+- Bot still OFF by the owner: STOP file from 2026-12-14 12:48 (bot_off.ps1). Task Ready, no bot.py, recorder or BTD6 running; left off as the rules require. No PAUSE or dev_active file. The laptop is lent to another project for now, so this run stayed light.
+- Since 05:18: no games (0 wins, 0 losses).
+- Ascent CHIMPS r21 (20261213_123200) handled, be441e84: round 21's yellows ran out down the left lane (end_027-029.jpg), where only the top-left druid reached; a plain dart on the lower-left island [0.174, 0.777] now comes before the hero. check --quick ALL OK.
+- Mesa 123615 and Sunken Columns 123311 CHIMPS round 6 handled without a new change: the retry-skips-opening-check group, fixed after them by cc254710, which names both.
+- Still status new: Ravine Half Cash 122556, Party Parade Impoppable 122010, Off the Coast/Encrypted/Sunset Gulch/Ascent CHIMPS and older Dec 12-13 cases.
