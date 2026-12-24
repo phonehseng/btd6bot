@@ -2928,3 +2928,9 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Spillway Impoppable r95 (20261214_001808) and r94 (20261213_183730) handled without a new change: both waited on the $24,000 Sun Avatar (s1 3-0-2) while meanwhile and blimp-ramp buys took the cash, the cause later fixed by 96040a74 (no Sun Avatar) and a126b6f0 (Ground Zero hold_behind).
 - Party Parade Impoppable r92 (20261213_222231) handled, 4c3acc1f: with $35,147 of the $38,400 Cripple MOAB in hand, the meanwhile rule spent $30,000 on Primary Expertise behind it and the Cripple MOAB never came. buy_plan_step_behind now skips a later step that would stop the stalled step being paid the round after its due one. New test tests/test_meanwhile_keeps_near_step_cash_offline.py; check --quick ALL OK; main fast-forwarded.
 - Still status new: Midnight Mansion 191938 and older Dec 13 cases (Mesa/Sunken Columns/Ascent CHIMPS, Ravine Half Cash, ...).
+
+## 2026-12-24 05:18
+- Bot still OFF by the owner: STOP file from 2026-12-14 12:48 (bot_off.ps1). Task Ready, no bot.py, recorder or BTD6 running; left off as the rules require. Safe mode ON (4 trips). No PAUSE or dev_active file. The owner has given this laptop to another project for now, so this run stayed light (no check runs, no new development).
+- Since 04:45: no games (0 wins, 0 losses).
+- Midnight Mansion Impoppable r91 (20261213_191938) handled without a new change: the same out-of-order meanwhile buy at round 16 (bonus_dart step 47 ahead of steps 32-33) that left the Crossbow Master skipped, the cause fixed after this game by e530f183.
+- Still status new: Mesa/Sunken Columns/Ascent CHIMPS 20261213_12xxxx, Ravine Half Cash 122556, Party Parade Impoppable 122010 and older Dec 13 cases.
