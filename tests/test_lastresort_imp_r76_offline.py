@@ -116,14 +116,36 @@ def test_round_63_third_jungle_druid():
     cell of a non-global tower reaches the top lanes, so the answer is a
     third Jungle druid (vines are global) before s5's round-59 steps, paid
     for by moving dar1010 and dart2's 1-0-3/1-0-4 after round 64.
-    Replay 63 1.08 -> 1.19 (floor 1.15); rounds 60-80 all >= 1.15."""
+    Replay 63 1.08 -> 1.19; rounds 60-80 all >= 1.15 when written.
+
+    The floor is 1.12 since dar1020's pin moved to the cell the game accepts
+    (2026-12-14, case 20261214_062516): the old pin, rated 1.15 at round 64,
+    was a cell the live game refused in every game, so its rating was never
+    played; the accepted cell rates 63 at 1.18 and 64 at 1.13."""
     steps = [(s["do"], s["id"], s.get("to")) for s in _build()["plan"]]
     s5 = steps.index(("upgrade", "s5", "2-2-0"))
     assert steps.index(("upgrade", "dru1021", "0-3-1")) < s5
     assert steps.index(("place", "dar1010", None)) > steps.index(("upgrade", "s3", "2-3-0"))
     m = _rating()
-    low = {r: round(m[r], 2) for r in range(60, 81) if m[r] < 1.15}
+    low = {r: round(m[r], 2) for r in range(60, 81) if m[r] < 1.12}
     assert not low, low
+
+
+def test_top_straight_dart_pinned_on_the_accepted_cell():
+    """Round 63 lost again 2026-12-14 06:25 (case 20261214_062516): dar1020's
+    pin [0.061, 0.334], between s1 and n1, was refused in all five games
+    played on it. The game took the dart at [0.056, 0.359] both times the bot
+    tried that cell (21:26 on 2026-12-13, 04:32 on 2026-12-14); in the other
+    three games the bot gave up after two refusals and stood it mid-map with
+    0 pops, leaving the top straight to the snipers. The pin must be the cell
+    the game accepted, and still pass the live executor's reach floor."""
+    import guide_checks as G
+    import pin_reach
+    import pin_spots
+    place = next(s for s in _build()["plan"] if s.get("do") == "place" and s.get("id") == "dar1020")
+    assert place["at"] == [0.056, 0.359], place["at"]
+    G.ML.DATA = pin_spots.live_maps_dir()
+    assert "dar1020" not in pin_reach.under_floor(_build(), "impoppable")
 
 
 if __name__ == "__main__":
