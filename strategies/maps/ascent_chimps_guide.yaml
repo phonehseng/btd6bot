@@ -72,7 +72,17 @@
 #     (0.67-0.9) are the $650 round-6 board; no single added tower lifts
 #     them, and they held live.
 #
-# Patch: written for v56.0 (2026-08-05); the game is v58.0 (2026-12-04).
+#   * Loss 2026-12-13 12:26 (case 20261213_123200_Ascent_chimps, round
+#     21, rated 1.23 live): the round's yellows came down Path2, the left
+#     lane, and ran out past the lower-left stretch with nothing on it
+#     (end_027-029.jpg: the druid at the top left reaches only the top of
+#     that lane; the dart, sub and the new hero all sit top right and
+#     middle). The model's one rating for the round hid that Path2 alone
+#     had too little. A plain dart d2 on the lower-left island [0.174,
+#     0.777] (1573af87's legal spot, already tried there for round 15)
+#     now comes before the hero:  at about round 18, so Rosalia comes
+#     about a round later.
+## Patch: written for v56.0 (2026-08-05); the game is v58.0 (2026-12-04).
 # Changes since: 57.0 Rosalia's sub-tower now starts on its pad (not at
 # random in range), the Big Bloon Blueprints knowledge no longer affects her
 # Scatter Missile, Call to Arms cannot start while a tier 4/5 ability buff is
@@ -126,6 +136,7 @@ plan:
   - {do: upgrade, id: d1, to: 0-2-3}    # Crossbow before the sub's 2-0-0: see "Loss 2026-12-13" above
   - {do: place, id: dr1, kind: druid, role: dps, at: [0.281, 0.232]}   # second damage tower before the sub's 2-0-0: see "Loss 2026-12-13 04:19" above
   - {do: upgrade, id: sb1, to: 2-0-0}
+  - {do: place, id: d2, kind: dart, role: dps, at: [0.174, 0.777]}   # lower-left lane before the hero: see "Loss 2026-12-13 12:26" above
   - {do: place, id: hero, kind: hero, role: dps, at: [0.548, 0.624]}
   - {do: place, id: x1, kind: desperado, role: dps, at: [0.419, 0.453]}
   - {do: upgrade, id: d1, to: 0-2-4}
