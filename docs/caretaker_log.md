@@ -2941,3 +2941,8 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Ascent CHIMPS r21 (20261213_123200) handled, be441e84: round 21's yellows ran out down the left lane (end_027-029.jpg), where only the top-left druid reached; a plain dart on the lower-left island [0.174, 0.777] now comes before the hero. check --quick ALL OK.
 - Mesa 123615 and Sunken Columns 123311 CHIMPS round 6 handled without a new change: the retry-skips-opening-check group, fixed after them by cc254710, which names both.
 - Still status new: Ravine Half Cash 122556, Party Parade Impoppable 122010, Off the Coast/Encrypted/Sunset Gulch/Ascent CHIMPS and older Dec 12-13 cases.
+## 2026-12-24 07:18
+- Bot still OFF by the owner: STOP file from 2026-12-14 12:48 (bot_off.ps1). Task Ready, no bot.py, recorder or BTD6 running; left off as the rules require. Safe mode ON (4 trips). No PAUSE or dev_active file. The laptop is lent to another project for now, so this run stayed light (no check runs, no code changes).
+- Since 06:19: no games (0 wins, 0 losses).
+- Looked at Ravine Half Cash r40 (20261213_122556): leaks from round ~35 with $350-850 idle behind 0-2-0 / 0-0-3 plan steps, six wizard spots refused at 12:25 and the moab answer only reaching 2-2-0 by round 40 - an underpowered early economy, not a one-line fix; left status new for a developer session or a fuller caretaker run.
+- Still status new: Ravine Half Cash 122556, Party Parade Impoppable 122010, Off the Coast/Encrypted/Sunset Gulch/Ascent CHIMPS and older Dec 12-13 cases.
