@@ -118,6 +118,7 @@ class StepsMixin:
                 return "done"
             if any(self._unread_pause(p, target) for p in targets):
                 return "wait"     # only a short read pause stands in the way: not given up
+            self._log_upgrade_skip(step, target, targets, rnd)
             return "skip"
         if do == "target":
             for p in self._resolve_targets(step):
@@ -138,6 +139,57 @@ class StepsMixin:
                     self.g.sell(p)
             return "bought"
         return "skip"
+
+    def _upgrade_skip_reasons(self, step, target, targets):
+        """Why an upgrade step found nothing to buy, one phrase per tower
+        (or for the step when no tower answers to it). Read only: it asks
+        the same questions try_step asked, in the same order.
+
+        Midnight Mansion Impoppable (2026-12-14, loss case
+        20261214_065426): eleven plan upgrades - bonus_dart's Crossbow
+        Master path, n4's Bloon Sabotage, sn6's second Maim MOAB - came
+        back "skip" at rounds 48-78 without a word in the log, the plan
+        counted them as passed, and $42k sat idle until the round-91 loss.
+        The journal kept only "skip"; this says which rule it was."""
+        if not targets:
+            if step.get("id") and step["id"] not in self.g.towers:
+                return [f"no tower {step['id']} stands"]
+            return ["no tower answers to the step"]
+        out = []
+        for p in targets:
+            widened = self._widened(p, target)
+            if any(c > t for c, t in zip(p.tiers, widened)):
+                out.append(f"{p.tid} {p.crosspath} has gone another way")
+                continue
+            why = []
+            for i in range(3):
+                if p.tiers[i] >= widened[i]:
+                    continue
+                tier = p.tiers[i] + 1
+                if (p.tid, i + 1) in self.capped:
+                    why.append(f"path {i + 1} closed this game (capped)")
+                elif time.time() < getattr(self, "unread_until", {}).get((p.tid, i + 1), 0):
+                    why.append(f"path {i + 1} price unread")
+                elif tier == 5 and self._tier5_taken(p, i + 1):
+                    why.append(f"path {i + 1} tier 5 held by another {p.kind}")
+            if self._discount_forbidden(p, target):
+                why.append("keep_out_of_discount")
+            out.append(f"{p.tid} {p.crosspath}: " + (", ".join(why) or "no rule found (doomed ground?)"))
+        return out
+
+    def _log_upgrade_skip(self, step, target, targets, rnd):
+        """Log, once per step and round, why an upgrade step is skipped
+        (_upgrade_skip_reasons): a skipped plan step is passed for good."""
+        said = self.__dict__.setdefault("_skip_said", set())
+        key = (step.get("id"), step.get("kind"), step.get("to"), rnd)
+        if key in said:
+            return
+        said.add(key)
+        try:
+            reasons = self._upgrade_skip_reasons(step, target, targets)
+        except Exception as e:           # a diagnostic must never stop the step
+            reasons = [f"reason unknown ({e!r})"]
+        log.warning("upgrade step %s skipped: %s", step, "; ".join(reasons))
 
     def _more_tiers_after(self, p, path, target, cash_left):
         """Would a tier on `path` leave p short of `target` with a next tier

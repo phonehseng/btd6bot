@@ -2896,3 +2896,9 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 - Spillway r95 (123819, handled, a126b6f0): the plan waited on ac1's $19,200 Ground Zero from round 89. At round 93 the meanwhile rule spent about $13k behind it (ac2 tiers, sniper5 to 4-0-2) and the blimp ramp spent about $10k on three answer aces, so round 95 began with $16,139 unspent. Replay at 2.0x: r95 0.56 with the Ground Zero, 0.38 without. The step is now hold_behind; new test. check --quick ALL OK. Main checkout fast-forwarded to a126b6f0.
 - Spillway r98 (060019) closed as handled by 96040a74 (same journal, 052745).
 - Lead: the blimp ramp ignores hold_behind at the blimp round itself (executor_blimp._answer_ramp). Still open (status new): Midnight Mansion 065426, 005410; Last Resort 062516; Party Parade 222231 and older Party Parade cases.
+
+## 2026-12-24 00:53
+- Bot still OFF by the owner: STOP file from 2026-12-14 12:48 (bot_off.ps1). The supervisor exits at each start ("STOP file present", last at 00:44 today). Task Ready, no bot.py, recorder or BTD6 running. Left off as the rules require. Safe mode ON (4 trips). No PAUSE or dev_active file.
+- Since 2026-12-14 13:35: no games (0 wins, 0 losses).
+- Midnight Mansion Impoppable r91 (065426, now in-progress): eleven plan upgrades were skipped silently, at round 48 (bonus_dart to 2-0-5, n4 to 2-4-0) and round 78 (sn6 to 4-2-0). The plan was done at round 83, and reinforce found 1 purchase per look on the full map while \ sat idle. An offline replay buys the same steps, so the trigger is live state. try_step now logs why an upgrade step is skipped (new test). Lead: the first live "upgrade step ... skipped:" line names the rule to fix.
+- Backlog of status-new cases is large (Dec 2-14), mostly repeats of maps already reworked since. Left for developer sessions.
