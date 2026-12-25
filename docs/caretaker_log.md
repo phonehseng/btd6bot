@@ -3012,3 +3012,6 @@ Bot Running (pid 17668), Chutes Impoppable in progress; safe mode on (4 trips, s
 ## 2026-12-25 08:11
 - Bot still OFF by the owner: STOP file from 2026-12-14 12:48. Task Ready, no bot.py, recorder or BTD6 running; left off as the rules require. Safe mode unchanged. No PAUSE file; dev_active.txt last touched 2026-12-24 02:23.
 - Since 07:09: no games (0 wins, 0 losses). The laptop is lent to Nightfall Ledger for now, so this run stayed light (no check runs, no code changes); no new loss cases (the older status: new backlog from before 2026-12-14 is still waiting for when the bot is back on).
+## 2026-12-25 09:29
+- Bot still OFF by the owner: STOP file from 2026-12-14 12:48. Task Ready, no bot.py, recorder or BTD6 running; left off as the rules require. Safe mode unchanged (on). No PAUSE or dev_active file.
+- Since 08:11: no games (0 wins, 0 losses). The laptop is lent to Nightfall Ledger for now, so this run stayed light (no check runs, no code changes); no new loss cases. Backlog: 436 older case folders are not closed yet (status new or in-progress), all from before the bot was turned off.
